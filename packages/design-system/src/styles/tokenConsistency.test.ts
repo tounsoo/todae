@@ -27,16 +27,17 @@ describe('token consistency across component styles', () => {
     const extended = ['Calendar', 'Contents', 'Field', 'Form', 'Mention', 'Nav', 'Splitter', 'Tabs', 'Tree'];
     expect(reading('--todae-control-motion-extended-duration')).toEqual(extended);
     expect(reading('--todae-control-motion-easing')).toEqual([...extended, 'Button', 'Chip', 'Link', 'Pagination'].sort());
-    const control = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'tokens', 'components', 'control.json'), 'utf8'));
-    const token = control.control.motion.extended;
-    expect(token.duration.$value).toEqual({ value: 0, unit: 'ms' });
+    // The published catalog, which the Tokens page and the MCP token tools read.
+    const catalog = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'tokens', 'tokens.generated.json'), 'utf8'));
+    const token = catalog.tokens.find((entry: { path: string }) => entry.path === 'control.motion.extended.duration');
+    expect(token.cssValue).toBe('0ms');
     const architecture = readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'ARCHITECTURE.md'), 'utf8');
     // The sentence in the Motion entry that names the token, up to the controls it leaves out.
     const start = architecture.indexOf('`control.motion.extended.duration` (0ms');
     const motion = architecture.slice(start, architecture.indexOf('OptionList and Menu', start));
     expect(start).toBeGreaterThan(-1);
     for (const name of extended) {
-      expect({ name, inToken: token.$description.includes(name) }).toEqual({ name, inToken: true });
+      expect({ name, inToken: token.description.includes(name) }).toEqual({ name, inToken: true });
       expect({ name, inArchitecture: motion.includes(name) }).toEqual({ name, inArchitecture: true });
     }
   });

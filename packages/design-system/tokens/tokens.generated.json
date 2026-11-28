@@ -7837,7 +7837,7 @@
         "kind": "set",
         "name": "contract"
       },
-      "description": "How long those hover colors take to fade in and out."
+      "description": "How long the hover colors of Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree take to fade in and out, on control.motion.easing. 0ms by default, so they change at once until a brand sets it."
     },
     {
       "path": "overlay.scrim.bg",

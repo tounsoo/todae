@@ -6,8 +6,8 @@
       "duration": { "$type": "duration", "$description": "How long a control's hover colors take to fade in and out.", "$value": { "$ref": "#/motion/duration/fast/$value" } },
       "easing": { "$type": "cubicBezier", "$description": "The curve of a control's hover fade.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
       "extended": {
-        "$description": "The hover fade of Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree, on control.motion.easing. 0ms by default, so their hover colors change at once; a brand opts in.",
-        "duration": { "$type": "duration", "$description": "How long those hover colors take to fade in and out.", "$value": { "value": 0, "unit": "ms" } }
+        "$description": "The hover fade of the controls beyond Button, Chip, Link and Pagination. A brand opts in.",
+        "duration": { "$type": "duration", "$description": "How long the hover colors of Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree take to fade in and out, on control.motion.easing. 0ms by default, so they change at once until a brand sets it.", "$value": { "value": 0, "unit": "ms" } }
       }
     }
   }

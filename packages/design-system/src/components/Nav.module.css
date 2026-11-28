@@ -248,6 +248,8 @@
       forced-color-adjust: none;
       background: transparent;
       color: HighlightText;
+      /* It changes with the current link beside it, so at once, as that link does. */
+      transition: none;
     }
 
     .link:where([aria-current]:not([aria-current='false' i], [aria-current=''])) + .branch > .toggle > .chevron {
