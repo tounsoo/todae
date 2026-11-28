@@ -832,6 +832,8 @@ describe('Button press scale (button.base.motion.press.scale)', () => {
     for (const p of shown) expect(Math.abs(p.off)).toBeLessThan(0.5);
     // Held, it stays put; growing back over 600ms, it moves a little each frame, never the whole press at once.
     const heldShown = held.filter((p) => p !== null);
+    // The tip stays open on every held frame.
+    expect(heldShown).toHaveLength(4);
     for (const p of heldShown) expect(Math.abs(p.bottom - heldShown[0]!.bottom)).toBeLessThan(0.1);
     const press = (r.height * (1 - 0.9)) / 2;
     const back = [heldShown.at(-1)!, ...released.filter((p) => p !== null)];
