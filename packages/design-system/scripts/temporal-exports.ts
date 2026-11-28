@@ -8,7 +8,7 @@
 //   `Temporal.PlainDate.from(…)`. A type annotation is not a read.
 //
 // The names are those of the metas (`Calendar.Root`, `formatDate`), so they
-// match the schema and the docs. `scripts/docs-claims.ts` checks the docs
+// match the schema and the docs. `scripts/docs-claims.mjs` at the repo root checks the docs
 // lists against them.
 import { join } from 'node:path';
 import ts from 'typescript';
@@ -33,9 +33,9 @@ function program() {
 function exportSymbol(checker: ts.TypeChecker, source: ts.SourceFile, name: string): ts.Symbol | undefined {
   const [head, part] = name.split('.');
   const module = checker.getSymbolAtLocation(source)!;
-  let symbol = checker.getExportsOfModule(module).find((s) => s.name === head);
-  if (!symbol) return undefined;
-  if (symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+  const exported = checker.getExportsOfModule(module).find((s) => s.name === head);
+  if (!exported) return undefined;
+  const symbol = resolve(checker, exported);
   if (part === undefined) return symbol;
   return checker.getTypeOfSymbolAtLocation(symbol, source).getProperty(part);
 }

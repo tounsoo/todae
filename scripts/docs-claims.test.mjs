@@ -83,6 +83,17 @@ describe('token names', () => {
     assert.deepEqual(checkTokenNames(root), []);
   });
 
+  it('takes no span from the middle of a path, and reads no code block', () => {
+    const root = tempRepo({
+      [TOKENS]: tokens('popover.motion.duration.enter', 'motion.easing.enter'),
+      'README.md': '`popover.motion.duration` and `motion.duration.enter` are fine, `motion.duration` alone is not.\n\n````md\n```\n`popover.nope`\n```\n````\n`popover.after`\n',
+    });
+    assert.deepEqual(
+      checkTokenNames(root).map((p) => p.split(' is not')[0]),
+      ['README.md:1: `motion.duration`', 'README.md:8: `popover.after`'],
+    );
+  });
+
   it('flags a CSS variable the token sheet does not declare, and takes a shared one it does', () => {
     const root = tempRepo({
       [TOKENS]: tokens('button.base.icon.size', 'button.primary.bg.default'),
@@ -146,6 +157,11 @@ describe('Temporal lists', () => {
     assert.ok(problems.includes('README.md:1: the list of exports that read the global Temporal leaves out formatDateRange. packages/design-system/scripts/temporal-exports.ts reads them from the code.'), problems.join('\n'));
     assert.ok(problems.some((p) => p.startsWith("apps/docs/app/(en)/platform/page.mdx:1: the Temporal bullet's \"Without it\" part leaves out formatDateRange,")), problems.join('\n'));
     assert.ok(problems.some((p) => p.startsWith("apps/docs/app/ko/platform/page.mdx:1: the Temporal bullet's \"Without it\" part leaves out formatDateRange,")), problems.join('\n'));
+  });
+
+  it('keeps a list whole across "e.g."', () => {
+    const root = tempRepo({ 'README.md': ROOT_README_BC1.replace('Calendar, ', 'Calendar (e.g. its grid), ').replace('`timeOptions`', '`timeOptions`, `formatDateRange`') });
+    assert.deepEqual(checkTemporalLists(root, facts), []);
   });
 
   it('flags a name that reads no Temporal', () => {

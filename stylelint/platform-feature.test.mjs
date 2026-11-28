@@ -34,7 +34,7 @@ test('classed features pass, whichever class they are in', async () => {
 });
 
 // #538 before review round 1: Button's press scale used a container style query, and /platform
-// (en and ko) didn't list it. Reconstructed from Button.module.css at 6d7cad650f.
+// (en and ko) didn't list it. Reconstructed from Button.module.css at 96d6b4b47b.
 test('the press scale sheet from #538 names its container style query', async () => {
   const pressScale = `.root:active:not(:disabled) {
     @media (prefers-reduced-motion: no-preference) {
@@ -53,6 +53,13 @@ test('a new property, pseudo-class, function or unit needs a class', async () =>
     'cqi',
     'if',
     'style',
+  ]);
+});
+
+test('a selector in an @supports or @scope condition counts', async () => {
+  assert.deepEqual(await lint('@supports selector(:user-invalid) { .a { color: red; } } @scope (.b:user-valid) { .c { color: red; } }'), [
+    ':user-invalid',
+    ':user-valid',
   ]);
 });
 

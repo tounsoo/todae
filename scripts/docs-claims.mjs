@@ -23,6 +23,8 @@ const REMOVALS_FILE = 'packages/design-system/tokens/api-approved-removals.json'
 const TEMPORAL_SCRIPT = 'packages/design-system/scripts/temporal-exports.ts';
 const PLATFORM_PAGES = { en: 'apps/docs/app/(en)/platform/page.mdx', ko: 'apps/docs/app/ko/platform/page.mdx' };
 const READMES = ['README.md', 'packages/design-system/README.md'];
+// Where each /platform page's Temporal bullet turns from what holds a value to what throws without it.
+const WITHOUT_IT = { en: 'Without it', ko: '없으면' };
 
 // Code spans that start with a token root but name something else, each with why.
 const NOT_TOKENS = new Map([
@@ -75,9 +77,23 @@ function lineAt(text, index) {
   return text.slice(0, index).split('\n').length;
 }
 
-/** The text with fenced code blocks blanked, so line numbers stay. */
+/** The text with fenced code blocks blanked, so line numbers stay. A fence closes on a run of its own
+ * character at least as long as the one that opened it. */
 function withoutFences(text) {
-  return text.replace(/^(\s*)(```|~~~)[^\n]*\n[\s\S]*?^\1\2[^\n]*$/gm, (block) => block.replace(/[^\n]/g, ' '));
+  const lines = text.split('\n');
+  let fence = null;
+  return lines
+    .map((line) => {
+      const marker = /^[ \t]*(`{3,}|~{3,})/.exec(line)?.[1];
+      if (fence === null) {
+        if (marker === undefined) return line;
+        fence = marker;
+        return '';
+      }
+      if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) fence = null;
+      return '';
+    })
+    .join('\n');
 }
 
 const escape = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
@@ -88,7 +104,7 @@ function spanPattern(span) {
     .split('.')
     .map((segment) => (segment === '*' ? '[^.]+(?:\\.[^.]+)*' : escape(segment)))
     .join('\\.');
-  return new RegExp(`^(?:[^.]+\\.)*${body}(?:\\.[^.]+)*$`);
+  return new RegExp(`^(?:${body}(?:\\.[^.]+)*|(?:[^.]+\\.)+${body})$`);
 }
 
 function expandBraces(span) {
@@ -215,7 +231,8 @@ export function checkTemporalLists(root, facts) {
     }
     const line = lines[index];
     const end = line.search(/\bread the global\b/);
-    const start = Math.max(0, ...[...line.slice(0, end).matchAll(/[.;]\s/g)].map((m) => m.index + m[0].length));
+    // The sentence starts after the last stop that a capital, code or a link follows, so "e.g. " doesn't end it.
+    const start = Math.max(0, ...[...line.slice(0, end).matchAll(/[.;]\s+(?=[A-Z`[])/g)].map((m) => m.index + m[0].length));
     const { missing, extra } = compare(line.slice(start, end), facts.reads, known);
     const at = `${file}:${index + 1}:`;
     if (missing.length > 0) problems.push(`${at} the list of exports that read the global Temporal leaves out ${missing.join(', ')}. ${fix}`);
@@ -231,10 +248,10 @@ export function checkTemporalLists(root, facts) {
       continue;
     }
     const line = lines[index];
-    const split = line.indexOf(locale === 'ko' ? '없으면' : 'Without it');
+    const split = line.indexOf(WITHOUT_IT[locale]);
     const at = `${file}:${index + 1}:`;
     if (split < 0) {
-      problems.push(`${at} the Temporal bullet has no "${locale === 'ko' ? '없으면' : 'Without it'}" part. Say what throws without Temporal.`);
+      problems.push(`${at} the Temporal bullet has no "${WITHOUT_IT[locale]}" part. Say what throws without Temporal.`);
       continue;
     }
     const values = compare(line.slice(0, split), facts.values, known);
@@ -256,7 +273,8 @@ export async function usedFeatures(root) {
   const collect = stylelint.createPlugin('todae/collect-platform-features', () => (sheet) => {
     walkFeatures(sheet, (feature) => used.add(feature));
   });
-  const { default: config } = await import(pathToFileURL(path.join(root, 'stylelint.config.mjs')).href).catch(() => ({ default: {} }));
+  const configFile = path.join(root, 'stylelint.config.mjs');
+  const { default: config } = existsSync(configFile) ? await import(pathToFileURL(configFile).href) : { default: {} };
   await stylelint.lint({
     cwd: root,
     files: ['packages/design-system/src/**/*.css'],

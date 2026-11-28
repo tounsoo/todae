@@ -117,6 +117,12 @@ const COLOR_FROM = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/i
 const UNIT = /(?<![\w-])\d*\.?\d+(dvh|dvw|dvi|dvb|svh|svw|lvh|lvw|lh|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax)\b/g;
 const FUNCTION = /(?<![\w-])([a-z][a-z-]*)\(/gi;
 const PSEUDO = /::?-?[a-z][a-z-]*/gi;
+const STRING = /(['"])(?:\\.|(?!\1).)*\1/g;
+
+function pseudosIn(selector, node, found) {
+  // Attribute values and strings hold no selectors.
+  for (const match of selector.replace(/\[[^\]]*\]/g, '').replace(STRING, '').matchAll(PSEUDO)) found(match[0].toLowerCase(), node);
+}
 
 /**
  * Calls `found(feature, node)` for every feature a stylesheet root uses. A feature inside a comment or a
@@ -124,17 +130,17 @@ const PSEUDO = /::?-?[a-z][a-z-]*/gi;
  */
 export function walkFeatures(root, found) {
   root.walkAtRules((rule) => {
-    found(`@${rule.name.toLowerCase()}`, rule);
-    if (rule.name.toLowerCase() === 'container' && /\bstyle\(/i.test(rule.params)) found('@container style()', rule);
+    const name = rule.name.toLowerCase();
+    found(`@${name}`, rule);
+    if (name === 'container' && /\bstyle\(/i.test(rule.params)) found('@container style()', rule);
+    // A selector in a condition is used as much as one in a rule: @scope (.a:has(b)) and @supports selector(:x).
+    if (name === 'scope') pseudosIn(rule.params, rule, found);
+    if (name === 'supports') for (const match of rule.params.matchAll(/\bselector\(([^()]*(?:\([^()]*\)[^()]*)*)\)/gi)) pseudosIn(match[1], rule, found);
   });
-  root.walkRules((rule) => {
-    // Attribute values and strings hold no selectors.
-    const selector = rule.selector.replace(/\[[^\]]*\]/g, '').replace(/(['"])(?:\\.|(?!\1).)*\1/g, '');
-    for (const match of selector.matchAll(PSEUDO)) found(match[0].toLowerCase(), rule);
-  });
+  root.walkRules((rule) => pseudosIn(rule.selector, rule, found));
   root.walkDecls((decl) => {
     if (!decl.prop.startsWith('--')) found(decl.prop.toLowerCase(), decl);
-    const value = decl.value.replace(/(['"])(?:\\.|(?!\1).)*\1/g, '');
+    const value = decl.value.replace(STRING, '');
     for (const match of value.matchAll(FUNCTION)) found(match[1].toLowerCase(), decl);
     for (const match of value.matchAll(UNIT)) found(match[1].toLowerCase(), decl);
     if (COLOR_FROM.test(value)) found('relative-color', decl);
