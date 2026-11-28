@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import stylelint from 'stylelint';
 import projectConfig from '../stylelint.config.mjs';
+import { PAGE, classOf, walkFeatures } from './platform-features.mjs';
 
 const ruleName = 'todae/platform-feature';
 const file = 'packages/design-system/src/components/Button.module.css';
@@ -34,16 +35,29 @@ test('classed features pass, whichever class they are in', async () => {
 });
 
 // #538 before review round 1: Button's press scale used a container style query, and /platform
-// (en and ko) didn't list it. Reconstructed from Button.module.css at 96d6b4b47b.
-test('the press scale sheet from #538 names its container style query', async () => {
-  const pressScale = `.root:active:not(:disabled) {
-    @media (prefers-reduced-motion: no-preference) {
-      @container not style(--todae-button-motion-press-scale: 1) {
-        scale: var(--_press-scale);
-      }
+// (en and ko) didn't list it. Reconstructed from Button.module.css at 96d6b4b47b. Before #538 merged,
+// this rule failed that sheet with "@container" and "@container style()". The merge classed the style
+// query PAGE, so it now passes here, and scripts/docs-claims.mjs requires its /platform bullet.
+const PRESS_SCALE_538 = `.root:active:not(:disabled) {
+  @media (prefers-reduced-motion: no-preference) {
+    @container not style(--todae-button-motion-press-scale: 1) {
+      scale: var(--_press-scale);
     }
-  }`;
-  assert.deepEqual(await lint(pressScale), ['@container', '@container style()']);
+  }
+}`;
+
+test('the press scale sheet from #538 uses a container style query, which is classed PAGE', async () => {
+  const features = [];
+  const collect = stylelint.createPlugin('test/collect', () => (root) => walkFeatures(root, (feature) => features.push(feature)));
+  await stylelint.lint({ code: PRESS_SCALE_538, codeFilename: file, config: { plugins: [collect], rules: { 'test/collect': true } } });
+  assert.ok(features.includes('@container style()'), features.join(' '));
+  assert.equal(classOf('@container style()'), 'page');
+  assert.equal(PAGE['@container style()'], 'https://developer.mozilla.org/docs/Web/CSS/@container#container_style_queries');
+  assert.deepEqual(await lint(PRESS_SCALE_538), []);
+});
+
+test('a container query form no one classed yet fails', async () => {
+  assert.deepEqual(await lint(PRESS_SCALE_538.replace('not style(--todae-button-motion-press-scale: 1)', 'scroll-state(stuck: top)')), ['@container scroll-state()']);
 });
 
 test('a new property, pseudo-class, function or unit needs a class', async () => {

@@ -1,7 +1,7 @@
 // The CSS features the design system's sheets use, each classed once, so the Native platform page
 // (apps/docs/app/(en)/platform/page.mdx and its Korean twin) can't miss one.
 //
-// A feature is an at-rule (`@scope`), a container style query (`@container style()`), a pseudo-class
+// A feature is an at-rule (`@scope`), a kind of container query (`@container style()`), a pseudo-class
 // or pseudo-element (`:has`, `::backdrop`), a property (`field-sizing`), a function (`anchor`), a unit
 // (`dvh`) or relative color syntax (`relative-color`). Each one a sheet uses is in exactly one of:
 //
@@ -42,6 +42,7 @@ export const PAGE = {
   inherits: PROPERTY,
   'initial-value': PROPERTY,
   '@starting-style': 'https://developer.mozilla.org/docs/Web/CSS/@starting-style',
+  '@container style()': 'https://developer.mozilla.org/docs/Web/CSS/@container#container_style_queries',
   dvh: 'https://developer.mozilla.org/docs/Web/CSS/length#dynamic',
 };
 
@@ -65,7 +66,8 @@ const VENDOR = /^::?-(?:webkit|moz)-/;
 
 export const BASELINE = new Set([
   // At-rules.
-  '@import', '@keyframes', '@media', '@supports',
+  // `@container` alone is a size query; a style query is `@container style()` above.
+  '@container', '@import', '@keyframes', '@media', '@supports',
   // Pseudo-classes and pseudo-elements. `:global` is CSS modules', not the browser's.
   ':active', ':any-link', ':checked', ':disabled', ':empty', ':enabled', ':first-child', ':focus',
   ':focus-visible', ':focus-within', ':global', ':hover', ':indeterminate', ':is', ':last-child', ':not',
@@ -132,7 +134,8 @@ export function walkFeatures(root, found) {
   root.walkAtRules((rule) => {
     const name = rule.name.toLowerCase();
     found(`@${name}`, rule);
-    if (name === 'container' && /\bstyle\(/i.test(rule.params)) found('@container style()', rule);
+    // Each kind of container query is its own feature: style(), scroll-state() and the like. A size query has none.
+    if (name === 'container') for (const match of rule.params.matchAll(FUNCTION)) found(`@container ${match[1].toLowerCase()}()`, rule);
     // A selector in a condition is used as much as one in a rule: @scope (.a:has(b)) and @supports selector(:x).
     if (name === 'scope') pseudosIn(rule.params, rule, found);
     if (name === 'supports') for (const match of rule.params.matchAll(/\bselector\(([^()]*(?:\([^()]*\)[^()]*)*)\)/gi)) pseudosIn(match[1], rule, found);
