@@ -109,7 +109,7 @@
     outline: none;
     /* The hover fill and its way back fade when a brand sets
        control.motion.extended.duration (0ms by default, so they change at
-       once); a press takes its fill at once. */
+       once); a press and a disabled stepper take theirs at once. */
     transition-property: background-color;
     transition-duration: var(--todae-control-motion-extended-duration);
     transition-timing-function: var(--todae-control-motion-easing);

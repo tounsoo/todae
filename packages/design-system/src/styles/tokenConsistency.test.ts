@@ -31,10 +31,13 @@ describe('token consistency across component styles', () => {
     const token = control.control.motion.extended;
     expect(token.duration.$value).toEqual({ value: 0, unit: 'ms' });
     const architecture = readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'ARCHITECTURE.md'), 'utf8');
-    const motion = architecture.slice(architecture.indexOf('control.motion.extended.duration'));
+    // The sentence in the Motion entry that names the token, up to the controls it leaves out.
+    const start = architecture.indexOf('`control.motion.extended.duration` (0ms');
+    const motion = architecture.slice(start, architecture.indexOf('OptionList and Menu', start));
+    expect(start).toBeGreaterThan(-1);
     for (const name of extended) {
       expect({ name, inToken: token.$description.includes(name) }).toEqual({ name, inToken: true });
-      expect({ name, inArchitecture: motion.slice(0, 600).includes(name) }).toEqual({ name, inArchitecture: true });
+      expect({ name, inArchitecture: motion.includes(name) }).toEqual({ name, inArchitecture: true });
     }
   });
 

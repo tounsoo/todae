@@ -103,8 +103,8 @@ export function slowMotion(overrides: ThemeOverride, factor: number): ThemeOverr
  * the preview shows them: popovers and cold tips slide in from their trigger,
  * a switched tab panel and a step's status fade, a picked check grows in, and
  * the other controls' hover colors fade. The fades take the feel's reveal step,
- * the checks its selection step and the hover fade the hover fade's own step,
- * as hover and selection changes do. A value the theme already sets stays, even
+ * the checks its selection step, and the hover fades the step Button's hover
+ * fade takes (`control.motion.duration`), as hover and selection changes do. A value the theme already sets stays, even
  * 0, so the switch never hides what a theme chose.
  */
 export function optInMotion(overrides: ThemeOverride): ThemeOverride {

@@ -64,16 +64,13 @@
     transition-timing-function: var(--todae-control-motion-easing);
   }
 
-  .action:focus-visible {
-    transition: none;
-  }
-
   .action:hover {
     color: var(--todae-form-summary-link-fg-hover);
     text-decoration-color: var(--todae-form-summary-link-decoration-hover);
   }
 
   .action:focus-visible {
+    transition: none;
     outline: var(--todae-focus-ring-width) solid var(--todae-form-summary-link-ring-focus);
     outline-offset: var(--todae-focus-ring-offset);
     border-radius: var(--todae-form-summary-link-ring-radius);

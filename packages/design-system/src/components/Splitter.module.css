@@ -103,7 +103,7 @@
     inset: 0;
     margin: auto;
     background: var(--todae-splitter-handle-color-default);
-    /* The hover color fade when a brand sets control.motion.extended.duration
+    /* The hover color fades when a brand sets control.motion.extended.duration
        (0ms by default, so they change at once); a drag and keyboard focus take
        theirs at once. */
     transition-property: background-color;

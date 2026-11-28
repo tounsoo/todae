@@ -5,9 +5,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Button } from '../components/Button.js';
 import { Calendar } from '../components/Calendar.js';
 import { Contents } from '../components/Contents.js';
+import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Field } from '../components/Field.js';
+import { Fieldset } from '../components/Fieldset.js';
+import { Form } from '../components/Form.js';
 import { Mention } from '../components/Mention.js';
 import { Nav } from '../components/Nav.js';
+import { RadioGroup } from '../components/Radio.js';
 import { Splitter } from '../components/Splitter.js';
 import { Tree } from '../components/Tree.js';
 import { defineMentionSource } from '../mentions/source.js';
@@ -616,6 +620,13 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
             <Nav.Item>
               <Nav.Link href="#tokens">Tokens</Nav.Link>
             </Nav.Item>
+            <Nav.Item>
+              <Nav.Branch label="Field pages">
+                <Nav.Item>
+                  <Nav.Link href="#select">Select</Nav.Link>
+                </Nav.Item>
+              </Nav.Branch>
+            </Nav.Item>
           </Nav.Group>
         </Nav.Root>
         <Contents.Root>
@@ -635,6 +646,22 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
           <Field.NumberInput value={5} onValueChange={() => undefined} />
           <Field.Increment>Add one</Field.Increment>
         </Field.Root>
+        <Field.Root aria-label="Code" data-testid="code">
+          <Field.OneTimeCode value="" onValueChange={() => undefined} />
+        </Field.Root>
+        <Form.Root onSubmit={(event) => event.preventDefault()}>
+          <Form.Summary />
+          <Fieldset.Root>
+            <Fieldset.Legend>Plan</Fieldset.Legend>
+            <RadioGroup.Root aria-label="Plan" name="plan">
+              <RadioGroup.Item value="team" required>
+                Team
+              </RadioGroup.Item>
+            </RadioGroup.Root>
+            <ErrorMessage.Root />
+          </Fieldset.Root>
+          <Button.Root type="submit">Send</Button.Root>
+        </Form.Root>
         <Calendar.Root aria-label="Start" locale="en-US" defaultValue={Temporal.PlainDate.from('2026-10-13')}>
           <Calendar.Header />
           <Calendar.Grid />
@@ -660,12 +687,23 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     { name: 'field', el: screen.getByTestId('shell'), fades: 'border-top-color' },
     { name: 'stepper', el: screen.getByRole('button', { name: 'Add one' }), fades: 'background-color' },
     { name: 'calendar day', el: screen.getByRole('button', { name: 'Tuesday, October 20, 2026' }), fades: 'background-color' },
+    { name: 'calendar heading', el: screen.getByRole('button', { name: 'October 2026' }), fades: 'background-color' },
+    { name: 'calendar month button', el: screen.getByRole('button', { name: 'Previous month' }), fades: 'background-color' },
+    { name: 'nav branch toggle', el: screen.getByText('Field pages').closest('summary')!, fades: 'background-color' },
+    // The input lies over the boxes and takes the pointer; the shell's hover draws the boxes' border.
+    { name: 'code box', el: screen.getByTestId('code').querySelector('[data-todae-focus-ring] > span')!, at: screen.getByRole('textbox', { name: 'Code' }), fades: 'border-top-color' },
   ];
+
+  /** Fails the form so its summary lists the radio group, which has no id, as a button. */
+  async function summaryButton() {
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    return screen.findByRole('button', { name: 'Plan' });
+  }
 
   it('is 0ms by default, so their hover colors change at once', async () => {
     render(<Controls />);
-    for (const { name, el } of hovered()) {
-      await userEvent.hover(el);
+    for (const { name, el, at } of [...hovered(), { name: 'summary button', el: await summaryButton() }]) {
+      await userEvent.hover(at ?? el);
       await frame();
       expect({ name, running: props(el) }).toEqual({ name, running: [] });
     }
@@ -674,8 +712,10 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
   it.each(['no-preference', 'reduce'] as const)('fades each hover color when a brand sets it, and moves nothing, %s', async (motion) => {
     await emulateMedia([{ name: 'prefers-reduced-motion', value: motion }]);
     render(<Controls style={optIn} />);
-    for (const { name, el, fades } of hovered()) {
-      await userEvent.hover(el);
+    // Like a link, it keeps its ink and darkens its underline.
+    const summary = { name: 'summary button', el: await summaryButton(), fades: 'text-decoration-color' };
+    for (const { name, el, at, fades } of [...hovered(), summary]) {
+      await userEvent.hover(at ?? el);
       await frame();
       // A color fade moves nothing, so it keeps running under reduced motion, as Button's does.
       const running = props(el);
@@ -687,8 +727,8 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
 
   it('keeps text above the APCA floors halfway through each fade', async () => {
     const { container } = render(<Controls style={optIn} />);
-    for (const { name, el } of hovered()) {
-      await userEvent.hover(el);
+    for (const { name, el, at } of hovered()) {
+      await userEvent.hover(at ?? el);
       await frame();
       const fades = transitions(el);
       expect({ name, fading: fades.length > 0 }).toEqual({ name, fading: true });
@@ -729,7 +769,7 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     expect(props(day)).toEqual([]);
   });
 
-  it('takes keyboard focus at once, in a field and on a tree row', async () => {
+  it('takes focus at once, from a click in a field and on a tree row', async () => {
     render(<Controls style={optIn} />);
     const shell = screen.getByTestId('shell');
     await userEvent.click(screen.getByRole('spinbutton'));
