@@ -1,4 +1,5 @@
 import { checkDecisions } from './decision-paths.mjs';
+import { checkDocClaims } from './docs-claims.mjs';
 import { checkRepository, formatReport } from './self-correcting.mjs';
 
 const report = checkRepository(process.cwd());
@@ -14,4 +15,10 @@ if (decisions.length > 0) {
   for (const problem of decisions) console.error(`- ${problem}`);
 }
 
-if (report.problems.length > 0 || decisions.length > 0) process.exit(1);
+const claims = await checkDocClaims(process.cwd());
+if (claims.length > 0) {
+  console.error('docs-claims: the docs say something the code does not:');
+  for (const problem of claims) console.error(`- ${problem}`);
+}
+
+if (report.problems.length > 0 || decisions.length > 0 || claims.length > 0) process.exit(1);
