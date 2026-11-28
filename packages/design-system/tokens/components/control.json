@@ -1,10 +1,14 @@
 {
   "control": {
-    "$description": "What Button, Chip, Link and Pagination share as they change state.",
+    "$description": "What Button, Chip, Link and Pagination share as they change state, and the opt-in hover fade of the other controls with a hover state.",
     "motion": {
       "$description": "The fade between a control's resting and hover colors. Pressing, focus and the other states change at once.",
       "duration": { "$type": "duration", "$description": "How long a control's hover colors take to fade in and out.", "$value": { "$ref": "#/motion/duration/fast/$value" } },
-      "easing": { "$type": "cubicBezier", "$description": "The curve of a control's hover fade.", "$value": { "$ref": "#/motion/easing/enter/$value" } }
+      "easing": { "$type": "cubicBezier", "$description": "The curve of a control's hover fade.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
+      "extended": {
+        "$description": "The hover fade of Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree, on control.motion.easing. 0ms by default, so their hover colors change at once; a brand opts in.",
+        "duration": { "$type": "duration", "$description": "How long those hover colors take to fade in and out.", "$value": { "value": 0, "unit": "ms" } }
+      }
     }
   }
 }

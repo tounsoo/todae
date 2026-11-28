@@ -16,6 +16,28 @@ const sheets: Record<string, string> = Object.fromEntries(
 );
 
 describe('token consistency across component styles', () => {
+  it('fades the hover colors of the controls the tokens and docs name, and only those', () => {
+    const reading = (property: string) =>
+      Object.keys(sheets)
+        .filter((name) => new RegExp(`var\\(${property}\\)`).test(sheets[name] ?? ''))
+        .sort();
+    // On by default (decision 0013, 2026-11-07).
+    expect(reading('--todae-control-motion-duration')).toEqual(['Button', 'Chip', 'Link', 'Pagination']);
+    // Off by default, a brand opts in (2026-11-28).
+    const extended = ['Calendar', 'Contents', 'Field', 'Form', 'Mention', 'Nav', 'Splitter', 'Tabs', 'Tree'];
+    expect(reading('--todae-control-motion-extended-duration')).toEqual(extended);
+    expect(reading('--todae-control-motion-easing')).toEqual([...extended, 'Button', 'Chip', 'Link', 'Pagination'].sort());
+    const control = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'tokens', 'components', 'control.json'), 'utf8'));
+    const token = control.control.motion.extended;
+    expect(token.duration.$value).toEqual({ value: 0, unit: 'ms' });
+    const architecture = readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'ARCHITECTURE.md'), 'utf8');
+    const motion = architecture.slice(architecture.indexOf('control.motion.extended.duration'));
+    for (const name of extended) {
+      expect({ name, inToken: token.$description.includes(name) }).toEqual({ name, inToken: true });
+      expect({ name, inArchitecture: motion.slice(0, 600).includes(name) }).toEqual({ name, inArchitecture: true });
+    }
+  });
+
   it('keeps a pressed button on its pressed fill while hovered', () => {
     const css = sheets.Button ?? '';
     const hover = css.indexOf('.root:hover:not(:disabled, [aria-disabled=\'true\'], a:not(:any-link))');

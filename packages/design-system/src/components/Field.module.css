@@ -9,10 +9,21 @@
     background: var(--todae-field-bg-default);
     color: var(--todae-field-fg-default);
     font-size: var(--todae-field-font-size);
+    /* The hover border and its way back fade when a brand sets
+       control.motion.extended.duration (0ms by default, so they change at
+       once); focus, an error and a disabled field take theirs at once, and the
+       focus ring never fades. */
+    transition-property: border-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
   }
 
   .shell:hover:not([data-disabled]) {
     border-color: var(--todae-field-border-hover);
+  }
+
+  .shell:is(:focus-within, [data-invalid], [data-disabled]) {
+    transition: none;
   }
 
   .shell:has(> .textarea) {
@@ -96,6 +107,16 @@
     font-size: var(--todae-field-font-size);
     cursor: pointer;
     outline: none;
+    /* The hover fill and its way back fade when a brand sets
+       control.motion.extended.duration (0ms by default, so they change at
+       once); a press takes its fill at once. */
+    transition-property: background-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
+  }
+
+  .stepButton:is(:active, :disabled) {
+    transition: none;
   }
 
   .stepButton:hover:not(:disabled) {
@@ -792,10 +813,20 @@
     font-size: var(--todae-field-code-slot-font-size);
     line-height: var(--todae-field-leading);
     font-variant-numeric: tabular-nums;
+    /* The boxes' hover border fades with the shell's, as a brand sets
+       control.motion.extended.duration; focus, an error and a disabled field
+       take theirs at once. */
+    transition-property: border-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
   }
 
   .shell:hover:not([data-disabled]) .oneTimeCodeInput:not(:read-only) + .slots .slot {
     border-color: var(--todae-field-border-hover);
+  }
+
+  .shell:is(:focus-within, [data-invalid], [data-disabled]) .slot {
+    transition: none;
   }
 
   .shell[data-invalid] .slots {

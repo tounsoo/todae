@@ -7826,6 +7826,20 @@
       "description": "The curve of a control's hover fade."
     },
     {
+      "path": "control.motion.extended.duration",
+      "type": "duration",
+      "cssVar": "--todae-control-motion-extended-duration",
+      "cssValue": "0ms",
+      "ref": null,
+      "layer": "contract",
+      "context": null,
+      "entry": {
+        "kind": "set",
+        "name": "contract"
+      },
+      "description": "How long those hover colors take to fade in and out."
+    },
+    {
       "path": "overlay.scrim.bg",
       "type": "color",
       "cssVar": "--todae-overlay-scrim-bg",

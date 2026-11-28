@@ -1,8 +1,16 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { server, userEvent } from 'vitest/browser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Button } from '../components/Button.js';
+import { Calendar } from '../components/Calendar.js';
+import { Contents } from '../components/Contents.js';
+import { Field } from '../components/Field.js';
+import { Mention } from '../components/Mention.js';
+import { Nav } from '../components/Nav.js';
+import { Splitter } from '../components/Splitter.js';
+import { Tree } from '../components/Tree.js';
+import { defineMentionSource } from '../mentions/source.js';
 import { Menu } from '../components/Menu.js';
 import { OptionList } from '../components/OptionList.js';
 import { Popover } from '../components/Popover.js';
@@ -13,6 +21,7 @@ import { Tooltip } from '../components/Tooltip.js';
 import { usePopover } from '../hooks/usePopover.js';
 import { useTooltip } from '../hooks/useTooltip.js';
 import { emulateMedia } from '../test/media.js';
+import { paintedContrast } from '../test/paintedContrast.js';
 
 // The motion Ben approved on 2026-11-27: each new token starts at 0 so
 // Graphite looks and moves as before, and a brand opts in.
@@ -569,5 +578,167 @@ describe('OptionList checkmarks (option.check.motion.duration)', () => {
     await userEvent.keyboard('{ArrowDown}');
     await frame();
     expect(props(list, { subtree: true })).toEqual([]);
+  });
+});
+
+describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.extended.duration)', () => {
+  // Ben approved these on 2026-11-28, off by default like the motion above.
+  const optIn = {
+    ['--_todae-control-motion-extended-duration' as string]: '600ms',
+    // Graphite's field border keeps its color under the pointer, so a brand's hover border shows the fade.
+    ['--_todae-field-border-hover' as string]: 'oklch(0.4 0.1 255)',
+  };
+  const people = defineMentionSource<{ name: string }>({
+    char: '@',
+    label: 'People',
+    options: [{ value: 'mina', label: 'Mina Park' }],
+    resolve: () => ({ name: 'Mina Park' }),
+  });
+
+  // The pointer stays where the last test left it, which may be where these controls render.
+  beforeEach(async () => {
+    await userEvent.unhover(document.body);
+  });
+
+  function Controls({ style }: { style?: CSSProperties }) {
+    return (
+      <Themed style={style}>
+        <Tabs.Root defaultValue="a">
+          <Tabs.List aria-label="Sections">
+            <Tabs.Tab value="a">Alpha</Tabs.Tab>
+            <Tabs.Tab value="b">Beta</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="a">Alpha panel</Tabs.Panel>
+          <Tabs.Panel value="b">Beta panel</Tabs.Panel>
+        </Tabs.Root>
+        <Nav.Root aria-label="Docs">
+          <Nav.Group>
+            <Nav.Item>
+              <Nav.Link href="#tokens">Tokens</Nav.Link>
+            </Nav.Item>
+          </Nav.Group>
+        </Nav.Root>
+        <Contents.Root>
+          <Contents.Item>
+            <Contents.Link href="#usage">Usage</Contents.Link>
+          </Contents.Item>
+        </Contents.Root>
+        <Tree.Root aria-label="Files">
+          <Tree.Item value="readme">
+            <Tree.Label data-testid="row">README.md</Tree.Label>
+          </Tree.Item>
+        </Tree.Root>
+        <Mention.Root source={people} id="mina">
+          @Mina Park
+        </Mention.Root>
+        <Field.Root aria-label="Quantity" data-testid="shell">
+          <Field.NumberInput value={5} onValueChange={() => undefined} />
+          <Field.Increment>Add one</Field.Increment>
+        </Field.Root>
+        <Calendar.Root aria-label="Start" locale="en-US" defaultValue={Temporal.PlainDate.from('2026-10-13')}>
+          <Calendar.Header />
+          <Calendar.Grid />
+        </Calendar.Root>
+        <div style={{ inlineSize: 320, blockSize: 80 }}>
+          <Splitter.Root defaultValue={100}>
+            <Splitter.Panel>Files</Splitter.Panel>
+            <Splitter.Handle aria-label="Resize" />
+            <Splitter.Panel>Main</Splitter.Panel>
+          </Splitter.Root>
+        </div>
+      </Themed>
+    );
+  }
+
+  /** Each control the pointer rests on, and the color its hover fade runs. */
+  const hovered = () => [
+    { name: 'tab', el: screen.getByRole('tab', { name: 'Beta' }), fades: 'background-color' },
+    { name: 'nav link', el: screen.getByRole('link', { name: 'Tokens' }), fades: 'background-color' },
+    { name: 'contents link', el: screen.getByRole('link', { name: 'Usage' }), fades: 'color' },
+    { name: 'tree row', el: screen.getByTestId('row'), fades: 'background-color' },
+    { name: 'mention', el: screen.getByRole('button', { name: /Mina Park/ }), fades: 'background-color' },
+    { name: 'field', el: screen.getByTestId('shell'), fades: 'border-top-color' },
+    { name: 'stepper', el: screen.getByRole('button', { name: 'Add one' }), fades: 'background-color' },
+    { name: 'calendar day', el: screen.getByRole('button', { name: 'Tuesday, October 20, 2026' }), fades: 'background-color' },
+  ];
+
+  it('is 0ms by default, so their hover colors change at once', async () => {
+    render(<Controls />);
+    for (const { name, el } of hovered()) {
+      await userEvent.hover(el);
+      await frame();
+      expect({ name, running: props(el) }).toEqual({ name, running: [] });
+    }
+  });
+
+  it.each(['no-preference', 'reduce'] as const)('fades each hover color when a brand sets it, and moves nothing, %s', async (motion) => {
+    await emulateMedia([{ name: 'prefers-reduced-motion', value: motion }]);
+    render(<Controls style={optIn} />);
+    for (const { name, el, fades } of hovered()) {
+      await userEvent.hover(el);
+      await frame();
+      // A color fade moves nothing, so it keeps running under reduced motion, as Button's does.
+      const running = props(el);
+      expect({ name, fades: running.includes(fades) }).toEqual({ name, fades: true });
+      for (const p of running) expect(MOVES).not.toContain(p);
+      expect(running.some((p) => p.startsWith('outline'))).toBe(false);
+    }
+  });
+
+  it('keeps text above the APCA floors halfway through each fade', async () => {
+    const { container } = render(<Controls style={optIn} />);
+    for (const { name, el } of hovered()) {
+      await userEvent.hover(el);
+      await frame();
+      const fades = transitions(el);
+      expect({ name, fading: fades.length > 0 }).toEqual({ name, fading: true });
+      // Halfway between the resting and hover colors, where the two mix most.
+      for (const fade of fades) {
+        fade.pause();
+        fade.currentTime = 300;
+      }
+      const painted = paintedContrast(container);
+      expect({ name, low: painted.low }).toEqual({ name, low: [] });
+      expect(painted.checked.length).toBeGreaterThan(0);
+      for (const fade of fades) fade.finish();
+    }
+  });
+
+  it("fades the splitter handle's color", async () => {
+    render(<Controls style={optIn} />);
+    const handle = screen.getByRole('separator', { name: 'Resize' });
+    await userEvent.hover(handle);
+    await frame();
+    const line = handle.getAnimations({ subtree: true }).filter((a): a is CSSTransition => a instanceof CSSTransition);
+    expect(line.map((a) => a.transitionProperty)).toContain('background-color');
+    expect(line.every((a) => (a.effect as KeyframeEffect).pseudoElement === '::before')).toBe(true);
+  });
+
+  it('gives the tab and the day you pick their colors at once', async () => {
+    render(<Controls style={optIn} />);
+    const tab = screen.getByRole('tab', { name: 'Beta' });
+    await userEvent.click(tab);
+    await frame();
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+    expect(props(tab)).toEqual([]);
+
+    const day = screen.getByRole('button', { name: 'Tuesday, October 20, 2026' });
+    await userEvent.click(day);
+    await frame();
+    expect(day).toHaveAttribute('data-selected');
+    expect(props(day)).toEqual([]);
+  });
+
+  it('takes keyboard focus at once, in a field and on a tree row', async () => {
+    render(<Controls style={optIn} />);
+    const shell = screen.getByTestId('shell');
+    await userEvent.click(screen.getByRole('spinbutton'));
+    await frame();
+    expect(props(shell)).toEqual([]);
+
+    const row = screen.getByRole('treeitem', { name: 'README.md' });
+    row.focus();
+    await frame();
+    expect(props(row, { subtree: true })).toEqual([]);
   });
 });

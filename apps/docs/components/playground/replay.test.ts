@@ -72,6 +72,8 @@ describe('optInMotion', () => {
       'steps.motion.duration': { value: 140, unit: 'ms' },
       'option.check.motion.duration': { value: 120, unit: 'ms' },
       'menu.item.check.motion.duration': { value: 120, unit: 'ms' },
+      // The other controls' hover fade takes the hover fade's own step.
+      'control.motion.extended.duration': { value: 120, unit: 'ms' },
     });
   });
 

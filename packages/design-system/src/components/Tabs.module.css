@@ -70,6 +70,16 @@
     white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    /* The hover colors fade when a brand sets control.motion.extended.duration
+       (0ms by default, so they change at once); keyboard focus, the tab you
+       pick and a disabled tab take theirs at once. */
+    transition-property: background-color, color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
+  }
+
+  .tab:is(:focus-visible, :disabled, [data-selected]) {
+    transition: none;
   }
 
   .tab[data-orientation='vertical'] {
