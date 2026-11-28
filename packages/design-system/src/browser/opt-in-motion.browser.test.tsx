@@ -575,7 +575,7 @@ describe('OptionList checkmarks (option.check.motion.duration)', () => {
   });
 });
 
-describe('Button press scale (button.motion.press.scale)', () => {
+describe('Button press scale (button.base.motion.press.scale)', () => {
   const optIn = {
     ['--_todae-button-base-motion-press-scale' as string]: '0.9',
     ['--_todae-control-motion-duration' as string]: '600ms',
@@ -723,6 +723,30 @@ describe('Button press scale (button.motion.press.scale)', () => {
     expect(getComputedStyle(el).scale).toBe('none');
   });
 
+  it('never scales a link drawn as a button with nowhere to go', async () => {
+    render(
+      <Themed style={optIn}>
+        <Button.Root variant="secondary" render={(props) => <a {...props} />}>
+          Docs
+        </Button.Root>
+      </Themed>,
+    );
+    const el = screen.getByText('Docs').closest('a')!;
+    await pressNearEdge(el);
+    expect(el.matches(':active')).toBe(true);
+    expect(getComputedStyle(el).scale).toBe('none');
+  });
+
+  it('times only the grow-back on a keyboard-focused button, so its colors and ring change at once', async () => {
+    render(<Row style={optIn} />);
+    await userEvent.tab();
+    const el = save();
+    expect(el.matches(':focus-visible')).toBe(true);
+    const style = getComputedStyle(el);
+    expect(style.transitionProperty).toBe('scale');
+    expect(style.transitionDuration).toBe('0.6s');
+  });
+
   it.each(['Button.Group', 'ToggleGroup'] as const)('keeps the joined segments of a %s at their size', async (group) => {
     render(
       <Themed style={optIn}>
@@ -790,20 +814,28 @@ describe('Button press scale (button.motion.press.scale)', () => {
     await frame();
     if (!scales(el)) return;
     expect(getComputedStyle(el).scale).toBe('0.9');
-    const held = await sample(place);
+    // Held, nothing runs, so a few frames show where it stays.
+    const held: (ReturnType<typeof place>)[] = [];
+    for (let i = 0; i < 4; i++) {
+      await frame();
+      held.push(place());
+    }
     await mouse.up();
     const released = await sample(place);
     const shown = [...held, ...released].filter((p) => p !== null);
-    expect(shown.length).toBeGreaterThan(2);
-    for (const p of shown) {
-      // Each frame the tip either keeps its gap to the button as drawn, moving with it as one, or holds still
-      // where it rests: never placed off its trigger, nor left behind as it scales back.
-      expect(Math.abs(p.gap - rest.gap) < 0.1 || Math.abs(p.bottom - rest.bottom) < 0.1).toBe(true);
-      expect(Math.abs(p.off)).toBeLessThan(0.5);
-    }
-    // Between frames it moves no farther than the press itself moves the button's edge.
-    const step = (r.height * (1 - 0.9)) / 2 + 0.1;
-    for (let i = 1; i < shown.length; i++) expect(Math.abs(shown[i]!.bottom - shown[i - 1]!.bottom)).toBeLessThanOrEqual(step);
+    expect(shown.length).toBeGreaterThan(6);
+    // On every frame the tip keeps its gap to the button as drawn, moving with it as one, or on every frame it
+    // holds still where it rests: one or the other throughout, never placed off its trigger, nor left behind.
+    const follows = shown.every((p) => Math.abs(p.gap - rest.gap) < 0.1);
+    const holdsStill = shown.every((p) => Math.abs(p.bottom - rest.bottom) < 0.1);
+    expect(follows || holdsStill).toBe(true);
+    for (const p of shown) expect(Math.abs(p.off)).toBeLessThan(0.5);
+    // Held, it stays put; growing back over 600ms, it moves a little each frame, never the whole press at once.
+    const heldShown = held.filter((p) => p !== null);
+    for (const p of heldShown) expect(Math.abs(p.bottom - heldShown[0]!.bottom)).toBeLessThan(0.1);
+    const press = (r.height * (1 - 0.9)) / 2;
+    const back = [heldShown.at(-1)!, ...released.filter((p) => p !== null)];
+    for (let i = 1; i < back.length; i++) expect(Math.abs(back[i]!.bottom - back[i - 1]!.bottom)).toBeLessThan(press / 4);
     expect(place()).toEqual(rest);
   });
 });

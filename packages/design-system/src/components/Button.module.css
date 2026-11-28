@@ -96,7 +96,7 @@
     transition: none;
   }
 
-  /* A theme's button.motion.press.scale shrinks a pressed button by a
+  /* A theme's button.base.motion.press.scale shrinks a pressed button by a
      transform, so nothing around it moves, and never under reduced motion. A
      tip anchored to the button follows its drawn box, as Chromium and WebKit
      anchor to the transformed box, so it keeps its gap. Joined segments of a
