@@ -60,7 +60,7 @@
   },
   "button": {
     "(top)": "21f9bbd314e1",
-    "# Button": "b8caf790c115",
+    "# Button": "a6c63eb8fd83",
     "## Toggle": "e5bd3c655eca",
     "## Button.Group": "f0ded5f40ad7",
     "## Icons": "52d0a9d4863a",
@@ -603,7 +603,7 @@
   },
   "platform": {
     "(top)": "37a947c8e5fd",
-    "# Native platform": "541a6a54010e",
+    "# Native platform": "75afed0b48cb",
     "## What Safari and Firefox do differently": "fb68583b26df",
     "(section order)": "838d852d6965"
   },
@@ -1032,7 +1032,7 @@
     "## Status tones": "9db538465fa4",
     "## Category tones": "40d3a79f5387",
     "## Focus ring": "c4641c4527e8",
-    "## Motion": "a7c50e3bb5f2",
+    "## Motion": "e1d4a99033fd",
     "## Descriptions": "5d62059d2b28",
     "## Catalog": "fbadfcf96811",
     "(section order)": "5e228a1781f3"

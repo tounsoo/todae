@@ -434,6 +434,7 @@
   --todae-button-base-font-weight: var(--_todae-button-base-font-weight, var(--todae-font-weight-medium));
   --todae-button-base-gap: var(--_todae-button-base-gap, var(--todae-space-inline-gap));
   --todae-button-base-icon-size: var(--_todae-button-base-icon-size, 1rem);
+  --todae-button-base-motion-press-scale: var(--_todae-button-base-motion-press-scale, 1);
   --todae-button-base-padding-x: var(--_todae-button-base-padding-x, var(--todae-space-control-x));
   --todae-button-base-padding-y: var(--_todae-button-base-padding-y, var(--todae-space-control-y));
   --todae-button-base-pressed-ring-width: var(--_todae-button-base-pressed-ring-width, 1px);
@@ -1423,6 +1424,7 @@
   --todae-button-font-weight: var(--todae-button-base-font-weight);
   --todae-button-gap: var(--todae-button-base-gap);
   --todae-button-icon-size: var(--todae-button-base-icon-size);
+  --todae-button-motion-press-scale: var(--todae-button-base-motion-press-scale);
   --todae-button-padding-x: var(--todae-button-base-padding-x);
   --todae-button-padding-y: var(--todae-button-base-padding-y);
   --todae-button-pressed-ring-width: var(--todae-button-base-pressed-ring-width);
