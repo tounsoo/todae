@@ -1,7 +1,7 @@
 {
   "button": {
     "base": {
-      "$description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths.",
+      "$description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale.",
       "radius": { "$type": "dimension", "$value": { "$ref": "#/radius/md/$value" } },
       "padding": {
         "x": { "$type": "dimension", "$value": { "$ref": "#/space/control/x/$value" } },
@@ -18,6 +18,15 @@
       "pressed-ring-width": { "$type": "dimension", "$value": { "value": 1, "unit": "px" } },
       "icon": {
         "size": { "$type": "dimension", "$value": { "value": 1, "unit": "rem" } }
+      },
+      "motion": {
+        "press": {
+          "scale": {
+            "$type": "number",
+            "$value": 1,
+            "$description": "How far a button shrinks while it is pressed, by a transform, and grows back when it is let go, on control.motion. 1 keeps it still. It never scales under reduced motion, and it moves nothing around it."
+          }
+        }
       }
     }
   }

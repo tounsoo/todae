@@ -139,17 +139,38 @@ function isOpenCloseScale(property: string, stack: readonly Block[]): boolean {
 }
 
 /**
+ * A scale a Button root has only while it is pressed (button.base.motion.press.scale).
+ * A button holds no other interactive content, so no trigger sits inside it,
+ * and a tip anchored to the button itself follows its drawn box, keeping its
+ * gap (opt-in-motion.browser.test.tsx). Only Button's sheet passes `pressScale`, so another sheet's :active
+ * scale still fails.
+ */
+function isPressScale(property: string, stack: readonly Block[]): boolean {
+  if (property !== 'scale') return false;
+  const rule = [...stack].reverse().find((b) => !b.prelude.startsWith('@'));
+  return (
+    rule !== undefined &&
+    splitTopLevel(rule.prelude).every((part) => {
+      const selector = part.trim();
+      return subject(selector) === selector && /^\.root:active(?![\w-])/.test(selector);
+    })
+  );
+}
+
+/**
  * Every transform-like declaration on an element that could hold a trigger,
  * as "selector { declaration }": outside @keyframes, or an animation that
- * runs @keyframes with one. A popover's open and close scale is allowed.
+ * runs @keyframes with one. A popover's open and close scale is allowed, and
+ * with `pressScale`, a pressed Button's scale.
  */
-function containerMoves(css: string, moving = movingKeyframes(css)): string[] {
+function containerMoves(css: string, moving = movingKeyframes(css), { pressScale = false } = {}): string[] {
   const out: string[] = [];
   walk(css, (text, stack) => {
     const declaration = parse(text);
     if (!declaration || stack.some((b) => isKeyframes(b.prelude))) return;
     const { property, value } = declaration;
     if (isOpenCloseScale(property, stack)) return;
+    if (pressScale && isPressScale(property, stack)) return;
     const moves =
       MOVES.has(property) ||
       ((property === 'animation' || property === 'animation-name') &&
@@ -171,8 +192,25 @@ describe('design-system styles', () => {
   // A tooltip sits in the top layer, placed against its trigger's
   // untransformed box, so a container that holds a trigger moves by layout,
   // apart from a popover's scale on its way in or out.
-  it.each(sheets)('$name moves no element by a transform, outside pseudo-elements and @keyframes', ({ css }) => {
-    expect(containerMoves(css, MOVING_KEYFRAMES)).toEqual([]);
+  it.each(sheets)('$name moves no element by a transform, outside pseudo-elements and @keyframes', ({ name, css }) => {
+    expect(containerMoves(css, MOVING_KEYFRAMES, { pressScale: name === 'components/Button.module.css' })).toEqual([]);
+  });
+
+  it("allows Button's press scale only on a pressed root, and only in Button's sheet", () => {
+    const css = `
+      @media (prefers-reduced-motion: no-preference) { .root:active:not(:disabled) { scale: 0.97; } }
+      .root:active, .other:active { scale: 0.97; }
+      .root:active .icon { scale: 0.97; }
+      .root:active-ish { scale: 0.97; }
+      .root:active { translate: 0 1px; }
+    `;
+    expect(containerMoves(css, new Set(), { pressScale: true })).toEqual([
+      '.root:active, .other:active { scale: 0.97 }',
+      '.root:active .icon { scale: 0.97 }',
+      '.root:active-ish { scale: 0.97 }',
+      '.root:active { translate: 0 1px }',
+    ]);
+    expect(containerMoves(css, new Set())).toHaveLength(5);
   });
 
   it('finds a transform on an element, nested or not, and allows pseudo-elements and keyframes', () => {
