@@ -14,6 +14,8 @@ Icon-only roots tip that name. A labeled button tips the full string only while 
 
 Variants use the existing paint packs. `critical` is the irreversible action in a confirm dialog, such as Delete next to a secondary Cancel. Default `type` is `button`. `aria-disabled="true"` draws the button as disabled but keeps it focusable, for a button that turns unavailable while it may have focus, such as Next at the last page: `disabled` would drop that focus to the page. A click then does nothing: `onClick` doesn't run, a toggle doesn't flip, and the button submits no form and follows no link.
 
+Hover fades the colors over `control.motion.duration`, and a press changes them at once. A brand can also shrink a pressed button with `button.base.motion.press.scale`, such as `0.97`. It is 1 by default, so a button holds still. Set it in your theme or a `ThemeProvider` override, which reaches the buttons inside it, not on a button itself. The button shrinks at once by a transform and grows back over `control.motion.duration` when let go. Nothing around it moves, and the pointer still hits the whole button where it rests, so a press near its edge keeps its hover and still clicks. A tip on the button moves with it and keeps its gap. A browser without container style queries leaves every button still. A disabled button and the segments of a `Button.Group` or a horizontal ToggleGroup keep their size, and under reduced motion no button scales.
+
 <Example of={ButtonVariants} />
 
 Leading icon, trailing icon, icon-only.

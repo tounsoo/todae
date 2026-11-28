@@ -502,6 +502,10 @@
       "type": "dimension"
     },
     {
+      "path": "button.base.motion.press.scale",
+      "type": "number"
+    },
+    {
       "path": "button.base.padding.x",
       "type": "dimension"
     },
