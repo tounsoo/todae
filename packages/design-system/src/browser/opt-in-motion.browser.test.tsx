@@ -604,8 +604,7 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     await userEvent.unhover(document.body);
   });
 
-  function Controls({ style, appearance, current = false, invalid = false }: { style?: CSSProperties; appearance?: 'light' | 'dark'; current?: boolean; invalid?: boolean }) {
-    const here = current ? ('page' as const) : undefined;
+  function Controls({ style, appearance, current, invalid = false }: { style?: CSSProperties; appearance?: 'light' | 'dark'; current?: 'nav' | 'contents'; invalid?: boolean }) {
     return (
       <Themed style={style} appearance={appearance}>
         <Tabs.Root defaultValue="a">
@@ -619,7 +618,7 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
         <Nav.Root aria-label="Docs">
           <Nav.Group>
             <Nav.Item>
-              <Nav.Link href="#tokens" aria-current={here}>
+              <Nav.Link href="#tokens" aria-current={current === 'nav' ? 'page' : undefined}>
                 Tokens
               </Nav.Link>
             </Nav.Item>
@@ -634,7 +633,7 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
         </Nav.Root>
         <Contents.Root>
           <Contents.Item>
-            <Contents.Link href="#usage" aria-current={current ? 'location' : undefined}>
+            <Contents.Link href="#usage" aria-current={current === 'contents' ? 'location' : undefined}>
               Usage
             </Contents.Link>
           </Contents.Item>
@@ -703,8 +702,8 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     { name: 'calendar heading', el: screen.getByRole('button', { name: 'October 2026' }), fades: 'background-color', text: true },
     { name: 'calendar month button', el: screen.getByRole('button', { name: 'Previous month' }), fades: 'background-color' },
     { name: 'nav branch toggle', el: screen.getByText('Field pages').closest('summary')!, fades: 'background-color', text: true },
-    // The input lies over the boxes and takes the pointer; the shell's hover draws the boxes' border.
     { name: 'splitter handle', el: screen.getByRole('separator', { name: 'Resize' }), fades: 'background-color', subtree: true },
+    // The input lies over the boxes and takes the pointer; the shell's hover draws the boxes' border.
     { name: 'code box', el: screen.getByTestId('code').querySelector('[data-todae-focus-ring] > span')!, at: screen.getByRole('textbox', { name: 'Code' }), fades: 'border-top-color' },
   ];
 
@@ -822,16 +821,17 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     await frame();
     expect(props(shell)).toEqual([]);
 
-    for (const name of ['Tokens', 'Usage']) {
+    // Each link turns current on its own, so the other one stays at rest.
+    for (const [name, current] of [['Tokens', 'nav'], ['Usage', 'contents']] as const) {
       const link = screen.getByRole('link', { name });
       await fading(link);
-      rerender(<Controls style={optIn} invalid current />);
+      rerender(<Controls style={optIn} invalid current={current} />);
       await frame();
       expect({ name, running: props(link) }).toEqual({ name, running: [] });
       rerender(<Controls style={optIn} invalid />);
       await userEvent.unhover(document.body);
       await frame();
-      for (const a of transitions(link)) a.finish();
+      for (const a of document.getAnimations()) a.finish();
     }
   });
 });
