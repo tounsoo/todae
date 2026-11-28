@@ -3177,6 +3177,10 @@
     "overrideTypes": {
       "en": "Types for a company's own token paths, as ThemeProvider takes them.",
       "ko": "ThemeProvider가 받는 것과 같은, 회사 자체 토큰 경로의 타입."
+    },
+    "options": {
+      "en": "reducedMotion: true writes a spring (linearEasing value) as the plain enter curve, as ThemeProvider does while the user prefers reduced motion.",
+      "ko": "reducedMotion: true면 스프링(linearEasing 값)을 기본 들어오는 곡선으로 씁니다. 사용자가 동작 줄이기를 선호하는 동안 ThemeProvider가 하는 것과 같습니다."
     }
   },
   "themeOverrideType": {

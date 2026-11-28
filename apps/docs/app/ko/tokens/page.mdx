@@ -142,7 +142,7 @@ DTCG 2025.10에는 대소문자를 위한 타입이 없어서 Todae가 `textTran
 
 ### 스프링
 
-DTCG 2025.10에는 스프링 타입이 없으므로 Todae가 자체 타입을 하나 더 추가합니다. `linearEasing`입니다. 값은 `{ "points": [...] }`이며, 같은 간격의 시점마다 진행된 정도입니다. 0에서 시작해 1에서 끝나고, 중간에 1을 넘을 수 있습니다. 빌드는 이를 CSS `linear()`로 씁니다. `$extensions["dev.todae"].fallback`에 `cubicBezier` 대체 곡선이 있어야 하며, 빌드는 이를 `@supports not (transition-timing-function: linear(0, 1))` 아래에 씁니다. 동작 줄이기에서 스프링은 기본 들어오는 곡선인 `motion.easing.enter`가 되므로 아무것도 넘치지 않습니다. 그 곡선 자체는 스프링이 될 수 없습니다. 스프링은 한 컨텍스트에서 어떤 `cubicBezier` 곡선이든 대신할 수 있으므로, 카탈로그 API에서 그 토큰의 타입은 `cubicBezier`로 남습니다. ThemeProvider `overrides`는 어떤 곡선 키에든 같은 `{ points }` 형태의 스프링을 받고, 사용자가 동작 줄이기를 선호하는 동안에는 기본 들어오는 곡선을 씁니다. DTCG 타입만 아는 도구는 `linearEasing` 토큰을 받지 못할 수 있습니다.
+DTCG 2025.10에는 스프링 타입이 없으므로 Todae가 자체 타입을 하나 더 추가합니다. `linearEasing`입니다. 값은 `{ "points": [...] }`이며, 같은 간격의 시점마다 진행된 정도입니다. 0에서 시작해 1에서 끝나고, 중간에 1을 넘을 수 있습니다. 빌드는 이를 CSS `linear()`로 씁니다. `$extensions["dev.todae"].fallback`에 `cubicBezier` 대체 곡선이 있어야 하며, 빌드는 이를 `@supports not (transition-timing-function: linear(0, 1))` 아래에 씁니다. 동작 줄이기에서 스프링은 기본 들어오는 곡선인 `motion.easing.enter`가 되므로 아무것도 넘치지 않습니다. 그 곡선 자체는 스프링이 될 수 없습니다. 스프링은 한 컨텍스트에서 어떤 `cubicBezier` 곡선이든 대신할 수 있으므로, 카탈로그 API에서 그 토큰의 타입은 `cubicBezier`로 남습니다. ThemeProvider `overrides`는 어떤 곡선 키에든 같은 `{ points }` 형태의 스프링을 받고, 사용자가 동작 줄이기를 선호하는 동안에는 기본 들어오는 곡선을 씁니다. 인라인 스타일에는 `@supports` 규칙을 둘 수 없으므로 오버라이드 스프링에는 대체 곡선이 없습니다. DTCG 타입만 아는 도구는 `linearEasing` 토큰을 받지 못할 수 있습니다.
 
 ```json
 "enter": {

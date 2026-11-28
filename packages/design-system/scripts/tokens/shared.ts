@@ -14,6 +14,16 @@ export function sameKind(a: string, b: string): boolean {
   return a === b || (EASING_TYPES.includes(a) && EASING_TYPES.includes(b));
 }
 
+/**
+ * The public `$type` of a path whose contexts declare `seen` and `next`, or
+ * null when they can't share it: a curve and a spring together are a
+ * `cubicBezier`.
+ */
+export function publicType(seen: string | undefined, next: string): string | null {
+  if (seen === undefined || seen === next) return next;
+  return sameKind(seen, next) ? 'cubicBezier' : null;
+}
+
 /** `; did you mean "x"?` for the known path closest to `path`, when one is close. */
 export function didYouMean(path: string, known: Iterable<string>): string {
   let best: { path: string; distance: number } | null = null;

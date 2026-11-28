@@ -403,8 +403,9 @@ export type ThemeOverrideStyleOptions = {
 export function themeOverrideStyle(
   overrides: Readonly<Record<string, ThemeOverrideValue | undefined>> | null | undefined,
   overrideTypes?: ThemeOverrideTypes,
-  { reducedMotion = false }: ThemeOverrideStyleOptions = {},
+  options: ThemeOverrideStyleOptions = {},
 ): Record<string, string> {
+  const reducedMotion = options.reducedMotion === true;
   if (overrides == null) return {};
   if (!isRecord(overrides)) {
     reject('ThemeProvider overrides must be an object');

@@ -1036,7 +1036,7 @@
     "## Focus ring": "c4641c4527e8",
     "## Motion": "2c488b1ed2a7",
     "### Motion presets": "902dc6f82f5a",
-    "### Springs": "b3af9cf44f96",
+    "### Springs": "93faeccd7dd3",
     "## Descriptions": "5d62059d2b28",
     "## Catalog": "fbadfcf96811",
     "(section order)": "85f2ba496ed0"
@@ -1193,7 +1193,7 @@
     "(section order)": "bf6c068e392e"
   },
   "utilities/theme-override-style": {
-    "# themeOverrideStyle": "dfaddd7d2d47",
+    "# themeOverrideStyle": "4cf247893c1f",
     "## Accessible composition": "16686f8a538b",
     "## When to use": "ef727144bb95",
     "## Props": "35105b6c4f4f",

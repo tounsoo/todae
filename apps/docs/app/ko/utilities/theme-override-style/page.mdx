@@ -7,6 +7,8 @@ themeOverrideStyle({ 'color.fg.default': { colorSpace: 'oklch', components: [0.2
 // { '--todae-color-fg-default': 'oklch(0.2 0 0)' }
 ```
 
+곡선 키는 `{ points: [...] }` 형태의 스프링도 받으며, 이를 CSS `linear()`로 씁니다. 세 번째 인자로 `{ reducedMotion: true }`를 주면, 사용자가 동작 줄이기를 선호하는 동안 ThemeProvider가 하듯 각 스프링을 기본 들어오는 곡선으로 씁니다. 인라인 스타일에는 `@supports` 규칙을 둘 수 없으므로 스프링 오버라이드에는 `cubic-bezier()` 대체 곡선이 없습니다. `linear()`가 없는 브라우저는 `ease`를 씁니다.
+
 여기 있는 나머지 헬퍼는 키나 값 하나를 다루며, 테마 편집기처럼 오버라이드를 텍스트로 편집하는 도구를 위한 것입니다.
 
 - `themeOverrideType(key)`는 Todae 오버라이드 키의 `$type`(예: `color`, `dimension`)을 반환합니다.

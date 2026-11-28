@@ -1,10 +1,12 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Button } from '../components/Button.js';
 import { Dialog } from '../components/Dialog.js';
 import { Popover } from '../components/Popover.js';
+import { Tooltip } from '../components/Tooltip.js';
 import { usePopover } from '../hooks/usePopover.js';
+import { useTooltip } from '../hooks/useTooltip.js';
 import { MotionProvider, type Motion } from '../providers/MotionProvider.js';
 import { emulateMedia } from '../test/media.js';
 
@@ -113,6 +115,40 @@ describe('A popover under a motion preset', () => {
     expect([...seen.properties].filter((p) => ['scale', 'transform', 'translate', 'rotate'].includes(p))).toEqual([]);
     expect(seen.easing).toMatch(/^cubic-bezier\(/);
     if (motion === 'expressive') expect(seen.easing).toBe(PLAIN_ENTER);
+  });
+});
+
+describe('A tooltip under a motion preset', () => {
+  function Tip({ motion }: { motion: Motion }) {
+    const tip = useTooltip();
+    return (
+      <Themed motion={motion}>
+        <Button.Root tooltip={false} {...tip.getTriggerProps()}>
+          A
+        </Button.Root>
+        <Tooltip.Root {...tip.getTooltipProps()}>Tip A</Tooltip.Root>
+      </Themed>
+    );
+  }
+
+  async function openCold(motion: Motion) {
+    render(<Tip motion={motion} />);
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'A' }));
+    await screen.findByRole('tooltip', { name: 'Tip A' }, { timeout: 2000 });
+    return watch(() => screen.queryByRole('tooltip', { name: 'Tip A' }));
+  }
+
+  it.each(PRESETS)('fades a cold tip in on the %s popup timing', async (motion) => {
+    const seen = await openCold(motion);
+    expect(seen.duration).toBe(ENTER[motion].popup);
+    expect(seen.easing).toMatch(/^cubic-bezier\(/);
+  });
+
+  it.each(PRESETS)('under reduced motion, %s still fades a cold tip in on the preset timing', async (motion) => {
+    await reduce();
+    const seen = await openCold(motion);
+    expect(seen.duration).toBe(ENTER[motion].popup);
+    expect([...seen.properties].filter((p) => ['scale', 'transform', 'translate', 'rotate'].includes(p) || p.startsWith('margin'))).toEqual([]);
   });
 });
 
