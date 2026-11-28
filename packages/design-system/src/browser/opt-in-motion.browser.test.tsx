@@ -13,9 +13,11 @@ import { Tooltip } from '../components/Tooltip.js';
 import { usePopover } from '../hooks/usePopover.js';
 import { useTooltip } from '../hooks/useTooltip.js';
 import { emulateMedia } from '../test/media.js';
+import { mouse } from '../test/mouse.js';
 
-// The motion Ben approved on 2026-11-27: each new token starts at 0 so
-// Graphite looks and moves as before, and a brand opts in.
+// The motion Ben approved on 2026-11-27, and Button's press scale on
+// 2026-11-28: each new token starts off (0, or a scale of 1) so Graphite
+// looks and moves as before, and a brand opts in.
 
 afterEach(async () => {
   cleanup();
@@ -569,5 +571,199 @@ describe('OptionList checkmarks (option.check.motion.duration)', () => {
     await userEvent.keyboard('{ArrowDown}');
     await frame();
     expect(props(list, { subtree: true })).toEqual([]);
+  });
+});
+
+describe('Button press scale (button.motion.press.scale)', () => {
+  const optIn = {
+    ['--_todae-button-base-motion-press-scale' as string]: '0.9',
+    ['--_todae-control-motion-duration' as string]: '600ms',
+    ['--_todae-control-motion-easing' as string]: 'linear',
+  };
+
+  function Row({ style, disabled }: { style?: CSSProperties; disabled?: 'disabled' | 'aria-disabled' }) {
+    return (
+      <Themed style={{ display: 'flex', alignItems: 'flex-start', gap: 8, ...style }}>
+        <Button.Root
+          variant="secondary"
+          disabled={disabled === 'disabled'}
+          aria-disabled={disabled === 'aria-disabled' ? true : undefined}
+          style={{ inlineSize: 160, blockSize: 40 }}
+        >
+          Save
+        </Button.Root>
+        <Button.Root variant="secondary">Next</Button.Root>
+      </Themed>
+    );
+  }
+
+  const save = () => screen.getByRole('button', { name: 'Save' });
+
+  /** Presses the real mouse 2px inside the button's resting start edge, where a shrunk box no longer reaches. */
+  async function pressNearEdge(el: HTMLElement) {
+    const r = el.getBoundingClientRect();
+    const point = [r.left + 2, r.top + r.height / 2] as const;
+    await mouse.move(...point);
+    await mouse.down();
+    await frame();
+    return point;
+  }
+
+  const layout = (el: HTMLElement) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
+
+  afterEach(async () => {
+    await mouse.up();
+  });
+
+  it('is 1 by default, so a press starts no motion and the button keeps its box', async () => {
+    render(<Row style={{ ['--_todae-control-motion-duration' as string]: '600ms' }} />);
+    const el = save();
+    const rest = el.getBoundingClientRect();
+    await pressNearEdge(el);
+    expect(el.matches(':active')).toBe(true);
+    expect(el.getBoundingClientRect().toJSON()).toEqual(rest.toJSON());
+    expect(props(el)).toEqual([]);
+    await mouse.up();
+    await frame();
+    // Letting go fades the colors back, as before, and starts no scale.
+    expect(props(el).filter((p) => MOVES.includes(p))).toEqual([]);
+  });
+
+  it('shrinks a pressed button at once by a transform, grows it back when let go, and moves nothing around it', async () => {
+    render(<Row style={optIn} />);
+    const el = save();
+    const next = screen.getByRole('button', { name: 'Next' });
+    const rest = el.getBoundingClientRect();
+    const restLayout = layout(el);
+    const nextRest = next.getBoundingClientRect().toJSON();
+    await pressNearEdge(el);
+    expect(getComputedStyle(el).scale).toBe('0.9');
+    expect(el.getBoundingClientRect().width).toBeCloseTo(rest.width * 0.9, 0);
+    // Pressing is instant: nothing runs while the button is held.
+    expect(props(el).filter((p) => MOVES.includes(p))).toEqual([]);
+    expect(layout(el)).toEqual(restLayout);
+    expect(next.getBoundingClientRect().toJSON()).toEqual(nextRest);
+    await mouse.up();
+    await frame();
+    expect(props(el)).toContain('scale');
+    await waitFor(() => expect(el.getBoundingClientRect().toJSON()).toEqual(rest.toJSON()), { timeout: 2000 });
+    expect(next.getBoundingClientRect().toJSON()).toEqual(nextRest);
+  });
+
+  it('keeps the hit area where the button rests, so a press near the edge keeps its hover and clicks', async () => {
+    let clicks = 0;
+    render(<Row style={optIn} />);
+    const el = save();
+    el.addEventListener('click', () => clicks++);
+    const [x, y] = await pressNearEdge(el);
+    expect(getComputedStyle(el).scale).toBe('0.9');
+    // The point is outside the shrunk box, and still on the button.
+    expect(x).toBeLessThan(el.getBoundingClientRect().left);
+    expect(document.elementFromPoint(x, y)).toBe(el);
+    expect(el.matches(':hover')).toBe(true);
+    // A small move along the edge doesn't flicker it off.
+    await mouse.move(x, y + 4);
+    await frame();
+    expect(el.matches(':hover')).toBe(true);
+    expect(el.matches(':active')).toBe(true);
+    await mouse.up();
+    expect(clicks).toBe(1);
+  });
+
+  it('never scales under reduced motion, and starts no motion when let go', async () => {
+    await reduce();
+    render(<Row style={optIn} />);
+    const el = save();
+    const rest = el.getBoundingClientRect().toJSON();
+    await pressNearEdge(el);
+    expect(el.matches(':active')).toBe(true);
+    expect(getComputedStyle(el).scale).toBe('none');
+    expect(getComputedStyle(el, '::after').content).toBe('none');
+    expect(el.getBoundingClientRect().toJSON()).toEqual(rest);
+    await mouse.up();
+    await frame();
+    expect(props(el).filter((p) => MOVES.includes(p))).toEqual([]);
+  });
+
+  it.each(['disabled', 'aria-disabled'] as const)('never scales a %s button', async (disabled) => {
+    render(<Row style={optIn} disabled={disabled} />);
+    const el = save();
+    await pressNearEdge(el);
+    expect(getComputedStyle(el).scale).toBe('none');
+  });
+
+  it('keeps the joined segments of a group at their size', async () => {
+    render(
+      <Themed style={optIn}>
+        <Button.Group aria-label="Align">
+          <Button.Root variant="secondary">Left</Button.Root>
+          <Button.Root variant="secondary">Right</Button.Root>
+        </Button.Group>
+      </Themed>,
+    );
+    const el = screen.getByRole('button', { name: 'Left' });
+    await pressNearEdge(el);
+    expect(el.matches(':active')).toBe(true);
+    expect(getComputedStyle(el).scale).toBe('none');
+  });
+
+  it('grows a toggle back as it is let go pressed', async () => {
+    render(
+      <Themed style={optIn}>
+        <Button.Root variant="secondary" defaultPressed={false}>
+          Bold
+        </Button.Root>
+      </Themed>,
+    );
+    const el = screen.getByRole('button', { name: 'Bold' });
+    await pressNearEdge(el);
+    expect(getComputedStyle(el).scale).toBe('0.9');
+    await mouse.up();
+    await frame();
+    expect(el.getAttribute('aria-pressed')).toBe('true');
+    expect(props(el)).toEqual(['scale']);
+  });
+
+  it("keeps an icon-only button's own tip on its trigger, with no jump, while the button is pressed and let go", async () => {
+    render(
+      <Themed style={optIn}>
+        <Button.Root variant="secondary" aria-label="Archive">
+          <Button.Icon>+</Button.Icon>
+        </Button.Root>
+      </Themed>,
+    );
+    const el = screen.getByRole('button', { name: 'Archive' });
+    const r = el.getBoundingClientRect();
+    await mouse.move(r.left + r.width / 2, r.top + r.height / 2);
+    const tip = await screen.findByRole('tooltip', { hidden: true }, { timeout: 3000 });
+    await waitFor(() => expect(tip.matches(':popover-open')).toBe(true), { timeout: 3000 });
+    await waitFor(() => expect(document.getAnimations()).toEqual([]), { timeout: 3000 });
+    // The tip sits over the button: its gap to the button's top edge, and how far its center is off the button's.
+    const place = () => {
+      if (!tip.matches(':popover-open')) return null;
+      const t = tip.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      return { bottom: t.bottom, gap: b.top - t.bottom, off: t.left + t.width / 2 - (b.left + b.width / 2) };
+    };
+    const rest = place()!;
+    expect(rest.gap).toBeGreaterThan(0);
+    await mouse.down();
+    await frame();
+    expect(getComputedStyle(el).scale).toBe('0.9');
+    const held = await sample(place);
+    await mouse.up();
+    const released = await sample(place);
+    const shown = [...held, ...released].filter((p) => p !== null);
+    expect(shown.length).toBeGreaterThan(2);
+    for (const p of shown) {
+      // Each frame the tip either keeps its gap to the button as drawn, moving with it as one, or holds still
+      // where it rests: never placed off its trigger, nor left behind as it scales back.
+      expect(Math.abs(p.gap - rest.gap) < 0.1 || Math.abs(p.bottom - rest.bottom) < 0.1).toBe(true);
+      expect(Math.abs(p.off)).toBeLessThan(0.5);
+    }
+    // Between frames it moves no farther than the press itself moves the button's edge.
+    const step = (r.height * (1 - 0.9)) / 2 + 0.1;
+    for (let i = 1; i < shown.length; i++) expect(Math.abs(shown[i]!.bottom - shown[i - 1]!.bottom)).toBeLessThanOrEqual(step);
+    expect(place()).toEqual(rest);
   });
 });
