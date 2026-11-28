@@ -9,6 +9,7 @@ import { Popover } from '../components/Popover.js';
 import { Skeleton } from '../components/Skeleton.js';
 import { Steps, type StepsStatus } from '../components/Steps.js';
 import { Tabs } from '../components/Tabs.js';
+import { ToggleGroup } from '../components/ToggleGroup.js';
 import { Tooltip } from '../components/Tooltip.js';
 import { usePopover } from '../hooks/usePopover.js';
 import { useTooltip } from '../hooks/useTooltip.js';
@@ -599,6 +600,31 @@ describe('Button press scale (button.motion.press.scale)', () => {
 
   const save = () => screen.getByRole('button', { name: 'Save' });
 
+  /**
+   * Whether this engine answers a container style query, which the press scale sits in. One that
+   * doesn't leaves every button still, which is the default's look.
+   */
+  function styleQueries(): boolean {
+    const style = document.createElement('style');
+    style.textContent = '@container style(--probe: 1) { [data-probe-child] { order: 7; } }';
+    const host = document.createElement('div');
+    host.style.setProperty('--probe', '1');
+    host.innerHTML = '<span data-probe-child></span>';
+    document.head.append(style);
+    document.body.append(host);
+    const answered = getComputedStyle(host.firstElementChild!).order === '7';
+    style.remove();
+    host.remove();
+    return answered;
+  }
+
+  /** In an engine without style queries a brand's scale never applies: the button holds still, and the test ends. */
+  function scales(el: HTMLElement): boolean {
+    if (styleQueries()) return true;
+    expect(getComputedStyle(el).scale).toBe('none');
+    return false;
+  }
+
   /** Presses the real mouse 2px inside the button's resting start edge, where a shrunk box no longer reaches. */
   async function pressNearEdge(el: HTMLElement) {
     const r = el.getBoundingClientRect();
@@ -615,12 +641,15 @@ describe('Button press scale (button.motion.press.scale)', () => {
     await mouse.up();
   });
 
-  it('is 1 by default, so a press starts no motion and the button keeps its box', async () => {
+  it('is 1 by default, so a press sets no scale, starts no motion and keeps its box', async () => {
     render(<Row style={{ ['--_todae-control-motion-duration' as string]: '600ms' }} />);
     const el = save();
     const rest = el.getBoundingClientRect();
     await pressNearEdge(el);
     expect(el.matches(':active')).toBe(true);
+    // No scale at all, not a scale of 1, so a held button makes no stacking context or containing block.
+    expect(getComputedStyle(el).scale).toBe('none');
+    expect(getComputedStyle(el, '::after').content).toBe('none');
     expect(el.getBoundingClientRect().toJSON()).toEqual(rest.toJSON());
     expect(props(el)).toEqual([]);
     await mouse.up();
@@ -637,6 +666,7 @@ describe('Button press scale (button.motion.press.scale)', () => {
     const restLayout = layout(el);
     const nextRest = next.getBoundingClientRect().toJSON();
     await pressNearEdge(el);
+    if (!scales(el)) return;
     expect(getComputedStyle(el).scale).toBe('0.9');
     expect(el.getBoundingClientRect().width).toBeCloseTo(rest.width * 0.9, 0);
     // Pressing is instant: nothing runs while the button is held.
@@ -656,6 +686,7 @@ describe('Button press scale (button.motion.press.scale)', () => {
     const el = save();
     el.addEventListener('click', () => clicks++);
     const [x, y] = await pressNearEdge(el);
+    if (!scales(el)) return;
     expect(getComputedStyle(el).scale).toBe('0.9');
     // The point is outside the shrunk box, and still on the button.
     expect(x).toBeLessThan(el.getBoundingClientRect().left);
@@ -692,13 +723,20 @@ describe('Button press scale (button.motion.press.scale)', () => {
     expect(getComputedStyle(el).scale).toBe('none');
   });
 
-  it('keeps the joined segments of a group at their size', async () => {
+  it.each(['Button.Group', 'ToggleGroup'] as const)('keeps the joined segments of a %s at their size', async (group) => {
     render(
       <Themed style={optIn}>
-        <Button.Group aria-label="Align">
-          <Button.Root variant="secondary">Left</Button.Root>
-          <Button.Root variant="secondary">Right</Button.Root>
-        </Button.Group>
+        {group === 'Button.Group' ? (
+          <Button.Group aria-label="Align">
+            <Button.Root variant="secondary">Left</Button.Root>
+            <Button.Root variant="secondary">Right</Button.Root>
+          </Button.Group>
+        ) : (
+          <ToggleGroup.Root aria-label="Align">
+            <ToggleGroup.Item value="left">Left</ToggleGroup.Item>
+            <ToggleGroup.Item value="right">Right</ToggleGroup.Item>
+          </ToggleGroup.Root>
+        )}
       </Themed>,
     );
     const el = screen.getByRole('button', { name: 'Left' });
@@ -717,6 +755,7 @@ describe('Button press scale (button.motion.press.scale)', () => {
     );
     const el = screen.getByRole('button', { name: 'Bold' });
     await pressNearEdge(el);
+    if (!scales(el)) return;
     expect(getComputedStyle(el).scale).toBe('0.9');
     await mouse.up();
     await frame();
@@ -749,6 +788,7 @@ describe('Button press scale (button.motion.press.scale)', () => {
     expect(rest.gap).toBeGreaterThan(0);
     await mouse.down();
     await frame();
+    if (!scales(el)) return;
     expect(getComputedStyle(el).scale).toBe('0.9');
     const held = await sample(place);
     await mouse.up();

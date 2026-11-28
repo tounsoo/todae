@@ -26,22 +26,15 @@
     max-width: 100%;
     min-width: 0;
     text-decoration: none;
-    /* How far a press shrinks the button, 1 by default. Its transition
-       lasts 0s while the scale is 1, so a theme that leaves it off starts no
-       scale transition, which a tooltip opening on this trigger would wait for
-       (transformsSettling). The border is in the hit edge below. */
+    /* How far a press shrinks the button, and the border the hit edge below
+       reaches out past. */
     --_press-scale: var(--todae-button-motion-press-scale);
-    --_press-duration: calc(
-      var(--todae-control-motion-duration) * clamp(0, max(1 - var(--_press-scale), var(--_press-scale) - 1) * 10000, 1)
-    );
     --_press-edge: var(--todae-button-border-width);
     /* The hover colors fade in and out, and a button let go grows back from
        its press scale. Every other state takes its colors at once, below, and
        the focus ring never fades. */
     transition-property: background-color, color, border-color, scale;
-    transition-duration:
-      var(--todae-control-motion-duration), var(--todae-control-motion-duration), var(--todae-control-motion-duration),
-      var(--_press-duration);
+    transition-duration: var(--todae-control-motion-duration);
     transition-timing-function: var(--todae-control-motion-easing);
   }
 
@@ -96,7 +89,7 @@
      takes its scale at once too, and a button let go grows back even while it
      keeps focus or stays pressed as a toggle. */
   .root:is(:focus-visible, [aria-pressed='true']) {
-    transition: scale var(--_press-duration) var(--todae-control-motion-easing);
+    transition: scale var(--todae-control-motion-duration) var(--todae-control-motion-easing);
   }
 
   .root:is(:active, :disabled, [aria-disabled='true'], a:not(:any-link)) {
@@ -105,23 +98,28 @@
 
   /* A theme's button.motion.press.scale shrinks a pressed button by a
      transform, so nothing around it moves, and never under reduced motion. A
-     tip anchored to the button is placed against its untransformed box, so it
-     stays put. Joined segments of a group share a border, so they keep their
-     size. */
+     tip anchored to the button follows its drawn box, as Chromium and WebKit
+     anchor to the transformed box, so it keeps its gap. Joined segments of a
+     group share a border, so they keep their size. The style query reads the
+     parent's token: at 1, the default, a press sets no scale at all, so it
+     starts no transition a tip would wait for (transformsSettling) and makes
+     no stacking context or containing block while the button is held. */
   @media (prefers-reduced-motion: no-preference) {
-    .root:active:not(:disabled, [aria-disabled='true'], a:not(:any-link), .group > *) {
-      scale: var(--_press-scale);
-    }
+    @container not style(--todae-button-motion-press-scale: 1) {
+      .root:active:not(:disabled, [aria-disabled='true'], a:not(:any-link), .group > *) {
+        scale: var(--_press-scale);
 
-    /* The transform shrinks the box the pointer hits as well. This edge
-       reaches back out to where the button's border box rests, so a press near
-       the edge keeps its hover and lets go on the button. It sits behind the
-       content, so a child under the pointer stays the target. */
-    .root:active:not(:disabled, [aria-disabled='true'], a:not(:any-link), .group > *)::after {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: calc((1 - 1 / var(--_press-scale)) * (100% / 2 + var(--_press-edge)) - var(--_press-edge));
+        /* The transform shrinks the box the pointer hits as well. This edge
+           reaches back out to where the button's border box rests, so a press
+           near the edge keeps its hover and lets go on the button. It sits
+           behind the content, so a child under the pointer stays the target. */
+        &::after {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          inset: calc((1 - 1 / var(--_press-scale)) * (100% / 2 + var(--_press-edge)) - var(--_press-edge));
+        }
+      }
     }
   }
 

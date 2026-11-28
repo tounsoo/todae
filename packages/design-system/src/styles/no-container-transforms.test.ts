@@ -141,8 +141,8 @@ function isOpenCloseScale(property: string, stack: readonly Block[]): boolean {
 /**
  * A scale a Button root has only while it is pressed (button.motion.press.scale).
  * A button holds no other interactive content, so no trigger sits inside it,
- * and a tip anchored to the button itself is placed against its untransformed
- * box. Only Button's sheet passes `pressScale`, so another sheet's :active
+ * and a tip anchored to the button itself follows its drawn box, keeping its
+ * gap (opt-in-motion.browser.test.tsx). Only Button's sheet passes `pressScale`, so another sheet's :active
  * scale still fails.
  */
 function isPressScale(property: string, stack: readonly Block[]): boolean {
