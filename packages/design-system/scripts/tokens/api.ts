@@ -1,4 +1,4 @@
-import { fail, isRecord } from './shared.ts';
+import { fail, isRecord, sameKind } from './shared.ts';
 
 /** One public token path and the DTCG type both contexts share. */
 export type TokenApiEntry = { path: string; type: string };
@@ -21,7 +21,8 @@ export function tokenApiSnapshot(tokens: readonly { path: string; type: string }
   for (const token of tokens) {
     const previous = types.get(token.path);
     if (previous === undefined) types.set(token.path, token.type);
-    else if (previous !== token.type) fail(`Token "${token.path}" has types "${previous}" and "${token.type}"`);
+    else if (!sameKind(previous, token.type)) fail(`Token "${token.path}" has types "${previous}" and "${token.type}"`);
+    else if (previous !== token.type) types.set(token.path, 'cubicBezier');
   }
   const entries = [...types.entries()].sort(([left], [right]) => byCodePoint(left, right)).map(([path, type]) => ({ path, type }));
   return { version: 1, tokens: entries };

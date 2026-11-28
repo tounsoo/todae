@@ -1,5 +1,5 @@
 import { aliasGroups, consumeCssVar, cssVarName } from './serialize.ts';
-import { LAYER_RANK, didYouMean, entryTokens, fail, type EntryToken, type FlatToken, type Layer, type ResolvedEntry } from './shared.ts';
+import { LAYER_RANK, didYouMean, entryTokens, fail, sameKind, type EntryToken, type FlatToken, type Layer, type ResolvedEntry } from './shared.ts';
 
 const LAYER_ORDER = Object.keys(LAYER_RANK).join(' < ');
 
@@ -141,13 +141,17 @@ function checkTypes(all: EntryToken[]): void {
   const types = new Map<string, string>();
   for (const token of all) {
     const seen = types.get(token.path);
-    if (seen && seen !== token.type) fail(`token "${token.path}" has $type ${seen} and ${token.type} across contexts`);
+    if (seen && !sameKind(seen, token.type)) fail(`token "${token.path}" has $type ${seen} and ${token.type} across contexts`);
     types.set(token.path, token.type);
+    // Reduced motion falls back to the plain enter curve, so that curve can't be a spring itself.
+    if (token.path === 'motion.easing.enter' && token.type === 'linearEasing') {
+      fail('token "motion.easing.enter" can\'t be a linearEasing: it is the curve a spring falls back to under reduced motion, so keep it a cubicBezier');
+    }
   }
   for (const token of all) {
     for (const ref of token.refs) {
       const target = types.get(ref.path);
-      if (target === undefined || target === ref.type) continue;
+      if (target === undefined || sameKind(target, ref.type)) continue;
       if (ref.role === 'value') {
         fail(`token "${token.path}" is a ${token.type} but references the ${target} "${ref.path}"`);
       }

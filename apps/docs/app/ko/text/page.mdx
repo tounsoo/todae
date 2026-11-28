@@ -8,7 +8,7 @@ import { Text } from '@tounsoo/todae/text';
 
 본문 텍스트는 `text.font.size`로 그려집니다. 기본값은 foundation `font.size.3`과 같습니다. Text에는 `size` prop이 없습니다. Todae는 텍스트 크기 단계를 제공하지 않습니다.
 
-텍스트 하나만 바꾸려면 그 요소나, 사이에 `[data-appearance]`나 `[data-density]` 요소와 스코프 테마의 루트가 없는 조상에 `--todae-text-font-size`를 지정하세요. ThemeProvider와 DensityProvider는 그 속성 중 하나를 가집니다. 사이에 그런 요소나 스코프 테마의 루트가 있으면 토큰을 다시 선언해서 조상의 값을 없앱니다. 제품의 본문 텍스트를 모두 바꾸려면 테마나 `ThemeProvider`의 overrides에서 `text.font.size`를 지정하세요. 한 요소만 다른 크기로 그리려면 자기 CSS에서 `font.size.*` 변수(`--todae-font-size-*`)로 `font-size`를 지정하세요. `todae.components` 레이어 밖의 규칙이 Text가 정한 크기보다 우선합니다.
+텍스트 하나만 바꾸려면 그 요소나, 사이에 `[data-appearance]`, `[data-density]`, `[data-motion]` 요소와 스코프 테마의 루트가 없는 조상에 `--todae-text-font-size`를 지정하세요. ThemeProvider, DensityProvider, MotionProvider는 그 속성 중 하나를 가집니다. 사이에 그런 요소나 스코프 테마의 루트가 있으면 토큰을 다시 선언해서 조상의 값을 없앱니다. 제품의 본문 텍스트를 모두 바꾸려면 테마나 `ThemeProvider`의 overrides에서 `text.font.size`를 지정하세요. 한 요소만 다른 크기로 그리려면 자기 CSS에서 `font.size.*` 변수(`--todae-font-size-*`)로 `font-size`를 지정하세요. `todae.components` 레이어 밖의 규칙이 Text가 정한 크기보다 우선합니다.
 
 제목의 `as`는 그 요소를 렌더링하고, 요소는 `text.h1.font.size`부터 `text.h6.font.size`로 그려집니다. 기본값은 foundation `font.size.6`, `font.size.5`, `font.size.4`, 본문 `text.font.size`, 본문 `text.font.size`, `font.size.2`를 따릅니다. h4와 h5는 본문 토큰을 따르며, 테마는 둘 중 하나만 따로 지정할 수 있습니다. `variant="label"`은 아이브로와 메타데이터를 위한 역할이며, 아래 레이블에서 설명합니다.
 

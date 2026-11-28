@@ -15,6 +15,32 @@ function overridableDecls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  ${t.cssVar}: var(--_${t.cssVar.slice(2)}, ${t.cssValue});`).join('\n');
 }
 
+export const LINEAR_SUPPORT = 'transition-timing-function: linear(0, 1)';
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+/** The curve a spring falls back to under reduced motion, so nothing overshoots. */
+const PLAIN_ENTER = 'var(--todae-motion-easing-enter)';
+
+/**
+ * For a block holding springs (`linearEasing` literals), the declarations to
+ * write after it under each condition: their cubicBezier where the browser has
+ * no `linear()`, then the plain enter curve under reduced motion, so nothing
+ * overshoots. Each follows the block it corrects at the same specificity, so it
+ * wins by source order.
+ */
+function springConditions(tokens: FlatToken[], write: (tokens: FlatToken[]) => string): { condition: string; lines: string[] }[] {
+  const springs = tokens.filter((t) => t.fallbackCss !== undefined);
+  if (springs.length === 0) return [];
+  const as = (cssValue: (t: FlatToken) => string) => [write(springs.map((t) => ({ ...t, cssValue: cssValue(t) })))];
+  return [
+    { condition: `@supports not (${LINEAR_SUPPORT})`, lines: as((t) => t.fallbackCss!) },
+    { condition: `@media ${REDUCED_MOTION}`, lines: as(() => PLAIN_ENTER) },
+  ];
+}
+
+function springFallbacks(selector: string, tokens: FlatToken[], write: (tokens: FlatToken[]) => string): string[] {
+  return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(block(selector, lines))));
+}
+
 function aliasDecls(tokens: FlatToken[], aliases: readonly AliasGroup[]): string {
   return tokens
     .map((token) => {
@@ -106,14 +132,21 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
       // earlier context's selector on the root element and win by source order.
       const rootSelector = `:root:not([${attribute}])`;
       const lines = [decls(tokens), colorScheme ? `  color-scheme: ${context};` : ''];
-      scopedBlocks.push(...block(rootDefault && !scope ? `${rootSelector},\n${selector}` : at(selector), lines));
+      const contextSelector = rootDefault && !scope ? `${rootSelector},\n${selector}` : at(selector);
+      scopedBlocks.push(...block(contextSelector, lines), ...springFallbacks(contextSelector, tokens, decls));
       // A color-scheme modifier also takes "system", which follows the
       // user's prefers-color-scheme in CSS, so no script picks it first.
       // Each context's system rule has its own media condition, so it never
       // competes with the other context's, whatever their order or layer.
       const media = context === 'dark' ? '(prefers-color-scheme: dark)' : 'not (prefers-color-scheme: dark)';
       if (colorScheme) scopedBlocks.push(...block(`@media ${media}`, indent(block(at(`[${attribute}="system"]`), lines))));
-      if (scope) fallbacks.push(...scopeFallbacks(scope, attribute, context, lines, { rootDefault, media: colorScheme ? media : null }));
+      if (scope) {
+        const where = { rootDefault, media: colorScheme ? media : null };
+        fallbacks.push(...scopeFallbacks(scope, attribute, context, lines, where));
+        for (const spring of springConditions(tokens, decls)) {
+          fallbacks.push(...block(spring.condition, indent(scopeFallbacks(scope, attribute, context, spring.lines, where))));
+        }
+      }
     }
     if (!alias) attributes.push(`[${attribute}]`);
   }
@@ -126,6 +159,7 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
     // A scope also clears the override inputs an outer ThemeProvider set, so
     // they don't reach its tokens; a provider on or inside it sets them again.
     ...block(scope ? ':scope' : ':root', [decls(root), aliasDecls(rootAliases, aliases), scope ? clearedInputs(rescoped) : '']),
+    ...springFallbacks(scope ? ':scope' : ':root', root, decls),
     ...scopedBlocks,
     // Alias defaults keep a bare :scope's or :root's lower specificity, so an
     // alias attribute on that element itself still wins over them.
@@ -135,6 +169,7 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
           ...block([scope ? ':scope' : ':root', ...attributes.map(at)].join(',\n'), [aliasDecls(defaults, aliases)]),
         ]
       : block(rescopedRoot.join(',\n'), [overridableDecls(rescoped), aliasDecls(defaults, aliases)])),
+    ...springFallbacks(rescopedRoot.join(',\n'), rescoped, overridableDecls),
     ...aliasBlocks,
   ];
   const body = scope ? [`@scope (${scope}) {\n${indent(blocks).join('\n\n')}\n}`, ...fallbacks] : blocks;

@@ -42,6 +42,19 @@ function getServerSnapshot(): ResolvedAppearance {
   return 'light';
 }
 
+const REDUCE = '(prefers-reduced-motion: reduce)';
+
+function subscribeReduce(onStoreChange: () => void) {
+  const mq = window.matchMedia(REDUCE);
+  mq.addEventListener('change', onStoreChange);
+  return () => mq.removeEventListener('change', onStoreChange);
+}
+
+// A spring override follows the reduced-motion setting here, since an inline
+// style can't hold a media query. The server writes the spring as given.
+const reducesMotion = () => window.matchMedia(REDUCE).matches;
+const serverReduces = () => false;
+
 /** The custom properties the overrides set, with their values and the caller's own value for any they replace. */
 function contrastInputs(vars: Record<string, string>, inputs: Record<string, string>, style: CSSProperties | undefined) {
   const names = [...Object.keys(vars), ...Object.keys(inputs)];
@@ -72,7 +85,8 @@ export function ThemeProvider<Extra extends string = never>({
   const context = useMemo(() => ({ declared: appearance, resolved }), [appearance, resolved]);
   // Kept while the overrides and the style are the same objects, so a render
   // of the provider for any other reason builds no new style.
-  const vars = useMemo(() => themeOverrideStyle(overrides, overrideTypes), [overrides, overrideTypes]);
+  const reducedMotion = useSyncExternalStore(subscribeReduce, reducesMotion, serverReduces);
+  const vars = useMemo(() => themeOverrideStyle(overrides, overrideTypes, { reducedMotion }), [overrides, overrideTypes, reducedMotion]);
   // Each override also sets its private --_todae-* input. Component tokens,
   // re-declared on every provider, read it first, so their overrides survive
   // nested providers; tokens that vary by appearance or density never read it.

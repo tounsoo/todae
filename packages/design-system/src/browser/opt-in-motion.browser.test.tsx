@@ -91,7 +91,7 @@ describe('Popover slide-in offset (popover.motion.offset)', () => {
 
   const slow = {
     ['--_todae-popover-motion-duration-enter' as string]: '600ms',
-    ['--_todae-popover-motion-easing-enter' as string]: 'linear',
+    ['--todae-popover-motion-easing-enter' as string]: 'linear',
   };
 
   /** How far the popover's near edge sits from its trigger. */
@@ -210,7 +210,7 @@ describe('Tooltip slide-in offset (tooltip.motion.offset)', () => {
 
   const slow = {
     ['--_todae-tooltip-motion-duration-enter' as string]: '600ms',
-    ['--_todae-tooltip-motion-easing-enter' as string]: 'linear',
+    ['--todae-tooltip-motion-easing-enter' as string]: 'linear',
   };
 
   /** How far the tip's near edge is from its trigger: above it, or below it once flipped. */

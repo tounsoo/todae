@@ -146,6 +146,7 @@ describe('docs mcp tools', () => {
     const providerHooks: Record<string, string> = {
       useAppearance: 'tokens',
       useDensity: 'tokens',
+      useMotion: 'tokens',
       useStrings: 'utilities/strings-provider',
       useGlyphs: 'utilities/glyphs-provider',
       useReorderGroup: 'utilities/use-reorder',

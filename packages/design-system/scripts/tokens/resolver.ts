@@ -9,6 +9,7 @@ import {
   fail,
   isFiniteNumber,
   isRecord,
+  sameKind,
   type ContrastPair,
   type EntryToken,
   type FlatToken,
@@ -51,7 +52,10 @@ export function flattenTokens(tree: TokenTree, inheritedType?: string): Map<stri
       const resolvedType = typeof node.$type === 'string' ? node.$type : type;
       if (!resolvedType) fail(`Token "${path}" is missing $type`);
       const own = describe(node, path, description);
-      out.set(path, own === undefined ? { $type: resolvedType, $value: node.$value } : { $type: resolvedType, $value: node.$value, $description: own });
+      const token: TokenNode = { $type: resolvedType, $value: node.$value };
+      if (own !== undefined) token.$description = own;
+      if (isRecord(node.$extensions)) token.$extensions = node.$extensions;
+      out.set(path, token);
       return;
     }
     const nextType = typeof node.$type === 'string' ? node.$type : type;
@@ -425,7 +429,7 @@ function mergeTokens(base: EntryToken[], extra: EntryToken[], loc: string): Entr
   const merged = new Map(base.map((token) => [token.path, token]));
   for (const token of extra) {
     const previous = merged.get(token.path);
-    if (previous && previous.type !== token.type) {
+    if (previous && !sameKind(previous.type, token.type)) {
       fail(`${loc} token "${token.path}" overrides a ${previous.type} with a ${token.type}`);
     }
     merged.set(token.path, token);

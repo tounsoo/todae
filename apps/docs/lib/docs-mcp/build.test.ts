@@ -259,10 +259,12 @@ describe('scaffold_design_system', () => {
       },
     });
     expect(result.build).toEqual({ ok: true });
-    expect(Object.keys(result.tokenFiles)).toEqual(['resolver.json', 'core.json', 'button.json', 'button.soft.json', 'button.primary.json', 'contract.json']);
+    // A role duration is a motion preset token, so it goes in the default preset, standard.
+    expect(Object.keys(result.tokenFiles)).toEqual(['resolver.json', 'core.json', 'motion/standard.json', 'button.json', 'button.soft.json', 'button.primary.json', 'contract.json']);
     const resolver = JSON.parse(result.tokenFiles['resolver.json'] ?? '{}') as Record<string, unknown>;
     expect(resolver.resolutionOrder).toEqual([
       { $ref: '#/sets/core' },
+      { $ref: '#/modifiers/motion' },
       { $ref: '#/sets/button' },
       { $ref: '#/modifiers/buttonVariant' },
       { $ref: '#/sets/contract' },

@@ -108,8 +108,9 @@ The token layers apply in this order:
 1. Core: literals on `:root`.
 2. Appearance: `[data-appearance]`, and light on a `:root` without that attribute.
 3. Density: `[data-density]`, and comfortable on a `:root` without that attribute.
-4. Contract: `:root, [data-appearance], [data-density]`.
-5. Button variants: `[data-button-variant]`.
+4. Motion presets: `[data-motion]`, and standard on a `:root` without that attribute. A spring is followed by its fallback under `@supports not (transition-timing-function: linear(0, 1))` and the plain enter curve under `prefers-reduced-motion: reduce`.
+5. Contract: `:root, [data-appearance], [data-density], [data-motion]`.
+6. Button variants: `[data-button-variant]`.
 
 A token path `a.b.c` becomes the custom property `--todae-a-b-c`.
 

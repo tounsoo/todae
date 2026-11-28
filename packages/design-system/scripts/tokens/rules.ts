@@ -110,6 +110,24 @@ function keyDifferences(a: Iterable<string>, b: Iterable<string>, aName: string,
   return missing.length > 5 ? `${missing.slice(0, 5).join(', ')} and ${missing.length - 5} more` : missing.join(', ');
 }
 
+const ROLE_DURATION = /^motion\.[a-z0-9]+(?:-[a-z0-9]+)*\.duration\.(?:enter|exit)$/;
+const APPEAR_CURVE = /^(?!motion\.)[a-z0-9.-]+\.motion\.easing\.(?:enter|exit)$/;
+const PRESET_EXTRAS = ['popover.motion.scale', 'dialog.motion.offset'];
+
+/**
+ * A motion preset retimes what appears and goes, and nothing a state change,
+ * a hover or a loop reads: role durations, the enter and exit curves, how
+ * small a popover starts and how far a dialog rises.
+ */
+export function validateMotionPreset(tokens: Map<string, TokenNode>, loc: string): void {
+  for (const path of tokens.keys()) {
+    if (ROLE_DURATION.test(path) || APPEAR_CURVE.test(path) || PRESET_EXTRAS.includes(path)) continue;
+    fail(
+      `${loc} motion preset token "${path}" must be motion.<role>.duration.enter|exit, <component>.motion.easing.enter|exit, popover.motion.scale or dialog.motion.offset`,
+    );
+  }
+}
+
 export function validateDensitySpaceOnly(tokens: Map<string, TokenNode>, loc: string): void {
   for (const path of tokens.keys()) {
     if (!path.startsWith('space.')) fail(`${loc} density token "${path}" must be under space.*`);
@@ -204,11 +222,12 @@ export function layerTokens(
   validatePaths(flat.keys(), loc);
   if (rules.includes('reserved-roots')) validateReservedRoots(flat.keys(), loc);
   if (rules.includes('density-space')) validateDensitySpaceOnly(flat, loc);
+  if (rules.includes('motion-preset')) validateMotionPreset(flat, loc);
   const whole = checks.inherited ? new Map([...checks.inherited, ...flat]) : flat;
   if (checks.slots) validateSlots(whole, checks.slots, loc);
   const tokens: FlatToken[] = [];
   for (const [path, node] of flat) {
-    const { ref, refs, cssValue } = serializeValue(node, path);
+    const { ref, refs, cssValue, fallbackCss } = serializeValue(node, path);
     tokens.push({
       path,
       type: node.$type ?? '',
@@ -217,6 +236,7 @@ export function layerTokens(
       refs,
       cssVar: cssVarName(path),
       cssValue,
+      ...(fallbackCss === undefined ? {} : { fallbackCss }),
       layer,
       context,
       ...(node.$description === undefined ? {} : { description: node.$description }),

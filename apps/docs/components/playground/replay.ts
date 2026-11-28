@@ -10,8 +10,9 @@ type Row = { path: string; type: string; cssValue: string; ref: string | null; c
 
 const ROWS = new Map<string, Row>();
 for (const row of (catalog as { tokens: Row[] }).tokens) {
-  // Motion tokens have no density or appearance context, so the plain row is the one CSS uses.
-  if (row.context === null && !ROWS.has(row.path)) ROWS.set(row.path, row);
+  // Motion tokens have no density or appearance context, so the plain row is the one CSS uses, or the
+  // standard preset's, which the Playground plays with no MotionProvider.
+  if ((row.context === null || row.context === 'standard') && !ROWS.has(row.path)) ROWS.set(row.path, row);
 }
 
 /** The override or catalog value a token resolves to, following aliases. */

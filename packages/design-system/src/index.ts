@@ -481,12 +481,14 @@ export {
   THEME_OVERRIDE_TYPE_NAMES,
   type ThemeColorValue,
   type ThemeCubicBezierValue,
+  type ThemeLinearEasingValue,
   type ThemeDimensionValue,
   type ThemeDurationValue,
   type ThemeFontFamilyValue,
   type ThemeLengthValue,
   type ThemeOverride,
   type ThemeOverrideKey,
+  type ThemeOverrideStyleOptions,
   type ThemeOverrideTypes,
   type ThemeOverrideValue,
   type ThemeShadowLayer,
@@ -500,5 +502,12 @@ export {
   type Densities,
   type DensityProviderProps,
 } from './providers/DensityProvider.js';
+export {
+  MotionProvider,
+  useMotion,
+  type Motion,
+  type Motions,
+  type MotionProviderProps,
+} from './providers/MotionProvider.js';
 export { StringsProvider, useStrings, type Strings, type StringsProviderProps } from './providers/StringsProvider.js';
 export { GlyphsProvider, useGlyphs, type Glyphs, type GlyphsProviderProps } from './providers/GlyphsProvider.js';

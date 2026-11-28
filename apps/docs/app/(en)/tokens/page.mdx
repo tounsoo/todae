@@ -4,7 +4,7 @@ import { TokensCatalog } from '../../../components/TokensCatalog';
 
 Generated catalog from the DTCG pipeline. Components consume contract vars only. The JSON catalog, `@tounsoo/todae/tokens.json`, also names the set or modifier that declares each token in `entry`, which is where a company token package overrides it.
 
-To read the providers from code, `useAppearance()` returns the nearest ThemeProvider's resolved appearance (`light` or `dark`) and `useDensity()` the nearest DensityProvider's density. With no provider above, they return `light` and `comfortable`.
+To read the providers from code, `useAppearance()` returns the nearest ThemeProvider's resolved appearance (`light` or `dark`), `useDensity()` the nearest DensityProvider's density and `useMotion()` the nearest MotionProvider's motion preset. With no provider above, they return `light`, `comfortable` and `standard`.
 
 ```tsx
 function Panel() {
@@ -44,6 +44,12 @@ function listed(key: ThemeOverrideKey) {
 
 **When not:** Color or light / dark → ThemeProvider. Type size → the `font.size.*` tokens.
 
+### MotionProvider
+
+**When:** Set a motion preset (standard / snappy / expressive / calm) for a subtree via `data-motion`; a nested provider with none keeps the enclosing one's. A preset retimes the motion roles and sets the curves of what appears and goes. The user's reduced-motion setting still wins.
+
+**When not:** Hover fades, toggles, tab indicators and loops → their own tokens, which no preset changes. One component's timing → its own motion tokens through ThemeProvider `overrides`.
+
 ### useAppearance
 
 **When:** A component of your own that must know whether it renders light or dark, such as one that picks an image.
@@ -55,6 +61,12 @@ function listed(key: ThemeOverrideKey) {
 **When:** A component of your own that must know the density in JavaScript.
 
 **When not:** Spacing → tokens, which follow the density in CSS.
+
+### useMotion
+
+**When:** A component of your own that must know the motion preset in JavaScript, such as one that times a script-driven animation.
+
+**When not:** CSS motion → tokens, which follow the preset in CSS.
 
 ## Contrast
 
@@ -95,7 +107,7 @@ Eight tones label categories such as tags or people: `color.category.1` to `colo
 
 ## Motion
 
-A component that animates as it opens and closes has motion tokens of its own: `motion.duration.enter`, `motion.duration.exit`, `motion.easing.enter` and `motion.easing.exit`, such as `dialog.motion.duration.enter`, and one that only fades in, as Tooltip, Alert and ErrorMessage do, has only the enter pair. How far something moves is a token beside its timing, such as `popover.motion.scale`, `dialog.motion.offset` and `toast.motion.offset`. Some start at 0 so Graphite stays as it is and a brand opts in: `popover.motion.offset` and `tooltip.motion.offset` slide those surfaces in from their trigger, `tabs.motion.panel.duration` (0ms) fades a new tab panel in, `steps.motion.duration` (0ms) fades Steps' status colors, and `menu.item.check.motion.duration` and `option.check.motion.duration` (0ms) grow in the checks of Menu and OptionList. Under reduced motion their fades keep running, since a fade moves nothing; their slides and growth don't. A part that draws on another component moves with that component's tokens, as Menu and the field pickers move with Popover's, unless it has motion tokens of its own: Coachmark's popup is a Popover surface timed by `coachmark.motion`, in step with its scrim. Every `motion.easing.enter` points at the core `motion.easing.enter`, which slows as it settles, `cubic-bezier(0.2, 0.8, 0.2, 1)`, and every `motion.easing.exit` at the core `motion.easing.exit`, which speeds up as it leaves, `cubic-bezier(0.4, 0, 1, 1)`. Changing a core curve changes every component's, and changing one component's curve token changes only that component. An exit is as short as its enter or shorter.
+A component that animates as it opens and closes has motion tokens of its own: `motion.duration.enter`, `motion.duration.exit`, `motion.easing.enter` and `motion.easing.exit`, such as `dialog.motion.duration.enter`, and one that only fades in, as Tooltip, Alert and ErrorMessage do, has only the enter pair. How far something moves is a token beside its timing, such as `popover.motion.scale`, `dialog.motion.offset` and `toast.motion.offset`. Some start at 0 so Graphite stays as it is and a brand opts in: `popover.motion.offset` and `tooltip.motion.offset` slide those surfaces in from their trigger, `tabs.motion.panel.duration` (0ms) fades a new tab panel in, `steps.motion.duration` (0ms) fades Steps' status colors, and `menu.item.check.motion.duration` and `option.check.motion.duration` (0ms) grow in the checks of Menu and OptionList. Under reduced motion their fades keep running, since a fade moves nothing; their slides and growth don't. A part that draws on another component moves with that component's tokens, as Menu and the field pickers move with Popover's, unless it has motion tokens of its own: Coachmark's popup is a Popover surface timed by `coachmark.motion`, in step with its scrim. In the `standard` motion preset, every `motion.easing.enter` points at the core `motion.easing.enter`, which slows as it settles, `cubic-bezier(0.2, 0.8, 0.2, 1)`, and every `motion.easing.exit` at the core `motion.easing.exit`, which speeds up as it leaves, `cubic-bezier(0.4, 0, 1, 1)`. Changing a core curve changes every component's, and changing one component's curve token changes only that component. An exit is as short as its enter or shorter.
 
 Each component's enter and exit durations point at a motion role, which points at the core `motion.duration` scale. Changing a role's `duration.enter` or `duration.exit` retimes every component in that role, and changing one component's own token retimes only that component. The catalog below shows which role each component's tokens point at, and how long each role lasts.
 
@@ -110,6 +122,35 @@ Roles hold durations only. A change between two states that both stay on screen,
 Two more kinds of motion follow the same rules. Progress and Meter glide their fill to a new value with `progress.motion.fill.duration` and `progress.motion.fill.easing`, a change between two states, and jump under reduced motion. Alert and ErrorMessage fade in as they appear with `alert.motion.duration.enter` and `alert.motion.easing.enter`, and `field.error.motion.duration.enter` and `field.error.motion.easing.enter`; they go at once, so they have no exit pair, and they keep fading under reduced motion.
 
 When the user prefers reduced motion, nothing slides, scales, rises or turns, and loops hold still. Fades keep their tokens, since they move nothing.
+
+### Motion presets
+
+`MotionProvider` sets `data-motion`, the `motion` modifier, as `DensityProvider` sets `data-density`. With no provider, the page moves on `standard`, which is how Graphite has always moved. A preset sets only the role durations (`motion.<role>.duration.enter` and `exit`), the enter and exit curves of what appears and goes (`<component>.motion.easing.enter` and `exit`), `popover.motion.scale` and `dialog.motion.offset`, and the token build fails a preset that sets anything else. It leaves the core scale and curves, hover fades, state changes, loops and the motion that starts at 0 alone.
+
+- `standard`: Todae's timing, on the core enter and exit curves.
+- `snappy`: one or two steps quicker, settling fast, with no overshoot.
+- `expressive`: a little slower; popovers grow from further and dialogs rise further, and both land on a small spring.
+- `calm`: a step or two slower, easing in and out gently, with no overshoot.
+
+```tsx
+<MotionProvider motion="expressive">
+  <App />
+</MotionProvider>
+```
+
+The nearest provider wins, so a `standard` provider inside an `expressive` one moves as Graphite does. A ThemeProvider override of a preset token stops at a MotionProvider inside it, as a spacing override stops at a DensityProvider. Under reduced motion every preset still only fades, on its own timing.
+
+### Springs
+
+DTCG 2025.10 has no type for a spring, so Todae adds a second type of its own: `linearEasing`. Its value is `{ "points": [...] }`, the eased progress at evenly spaced times, which starts at 0, ends at 1 and may pass 1 on the way. The build writes it as CSS `linear()`. It needs a `cubicBezier` fallback in `$extensions["dev.todae"].fallback`, which the build writes under `@supports not (transition-timing-function: linear(0, 1))`. Under reduced motion a spring becomes the plain enter curve, `motion.easing.enter`, so nothing overshoots; that curve can't be a spring itself. A spring may stand in for any `cubicBezier` curve in one context, so the token keeps the type `cubicBezier` in the catalog's API. ThemeProvider `overrides` take a spring on any curve key, in the same `{ points }` shape, and write the plain enter curve while the user prefers reduced motion. Tools that only know the DTCG types may not accept a `linearEasing` token.
+
+```json
+"enter": {
+  "$type": "linearEasing",
+  "$value": { "points": [0, 0.22, 0.59, 0.87, 1.02, 1.07, 1.05, 1.02, 1, 1] },
+  "$extensions": { "dev.todae": { "fallback": [0.34, 1.36, 0.64, 1] } }
+}
+```
 
 ## Descriptions
 

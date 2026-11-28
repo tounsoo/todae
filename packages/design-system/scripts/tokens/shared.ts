@@ -1,6 +1,18 @@
 export const PATH_RE = /^[a-z][a-z0-9]*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 
-export const LAYER_RANK = { core: 0, appearance: 1, density: 2, contract: 3 } as const;
+export const LAYER_RANK = { core: 0, appearance: 1, density: 2, motion: 3, contract: 4 } as const;
+
+/**
+ * The two easing types. A `linearEasing` may stand in for a `cubicBezier`: one
+ * context of a path may be a spring while the default stays a curve, and a
+ * curve token may alias a spring. The public type of such a path is `cubicBezier`.
+ */
+export const EASING_TYPES: readonly string[] = ['cubicBezier', 'linearEasing'];
+
+/** Whether two `$type`s may share a path or a reference. */
+export function sameKind(a: string, b: string): boolean {
+  return a === b || (EASING_TYPES.includes(a) && EASING_TYPES.includes(b));
+}
 
 /** `; did you mean "x"?` for the known path closest to `path`, when one is close. */
 export function didYouMean(path: string, known: Iterable<string>): string {
@@ -33,7 +45,7 @@ function editDistance(a: string, b: string): number {
  * path format, a $type per token, value shapes, ref existence, cycles, layer
  * order, resolution order, and context parity.
  */
-export const RULES = ['reserved-roots', 'density-space'] as const;
+export const RULES = ['reserved-roots', 'density-space', 'motion-preset'] as const;
 export type Rule = (typeof RULES)[number];
 
 /** Token groups (`*` matches one segment) mapped to the exact leaves each must have. */
@@ -46,6 +58,8 @@ export type TokenNode = {
   $value: unknown;
   /** The token's own `$description`, or the nearest group's. */
   $description?: string;
+  /** The token's own `$extensions`, such as a `linearEasing`'s `dev.todae` fallback. */
+  $extensions?: Record<string, unknown>;
 };
 
 export type TokenTree = { [key: string]: TokenNode | TokenTree };
@@ -70,6 +84,8 @@ export type FlatToken = {
   refs: TokenRef[];
   cssVar: string;
   cssValue: string;
+  /** For a `linearEasing`, the `cubic-bezier()` written where the browser has no `linear()`. */
+  fallbackCss?: string;
   layer: Layer;
   context?: string;
   /**

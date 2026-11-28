@@ -190,6 +190,9 @@ export function nameViolations(path: string, type: string, schema: Schema): Viol
   return violations;
 }
 
+/** Layers whose tokens are named per component rather than steps of a scale: the contract, and the motion presets that set component curves. */
+const COMPONENT_LAYERS: ReadonlySet<Layer> = new Set<Layer>(['motion', 'contract']);
+
 function representatives(snapshot: Snapshot): Map<string, { layer: Layer; type: string; cssVars: [CssVar, ...CssVar[]] }> {
   const byPath = new Map<string, { layer: Layer; type: string; cssVars: [CssVar, ...CssVar[]] }>();
   for (const row of snapshot.values()) {
@@ -246,12 +249,12 @@ export function deadTokens(snapshot: Snapshot, files: readonly ConsumerFile[]): 
   // space.7, color.bg.canvas): it stays while another step of its scale is read.
   const liveScales = new Set<string>();
   for (const [path, row] of rows) {
-    if (row.layer !== 'contract' && isLive(row)) liveScales.add(scaleOf(path));
+    if (!COMPONENT_LAYERS.has(row.layer) && isLive(row)) liveScales.add(scaleOf(path));
   }
   const dead: Violation[] = [];
   for (const [path, row] of rows) {
     if (isLive(row)) continue;
-    if (row.layer !== 'contract' && liveScales.has(scaleOf(path))) continue;
+    if (!COMPONENT_LAYERS.has(row.layer) && liveScales.has(scaleOf(path))) continue;
     dead.push({ rule: 'dead', path, cssVar: row.cssVars[0] });
   }
   dead.sort(violationOrder);
@@ -261,7 +264,7 @@ export function deadTokens(snapshot: Snapshot, files: readonly ConsumerFile[]): 
 export function collectViolations(snapshot: Snapshot, schema: Schema, files: readonly ConsumerFile[]): Violation[] {
   const names: Violation[] = [];
   for (const [path, row] of representatives(snapshot)) {
-    if (row.layer !== 'contract') continue;
+    if (!COMPONENT_LAYERS.has(row.layer)) continue;
     names.push(...nameViolations(path, row.type, schema));
   }
   names.sort(violationOrder);

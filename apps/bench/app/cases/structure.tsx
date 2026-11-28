@@ -12,6 +12,7 @@ import {
   Link,
   Menu,
   Message,
+  MotionProvider,
   Nav,
   Prose,
   ScrollArea,
@@ -337,6 +338,14 @@ function DensityProviderItem(props: ItemProps) {
   );
 }
 
+function MotionProviderItem(props: ItemProps) {
+  return (
+    <MotionProvider motion="expressive">
+      <ProviderSubtree {...props} />
+    </MotionProvider>
+  );
+}
+
 function StringsProviderItem(props: ItemProps) {
   return (
     <StringsProvider strings={STRINGS}>
@@ -456,6 +465,9 @@ export const STRUCTURE = {
   ],
   DensityProvider: [
     { id: 'density-provider', title: 'DensityProvider around a form', copies: PAGE_SIZES, Case: many(DensityProviderItem) },
+  ],
+  MotionProvider: [
+    { id: 'motion-provider', title: 'MotionProvider around a form', copies: PAGE_SIZES, Case: many(MotionProviderItem) },
   ],
   StringsProvider: [
     { id: 'strings-provider', title: 'StringsProvider around a form', copies: PAGE_SIZES, Case: many(StringsProviderItem) },
