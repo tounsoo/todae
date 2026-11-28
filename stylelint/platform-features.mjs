@@ -116,14 +116,30 @@ export function classOf(feature) {
 }
 
 const COLOR_FROM = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/i;
-const UNIT = /(?<![\w-])\d*\.?\d+(dvh|dvw|dvi|dvb|svh|svw|lvh|lvw|lh|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax)\b/g;
-const FUNCTION = /(?<![\w-])([a-z][a-z-]*)\(/gi;
+const UNIT = /(?<![\w-])\d*\.?\d+(dvh|dvw|dvi|dvb|svh|svw|lvh|lvw|lh|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax)\b/gi;
+const FUNCTION = /(?<![\w-])([a-z][a-z0-9-]*)\(/gi;
 const PSEUDO = /::?-?[a-z][a-z-]*/gi;
 const STRING = /(['"])(?:\\.|(?!\1).)*\1/g;
 
 function pseudosIn(selector, node, found) {
-  // Attribute values and strings hold no selectors.
-  for (const match of selector.replace(/\[[^\]]*\]/g, '').replace(STRING, '').matchAll(PSEUDO)) found(match[0].toLowerCase(), node);
+  // Strings, and then attribute selectors, hold no selectors. Strings go first, so a `]` inside one ends nothing.
+  for (const match of selector.replace(STRING, '').replace(/\[[^\]]*\]/g, '').matchAll(PSEUDO)) found(match[0].toLowerCase(), node);
+}
+
+/** The text inside each `selector(…)` of an @supports condition, with its parentheses balanced. */
+function supportsSelectors(params) {
+  const selectors = [];
+  for (const match of params.matchAll(/\bselector\(/gi)) {
+    let depth = 1;
+    let i = match.index + match[0].length;
+    const start = i;
+    for (; i < params.length && depth > 0; i += 1) {
+      if (params[i] === '(') depth += 1;
+      else if (params[i] === ')') depth -= 1;
+    }
+    selectors.push(params.slice(start, i - 1));
+  }
+  return selectors;
 }
 
 /**
@@ -138,7 +154,7 @@ export function walkFeatures(root, found) {
     if (name === 'container') for (const match of rule.params.matchAll(FUNCTION)) found(`@container ${match[1].toLowerCase()}()`, rule);
     // A selector in a condition is used as much as one in a rule: @scope (.a:has(b)) and @supports selector(:x).
     if (name === 'scope') pseudosIn(rule.params, rule, found);
-    if (name === 'supports') for (const match of rule.params.matchAll(/\bselector\(([^()]*(?:\([^()]*\)[^()]*)*)\)/gi)) pseudosIn(match[1], rule, found);
+    if (name === 'supports') for (const selector of supportsSelectors(rule.params)) pseudosIn(selector, rule, found);
   });
   root.walkRules((rule) => pseudosIn(rule.selector, rule, found));
   root.walkDecls((decl) => {

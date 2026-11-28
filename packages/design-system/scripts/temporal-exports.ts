@@ -96,7 +96,12 @@ function readsTemporal(checker: ts.TypeChecker, declarations: readonly ts.Declar
             found = true;
             return;
           }
-          for (const declaration of symbol.declarations ?? []) if (inSource(declaration)) queue.push(declaration);
+          // In `Field.Icon` or `<Field.Icon>`, follow the part, not the whole `Field` object with its other parts.
+          const access = child.parent;
+          const part =
+            ts.isPropertyAccessExpression(access) && access.expression === child ? checker.getSymbolAtLocation(access.name) : undefined;
+          const followsPart = part?.declarations?.some(inSource) ?? false;
+          if (!followsPart) for (const declaration of symbol.declarations ?? []) if (inSource(declaration)) queue.push(declaration);
         }
       }
       ts.forEachChild(child, walk);

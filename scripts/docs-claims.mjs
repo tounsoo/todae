@@ -38,7 +38,9 @@ const NOT_TOKENS = new Map([
 
 const FILE_EXTENSION = /\.(?:[cm]?[jt]sx?|css|json|mdx?|ya?ml|sh|html)$/;
 const TOKEN_SPAN = /^[a-z][a-z0-9-]*(?:\.(?:[a-z0-9-]+|\*|\{[a-z0-9-]+(?:,\s*[a-z0-9-]+)*\}))+$/;
-const CSS_VAR = /--todae-[a-z0-9-]*[a-z0-9]-?\*?/g;
+const CSS_VAR = /(?<![\w-])--todae-[A-Za-z0-9_-]*[A-Za-z0-9_]-?\*?(?![\w-])/g;
+// A code span: a run of backticks, its text, and a run of the same length (CommonMark).
+const CODE_SPAN = /(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g;
 
 /** The Markdown and MDX files whose words the docs check reads, as repo paths. */
 function docFiles(root) {
@@ -86,7 +88,8 @@ function withoutFences(text) {
     .map((line) => {
       const marker = /^[ \t]*(`{3,}|~{3,})/.exec(line)?.[1];
       if (fence === null) {
-        if (marker === undefined) return line;
+        // A backtick fence's info string has no backtick, so ```a``` opens nothing.
+        if (marker === undefined || (marker[0] === '`' && line.slice(line.indexOf(marker) + marker.length).includes('`'))) return line;
         fence = marker;
         return '';
       }
@@ -163,8 +166,10 @@ export function checkTokenNames(root) {
   const problems = [];
   for (const file of docFiles(root)) {
     const text = withoutFences(readFileSync(path.join(root, file), 'utf8'));
-    for (const match of text.matchAll(/`([^`\n]+)`/g)) {
-      const span = match[1];
+    for (const match of text.matchAll(CODE_SPAN)) {
+      const raw = match[2];
+      // CommonMark strips one space from each end when both ends have one.
+      const span = raw.length > 2 && raw.startsWith(' ') && raw.endsWith(' ') ? raw.slice(1, -1) : raw;
       if (!TOKEN_SPAN.test(span) || !roots.has(span.split('.')[0]) || FILE_EXTENSION.test(span) || NOT_TOKENS.has(span)) continue;
       const known = (list) => expandBraces(span).every((alt) => list.some((p) => spanPattern(alt).test(p)));
       if (known(paths) || (isHistory(file) && known(removed))) continue;
@@ -257,10 +262,13 @@ export function checkTemporalLists(root, facts) {
     const values = compare(line.slice(0, split), facts.values, known);
     if (values.missing.length > 0) problems.push(`${at} the Temporal bullet leaves out ${values.missing.join(', ')}, whose API holds a Temporal value. ${fix}`);
     for (const name of values.extra) problems.push(`${at} the Temporal bullet names ${name}, whose API holds no Temporal value. ${fix}`);
-    // The inputs read Temporal too; the bullet covers them as "a typed input", so only the functions must be named.
-    const functions = facts.reads.filter((name) => !name.includes('.'));
-    const reads = compare(line.slice(split), facts.reads, known);
-    const missing = functions.filter((name) => reads.missing.includes(name));
+    // The Field inputs read Temporal too, and the bullet covers them as "a typed input". Every other function
+    // must be named, and every other component by its namespace or one of its parts, such as `Calendar.Root`.
+    const without = line.slice(split);
+    const named = [...without.matchAll(WORD)].map((m) => m[0]);
+    const required = [...new Set(facts.reads.filter((name) => !name.startsWith('Field.')).map((name) => name.split('.')[0]))];
+    const missing = required.filter((name) => !named.some((word) => word === name || word.startsWith(`${name}.`)));
+    const reads = compare(without, facts.reads, known);
     if (missing.length > 0) problems.push(`${at} the Temporal bullet's "Without it" part leaves out ${missing.join(', ')}, which read the global Temporal. ${fix}`);
     for (const name of reads.extra) problems.push(`${at} the Temporal bullet's "Without it" part names ${name}, which reads no Temporal. ${fix}`);
   }

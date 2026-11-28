@@ -94,6 +94,28 @@ describe('token names', () => {
     );
   });
 
+  it('reads code spans of any backtick run, and no fence from a line with backticks after it', () => {
+    const root = tempRepo({
+      [TOKENS]: tokens('button.base.icon.size'),
+      'README.md': '```inline``` starts a line\n`button.nope`\n`` `button.nope1` `` and `button.nope2`\n',
+    });
+    assert.deepEqual(
+      checkTokenNames(root).map((p) => p.split(' is not')[0]),
+      ['README.md:2: `button.nope`', 'README.md:3: `button.nope2`'],
+    );
+  });
+
+  it('reads a CSS variable whole, whatever its case', () => {
+    const root = tempRepo({
+      [TOKENS]: tokens('button.base.icon.size'),
+      'README.md': '`--todae-button-base-icon-size_bogus` and `--todae-Button-Bogus`, not `--todae-button-base-icon-size`.\n',
+    });
+    assert.deepEqual(
+      checkTokenNames(root).map((p) => p.split(' is no')[0]),
+      ['README.md:1: `--todae-button-base-icon-size_bogus`', 'README.md:1: `--todae-Button-Bogus`'],
+    );
+  });
+
   it('flags a CSS variable the token sheet does not declare, and takes a shared one it does', () => {
     const root = tempRepo({
       [TOKENS]: tokens('button.base.icon.size', 'button.primary.bg.default'),
@@ -132,6 +154,15 @@ describe('Temporal lists', () => {
   const PLATFORM_EN_BC1 = `- **[Temporal](${link})**: the values of \`Calendar\`, \`Field.DateInput\`, \`Field.DateRangeInput\`, \`Field.TimeInput\` and \`Field.DateTimeInput\`, and of \`formatDate\`, \`parseDate\`, \`formatDateRange\`, \`parseDateRange\`, \`formatTime\`, \`parseTime\`, \`formatDateTime\`, \`parseDateTime\`, \`formatRelativeTime\` and \`timeOptions\`. Without it, unless the app loads a Temporal polyfill: \`Calendar.Root\` throws when it renders, \`timeOptions\` throws, \`formatRelativeTime\` throws when the two times are an hour or more apart, and \`parseDate\`, \`parseDateRange\`, \`parseTime\` and \`parseDateTime\` can throw, and so can a typed input when it reads its text.\n`;
   const PLATFORM_KO_BC1 = `- **[Temporal](${link})**: \`Calendar\`, \`Field.DateInput\`, \`Field.DateRangeInput\`, \`Field.TimeInput\`, \`Field.DateTimeInput\`의 값과 \`formatDate\`, \`parseDate\`, \`formatDateRange\`, \`parseDateRange\`, \`formatTime\`, \`parseTime\`, \`formatDateTime\`, \`parseDateTime\`, \`formatRelativeTime\`, \`timeOptions\`. 없으면, 앱이 Temporal 폴리필을 불러오지 않는 한: \`Calendar.Root\`는 렌더링할 때, \`timeOptions\`는 호출할 때, \`formatRelativeTime\`은 두 시각이 한 시간 이상 떨어져 있을 때 예외가 발생하고, \`parseDate\`, \`parseDateRange\`, \`parseTime\`, \`parseDateTime\`과, 텍스트를 읽는 입력 파트는 예외가 발생할 수 있습니다.\n`;
 
+  it('reads exactly the exports the code reads Temporal in', () => {
+    // From the code at this check: the README list, which 981e50ff and bc1daea1 settled. A part that only
+    // renders beside a Temporal part, such as Field.Icon next to Field.DateInput, is not on it.
+    assert.deepEqual(facts.reads, [
+      'Calendar.Grid', 'Calendar.Root', 'Field.DateInput', 'Field.DateRangeInput', 'Field.DateTimeInput', 'Field.TimeInput',
+      'formatDateRange', 'formatRelativeTime', 'parseDate', 'parseDateRange', 'parseDateTime', 'parseTime', 'timeOptions',
+    ]);
+  });
+
   it('reads the exports from the code', () => {
     // Known from the code as of this check: these read the global at run time, and Message.Time only takes a value.
     assert.ok(facts.reads.includes('formatDateRange') && facts.reads.includes('formatRelativeTime'));
@@ -162,6 +193,13 @@ describe('Temporal lists', () => {
   it('keeps a list whole across "e.g."', () => {
     const root = tempRepo({ 'README.md': ROOT_README_BC1.replace('Calendar, ', 'Calendar (e.g. its grid), ').replace('`timeOptions`', '`timeOptions`, `formatDateRange`') });
     assert.deepEqual(checkTemporalLists(root, facts), []);
+  });
+
+  it('wants Calendar in the "Without it" part', () => {
+    const root = tempRepo({
+      'apps/docs/app/(en)/platform/page.mdx': PLATFORM_EN_BC1.replace('`Calendar.Root` throws when it renders, ', ''),
+    });
+    assert.ok(checkTemporalLists(root, facts).some((p) => /"Without it" part leaves out Calendar, formatDateRange,/.test(p)));
   });
 
   it('flags a name that reads no Temporal', () => {

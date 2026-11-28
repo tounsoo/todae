@@ -70,6 +70,17 @@ test('a new property, pseudo-class, function or unit needs a class', async () =>
   ]);
 });
 
+test('a string inside an attribute selector holds no pseudo-class, and case and digits are read', async () => {
+  assert.deepEqual(await lint('.a[data-x="a]b:user-invalid"] { block-size: 100DVH; inline-size: 10CQI; rotate: atan2(1px, 2px); }'), [
+    'cqi',
+    'atan2',
+  ]);
+});
+
+test('an @supports selector() with nested parentheses is read whole', async () => {
+  assert.deepEqual(await lint('@supports selector(:is(:has(:user-invalid))) { .a { color: red; } }'), [':user-invalid']);
+});
+
 test('a selector in an @supports or @scope condition counts', async () => {
   assert.deepEqual(await lint('@supports selector(:user-invalid) { .a { color: red; } } @scope (.b:user-valid) { .c { color: red; } }'), [
     ':user-invalid',
