@@ -678,7 +678,8 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
   }
 
   /** Each control the pointer rests on, and the color its hover fade runs. */
-  const hovered = () => [
+  type Hovered = { name: string; el: Element; at?: Element; fades: string };
+  const hovered = (): Hovered[] => [
     { name: 'tab', el: screen.getByRole('tab', { name: 'Beta' }), fades: 'background-color' },
     { name: 'nav link', el: screen.getByRole('link', { name: 'Tokens' }), fades: 'background-color' },
     { name: 'contents link', el: screen.getByRole('link', { name: 'Usage' }), fades: 'color' },
@@ -702,7 +703,7 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
 
   it('is 0ms by default, so their hover colors change at once', async () => {
     render(<Controls />);
-    for (const { name, el, at } of [...hovered(), { name: 'summary button', el: await summaryButton() }]) {
+    for (const { name, el, at } of [...hovered(), { name: 'summary button', el: await summaryButton(), fades: 'text-decoration-color' }]) {
       await userEvent.hover(at ?? el);
       await frame();
       expect({ name, running: props(el) }).toEqual({ name, running: [] });
@@ -713,7 +714,7 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     await emulateMedia([{ name: 'prefers-reduced-motion', value: motion }]);
     render(<Controls style={optIn} />);
     // Like a link, it keeps its ink and darkens its underline.
-    const summary = { name: 'summary button', el: await summaryButton(), fades: 'text-decoration-color' };
+    const summary: Hovered = { name: 'summary button', el: await summaryButton(), fades: 'text-decoration-color' };
     for (const { name, el, at, fades } of [...hovered(), summary]) {
       await userEvent.hover(at ?? el);
       await frame();
