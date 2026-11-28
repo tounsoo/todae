@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { MotionProvider, useMotion, type Motion, type Motions } from './MotionProvider.js';
 import { ThemeProvider } from './ThemeProvider.js';
-import { parseThemeValue, themeOverrideStyle } from './themeOverride.js';
+import { parseThemeValue, themeOverrideStyle, themeValueCss } from './themeOverride.js';
 
 afterEach(cleanup);
 
@@ -81,6 +81,13 @@ describe('spring overrides', () => {
 
   it('keeps the plain enter curve itself a cubicBezier, since reduced motion falls back to it', () => {
     expect(() => themeOverrideStyle({ 'motion.easing.enter': spring })).toThrow(/Invalid theme override value/);
+  });
+
+  it('writes a spring as CSS only for a curve key that takes one', () => {
+    expect(themeValueCss('popover.motion.easing.enter', spring)).toBe('linear(0, 0.8, 1.06, 1)');
+    expect(themeValueCss('color.fg.default', spring)).toBe('');
+    expect(themeValueCss('motion.duration.fast', spring)).toBe('');
+    expect(themeValueCss('motion.easing.enter', spring)).toBe('');
   });
 
   it('parses linear() text', () => {

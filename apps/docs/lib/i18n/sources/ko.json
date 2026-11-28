@@ -459,12 +459,12 @@
   "guides/build-on-todae": {
     "(top)": "01a8c1793a65",
     "# Build your design system on Todae": "d56cd7be2b75",
-    "## Token layers": "9ec5daf020a5",
-    "## A company resolver": "184b205b815f",
+    "## Token layers": "1597ec26ec8c",
+    "## A company resolver": "5e2c31a6e267",
     "## Several themes on one page": "19d0be11b558",
     "## Overrides: CSS or ThemeProvider": "5e4bcff1ffc8",
     "## A worked example": "d64b3c5ea00e",
-    "## Adding a variant or a density": "d33efabb520a",
+    "## Adding a variant or a density": "8f78e0357fb2",
     "## Wrapping a component": "60f88028be57",
     "(section order)": "a15cb9aef477"
   },
@@ -1020,7 +1020,7 @@
   },
   "tokens": {
     "(top)": "9f7f155f1290",
-    "# Tokens": "b48417bef733",
+    "# Tokens": "f89c9f3b9453",
     "## When to use": "d57fe8233a0b",
     "### ThemeProvider": "c3c46ab35be6",
     "### DensityProvider": "8cb2c9729048",
@@ -1193,7 +1193,7 @@
     "(section order)": "bf6c068e392e"
   },
   "utilities/theme-override-style": {
-    "# themeOverrideStyle": "4cf247893c1f",
+    "# themeOverrideStyle": "df29e94c4185",
     "## Accessible composition": "16686f8a538b",
     "## When to use": "ef727144bb95",
     "## Props": "35105b6c4f4f",

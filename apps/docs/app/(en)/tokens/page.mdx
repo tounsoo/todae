@@ -2,7 +2,7 @@ import { TokensCatalog } from '../../../components/TokensCatalog';
 
 # Tokens
 
-Generated catalog from the DTCG pipeline. Components consume contract vars only. The JSON catalog, `@tounsoo/todae/tokens.json`, also names the set or modifier that declares each token in `entry`, which is where a company token package overrides it.
+Generated catalog from the DTCG pipeline. Components consume contract and motion vars only. The JSON catalog, `@tounsoo/todae/tokens.json`, also names the set or modifier that declares each token in `entry`, which is where a company token package overrides it.
 
 To read the providers from code, `useAppearance()` returns the nearest ThemeProvider's resolved appearance (`light` or `dark`), `useDensity()` the nearest DensityProvider's density and `useMotion()` the nearest MotionProvider's motion preset. With no provider above, they return `light`, `comfortable` and `standard`.
 

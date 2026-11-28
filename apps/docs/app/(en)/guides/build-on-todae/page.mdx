@@ -11,9 +11,10 @@ Todae's tokens are DTCG 2025.10 files driven by `tokens/resolver.json`. Each set
 - `core`: raw scales, such as `color.gray.900` and `space.4`.
 - `appearance`: semantic colors for light and dark, such as `color.fg.muted` and `color.accent.default`.
 - `density`: spacing for each density, such as `space.control.x`.
+- `motion`: the motion presets (`data-motion`): the role durations and the curves of what appears and goes, such as `motion.popup.duration.enter` and `dialog.motion.easing.enter`.
 - `contract`: what components read, such as `button.bg.default` and `field.border.focus`.
 
-Components read contract tokens only. A rebrand changes the appearance layer, and the contract follows.
+Components read contract and motion tokens only. A rebrand changes the appearance layer, and the contract follows.
 
 In CSS, every token is a custom property named after its path: `color.accent.default` is `--todae-color-accent-default`. Todae's tokens sit in the `todae.base` cascade layer.
 
@@ -64,6 +65,7 @@ To change one of Todae's own tokens, declare it again in a set or modifier with 
 - `focus`: `focus.ring`, `focus.ring-width` and `focus.ring-offset`.
 - `button`: `button.base.*`, the geometry every button variant shares.
 - `buttonVariant`: `button.<variant>.*`, in a context named after the variant.
+- `motion`: the role durations, each component's `motion.easing.enter` and `exit`, `popover.motion.scale` and `dialog.motion.offset`, in a context named after the preset, such as `standard`. Its `$extensions` are `{ "dev.todae": { "layer": "motion", "attribute": "data-motion", "inputs": true } }`.
 - `contract`: every other component token, such as `card.shadow` and `field.radius`.
 
 ```json
@@ -233,10 +235,13 @@ declare module '@tounsoo/todae' {
   interface Densities {
     roomy: true;
   }
+  interface Motions {
+    brisk: true;
+  }
 }
 ```
 
-`<Button.Root variant="outline">` and `<DensityProvider density="roomy">` now type check and pick up the new tokens.
+`<Button.Root variant="outline">`, `<DensityProvider density="roomy">` and, for a `brisk` context of the `motion` modifier, `<MotionProvider motion="brisk">` now type check and pick up the new tokens.
 
 ## Wrapping a component
 

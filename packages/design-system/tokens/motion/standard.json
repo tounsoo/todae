@@ -47,8 +47,8 @@
   "coachmark": {
     "motion": {
       "easing": {
-        "enter": { "$type": "cubicBezier", "$description": "The curve Coachmark's scrim and popup enters on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$description": "The curve Coachmark's scrim and popup leaves on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+        "enter": { "$type": "cubicBezier", "$description": "The curve Coachmark's scrim and popup enter on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
+        "exit": { "$type": "cubicBezier", "$description": "The curve Coachmark's scrim and popup leave on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
       }
     }
   },
@@ -88,8 +88,8 @@
   "drilldown": {
     "motion": {
       "easing": {
-        "enter": { "$type": "cubicBezier", "$description": "The curve Drilldown's views enters on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$description": "The curve Drilldown's views leaves on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+        "enter": { "$type": "cubicBezier", "$description": "The curve Drilldown's views enter on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
+        "exit": { "$type": "cubicBezier", "$description": "The curve Drilldown's views leave on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
       }
     }
   },
@@ -115,16 +115,16 @@
   "nav": {
     "motion": {
       "easing": {
-        "enter": { "$type": "cubicBezier", "$description": "The curve a Nav branch's links enters on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$description": "The curve a Nav branch's links leaves on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+        "enter": { "$type": "cubicBezier", "$description": "The curve a Nav branch's links enter on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
+        "exit": { "$type": "cubicBezier", "$description": "The curve a Nav branch's links leave on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
       }
     }
   },
   "popover": {
     "motion": {
       "easing": {
-        "enter": { "$type": "cubicBezier", "$description": "The curve Popover, Menu and the field pickers enters on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$description": "The curve Popover, Menu and the field pickers leaves on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+        "enter": { "$type": "cubicBezier", "$description": "The curve Popover, Menu and the field pickers enter on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
+        "exit": { "$type": "cubicBezier", "$description": "The curve Popover, Menu and the field pickers leave on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
       },
       "scale": { "$type": "number", "$description": "How small a popover starts as it grows in, and shrinks to as it goes; 1 is no grow. A motion preset sets it.", "$value": 0.96 }
     }
@@ -155,8 +155,8 @@
   "tree": {
     "motion": {
       "easing": {
-        "enter": { "$type": "cubicBezier", "$description": "The curve Tree's child groups enters on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$description": "The curve Tree's child groups leaves on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+        "enter": { "$type": "cubicBezier", "$description": "The curve Tree's child groups enter on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/enter/$value" } },
+        "exit": { "$type": "cubicBezier", "$description": "The curve Tree's child groups leave on. A motion preset sets it.", "$value": { "$ref": "#/motion/easing/exit/$value" } }
       }
     }
   }

@@ -183,7 +183,7 @@ function valueCss(type: ThemeOverrideType, value: ThemeOverrideValue): string {
   if (type === 'dimension' && isRemValue(value)) return `${value.value}${value.unit}`;
   if (type === 'duration' && isThemeDurationValue(value)) return `${value.value}${value.unit}`;
   if (type === 'cubicBezier' && isThemeCubicBezierValue(value)) return `cubic-bezier(${value.join(', ')})`;
-  if (isThemeLinearEasingValue(value)) return `linear(${value.points.join(', ')})`;
+  if ((type === 'cubicBezier' || type === 'linearEasing') && isThemeLinearEasingValue(value)) return `linear(${value.points.join(', ')})`;
   if (type === 'fontFamily' && isThemeFontFamilyValue(value)) {
     const names: readonly string[] = typeof value === 'string' ? [value] : value;
     return names.map((name) => (GENERIC_FONT_FAMILIES.has(name) ? name : `"${name}"`)).join(', ');
@@ -381,6 +381,8 @@ export function themeColorCss(value: ThemeColorValue): string {
 }
 
 export function themeValueCss(key: ThemeOverrideKey, value: ThemeOverrideValue): string {
+  // The plain enter curve takes no spring, since reduced motion falls back to it.
+  if (key === PLAIN_ENTER_KEY && isThemeLinearEasingValue(value)) return '';
   return valueCss(themeOverrideType(key), value);
 }
 

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { tokenApiSnapshot } from './api.ts';
-import { buildTokensGraph } from './build.ts';
+import { buildCompanyTokens, buildTokensGraph } from './build.ts';
 import { flattenTokens } from './resolver.ts';
 import { serializeValue } from './serialize.ts';
 
@@ -144,6 +144,55 @@ describe('a resolver with a spring', () => {
     );
     const core = { ...plain, motion: { duration: { fast: { $type: 'duration', $value: { value: 100, unit: 'ms' } } } } };
     await expect(build({ standard: core })).rejects.toThrow(/motion preset token "motion\.duration\.fast" must be/);
+  });
+});
+
+describe('a company package with a spring in one preset', () => {
+  const temps: string[] = [];
+  afterEach(async () => {
+    await Promise.all(temps.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  });
+
+  it('types the curve as cubicBezier for ThemeProvider, whichever context is a spring', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'todae-spring-company-'));
+    temps.push(root);
+    const curve = (enter: unknown) => ({ dialog: { motion: { easing: { enter } } } });
+    await writeFile(join(root, 'expressive.json'), JSON.stringify(curve(spring([0, 0.7, 1.1, 1]))));
+    await writeFile(join(root, 'calm.json'), JSON.stringify(curve({ $type: 'cubicBezier', $value: [0.3, 0.7, 0.2, 1] })));
+    await writeFile(
+      join(root, 'resolver.json'),
+      JSON.stringify({
+        version: '2025.10',
+        sets: {},
+        modifiers: {
+          motion: {
+            // The spring comes last, so a last-one-wins map would type the curve linearEasing.
+            contexts: { calm: [{ $ref: './calm.json' }], expressive: [{ $ref: './expressive.json' }] },
+            $extensions: { 'dev.todae': { layer: 'motion', attribute: 'data-motion', inputs: true } },
+          },
+        },
+        resolutionOrder: [{ $ref: '#/modifiers/motion' }],
+      }),
+    );
+    const { overrideTypes } = await buildCompanyTokens({ resolver: join(root, 'resolver.json'), base: TODAE });
+    expect(overrideTypes).toContain(`'dialog.motion.easing.enter': 'cubicBezier'`);
+    expect(overrideTypes).not.toContain('linearEasing');
+  });
+
+  it('writes a scoped theme that takes the nearest outer preset, with its spring fallbacks', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'todae-spring-scope-'));
+    temps.push(root);
+    await writeFile(join(root, 'resolver.json'), JSON.stringify({ version: '2025.10', sets: {}, modifiers: {}, resolutionOrder: [] }));
+    const { css } = await buildCompanyTokens({ resolver: join(root, 'resolver.json'), base: TODAE, scope: '.acme' });
+    // Outside @scope: a scope root with no data-motion takes the nearest preset around it.
+    const nearest = '@scope ([data-motion="expressive"]) to ([data-motion]) {\n  :is(.acme):not([data-motion]) {\n';
+    expect(css).toContain(nearest);
+    expect(css.slice(css.indexOf(nearest), css.indexOf('}\n}', css.indexOf(nearest)))).toContain('--_todae-popover-motion-easing-enter: linear(');
+    const supports = css.indexOf('@supports not (transition-timing-function: linear(0, 1)) {\n  @scope ([data-motion="expressive"]) to ([data-motion])');
+    const reduced = css.indexOf('@media (prefers-reduced-motion: reduce) {\n  @scope ([data-motion="expressive"]) to ([data-motion])');
+    expect(supports).toBeGreaterThan(css.indexOf(nearest));
+    expect(reduced).toBeGreaterThan(supports);
+    expect(css.slice(reduced, css.indexOf('}\n}', reduced))).toContain('--_todae-popover-motion-easing-enter: var(--todae-motion-easing-enter);');
   });
 });
 

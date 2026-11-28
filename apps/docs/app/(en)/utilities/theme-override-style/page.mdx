@@ -1,6 +1,6 @@
 # themeOverrideStyle
 
-`themeOverrideStyle(overrides, overrideTypes)` returns the public `--todae-*` custom properties [ThemeProvider](/tokens) sets for its `overrides`, as a style object. It takes the same arguments as ThemeProvider's `overrides` and `overrideTypes` props and checks them the same way: an unknown key or a value of the wrong type throws in development and is left out in production.
+`themeOverrideStyle(overrides, overrideTypes, options)` returns the public `--todae-*` custom properties [ThemeProvider](/tokens) sets for its `overrides`, as a style object. It takes the same arguments as ThemeProvider's `overrides` and `overrideTypes` props and checks them the same way: an unknown key or a value of the wrong type throws in development and is left out in production.
 
 ```ts
 themeOverrideStyle({ 'color.fg.default': { colorSpace: 'oklch', components: [0.2, 0, 0] } });

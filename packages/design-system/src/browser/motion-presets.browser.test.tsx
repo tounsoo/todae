@@ -8,6 +8,7 @@ import { Tooltip } from '../components/Tooltip.js';
 import { usePopover } from '../hooks/usePopover.js';
 import { useTooltip } from '../hooks/useTooltip.js';
 import { MotionProvider, type Motion } from '../providers/MotionProvider.js';
+import { ThemeProvider } from '../providers/ThemeProvider.js';
 import { emulateMedia } from '../test/media.js';
 
 // Motion presets (data-motion), which Ben approved on 2026-11-28: a preset
@@ -180,6 +181,35 @@ describe('A dialog under a motion preset', () => {
     expect(seen.duration).toBe(ENTER[motion].window);
     expect(seen.properties.has('top')).toBe(false);
     expect(seen.easing).toMatch(/^cubic-bezier\(/);
+    // expressive's spring falls back to the plain enter curve, not its overshooting fallback.
+    if (motion === 'expressive') expect(seen.easing).toBe(PLAIN_ENTER);
+  });
+});
+
+describe('A spring set through ThemeProvider overrides', () => {
+  const spring = { points: [0, 0.6, 1.08, 0.98, 1] } as const;
+
+  function Overridden() {
+    return (
+      <ThemeProvider appearance="light" overrides={{ 'popover.motion.easing.enter': spring }}>
+        <OpenPopover />
+      </ThemeProvider>
+    );
+  }
+
+  it('runs as linear() with no reduced-motion preference', async () => {
+    render(<Overridden />);
+    const seen = await watch(popover);
+    expect(seen.easing).toMatch(/^linear\(/);
+    expect(seen.properties.has('scale')).toBe(true);
+  });
+
+  it('becomes the plain enter curve under reduced motion, and only fades', async () => {
+    await reduce();
+    render(<Overridden />);
+    const seen = await watch(popover);
+    expect(seen.easing).toBe(PLAIN_ENTER);
+    expect(seen.properties.has('scale')).toBe(false);
   });
 });
 
