@@ -11,7 +11,7 @@ exports[`committed token graph > builds and snapshots CSS selectors 1`] = `
   "[data-density="compact"]",
   ":root:not([data-density]), [data-density="comfortable"]",
   "[data-density="spacious"]",
-  ":root:not([data-motion]), [data-motion="standard"]",
+  "[data-motion="standard"]",
   "[data-motion="snappy"]",
   "[data-motion="expressive"]",
   "@supports not (transition-timing-function: linear(0, 1))",

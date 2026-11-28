@@ -138,7 +138,7 @@ When the user prefers reduced motion, nothing slides, scales, rises or turns, an
 </MotionProvider>
 ```
 
-The nearest provider wins, so a `standard` provider inside an `expressive` one moves as Graphite does. A ThemeProvider override of a preset token stops at a MotionProvider inside it, as a spacing override stops at a DensityProvider. Under reduced motion every preset still only fades, on its own timing.
+The nearest provider wins, so a `standard` provider inside an `expressive` one moves as Graphite does. A ThemeProvider override of a preset token stops at a MotionProvider inside it, as a spacing override stops at a DensityProvider. A preset's values resolve on the MotionProvider, so set a core motion override, such as `motion.duration.slow`, outside it. Under reduced motion every preset still only fades, on its own timing.
 
 ### Springs
 

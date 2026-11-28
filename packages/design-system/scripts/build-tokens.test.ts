@@ -1205,7 +1205,8 @@ describe('company token build', () => {
       if (names.has(name)) expect(line).toContain(`${name}: var(--_${name.slice(2)}, `);
       else expect(names.has(line.match(/^ {2}--todae-[a-z0-9-]+: var\((--todae-[a-z0-9-]+)\);$/)?.[1]), line).toBe(true);
     }
-    expect(css.replace(rescoped, '')).not.toContain('--_todae-');
+    // Outside that block, only a motion preset sets inputs, which the block's tokens read.
+    expect(css.replace(rescoped, '').replace(/\[data-motion="[a-z-]+"\][^{]*\{[^}]*\}/g, '')).not.toContain('--_todae-');
   }
 
   it('lets only re-declared tokens read override inputs', async () => {

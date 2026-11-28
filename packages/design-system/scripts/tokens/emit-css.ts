@@ -41,6 +41,11 @@ function springFallbacks(selector: string, tokens: FlatToken[], write: (tokens: 
   return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(block(selector, lines))));
 }
 
+/** Each token's private override input, which a re-declared token reads before its own value. */
+function inputDecls(tokens: FlatToken[]): string {
+  return tokens.map((t) => `  --_${t.cssVar.slice(2)}: ${t.cssValue};`).join('\n');
+}
+
 function aliasDecls(tokens: FlatToken[], aliases: readonly AliasGroup[]): string {
   return tokens
     .map((token) => {
@@ -115,8 +120,27 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
       }
       continue;
     }
-    const { attribute, alias, colorScheme } = entry.extension;
+    const { attribute, alias, colorScheme, inputs } = entry.extension;
     if (!attribute) fail(`modifier "${entry.name}" is missing an attribute`);
+    if (inputs) {
+      // The default context's tokens are re-declared everywhere, like a later
+      // set, so they re-resolve under a ThemeProvider that overrides a core
+      // value they read. Each context sets their override inputs, which inherit,
+      // so the nearest provider's context wins.
+      rescoped.push(...(entry.contexts.get(entry.defaultContext) ?? []));
+      for (const [context, tokens] of entry.contexts) {
+        const selector = at(`[${attribute}="${context}"]`);
+        scopedBlocks.push(...block(selector, [inputDecls(tokens)]), ...springFallbacks(selector, tokens, inputDecls));
+        if (!scope) continue;
+        const where = { rootDefault: false, media: null };
+        fallbacks.push(...scopeFallbacks(scope, attribute, context, [inputDecls(tokens)], where));
+        for (const spring of springConditions(tokens, inputDecls)) {
+          fallbacks.push(...block(spring.condition, indent(scopeFallbacks(scope, attribute, context, spring.lines, where))));
+        }
+      }
+      attributes.push(`[${attribute}]`);
+      continue;
+    }
     for (const [context, tokens] of entry.contexts) {
       const selector = `[${attribute}="${context}"]`;
       if (alias) {

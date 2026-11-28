@@ -82,7 +82,7 @@ describe('a resolver with a spring', () => {
         motion: {
           default: Object.keys(contexts)[0],
           contexts: Object.fromEntries(Object.keys(contexts).map((name) => [name, [{ $ref: `./${name}.json` }]])),
-          $extensions: { 'dev.todae': { layer: 'motion', rules: ['motion-preset'], attribute: 'data-motion', root: true } },
+          $extensions: { 'dev.todae': { layer: 'motion', rules: ['motion-preset'], attribute: 'data-motion', inputs: true } },
         },
       },
       resolutionOrder: [{ $ref: '#/sets/core' }, { $ref: '#/modifiers/motion' }],
@@ -96,21 +96,21 @@ describe('a resolver with a spring', () => {
 
   it('lets one context give a cubicBezier path a spring', async () => {
     const graph = await build({ standard: plain, expressive: bouncy });
-    expect(graph.css).toContain('[data-motion="expressive"] {\n  --todae-dialog-motion-easing-enter: linear(0, 0.7, 1.1, 1);');
+    expect(graph.css).toContain('[data-motion="expressive"] {\n  --_todae-dialog-motion-easing-enter: linear(0, 0.7, 1.1, 1);');
     expect(JSON.parse(graph.api).tokens).toEqual(expect.arrayContaining([{ path: 'dialog.motion.easing.enter', type: 'cubicBezier' }]));
     expect(graph.overrideKeys).toContain(`'dialog.motion.easing.enter': 'cubicBezier'`);
   });
 
   it('writes the fallback where linear() is missing, after the spring, on the same selector', async () => {
     const { css } = await build({ standard: plain, expressive: bouncy });
-    const block = '@supports not (transition-timing-function: linear(0, 1)) {\n  [data-motion="expressive"] {\n    --todae-dialog-motion-easing-enter: cubic-bezier(0.3, 1.3, 0.6, 1);\n  }\n}';
+    const block = '@supports not (transition-timing-function: linear(0, 1)) {\n  [data-motion="expressive"] {\n    --_todae-dialog-motion-easing-enter: cubic-bezier(0.3, 1.3, 0.6, 1);\n  }\n}';
     expect(css).toContain(block);
-    expect(css.indexOf(block)).toBeGreaterThan(css.indexOf('[data-motion="expressive"] {\n  --todae-dialog-motion-easing-enter: linear('));
+    expect(css.indexOf(block)).toBeGreaterThan(css.indexOf('[data-motion="expressive"] {\n  --_todae-dialog-motion-easing-enter: linear('));
   });
 
   it('falls back to the plain enter curve under reduced motion, after the @supports rule, so nothing overshoots', async () => {
     const { css } = await build({ standard: plain, expressive: bouncy });
-    const block = '@media (prefers-reduced-motion: reduce) {\n  [data-motion="expressive"] {\n    --todae-dialog-motion-easing-enter: var(--todae-motion-easing-enter);\n  }\n}';
+    const block = '@media (prefers-reduced-motion: reduce) {\n  [data-motion="expressive"] {\n    --_todae-dialog-motion-easing-enter: var(--todae-motion-easing-enter);\n  }\n}';
     expect(css).toContain(block);
     expect(css.indexOf(block)).toBeGreaterThan(css.indexOf('@supports not (transition-timing-function: linear(0, 1))'));
   });
@@ -150,12 +150,26 @@ describe('a resolver with a spring', () => {
 describe("Todae's motion modifier", () => {
   const ROLES = ['reveal', 'popup', 'window', 'panel', 'notice'];
 
-  it('is data-motion, with standard on :root and the four presets', async () => {
+  it('is data-motion, whose presets set the inputs of tokens re-declared on every provider', async () => {
     const graph = await buildTokensGraph(TODAE);
-    expect(graph.css).toContain(':root:not([data-motion]),\n[data-motion="standard"]');
-    for (const preset of ['snappy', 'expressive', 'calm']) expect(graph.css).toContain(`[data-motion="${preset}"] {`);
-    // Component tokens re-resolve wherever a preset changes, as they do for density.
-    expect(graph.css).toContain(':root,\n[data-appearance],\n[data-density],\n[data-motion]');
+    for (const preset of ['standard', 'snappy', 'expressive', 'calm']) {
+      expect(graph.css).toContain(`[data-motion="${preset}"] {\n  --_todae-`);
+    }
+    // standard is the default where no preset is set: the re-declared token's own value. It
+    // re-resolves on every provider, so a ThemeProvider that overrides the core curve reaches it.
+    const rescoped = graph.css.slice(graph.css.indexOf(':root,\n[data-appearance],\n[data-density],\n[data-motion] {'));
+    expect(rescoped).toContain('  --todae-dialog-motion-easing-enter: var(--_todae-dialog-motion-easing-enter, var(--todae-motion-easing-enter));');
+    expect(rescoped).toContain('  --todae-motion-popup-duration-enter: var(--_todae-motion-popup-duration-enter, var(--todae-motion-duration-moderate));');
+    expect(graph.css).not.toContain(':root:not([data-motion])');
+  });
+
+  it('rejects an inputs modifier that also sets root, alias or colorScheme', async () => {
+    const { parseExtension } = await import('./resolver.ts');
+    const ext = (extra: Record<string, unknown>) => ({ $extensions: { 'dev.todae': { layer: 'motion', attribute: 'data-motion', inputs: true, ...extra } } });
+    expect(parseExtension(ext({}), 'modifier', 'm').inputs).toBe(true);
+    for (const key of ['root', 'alias', 'colorScheme']) {
+      expect(() => parseExtension(ext({ [key]: true }), 'modifier', 'm'), key).toThrow(/an inputs modifier cannot set alias, root or colorScheme/);
+    }
   });
 
   it('owns the role durations and the appear-and-go curves, in the motion layer', async () => {

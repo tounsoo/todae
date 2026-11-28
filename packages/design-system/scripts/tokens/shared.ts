@@ -199,6 +199,12 @@ export type TodaeExtension = {
   root?: boolean;
   colorScheme?: boolean;
   alias?: boolean;
+  /**
+   * A modifier whose default context's tokens are re-declared on every
+   * modifier element, and whose contexts set those tokens' override inputs, as
+   * the motion presets do.
+   */
+  inputs?: boolean;
 };
 
 export type ResolvedEntry =

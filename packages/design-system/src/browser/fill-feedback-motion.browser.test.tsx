@@ -17,9 +17,9 @@ afterEach(async () => {
 
 const slow = {
   ['--_todae-alert-motion-duration-enter' as string]: '1s',
-  ['--todae-alert-motion-easing-enter' as string]: 'linear',
+  ['--_todae-alert-motion-easing-enter' as string]: 'linear',
   ['--_todae-field-error-motion-duration-enter' as string]: '1s',
-  ['--todae-field-error-motion-easing-enter' as string]: 'linear',
+  ['--_todae-field-error-motion-easing-enter' as string]: 'linear',
 } satisfies CSSProperties;
 
 function Themed({ children }: { children: ReactNode }) {

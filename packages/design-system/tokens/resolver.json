@@ -236,7 +236,7 @@
         "calm": [{ "$ref": "./motion/calm.json" }]
       },
       "$extensions": {
-        "dev.todae": { "layer": "motion", "rules": ["reserved-roots", "motion-preset"], "attribute": "data-motion", "root": true }
+        "dev.todae": { "layer": "motion", "rules": ["reserved-roots", "motion-preset"], "attribute": "data-motion", "inputs": true }
       }
     },
     "buttonVariant": {

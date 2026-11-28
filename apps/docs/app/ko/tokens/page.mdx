@@ -138,7 +138,7 @@ DTCG 2025.10에는 대소문자를 위한 타입이 없어서 Todae가 `textTran
 </MotionProvider>
 ```
 
-가장 가까운 프로바이더가 이기므로, `expressive` 안의 `standard` 프로바이더는 Graphite처럼 움직입니다. 간격 오버라이드가 DensityProvider에서 멈추듯, 프리셋 토큰에 대한 ThemeProvider 오버라이드는 그 안의 MotionProvider에서 멈춥니다. 동작 줄이기에서는 어떤 프리셋이든 자기 타이밍으로 페이드만 합니다.
+가장 가까운 프로바이더가 이기므로, `expressive` 안의 `standard` 프로바이더는 Graphite처럼 움직입니다. 간격 오버라이드가 DensityProvider에서 멈추듯, 프리셋 토큰에 대한 ThemeProvider 오버라이드는 그 안의 MotionProvider에서 멈춥니다. 프리셋의 값은 MotionProvider에서 정해지므로, `motion.duration.slow` 같은 코어 모션 오버라이드는 그 바깥에 설정하세요. 동작 줄이기에서는 어떤 프리셋이든 자기 타이밍으로 페이드만 합니다.
 
 ### 스프링
 

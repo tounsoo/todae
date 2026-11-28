@@ -67,7 +67,7 @@ export const TODAE_ENTRIES: readonly { kind: 'set' | 'modifier'; name: string; e
   {
     kind: 'modifier',
     name: 'motion',
-    extension: { layer: 'motion', rules: ['motion-preset'], attribute: 'data-motion', root: true },
+    extension: { layer: 'motion', rules: ['motion-preset'], attribute: 'data-motion', inputs: true },
   },
   { kind: 'set', name: 'focus', extension: { layer: 'contract' } },
   { kind: 'set', name: 'button', extension: { layer: 'contract' } },
