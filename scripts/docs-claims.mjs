@@ -267,7 +267,9 @@ export function checkTemporalLists(root, facts) {
     const without = line.slice(split);
     const named = [...without.matchAll(WORD)].map((m) => m[0]);
     const required = [...new Set(facts.reads.filter((name) => !name.startsWith('Field.')).map((name) => name.split('.')[0]))];
-    const missing = required.filter((name) => !named.some((word) => word === name || word.startsWith(`${name}.`)));
+    const readers = new Set(facts.reads);
+    // A part counts only when it is one that reads Temporal, so a typo such as `Calendar.Roots` doesn't.
+    const missing = required.filter((name) => !named.some((word) => word === name || (readers.has(word) && word.startsWith(`${name}.`))));
     const reads = compare(without, facts.reads, known);
     if (missing.length > 0) problems.push(`${at} the Temporal bullet's "Without it" part leaves out ${missing.join(', ')}, which read the global Temporal. ${fix}`);
     for (const name of reads.extra) problems.push(`${at} the Temporal bullet's "Without it" part names ${name}, which reads no Temporal. ${fix}`);

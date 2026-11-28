@@ -81,6 +81,22 @@ test('an @supports selector() with nested parentheses is read whole', async () =
   assert.deepEqual(await lint('@supports selector(:is(:has(:user-invalid))) { .a { color: red; } }'), [':user-invalid']);
 });
 
+test('a container query names its kinds, not the functions inside them or a size feature', async () => {
+  assert.deepEqual(await lint('@container style(--a: var(--b)) { .x { color: red; } }'), []);
+  assert.deepEqual(await lint('@container (min-width: calc(20rem + 1px)) { .x { color: red; } }'), []);
+  assert.deepEqual(await lint('@container style(--x: "foo()") { .x { color: red; } }'), []);
+  assert.deepEqual(await lint('@container card (style(--a: 1) and scroll-state(stuck: top)) { .x { color: red; } }'), ['@container scroll-state()']);
+});
+
+test('strings in an @supports condition end no selector() and start none', async () => {
+  assert.deepEqual(await lint('@supports selector(.a[data-x=")"] :user-invalid) { .a { color: red; } }'), [':user-invalid']);
+  assert.deepEqual(await lint('@supports (content: "selector(:user-invalid)") { .a { color: red; } }'), []);
+});
+
+test('a signed length still names its unit', async () => {
+  assert.deepEqual(await lint('.a { top: -10cqi; inset-block-start: +5cqb; }'), ['cqi', 'cqb']);
+});
+
 test('a selector in an @supports or @scope condition counts', async () => {
   assert.deepEqual(await lint('@supports selector(:user-invalid) { .a { color: red; } } @scope (.b:user-valid) { .c { color: red; } }'), [
     ':user-invalid',

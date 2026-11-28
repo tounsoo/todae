@@ -116,7 +116,7 @@ export function classOf(feature) {
 }
 
 const COLOR_FROM = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/i;
-const UNIT = /(?<![\w-])\d*\.?\d+(dvh|dvw|dvi|dvb|svh|svw|lvh|lvw|lh|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax)\b/gi;
+const UNIT = /(?<![\w-])[+-]?\d*\.?\d+(dvh|dvw|dvi|dvb|svh|svw|lvh|lvw|lh|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax)\b/gi;
 const FUNCTION = /(?<![\w-])([a-z][a-z0-9-]*)\(/gi;
 const PSEUDO = /::?-?[a-z][a-z-]*/gi;
 const STRING = /(['"])(?:\\.|(?!\1).)*\1/g;
@@ -126,20 +126,49 @@ function pseudosIn(selector, node, found) {
   for (const match of selector.replace(STRING, '').replace(/\[[^\]]*\]/g, '').matchAll(PSEUDO)) found(match[0].toLowerCase(), node);
 }
 
+/** The index just past the `)` that closes the `(` before `from`, or the text's end. */
+function closing(text, from) {
+  let depth = 1;
+  let i = from;
+  for (; i < text.length && depth > 0; i += 1) {
+    if (text[i] === '(') depth += 1;
+    else if (text[i] === ')') depth -= 1;
+  }
+  return i;
+}
+
 /** The text inside each `selector(…)` of an @supports condition, with its parentheses balanced. */
 function supportsSelectors(params) {
-  const selectors = [];
-  for (const match of params.matchAll(/\bselector\(/gi)) {
-    let depth = 1;
-    let i = match.index + match[0].length;
-    const start = i;
-    for (; i < params.length && depth > 0; i += 1) {
-      if (params[i] === '(') depth += 1;
-      else if (params[i] === ')') depth -= 1;
+  const clean = params.replace(STRING, '');
+  return [...clean.matchAll(/\bselector\(/gi)].map((match) => {
+    const start = match.index + match[0].length;
+    const end = closing(clean, start);
+    return clean.slice(start, clean[end - 1] === ')' ? end - 1 : end);
+  });
+}
+
+/**
+ * The kinds of query in an @container condition, such as `style` and `scroll-state`: each function at the
+ * condition's level. A function inside one, such as `var()` in `style(--a: var(--b))`, and a size feature
+ * in parentheses, such as `(min-width: calc(20rem + 1px))`, add none. Parentheses that group, as in
+ * `(style(--a: 1) and scroll-state(stuck: top))`, are read inside.
+ */
+function containerQueries(params) {
+  const clean = params.replace(STRING, '');
+  const kinds = [];
+  const read = (text) => {
+    for (let i = 0; i < text.length; i += 1) {
+      if (text[i] !== '(') continue;
+      const end = closing(text, i + 1);
+      const name = /([a-z][a-z0-9-]*)$/i.exec(text.slice(0, i))?.[1];
+      const body = text.slice(i + 1, end - 1);
+      if (name !== undefined && !/^(?:and|or|not)$/i.test(name)) kinds.push(name.toLowerCase());
+      else if (!/[:<>=]/.test(body.replace(/\([^()]*\)/g, ''))) read(body);
+      i = end - 1;
     }
-    selectors.push(params.slice(start, i - 1));
-  }
-  return selectors;
+  };
+  read(clean);
+  return kinds;
 }
 
 /**
@@ -151,7 +180,7 @@ export function walkFeatures(root, found) {
     const name = rule.name.toLowerCase();
     found(`@${name}`, rule);
     // Each kind of container query is its own feature: style(), scroll-state() and the like. A size query has none.
-    if (name === 'container') for (const match of rule.params.matchAll(FUNCTION)) found(`@container ${match[1].toLowerCase()}()`, rule);
+    if (name === 'container') for (const kind of containerQueries(rule.params)) found(`@container ${kind}()`, rule);
     // A selector in a condition is used as much as one in a rule: @scope (.a:has(b)) and @supports selector(:x).
     if (name === 'scope') pseudosIn(rule.params, rule, found);
     if (name === 'supports') for (const selector of supportsSelectors(rule.params)) pseudosIn(selector, rule, found);

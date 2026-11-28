@@ -202,6 +202,13 @@ describe('Temporal lists', () => {
     assert.ok(checkTemporalLists(root, facts).some((p) => /"Without it" part leaves out Calendar, formatDateRange,/.test(p)));
   });
 
+  it('takes no typo of a part for its namespace in the "Without it" part', () => {
+    const root = tempRepo({
+      'apps/docs/app/(en)/platform/page.mdx': PLATFORM_EN_BC1.replace('`Calendar.Root` throws', '`Calendar.Roots` throws'),
+    });
+    assert.ok(checkTemporalLists(root, facts).some((p) => /"Without it" part leaves out Calendar,/.test(p)));
+  });
+
   it('flags a name that reads no Temporal', () => {
     const root = tempRepo({ 'README.md': ROOT_README_BC1.replace('`timeOptions`', '`timeOptions`, `formatNumber`') });
     assert.ok(checkTemporalLists(root, facts).some((p) => p.includes('names formatNumber, which reads no Temporal')));

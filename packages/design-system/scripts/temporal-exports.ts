@@ -100,7 +100,8 @@ function readsTemporal(checker: ts.TypeChecker, declarations: readonly ts.Declar
           const access = child.parent;
           const part =
             ts.isPropertyAccessExpression(access) && access.expression === child ? checker.getSymbolAtLocation(access.name) : undefined;
-          const followsPart = part?.declarations?.some(inSource) ?? false;
+          // A part declared only by a type, such as a typed object's member, has its code in the object.
+          const followsPart = part?.declarations?.some((d) => inSource(d) && !ts.isTypeElement(d)) ?? false;
           if (!followsPart) for (const declaration of symbol.declarations ?? []) if (inSource(declaration)) queue.push(declaration);
         }
       }
