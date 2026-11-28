@@ -6075,7 +6075,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.font.letter-spacing",
@@ -6089,7 +6089,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.font.size",
@@ -6103,7 +6103,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.font.text-transform",
@@ -6117,7 +6117,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.font.weight",
@@ -6131,7 +6131,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.gap",
@@ -6145,7 +6145,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.icon.size",
@@ -6159,7 +6159,21 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
+    },
+    {
+      "path": "button.base.motion.press.scale",
+      "type": "number",
+      "cssVar": "--todae-button-base-motion-press-scale",
+      "cssValue": "1",
+      "ref": null,
+      "layer": "contract",
+      "context": null,
+      "entry": {
+        "kind": "set",
+        "name": "button"
+      },
+      "description": "How far a button shrinks while it is pressed, by a transform, and grows back when it is let go, on control.motion. 1 keeps it still. It never scales under reduced motion, and it moves nothing around it."
     },
     {
       "path": "button.base.padding.x",
@@ -6173,7 +6187,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.padding.y",
@@ -6187,7 +6201,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.pressed-ring-width",
@@ -6201,7 +6215,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.base.radius",
@@ -6215,7 +6229,7 @@
         "kind": "set",
         "name": "button"
       },
-      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, and border and pressed-ring widths."
+      "description": "Button.Root geometry every variant shares: radius, padding, font, gap, icon size, border and pressed-ring widths, and the press scale."
     },
     {
       "path": "button.primary.bg.active",

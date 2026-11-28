@@ -26,9 +26,14 @@
     max-width: 100%;
     min-width: 0;
     text-decoration: none;
-    /* The hover colors fade in and out. Every other state takes its colors at
-       once, below, and the focus ring never fades. */
-    transition-property: background-color, color, border-color;
+    /* How far a press shrinks the button, and the border the hit edge below
+       reaches out past. */
+    --_press-scale: var(--todae-button-motion-press-scale);
+    --_press-edge: var(--todae-button-border-width);
+    /* The hover colors fade in and out, and a button let go grows back from
+       its press scale. Every other state takes its colors at once, below, and
+       the focus ring never fades. */
+    transition-property: background-color, color, border-color, scale;
     transition-duration: var(--todae-control-motion-duration);
     transition-timing-function: var(--todae-control-motion-easing);
   }
@@ -80,9 +85,42 @@
   }
 
   /* A press, keyboard focus, a pressed toggle and a disabled button take their
-     colors at once; only hover fades. Leaving one of them fades back. */
-  .root:is(:active, :focus-visible, [aria-pressed='true'], :disabled, [aria-disabled='true'], a:not(:any-link)) {
+     colors at once; only hover fades. Leaving one of them fades back. A press
+     takes its scale at once too, and a button let go grows back even while it
+     keeps focus or stays pressed as a toggle. */
+  .root:is(:focus-visible, [aria-pressed='true']) {
+    transition: scale var(--todae-control-motion-duration) var(--todae-control-motion-easing);
+  }
+
+  .root:is(:active, :disabled, [aria-disabled='true'], a:not(:any-link)) {
     transition: none;
+  }
+
+  /* A theme's button.base.motion.press.scale shrinks a pressed button by a
+     transform, so nothing around it moves, and never under reduced motion. A
+     tip anchored to the button follows its drawn box, as Chromium and WebKit
+     anchor to the transformed box, so it keeps its gap. Joined segments of a
+     group share a border, so they keep their size. The style query reads the
+     parent's token: at 1, the default, a press sets no scale at all, so it
+     starts no transition a tip would wait for (transformsSettling) and makes
+     no stacking context or containing block while the button is held. */
+  @media (prefers-reduced-motion: no-preference) {
+    @container not style(--todae-button-motion-press-scale: 1) {
+      .root:active:not(:disabled, [aria-disabled='true'], a:not(:any-link), .group > *) {
+        scale: var(--_press-scale);
+
+        /* The transform shrinks the box the pointer hits as well. This edge
+           reaches back out to where the button's border box rests, so a press
+           near the edge keeps its hover and lets go on the button. It sits
+           behind the content, so a child under the pointer stays the target. */
+        &::after {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          inset: calc((1 - 1 / var(--_press-scale)) * (100% / 2 + var(--_press-edge)) - var(--_press-edge));
+        }
+      }
+    }
   }
 
   /* Focus adds its ring but keeps a pressed toggle's colors. */
@@ -191,6 +229,7 @@
     /* A theme may set the border to 0; forced colors still need an edge. */
     .root {
       border-width: max(1px, var(--todae-button-border-width));
+      --_press-edge: max(1px, var(--todae-button-border-width));
     }
 
     /* Forcing puts the ring back to the browser's own color, which in Firefox is currentcolor: on a pressed

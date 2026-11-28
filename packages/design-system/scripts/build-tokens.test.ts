@@ -670,6 +670,7 @@ describe('resolver-driven build', () => {
               'border-width': px(1),
               'pressed-ring-width': px(1),
               icon: { size: px(16) },
+              motion: { press: { scale: { $type: 'number', $value: 1 } } },
             },
           },
         },
@@ -952,7 +953,7 @@ describe('resolver-driven build', () => {
     const cases: [(resolver: Resolver, dir: string) => Promise<void> | void, RegExp][] = [
       [edit('button.ghost.json', (button) => delete button.ghost!.bg!.hover), /"button\.ghost\.bg" must have exactly default\|hover\|active\|focus\|disabled/],
       [edit('button.primary.json', (button) => void (button.primary!.ring!.default = button.primary!.ring!.focus!)), /"button\.primary\.ring" must have exactly focus/],
-      [edit('button.base.json', (button) => delete button.base!.gap), /"button\.base" must have exactly radius\|gap\|border-width\|pressed-ring-width\|padding\|font\|icon: "button\.base\.gap" is missing/],
+      [edit('button.base.json', (button) => delete button.base!.gap), /"button\.base" must have exactly radius\|gap\|border-width\|pressed-ring-width\|padding\|font\|icon\|motion: "button\.base\.gap" is missing/],
       [edit('button.base.json', (button) => delete button.base!.padding!.y), /"button\.base\.padding" must have exactly x\|y/],
       [edit('button.base.json', (button) => void (button.base!.shadow = { color: button.base!.gap! })), /"button\.base\.shadow" is not one of them/],
       [edit('button.ghost.json', (button) => void (button.ghost!.bg!.glow = { default: button.ghost!.bg!.hover! })), /"button\.ghost\.bg\.glow" is not one of them/],
