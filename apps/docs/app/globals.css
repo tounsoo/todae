@@ -896,11 +896,27 @@ table {
   border-radius: var(--todae-radius-md);
   background: var(--todae-color-bg-canvas);
   cursor: pointer;
-  transition: border-color 120ms;
 }
 
-.preset:hover {
-  border-color: var(--todae-color-border-default);
+/* A preset card fades its hover border as Todae's controls fade their hover
+   colors, on the control.motion pair, and only for a pointer that can hover:
+   a tap would leave the hover stuck on. A color fade moves nothing, so it
+   keeps running under reduced motion. */
+@media (hover: hover) and (pointer: fine) {
+  .preset {
+    transition: border-color var(--todae-control-motion-duration) var(--todae-control-motion-easing);
+  }
+
+  .preset:hover {
+    border-color: var(--todae-color-border-default);
+  }
+}
+
+/* Picking a preset, by arrow keys or a press, shows at once, as a pressed
+   control does: the fade is for the hover alone. */
+.preset[data-selected],
+.preset:has(input:focus-visible) {
+  transition: none;
 }
 
 .preset[data-selected] {
@@ -1035,6 +1051,14 @@ table {
 .token-row-inputs input:not([type='range']) {
   font-family: var(--todae-font-family-mono);
   font-size: 0.75rem;
+}
+
+/* iOS zooms into an input under 16px on focus and stays zoomed, so on a
+   touch screen the token fields take the field size Todae gives every input. */
+@media (pointer: coarse) {
+  .token-row-inputs input:not([type='range']) {
+    font-size: var(--todae-field-font-size);
+  }
 }
 
 .pg-actions {
@@ -1391,15 +1415,19 @@ table {
   font: inherit;
   cursor: pointer;
   color: var(--todae-link-fg-default);
+  /* An invoice number is one identifier: INV-100000 never breaks at its dash. */
+  white-space: nowrap;
   text-decoration-line: underline;
   text-decoration-color: var(--todae-link-decoration-default);
   text-decoration-thickness: var(--todae-link-decoration-thickness-default);
   text-underline-offset: var(--todae-link-decoration-offset);
 }
 
-.preview-row-link:hover {
-  color: var(--todae-link-fg-hover);
-  text-decoration-color: var(--todae-link-decoration-hover);
+@media (hover: hover) and (pointer: fine) {
+  .preview-row-link:hover {
+    color: var(--todae-link-fg-hover);
+    text-decoration-color: var(--todae-link-decoration-hover);
+  }
 }
 
 .preview-row-link:focus-visible {
@@ -1429,11 +1457,18 @@ table {
 
 .preview-list li {
   display: flex;
-  align-items: center;
+  /* The badge sits on the first line when a long name wraps the text. */
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
   padding-block: 0.625rem;
   border-block-end: 1px solid var(--todae-color-border-subtle);
+}
+
+.preview-list li > :first-child {
+  min-inline-size: 0;
+  /* An email or another name with no space still wraps inside the card. */
+  overflow-wrap: anywhere;
 }
 
 .preview-list li > :last-child {
@@ -1446,6 +1481,12 @@ table {
 
 .preview-num {
   text-align: end;
+}
+
+/* Amounts line up digit for digit, down a column and as totals change. */
+.preview-num,
+.preview-stats {
+  font-variant-numeric: tabular-nums;
 }
 
 .preview-loading {
@@ -1542,4 +1583,25 @@ table {
 
 .pg-motion-hints {
   margin: 0;
+}
+
+/* The dev-only Demo data / Worst case switch: bottom center, out of the
+   stage's way, and above the narrow screens' fixed bar. */
+.pg-dev-data {
+  position: fixed;
+  inset-block-end: calc(var(--docs-pg-bar, 0px) + 0.75rem);
+  inset-inline: 0;
+  z-index: 2;
+  inline-size: fit-content;
+  margin-inline: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  background: var(--todae-color-bg-surface);
+}
+
+@media print {
+  .pg-dev-data {
+    display: none;
+  }
 }

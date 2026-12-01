@@ -75,4 +75,10 @@ describe('billing', () => {
     expect(ids(sortInvoices(START.invoices, { column: 'amount', direction: 'ascending' }))).toEqual(['INV-1', 'INV-2', 'INV-3']);
     expect(ids(sortInvoices(START.invoices, { column: 'due', direction: 'descending' }))).toEqual(['INV-3', 'INV-2', 'INV-1']);
   });
+
+  it('sorts invoice numbers by their value, so a longer number is the newer one', () => {
+    const invoices = [invoice('INV-99999', 'due', 1), invoice('INV-100000', 'due', 1), invoice('INV-9', 'due', 1)];
+    const ids = (sorted: Invoice[]) => sorted.map((it) => it.id);
+    expect(ids(sortInvoices(invoices, { column: 'id', direction: 'descending' }))).toEqual(['INV-100000', 'INV-99999', 'INV-9']);
+  });
 });
