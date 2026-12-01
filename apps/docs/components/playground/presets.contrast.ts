@@ -44,11 +44,13 @@ const SURFACES = ['color.bg.canvas', 'color.bg.surface', 'color.bg.subtle', 'col
 
 /**
  * Pairs the presets are held to that Todae's contract does not list, so a
- * company build stays as strict as it was: the focus ring and an unchecked
- * checkbox's edge need Lc 30 as graphics, and default and selected tab text
- * need Lc 60, on each page surface.
+ * company build stays as strict as it was: the tab indicator, which a preset
+ * can set apart from the accent, the focus ring and an unchecked checkbox's
+ * edge need Lc 30 as graphics, and default and selected tab text need Lc 60,
+ * on each page surface.
  */
 export const PLAYGROUND_PAIRS: readonly Pair[] = SURFACES.flatMap((bg) => [
+  { fg: 'tabs.indicator.color', bg, min: 30 },
   { fg: 'focus.ring', bg, min: 30 },
   { fg: 'selection.border.default', bg, min: 30 },
   { fg: 'tabs.fg.default', bg, min: 60 },

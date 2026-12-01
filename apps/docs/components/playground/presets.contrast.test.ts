@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from './presets';
-import { contrastFailures } from './presets.contrast';
+import { contrastFailures, PLAYGROUND_PAIRS } from './presets.contrast';
 
 type Entry = { fg: string; bg: string; over?: string[] };
 
@@ -20,8 +20,9 @@ describe('preset contrast', () => {
   it('keeps every contract pair of every preset at its minimum in light and dark, as the token build does, and the Playground\'s own', () => {
     const { count, lines } = contrastFailures();
     expect(declared.length).toBeGreaterThan(50);
-    // Plus the Playground's own: the focus ring, the unchecked checkbox edge, and default and selected tab text, on each of the four surfaces.
-    expect(count).toBe(PRESETS.length * 2 * (measured + 16));
+    // Plus the Playground's own on each of the four surfaces: the tab indicator, the focus ring, the unchecked checkbox edge, and default and selected tab text.
+    expect(PLAYGROUND_PAIRS).toContainEqual({ fg: 'tabs.indicator.color', bg: 'color.bg.canvas', min: 30 });
+    expect(count).toBe(PRESETS.length * 2 * (measured + PLAYGROUND_PAIRS.length));
     expect(lines, lines.join('\n')).toEqual([]);
   });
 });
