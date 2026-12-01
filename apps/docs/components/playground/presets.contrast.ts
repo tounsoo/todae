@@ -40,10 +40,29 @@ function declaredPairs(declarer: unknown, name: string): Pair[] {
   });
 }
 
-/** The pairs the token build checks, the contract set's and the appearance modifier's, one per surface under a translucent background. */
+const SURFACES = ['color.bg.canvas', 'color.bg.surface', 'color.bg.subtle', 'color.bg.elevated'];
+
+/**
+ * Pairs the presets are held to that Todae's contract does not list, so a
+ * company build stays as strict as it was: the focus ring and an unchecked
+ * checkbox's edge need Lc 30 as graphics, and default and selected tab text
+ * need Lc 60, on each page surface.
+ */
+export const PLAYGROUND_PAIRS: readonly Pair[] = SURFACES.flatMap((bg) => [
+  { fg: 'focus.ring', bg, min: 30 },
+  { fg: 'selection.border.default', bg, min: 30 },
+  { fg: 'tabs.fg.default', bg, min: 60 },
+  { fg: 'tabs.fg.selected', bg, min: 60 },
+]);
+
+/** The pairs the token build checks, the contract set's and the appearance modifier's, one per surface under a translucent background, then the Playground's own. */
 function contractPairs(resolver: unknown): Pair[] {
   if (!isRecord(resolver) || !isRecord(resolver.sets) || !isRecord(resolver.modifiers)) throw new Error('resolver.json has no sets or modifiers');
-  return [...declaredPairs(resolver.sets.contract, 'contract set'), ...declaredPairs(resolver.modifiers.appearance, 'appearance modifier')];
+  return [
+    ...declaredPairs(resolver.sets.contract, 'contract set'),
+    ...declaredPairs(resolver.modifiers.appearance, 'appearance modifier'),
+    ...PLAYGROUND_PAIRS,
+  ];
 }
 
 function tokenRows(catalog: unknown): Row[] {
