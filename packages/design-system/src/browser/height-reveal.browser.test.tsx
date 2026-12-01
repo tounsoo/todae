@@ -1,9 +1,10 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import type { CSSProperties, ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Disclosure } from '../components/Disclosure.js';
 import { Nav } from '../components/Nav.js';
 import { Toast } from '../components/Toast.js';
+import { Tree } from '../components/Tree.js';
 import { createToaster } from '../components/toaster.js';
 import { emulateMedia } from '../test/media.js';
 
@@ -214,6 +215,120 @@ describe('Nav branch height', () => {
     if (sizesToAuto) await emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     render(<Branches style={slow('nav')} />);
     await opensAtOnce(screen.getByTestId('moving') as HTMLDetailsElement, screen.getByTestId('reference'));
+  });
+});
+
+describe('Tree group height', () => {
+  /** `moving` starts as `open` says; `reference` is always open and `closed` never is. */
+  function Trees({ style, open = false }: { style?: CSSProperties; open?: boolean }) {
+    const children = (
+      <Tree.Group>
+        <Tree.Item value="a">
+          <Tree.Label>a.ts</Tree.Label>
+        </Tree.Item>
+        <Tree.Item value="b">
+          <Tree.Label>b.ts</Tree.Label>
+        </Tree.Item>
+        <Tree.Item value="c">
+          <Tree.Label>c.ts</Tree.Label>
+        </Tree.Item>
+      </Tree.Group>
+    );
+    return (
+      <Themed style={style}>
+        {(['moving', 'reference', 'closed'] as const).map((name) => (
+          <Tree.Root key={name} aria-label={name} defaultExpanded={name === 'reference' || (name === 'moving' && open) ? ['src'] : []}>
+            <Tree.Item value="src" data-testid={name}>
+              <Tree.Label>src</Tree.Label>
+              {children}
+            </Tree.Item>
+          </Tree.Root>
+        ))}
+      </Themed>
+    );
+  }
+
+  const toggle = async (item: HTMLElement) => {
+    act(() => item.querySelector<HTMLElement>(':scope > div')!.click());
+  };
+
+  it('grows from its row to its children as it opens, and ends where an open one sits', async () => {
+    render(<Trees style={slow('tree')} />);
+    const moving = screen.getByTestId('moving');
+    const closed = height(moving);
+    const open = height(screen.getByTestId('reference'));
+    await toggle(moving);
+    expect(moving.getAttribute('aria-expanded')).toBe('true');
+    await frames(2);
+    expect(height(moving) - closed).toBeLessThan(3);
+    await wait(400);
+    const partway = height(moving);
+    expect(partway).toBeGreaterThan(closed + 0.5);
+    expect(partway).toBeLessThan(open - 1);
+  });
+
+  it('ends at the height of one that was always open', async () => {
+    render(<Trees />);
+    const moving = screen.getByTestId('moving');
+    await toggle(moving);
+    await waitFor(() => expect(height(moving)).toBeCloseTo(height(screen.getByTestId('reference')), 0));
+  });
+
+  it('shrinks to its row as it closes, still drawn but hidden from the tree at once', async () => {
+    render(<Trees style={slow('tree')} open />);
+    const moving = screen.getByTestId('moving');
+    const open = height(moving);
+    const closed = height(screen.getByTestId('closed'));
+    expect(open).toBeCloseTo(height(screen.getByTestId('reference')), 0);
+    await toggle(moving);
+    // ARIA changes at once: the group leaves the accessibility tree as it starts to shrink.
+    expect(moving.getAttribute('aria-expanded')).toBe('false');
+    expect(moving.querySelector('[role=group]')!.hasAttribute('hidden')).toBe(true);
+    expect(within(moving).queryByRole('treeitem', { name: 'a.ts' })).toBeNull();
+    await frames(2);
+    expect(open - height(moving)).toBeLessThan(3);
+    await wait(400);
+    const partway = height(moving);
+    expect(partway).toBeLessThan(open - 0.5);
+    expect(partway).toBeGreaterThan(closed + 1);
+    await waitFor(() => expect(height(moving)).toBeCloseTo(closed, 0), { timeout: 6000 });
+  });
+
+  it('turns back from where it is when toggled again partway', async () => {
+    render(<Trees style={slow('tree')} />);
+    const moving = screen.getByTestId('moving');
+    const closed = height(moving);
+    await toggle(moving);
+    await wait(800);
+    const partway = height(moving);
+    expect(partway).toBeGreaterThan(closed + 0.5);
+    await toggle(moving);
+    await frames(2);
+    // It shrinks from where it got to, rather than jumping open or shut.
+    expect(Math.abs(height(moving) - partway)).toBeLessThan(5);
+    await wait(300);
+    expect(height(moving)).toBeLessThan(partway);
+    expect(height(moving)).toBeGreaterThan(closed + 0.5);
+  });
+
+  it('only fades under reduced motion: open at once, and closed once the fade ends', async () => {
+    await emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    render(<Trees style={slow('tree')} />);
+    const moving = screen.getByTestId('moving');
+    const open = height(screen.getByTestId('reference'));
+    const group = () => moving.querySelector<HTMLElement>('[role=group]')!;
+    await toggle(moving);
+    expect(height(moving)).toBeCloseTo(open, 0);
+    await wait(400);
+    expect(height(moving)).toBeCloseTo(open, 0);
+    const fadingIn = Number(getComputedStyle(group()).opacity);
+    expect(fadingIn).toBeGreaterThan(0);
+    expect(fadingIn).toBeLessThan(1);
+    await toggle(moving);
+    await wait(400);
+    // In place while it fades out, never partway.
+    expect(height(moving)).toBeCloseTo(open, 0);
+    expect(Number(getComputedStyle(group()).opacity)).toBeLessThan(1);
   });
 });
 

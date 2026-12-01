@@ -9,17 +9,93 @@
     list-style: none;
   }
 
-  /* `display` on a consumer class must not show a closed item's children. A
-     layered rule loses to any unlayered one, so only !important holds here. */
-  .group[hidden] {
-    display: none !important;
-  }
-
   .item {
     display: flex;
     flex-direction: column;
     gap: var(--todae-tree-gap);
     outline: none;
+  }
+
+  /* A branch opens and closes by its group's row, 0fr to 1fr, which every
+     engine interpolates, so the rows after it slide by layout. The group's
+     ::before stands in for the gap after the row, inside what clips. */
+  .item[aria-expanded] {
+    display: grid;
+    grid-template: auto 0fr / minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .item[aria-expanded='true'] {
+    grid-template-rows: auto 1fr;
+  }
+
+  .item[aria-expanded] > .group {
+    min-block-size: 0;
+  }
+
+  .item[aria-expanded] > .group::before {
+    content: '';
+  }
+
+  /* A closed group keeps its box, with its rows skipped: content-visibility
+     hides them from layout, paint, focus and assistive tech, as display: none
+     did, and holds them drawn while the group fades and shrinks. A consumer's
+     display can't show them. It fades with the enter and exit pairs, also
+     under reduced motion, since a fade moves nothing; opening shows the rows
+     at once, as Disclosure does, since a transition there would hold them
+     hidden until the browser started it. */
+  .group[hidden] {
+    display: flex;
+    content-visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit),
+      content-visibility var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit) allow-discrete;
+  }
+
+  .group:not([hidden]) {
+    transition: opacity var(--todae-tree-motion-duration-enter) var(--todae-tree-motion-easing-enter);
+  }
+
+  /* The row moves with the enter curve as it opens and the exit curve as it
+     closes, and clips only while it moves, as Disclosure's content does. */
+  @media (prefers-reduced-motion: no-preference) {
+    .item[aria-expanded] {
+      transition: grid-template-rows var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit);
+    }
+
+    .item[aria-expanded='true'] {
+      transition: grid-template-rows var(--todae-tree-motion-duration-enter) var(--todae-tree-motion-easing-enter);
+    }
+
+    .item[aria-expanded] > .group {
+      overflow-y: clip;
+      transition-property: opacity, content-visibility, overflow-y;
+      transition-duration: var(--todae-tree-motion-duration-exit), var(--todae-tree-motion-duration-exit), 0s;
+      transition-timing-function: var(--todae-tree-motion-easing-exit);
+      transition-behavior: normal, allow-discrete, allow-discrete;
+    }
+
+    .item[aria-expanded='true'] > .group {
+      overflow-y: visible;
+      transition-property: opacity, overflow-y;
+      transition-duration: var(--todae-tree-motion-duration-enter), 0s;
+      transition-delay: 0s, var(--todae-tree-motion-duration-enter);
+      transition-timing-function: var(--todae-tree-motion-easing-enter);
+      transition-behavior: normal, allow-discrete;
+    }
+  }
+
+  /* Under reduced motion the row takes its new height at once, but only once
+     a closing group has faded out, so the fade shows. */
+  @media (prefers-reduced-motion: reduce) {
+    .item[aria-expanded] {
+      transition: grid-template-rows 0s var(--todae-tree-motion-duration-exit) allow-discrete;
+    }
+
+    .item[aria-expanded='true'] {
+      transition: none;
+    }
   }
 
   /* The row: indented by the item's depth, so its highlight spans the tree. */

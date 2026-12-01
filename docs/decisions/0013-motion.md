@@ -15,6 +15,7 @@ Every animation reads its timing and curve from tokens. The rules, and the reaso
 - **2026-11-27:** opt-in motion that starts at 0 (`popover.motion.offset`, `tooltip.motion.offset`, `tabs.motion.panel.duration`), Skeleton's `shimmer` variant with `skeleton.shimmer.color`, `steps.motion` and the Menu and OptionList check motion (`menu.item.check.motion`, `option.check.motion`), every one starting at 0 so Graphite moves as before.
 - **2026-11-28:** opt-in hover fades on Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree with `control.motion.extended.duration`, 0ms by default, on `control.motion.easing`.
 - **2026-11-28:** Button's press scale, `button.base.motion.press.scale` (1, so off), timed by `control.motion` (Ben approved it at 11:31am PT).
+- **2026-11-30:** motion is CSS alone, Chrome first, with Safari and Firefox matched where CSS allows and no script that measures or drives motion (Ben, 7:18pm PT); Tree's groups open and close by a grid row on `tree.motion.*` in every engine, replacing the 2026-11-07 choice to keep them instant.
 
 ## Why
 

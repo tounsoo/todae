@@ -10,7 +10,7 @@ The tree holds one tab stop, on the selected item, or the first item when none i
 
 A click on a label, Enter or Space selects the item and opens or closes a branch. The root takes `value` with `onValueChange`, or `defaultValue`, for the selected item, and `expanded` with `onExpandedChange`, or `defaultExpanded`, for the open items. A tree given none of `value`, `defaultValue` and `onValueChange` has no selection: its items only open and close, and no item gets `aria-selected`. A `disabled` item can't be selected but still takes focus, so a screen reader announces it as unavailable.
 
-A closed item's group stays mounted and gets `hidden`. To load children when an item opens, render an empty `Tree.Group` so the item is a branch, and fill it from `onExpandedChange`.
+A closed item's group stays mounted and gets `hidden`. Its rows leave the tree for screen readers and focus as it closes, while they fade out and the group shrinks to the row. Opening fades them in as the group grows, so the items below slide into place, over `tree.motion.duration.enter` and `exit`, which point at the `motion.reveal` role. The keys open and close a branch with the same motion as a click. Under reduced motion the group only fades: it opens at full height, and closes once the fade ends. To load children when an item opens, render an empty `Tree.Group` so the item is a branch, and fill it from `onExpandedChange`.
 
 The chevron is a glyph: set `chevron` in [GlyphsProvider](/utilities/glyphs-provider) to draw it with your icon library. Draw it pointing down; a closed item turns it toward the text. An item with no group keeps the chevron's room, so labels at one depth line up. Each level is indented by `tree.indent`.
 
