@@ -1662,6 +1662,24 @@ describe('company token build', () => {
     }
   });
 
+  it('holds a company to the tab indicator on its track and the contents marker on its rule', async () => {
+    // A track drawn in the accent hides the selected tab's indicator and the contents marker that lie on it.
+    const hidden = await company((r) => {
+      const accent = { $type: 'color', $value: { $ref: '#/color/accent/default/$value' } };
+      r.sets.contract = {
+        sources: [{ tabs: { border: accent }, contents: { rule: { color: accent } } }],
+        $extensions: { 'dev.todae': { layer: 'contract' } },
+      };
+      r.resolutionOrder.push({ $ref: '#/sets/contract' });
+    });
+    const error = await buildCompanyTokens({ resolver: hidden, base: tokensDir }).then(() => '', (e: Error) => e.message);
+    expect(error).toMatch(/^contrast: \d+ pair\(s\) fail APCA/);
+    for (const appearance of ['light', 'dark']) {
+      expect(error).toContain(`"tabs.indicator.color" on "tabs.border" in appearance "${appearance}" is Lc 0.0, below 30`);
+      expect(error).toContain(`"contents.marker.color" on "contents.rule.color" in appearance "${appearance}" is Lc 0.0, below 30`);
+    }
+  });
+
   it('composites a translucent text color and checks a translucent background over its surfaces', async () => {
     const veil = (alpha: unknown, min: number) =>
       company((r) => {
