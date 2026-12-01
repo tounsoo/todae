@@ -30,6 +30,9 @@ function tempRepo(files) {
   return dir;
 }
 
+// A temp repo holds only the files a test is about; the pages it leaves out are reported as not found.
+const supplied = (problems) => problems.filter((p) => !p.includes(': not found,'));
+
 const TOKENS = 'packages/design-system/tokens/tokens.generated.json';
 const REMOVALS = 'packages/design-system/tokens/api-approved-removals.json';
 const TOKENS_CSS = 'packages/design-system/src/styles/tokens.generated.css';
@@ -172,7 +175,7 @@ describe('Temporal lists', () => {
 
   it('names what 981e50ff fixed', () => {
     const root = tempRepo({ 'README.md': ROOT_README_981, 'packages/design-system/README.md': PKG_README_981 });
-    assert.deepEqual(checkTemporalLists(root, facts), [
+    assert.deepEqual(supplied(checkTemporalLists(root, facts)), [
       'README.md:1: the list of exports that read the global Temporal leaves out formatDateRange, formatRelativeTime. packages/design-system/scripts/temporal-exports.ts reads them from the code.',
       'packages/design-system/README.md:1: the list of exports that read the global Temporal leaves out Field.DateInput, Field.DateRangeInput, Field.DateTimeInput, Field.TimeInput, formatDateRange, formatRelativeTime, timeOptions. packages/design-system/scripts/temporal-exports.ts reads them from the code.',
     ]);
@@ -192,7 +195,7 @@ describe('Temporal lists', () => {
 
   it('keeps a list whole across "e.g."', () => {
     const root = tempRepo({ 'README.md': ROOT_README_BC1.replace('Calendar, ', 'Calendar (e.g. its grid), ').replace('`timeOptions`', '`timeOptions`, `formatDateRange`') });
-    assert.deepEqual(checkTemporalLists(root, facts), []);
+    assert.deepEqual(supplied(checkTemporalLists(root, facts)), []);
   });
 
   it('wants Calendar in the "Without it" part', () => {
@@ -209,6 +212,15 @@ describe('Temporal lists', () => {
     assert.ok(checkTemporalLists(root, facts).some((p) => /"Without it" part leaves out Calendar,/.test(p)));
   });
 
+  it('reports a README or /platform page it can no longer find', () => {
+    const root = tempRepo({ 'README.md': ROOT_README_BC1.replace('`parseDateRange`', '`parseDateRange`, `formatDateRange`') });
+    assert.deepEqual(checkTemporalLists(root, facts), [
+      "packages/design-system/README.md: not found, so its claims can't be compared with the code. Restore it, or move its path in scripts/docs-claims.mjs.",
+      "apps/docs/app/(en)/platform/page.mdx: not found, so its claims can't be compared with the code. Restore it, or move its path in scripts/docs-claims.mjs.",
+      "apps/docs/app/ko/platform/page.mdx: not found, so its claims can't be compared with the code. Restore it, or move its path in scripts/docs-claims.mjs.",
+    ]);
+  });
+
   it('flags a name that reads no Temporal', () => {
     const root = tempRepo({ 'README.md': ROOT_README_BC1.replace('`timeOptions`', '`timeOptions`, `formatNumber`') });
     assert.ok(checkTemporalLists(root, facts).some((p) => p.includes('names formatNumber, which reads no Temporal')));
@@ -216,7 +228,7 @@ describe('Temporal lists', () => {
 
   it('fails when a list it checks is gone', () => {
     const root = tempRepo({ 'README.md': 'Nothing here.\n' });
-    assert.deepEqual(checkTemporalLists(root, facts), [
+    assert.deepEqual(supplied(checkTemporalLists(root, facts)), [
       'README.md: no sentence that says which exports "read the global Temporal". Keep one, so the check can compare it with the code.',
     ]);
   });
@@ -234,6 +246,24 @@ describe('platform page', () => {
       'apps/docs/app/(en)/platform/page.mdx: no bullet links https://developer.mozilla.org/docs/Web/CSS/@container#container_style_queries, which the sheets use for @container style(). Add one that says what uses it and what happens without it, or class the feature POLISH or BASELINE in stylelint/platform-features.mjs.',
       'apps/docs/app/ko/platform/page.mdx: no bullet links https://developer.mozilla.org/docs/Web/CSS/@container#container_style_queries, which the sheets use for @container style(). Add one that says what uses it and what happens without it, or class the feature POLISH or BASELINE in stylelint/platform-features.mjs.',
     ]);
+  });
+
+  it('takes no link in a comment or in prose for a bullet', () => {
+    const style = '[Container style queries](https://developer.mozilla.org/docs/Web/CSS/@container#container_style_queries)';
+    const root = tempRepo({
+      'apps/docs/app/(en)/platform/page.mdx': `${PLATFORM_538}{/* - **${style}**: x. */}\n`,
+      'apps/docs/app/ko/platform/page.mdx': `${PLATFORM_538}See ${style}.\n`,
+    });
+    assert.equal(checkPlatformPage(root, used, page).filter((p) => p.includes('no bullet links')).length, 2);
+  });
+
+  it('flags a feature no class covers, as in the generated token sheet stylelint skips', () => {
+    const root = tempRepo({ 'apps/docs/app/(en)/platform/page.mdx': PLATFORM_538, 'apps/docs/app/ko/platform/page.mdx': PLATFORM_538 });
+    assert.ok(
+      checkPlatformPage(root, new Set(['@layer', 'light-dark']), page).includes(
+        "stylelint/platform-features.mjs: a sheet uses light-dark, which it doesn't class. Class it PAGE, POLISH or BASELINE, as todae/platform-feature's error says.",
+      ),
+    );
   });
 
   it('flags a manifest entry no sheet uses', () => {

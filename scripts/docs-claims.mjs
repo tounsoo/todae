@@ -15,7 +15,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import stylelint from 'stylelint';
-import { PAGE, POLISH, walkFeatures } from '../stylelint/platform-features.mjs';
+import { PAGE, POLISH, classOf, walkFeatures } from '../stylelint/platform-features.mjs';
 
 export const TOKENS_FILE = 'packages/design-system/tokens/tokens.generated.json';
 const TOKENS_CSS = 'packages/design-system/src/styles/tokens.generated.css';
@@ -220,6 +220,9 @@ function compare(text, expected, known) {
   return { missing, extra };
 }
 
+const notFound = (file) =>
+  `${file}: not found, so its claims can't be compared with the code. Restore it, or move its path in scripts/docs-claims.mjs.`;
+
 /** The READMEs' and /platform's lists of exports that need Temporal, against the code. */
 export function checkTemporalLists(root, facts) {
   const known = new Set(facts.names.flatMap((name) => [name, name.split('.')[0]]));
@@ -227,7 +230,10 @@ export function checkTemporalLists(root, facts) {
   const problems = [];
   for (const file of READMES) {
     const full = path.join(root, file);
-    if (!existsSync(full)) continue;
+    if (!existsSync(full)) {
+      problems.push(notFound(file));
+      continue;
+    }
     const lines = readFileSync(full, 'utf8').split('\n');
     const index = lines.findIndex((line) => /\bread the global\b/.test(line) && /Temporal/.test(line));
     if (index < 0) {
@@ -245,7 +251,10 @@ export function checkTemporalLists(root, facts) {
   }
   for (const [locale, file] of Object.entries(PLATFORM_PAGES)) {
     const full = path.join(root, file);
-    if (!existsSync(full)) continue;
+    if (!existsSync(full)) {
+      problems.push(notFound(file));
+      continue;
+    }
     const lines = readFileSync(full, 'utf8').split('\n');
     const index = lines.findIndex((line) => line.startsWith('- **[Temporal]('));
     if (index < 0) {
@@ -302,10 +311,24 @@ export async function usedFeatures(root) {
 /** /platform against the features the sheets use. */
 export function checkPlatformPage(root, used, page = PAGE, polish = POLISH) {
   const problems = [];
+  // Stylelint skips the generated token sheet, so its unclassed features fail here.
+  for (const feature of [...used].sort()) {
+    if (classOf(feature) === undefined && !Object.hasOwn(page, feature) && !Object.hasOwn(polish, feature)) {
+      problems.push(
+        `stylelint/platform-features.mjs: a sheet uses ${feature}, which it doesn't class. Class it PAGE, POLISH or BASELINE, as todae/platform-feature's error says.`,
+      );
+    }
+  }
   for (const file of Object.values(PLATFORM_PAGES)) {
     const full = path.join(root, file);
-    if (!existsSync(full)) continue;
-    const text = readFileSync(full, 'utf8');
+    if (!existsSync(full)) {
+      problems.push(notFound(file));
+      continue;
+    }
+    // A bullet is a list line, so a link in a comment or in prose doesn't stand in for one.
+    const bullets = readFileSync(full, 'utf8')
+      .split('\n')
+      .filter((line) => line.startsWith('- '));
     const byLink = new Map();
     for (const feature of [...used].sort()) {
       const link = page[feature];
@@ -313,7 +336,7 @@ export function checkPlatformPage(root, used, page = PAGE, polish = POLISH) {
       byLink.set(link, [...(byLink.get(link) ?? []), feature]);
     }
     for (const [link, features] of byLink) {
-      if (text.includes(`](${link})`)) continue;
+      if (bullets.some((line) => line.includes(`](${link})`))) continue;
       problems.push(
         `${file}: no bullet links ${link}, which the sheets use for ${features.join(', ')}. Add one that says what uses it and what happens without it, or class the feature POLISH or BASELINE in stylelint/platform-features.mjs.`,
       );

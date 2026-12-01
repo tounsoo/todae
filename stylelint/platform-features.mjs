@@ -82,7 +82,7 @@ export const BASELINE = new Set([
   'border-end-end-radius', 'border-end-start-radius', 'border-inline-end', 'border-inline-end-width',
   'border-inline-start', 'border-inline-width', 'border-radius', 'border-spacing', 'border-start-end-radius',
   'border-start-start-radius', 'border-style', 'border-width', 'bottom', 'box-shadow', 'box-sizing',
-  'clip-path', 'color', 'column-gap', 'content', 'cursor', 'direction', 'display', 'filter', 'flex',
+  'clip-path', 'color', 'color-scheme', 'column-gap', 'content', 'cursor', 'direction', 'display', 'filter', 'flex',
   'flex-basis', 'flex-direction', 'flex-grow', 'flex-shrink', 'flex-wrap', 'font', 'font-family',
   'font-size', 'font-variant-numeric', 'font-weight', 'gap', 'grid-area', 'grid-auto-flow', 'grid-column',
   'grid-row', 'grid-template', 'grid-template-columns', 'grid-template-rows', 'height', 'inset',
@@ -103,8 +103,8 @@ export const BASELINE = new Set([
   'transition-duration', 'transition-property', 'transition-timing-function', 'user-select',
   'vertical-align', 'visibility', 'white-space', 'width', 'z-index',
   // Functions and units.
-  'calc', 'color-mix', 'conic-gradient', 'env', 'hsl', 'inset', 'linear-gradient', 'max', 'min', 'minmax',
-  'radial-gradient', 'repeat', 'rotate', 'saturate', 'steps', 'translatex', 'var', 'lh',
+  'calc', 'color-mix', 'conic-gradient', 'cubic-bezier', 'env', 'hsl', 'inset', 'linear-gradient', 'max', 'min', 'minmax',
+  'oklch', 'radial-gradient', 'repeat', 'rotate', 'saturate', 'steps', 'translatex', 'var', 'lh',
 ]);
 
 /** How a feature is classed: 'page', 'polish', 'baseline', or undefined when it is not classed yet. */

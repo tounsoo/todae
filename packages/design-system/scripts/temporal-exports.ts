@@ -12,18 +12,19 @@
 // lists against them.
 import { join } from 'node:path';
 import ts from 'typescript';
-import type { ComponentMeta } from '../src/meta.ts';
 
 const root = join(import.meta.dirname, '..');
-const srcDir = join(root, 'src');
-const indexFile = join(srcDir, 'index.ts');
 
 export type TemporalExports = { values: string[]; reads: string[] };
+/** The code to read: the package's own by default, or a test fixture's. */
+export type TemporalSource = { srcDir: string; indexFile: string };
+const PACKAGE_SOURCE: TemporalSource = { srcDir: join(root, 'src'), indexFile: join(root, 'src', 'index.ts') };
+
+type InSource = (node: ts.Node) => boolean;
 
 const isTemporalLib = (file: string) => /lib\.[\w.]*temporal[\w.]*\.d\.ts$/i.test(file);
-const inSource = (node: ts.Node) => node.getSourceFile().fileName.startsWith(srcDir);
 
-function program() {
+function program(indexFile: string) {
   const config = ts.readConfigFile(join(root, 'tsconfig.json'), ts.sys.readFile);
   const options = ts.parseJsonConfigFileContent(config.config, ts.sys, root).options;
   return ts.createProgram([indexFile], options);
@@ -45,7 +46,7 @@ function resolve(checker: ts.TypeChecker, symbol: ts.Symbol) {
 }
 
 /** True when the type, through its signatures, members, unions and type arguments declared in the package, holds a Temporal type. */
-function holdsTemporal(checker: ts.TypeChecker, start: ts.Type, at: ts.Node): boolean {
+function holdsTemporal(checker: ts.TypeChecker, start: ts.Type, at: ts.Node, inSource: InSource): boolean {
   const seen = new Set<ts.Type>();
   const visit = (type: ts.Type): boolean => {
     if (seen.has(type)) return false;
@@ -74,7 +75,7 @@ function holdsTemporal(checker: ts.TypeChecker, start: ts.Type, at: ts.Node): bo
 }
 
 /** True when code reachable from the declarations reads the global Temporal at run time. */
-function readsTemporal(checker: ts.TypeChecker, declarations: readonly ts.Declaration[]): boolean {
+function readsTemporal(checker: ts.TypeChecker, declarations: readonly ts.Declaration[], inSource: InSource): boolean {
   const seen = new Set<ts.Node>();
   const queue: ts.Node[] = declarations.filter(inSource);
   while (queue.length > 0) {
@@ -114,17 +115,18 @@ function readsTemporal(checker: ts.TypeChecker, declarations: readonly ts.Declar
 }
 
 /** The meta names whose exports hold or read Temporal, each list sorted. */
-export function temporalExports(metas: readonly ComponentMeta[]): TemporalExports {
-  const built = program();
+export function temporalExports(metas: readonly { name: string }[], code: TemporalSource = PACKAGE_SOURCE): TemporalExports {
+  const inSource: InSource = (node) => node.getSourceFile().fileName.startsWith(code.srcDir);
+  const built = program(code.indexFile);
   const checker = built.getTypeChecker();
-  const source = built.getSourceFile(indexFile)!;
+  const source = built.getSourceFile(code.indexFile)!;
   const values: string[] = [];
   const reads: string[] = [];
   for (const { name } of metas) {
     const symbol = exportSymbol(checker, source, name);
     if (!symbol) continue;
-    if (holdsTemporal(checker, checker.getTypeOfSymbolAtLocation(symbol, source), source)) values.push(name);
-    if (readsTemporal(checker, symbol.declarations ?? [])) reads.push(name);
+    if (holdsTemporal(checker, checker.getTypeOfSymbolAtLocation(symbol, source), source, inSource)) values.push(name);
+    if (readsTemporal(checker, symbol.declarations ?? [], inSource)) reads.push(name);
   }
   return { values: values.sort(), reads: reads.sort() };
 }

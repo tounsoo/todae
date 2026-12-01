@@ -85,6 +85,7 @@ test('a container query names its kinds, not the functions inside them or a size
   assert.deepEqual(await lint('@container style(--a: var(--b)) { .x { color: red; } }'), []);
   assert.deepEqual(await lint('@container (min-width: calc(20rem + 1px)) { .x { color: red; } }'), []);
   assert.deepEqual(await lint('@container style(--x: "foo()") { .x { color: red; } }'), []);
+  assert.deepEqual(await lint('@container style(--x: ")foo(") { .x { color: red; } }'), []);
   assert.deepEqual(await lint('@container card (style(--a: 1) and scroll-state(stuck: top)) { .x { color: red; } }'), ['@container scroll-state()']);
 });
 
