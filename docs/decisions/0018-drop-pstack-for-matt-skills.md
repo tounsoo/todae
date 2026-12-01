@@ -29,7 +29,7 @@ The work moved to T3 Code threads, and Matt Pocock's skills cover what pstack di
   - 11:36pm PT, in the brief for #545: the whole pull request flow follows Matt's skills from home.
   - 11:38pm PT, in #545: home is reachable in the Main environment, so a session there does not fall back to the plugin.
 
-Every session, cloud or local and T3 on Ben's Air included, loads `mattpocock-skills:<name>` from the copy vendored on home's `main` at `.claude/skills/<name>/SKILL.md` (v1.3.2, commit `d1478fcb140db0b93c0c8df17bcfd311844749d0`, MIT) and follows it. Home's pull request #10 added that copy (merge `914edb0249fdfa4ce5ce88aaea93f045b138c4b2`). `AGENTS.md` says how a thread finds home. The installed `mattpocock-skills` plugin on Ben's Air is a fallback only on a machine where home truly cannot be read. #544 had the order the other way round, with the plugin first and home only where the plugin was missing.
+Every session, cloud or local and T3 on Ben's Air included, loads `mattpocock-skills:<name>` from the copy vendored on home's `main` at `.claude/skills/<name>/SKILL.md` (v1.3.2, commit `d1478fcb140db0b93c0c8df17bcfd311844749d0`, MIT) and follows it. Home's pull request #10 added that copy (merge `914edb0249fdfa4ce5ce88aaea93f045b138c4b2`). `AGENTS.md` says how a thread finds home. The installed `mattpocock-skills` plugin on Ben's Air is a fallback only on a machine where none of the ways `AGENTS.md` lists can read home. #544 had the order the other way round, with the plugin first and home only where the plugin was missing.
 
 Home is reachable in the Main environment, the default Claude Code cloud environment. A session there loads the skills from home and never from the plugin.
 
