@@ -111,7 +111,7 @@ describe('Tabs indicator motion', () => {
 
   // A tab that takes focus from another tab is selected on focus, and Chromium updates style as the focused tab's
   // tabindex changes. With the anchor name on the selected tab, a move to a later tab hit that update after the old tab
-  // gave up the name and before the new one took it, so the indicator jumped: Ben saw it slide only sometimes.
+  // gave up the name and before the new one took it, so the indicator jumped there and slid only to an earlier tab.
   it.each(['press', 'ArrowRight'] as const)('slides to a later tab selected on focus, by %s', async (how) => {
     render(
       <Themed>
@@ -138,10 +138,10 @@ describe('Tabs indicator motion', () => {
     expect(end.indicator.width).toBeCloseTo(end.tab.width, 0);
   });
 
-  it('hides the indicator while no tab is selected', async () => {
+  it.each([undefined, 'vertical'] as const)('hides the indicator while no tab is selected, orientation %s', async (orientation) => {
     render(
       <Themed>
-        <Tabs.Root defaultValue="none">
+        <Tabs.Root defaultValue="none" orientation={orientation}>
           <Tabs.List aria-label="Sections">
             <Tabs.Tab value="a">Alpha</Tabs.Tab>
             <Tabs.Tab value="b">Beta</Tabs.Tab>

@@ -269,8 +269,9 @@ function List({ arrows = true, children, className, style, ref, onBlur, onFocus,
       data-orientation={ctx.orientation}
       className={cx(styles.list, className)}
       // The indicator follows the selected tab's anchor. Every tab keeps its
-      // own name, so changing the selection is this one write.
-      style={{ '--_selected-anchor': tabAnchor(ctx.baseId, ctx.value), ...style } as CSSProperties}
+      // own name, so changing the selection is this one write, which a
+      // consumer's style can't replace.
+      style={{ ...style, '--_selected-anchor': tabAnchor(ctx.baseId, ctx.value) } as CSSProperties}
       onFocus={(event: FocusEvent<HTMLDivElement>) => {
         onFocus?.(event);
         focusLeave.onFocus();
