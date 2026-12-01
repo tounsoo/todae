@@ -1027,7 +1027,7 @@
     "### MotionProvider": "242d361175d8",
     "### useAppearance": "8d5dfda228bf",
     "### useDensity": "49f8e7f1cea5",
-    "### useMotion": "fbc995a11557",
+    "### useMotion": "7512fd174a01",
     "## Contrast": "44eaedc60d4a",
     "## References and opacity": "dbea45e0372e",
     "## Letter case": "943aff38b55f",
@@ -1193,7 +1193,7 @@
     "(section order)": "bf6c068e392e"
   },
   "utilities/theme-override-style": {
-    "# themeOverrideStyle": "eafe4126cb1b",
+    "# themeOverrideStyle": "31786afa90ae",
     "## Accessible composition": "16686f8a538b",
     "## When to use": "ef727144bb95",
     "## Props": "35105b6c4f4f",

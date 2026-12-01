@@ -1,6 +1,6 @@
 # themeOverrideStyle
 
-`themeOverrideStyle(overrides, overrideTypes, options)`는 [ThemeProvider](/tokens)가 `overrides`로 설정하는 공개 `--todae-*` 커스텀 속성을 스타일 객체로 반환합니다. ThemeProvider의 `overrides`, `overrideTypes` prop과 같은 인자를 받고 같은 방식으로 검사합니다. 알 수 없는 키나 타입이 맞지 않는 값은 개발 환경에서 오류를 던지고, 프로덕션에서는 빠집니다.
+`themeOverrideStyle(overrides, overrideTypes)`는 [ThemeProvider](/tokens)가 `overrides`로 설정하는 공개 `--todae-*` 커스텀 속성을 스타일 객체로 반환합니다. ThemeProvider의 `overrides`, `overrideTypes` prop과 같은 인자를 받고 같은 방식으로 검사합니다. 알 수 없는 키나 타입이 맞지 않는 값은 개발 환경에서 오류를 던지고, 프로덕션에서는 빠집니다.
 
 ```ts
 themeOverrideStyle({ 'color.fg.default': { colorSpace: 'oklch', components: [0.2, 0, 0] } });

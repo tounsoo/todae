@@ -27,7 +27,7 @@ const PLAIN_ENTER_PATH = 'motion.easing.enter';
  * query stays in CSS and no script follows the setting. The doubled hyphen
  * keeps the name clear of every token's `--_todae-*` override input.
  */
-export const SPRING_REDUCED = '--_todae--spring-reduced';
+const SPRING_REDUCED = '--_todae--spring-reduced';
 
 /**
  * For a block holding springs (`linearEasing` literals), the declarations to
