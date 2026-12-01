@@ -56,6 +56,12 @@
     text-decoration-color: var(--todae-form-summary-link-decoration-default);
     text-decoration-thickness: var(--todae-form-summary-link-decoration-thickness);
     text-underline-offset: var(--todae-form-summary-link-decoration-offset);
+    /* The hover colors fade when a brand sets control.motion.extended.duration
+       (0ms by default, so they change at once); keyboard focus takes its colors
+       at once, and the focus ring never fades. */
+    transition-property: color, text-decoration-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
   }
 
   .action:hover {
@@ -64,6 +70,7 @@
   }
 
   .action:focus-visible {
+    transition: none;
     outline: var(--todae-focus-ring-width) solid var(--todae-form-summary-link-ring-focus);
     outline-offset: var(--todae-focus-ring-offset);
     border-radius: var(--todae-form-summary-link-ring-radius);

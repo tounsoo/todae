@@ -57,6 +57,13 @@
     text-decoration: none;
     overflow-wrap: anywhere;
     -webkit-tap-highlight-color: transparent;
+    /* The hover color and its way back fade when a brand sets
+       control.motion.extended.duration (0ms by default, so they change at
+       once); the current link and keyboard focus take theirs at once, and the
+       marker never fades. */
+    transition-property: color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
   }
 
   /* The marker sits on the rule, as wide as the marker token, centred on it. */
@@ -67,6 +74,10 @@
     inset-inline-start: calc(-1 * (var(--todae-contents-rule-width) + var(--todae-contents-marker-width)) / 2);
     inline-size: var(--todae-contents-marker-width);
     background: transparent;
+  }
+
+  .link:is(:focus-visible, [aria-current]:not([aria-current='false' i], [aria-current=''])) {
+    transition: none;
   }
 
   /* Hover sits in :where() so the current link below keeps its look under the pointer. */
@@ -104,6 +115,10 @@
   @supports (scroll-target-group: auto) {
     .root {
       scroll-target-group: auto;
+    }
+
+    .link:target-current {
+      transition: none;
     }
 
     .link:where(:target-current) {

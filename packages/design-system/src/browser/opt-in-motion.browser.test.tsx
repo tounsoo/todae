@@ -1,19 +1,32 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { server, userEvent } from 'vitest/browser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Button } from '../components/Button.js';
+import { Calendar } from '../components/Calendar.js';
+import { Contents } from '../components/Contents.js';
+import { ErrorMessage } from '../components/ErrorMessage.js';
+import { Field } from '../components/Field.js';
+import { Fieldset } from '../components/Fieldset.js';
+import { Form } from '../components/Form.js';
+import { Mention } from '../components/Mention.js';
 import { Menu } from '../components/Menu.js';
+import { Nav } from '../components/Nav.js';
 import { OptionList } from '../components/OptionList.js';
 import { Popover } from '../components/Popover.js';
+import { RadioGroup } from '../components/Radio.js';
 import { Skeleton } from '../components/Skeleton.js';
+import { Splitter } from '../components/Splitter.js';
 import { Steps, type StepsStatus } from '../components/Steps.js';
 import { Tabs } from '../components/Tabs.js';
 import { ToggleGroup } from '../components/ToggleGroup.js';
 import { Tooltip } from '../components/Tooltip.js';
+import { Tree } from '../components/Tree.js';
+import { defineMentionSource } from '../mentions/source.js';
 import { usePopover } from '../hooks/usePopover.js';
 import { useTooltip } from '../hooks/useTooltip.js';
 import { emulateMedia } from '../test/media.js';
+import { paintedContrast } from '../test/paintedContrast.js';
 import { mouse } from '../test/mouse.js';
 
 // The motion Ben approved on 2026-11-27, and Button's press scale on
@@ -27,9 +40,9 @@ afterEach(async () => {
 
 const reduce = () => emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 
-function Themed({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+function Themed({ children, style, appearance = 'light' }: { children: ReactNode; style?: CSSProperties; appearance?: 'light' | 'dark' }) {
   return (
-    <div data-appearance="light" data-density="comfortable" style={{ paddingBlockStart: 64, paddingInline: 48, ...style }}>
+    <div data-appearance={appearance} data-density="comfortable" style={{ paddingBlockStart: 64, paddingInline: 48, ...style }}>
       {children}
     </div>
   );
@@ -839,5 +852,256 @@ describe('Button press scale (button.base.motion.press.scale)', () => {
     const back = [heldShown.at(-1)!, ...released.filter((p) => p !== null)];
     for (let i = 1; i < back.length; i++) expect(Math.abs(back[i]!.bottom - back[i - 1]!.bottom)).toBeLessThan(press / 4);
     expect(place()).toEqual(rest);
+  });
+});
+
+describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.extended.duration)', () => {
+  // Ben approved these on 2026-11-28, off by default like the motion above.
+  const optIn = {
+    ['--_todae-control-motion-extended-duration' as string]: '600ms',
+    // Graphite's field border keeps its color under the pointer, so a brand's hover border shows the fade.
+    ['--_todae-field-border-hover' as string]: 'oklch(0.4 0.1 255)',
+  };
+  const people = defineMentionSource<{ name: string }>({
+    char: '@',
+    label: 'People',
+    options: [{ value: 'mina', label: 'Mina Park' }],
+    resolve: () => ({ name: 'Mina Park' }),
+  });
+
+  // The pointer stays where the last test left it, which may be where these controls render.
+  beforeEach(async () => {
+    await userEvent.unhover(document.body);
+  });
+
+  function Controls({ style, appearance, current, invalid = false }: { style?: CSSProperties; appearance?: 'light' | 'dark'; current?: 'nav' | 'contents'; invalid?: boolean }) {
+    return (
+      <Themed style={style} appearance={appearance}>
+        <Tabs.Root defaultValue="a">
+          <Tabs.List aria-label="Sections">
+            <Tabs.Tab value="a">Alpha</Tabs.Tab>
+            <Tabs.Tab value="b">Beta</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="a">Alpha panel</Tabs.Panel>
+          <Tabs.Panel value="b">Beta panel</Tabs.Panel>
+        </Tabs.Root>
+        <Nav.Root aria-label="Docs">
+          <Nav.Group>
+            <Nav.Item>
+              <Nav.Link href="#tokens" aria-current={current === 'nav' ? 'page' : undefined}>
+                Tokens
+              </Nav.Link>
+            </Nav.Item>
+            <Nav.Item>
+              <Nav.Branch label="Field pages">
+                <Nav.Item>
+                  <Nav.Link href="#select">Select</Nav.Link>
+                </Nav.Item>
+              </Nav.Branch>
+            </Nav.Item>
+          </Nav.Group>
+        </Nav.Root>
+        <Contents.Root>
+          <Contents.Item>
+            <Contents.Link href="#usage" aria-current={current === 'contents' ? 'location' : undefined}>
+              Usage
+            </Contents.Link>
+          </Contents.Item>
+        </Contents.Root>
+        <Tree.Root aria-label="Files" onValueChange={() => undefined}>
+          <Tree.Item value="readme">
+            <Tree.Label data-testid="row">README.md</Tree.Label>
+          </Tree.Item>
+          <Tree.Item value="license">
+            <Tree.Label data-testid="next-row">LICENSE</Tree.Label>
+          </Tree.Item>
+        </Tree.Root>
+        <Mention.Root source={people} id="mina">
+          @Mina Park
+        </Mention.Root>
+        <Field.Root aria-label="Quantity" data-testid="shell" invalid={invalid}>
+          <Field.NumberInput value={5} onValueChange={() => undefined} />
+          <Field.Increment>Add one</Field.Increment>
+        </Field.Root>
+        <Field.Root aria-label="Code" data-testid="code">
+          <Field.OneTimeCode value="" onValueChange={() => undefined} />
+        </Field.Root>
+        <Form.Root onSubmit={(event) => event.preventDefault()}>
+          <Form.Summary />
+          <Fieldset.Root>
+            <Fieldset.Legend>Plan</Fieldset.Legend>
+            <RadioGroup.Root aria-label="Plan" name="plan">
+              <RadioGroup.Item value="team" required>
+                Team
+              </RadioGroup.Item>
+            </RadioGroup.Root>
+            <ErrorMessage.Root />
+          </Fieldset.Root>
+          <Button.Root type="submit">Send</Button.Root>
+        </Form.Root>
+        <Calendar.Root aria-label="Start" locale="en-US" defaultValue={Temporal.PlainDate.from('2026-10-13')}>
+          <Calendar.Header />
+          <Calendar.Grid />
+        </Calendar.Root>
+        <div style={{ inlineSize: 320, blockSize: 80 }}>
+          <Splitter.Root defaultValue={100}>
+            <Splitter.Panel>Files</Splitter.Panel>
+            <Splitter.Handle aria-label="Resize" />
+            <Splitter.Panel>Main</Splitter.Panel>
+          </Splitter.Root>
+        </div>
+      </Themed>
+    );
+  }
+
+  /** Each control the pointer rests on, and the color its hover fade runs. */
+  /**
+   * `at` is where the pointer rests when it isn't `el`; `subtree` reads a fade on a pseudo-element;
+   * `text` marks a control that paints text, so the contrast check must have measured it.
+   */
+  type Hovered = { name: string; el: Element; at?: Element; fades: string; subtree?: boolean; text?: boolean };
+  const hovered = (): Hovered[] => [
+    { name: 'tab', el: screen.getByRole('tab', { name: 'Beta' }), fades: 'background-color', text: true },
+    { name: 'nav link', el: screen.getByRole('link', { name: 'Tokens' }), fades: 'background-color', text: true },
+    { name: 'contents link', el: screen.getByRole('link', { name: 'Usage' }), fades: 'color', text: true },
+    { name: 'tree row', el: screen.getByTestId('row'), fades: 'background-color', text: true },
+    { name: 'mention', el: screen.getByRole('button', { name: /Mina Park/ }), fades: 'background-color', text: true },
+    { name: 'field', el: screen.getByTestId('shell'), fades: 'border-top-color' },
+    { name: 'stepper', el: screen.getByRole('button', { name: 'Add one' }), fades: 'background-color' },
+    { name: 'calendar day', el: screen.getByRole('button', { name: 'Tuesday, October 20, 2026' }), fades: 'background-color', text: true },
+    { name: 'calendar heading', el: screen.getByRole('button', { name: 'October 2026' }), fades: 'background-color', text: true },
+    { name: 'calendar month button', el: screen.getByRole('button', { name: 'Previous month' }), fades: 'background-color' },
+    { name: 'nav branch toggle', el: screen.getByText('Field pages').closest('summary')!, fades: 'background-color', text: true },
+    { name: 'splitter handle', el: screen.getByRole('separator', { name: 'Resize' }), fades: 'background-color', subtree: true },
+    // The input lies over the boxes and takes the pointer; the shell's hover draws the boxes' border.
+    { name: 'code box', el: screen.getByTestId('code').querySelector('[data-todae-focus-ring] > span')!, at: screen.getByRole('textbox', { name: 'Code' }), fades: 'border-top-color' },
+  ];
+
+  /** Fails the form so its summary lists the radio group, which has no id, as a button. */
+  async function summaryButton() {
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    return screen.findByRole('button', { name: 'Plan' });
+  }
+
+  it('is 0ms by default, so their hover colors change at once', async () => {
+    render(<Controls />);
+    for (const { name, el, at, subtree } of [...hovered(), { name: 'summary button', el: await summaryButton(), fades: 'text-decoration-color' }]) {
+      await userEvent.hover(at ?? el);
+      await frame();
+      expect({ name, running: props(el, { subtree }) }).toEqual({ name, running: [] });
+    }
+  });
+
+  it.each(['no-preference', 'reduce'] as const)('fades each hover color when a brand sets it, and moves nothing, %s', async (motion) => {
+    await emulateMedia([{ name: 'prefers-reduced-motion', value: motion }]);
+    render(<Controls style={optIn} />);
+    // Like a link, it keeps its ink and darkens its underline.
+    const summary: Hovered = { name: 'summary button', el: await summaryButton(), fades: 'text-decoration-color' };
+    for (const { name, el, at, fades, subtree } of [...hovered(), summary]) {
+      await userEvent.hover(at ?? el);
+      await frame();
+      // A color fade moves nothing, so it keeps running under reduced motion, as Button's does.
+      const running = props(el, { subtree });
+      expect({ name, fades: running.includes(fades) }).toEqual({ name, fades: true });
+      for (const p of running) expect(MOVES).not.toContain(p);
+      expect(running.some((p) => p.startsWith('outline'))).toBe(false);
+    }
+  });
+
+  it.each(['light', 'dark'] as const)('keeps text above the APCA floors halfway through each fade, %s', async (appearance) => {
+    // Painted as an app paints its page, as the a11y tests do, so each fade's text has a backdrop to measure.
+    const page = { ...optIn, background: 'var(--todae-color-bg-canvas)', color: 'var(--todae-color-fg-default)' };
+    const { container } = render(<Controls style={page} appearance={appearance} />);
+    const summary: Hovered = { name: 'summary button', el: await summaryButton(), fades: 'text-decoration-color', text: true };
+    for (const { name, el, at, subtree, text } of [...hovered(), summary]) {
+      await userEvent.hover(at ?? el);
+      await frame();
+      const fades = transitions(el, { subtree });
+      expect({ name, fading: fades.length > 0 }).toEqual({ name, fading: true });
+      // Halfway between the resting and hover colors, where the two mix most.
+      for (const fade of fades) {
+        fade.pause();
+        fade.currentTime = 300;
+      }
+      const painted = paintedContrast(container);
+      expect({ name, low: painted.low }).toEqual({ name, low: [] });
+      if (text) expect({ name, measured: painted.checked.some((node) => el.contains(node)) }).toEqual({ name, measured: true });
+      for (const fade of fades) fade.finish();
+    }
+  });
+
+  it("fades the splitter handle's line, not the handle", async () => {
+    render(<Controls style={optIn} />);
+    const handle = screen.getByRole('separator', { name: 'Resize' });
+    await userEvent.hover(handle);
+    await frame();
+    const line = transitions(handle, { subtree: true });
+    expect(line.map((a) => a.transitionProperty)).toContain('background-color');
+    expect(line.every((a) => (a.effect as KeyframeEffect).pseudoElement === '::before')).toBe(true);
+  });
+
+  it('gives the tab and the day you pick their colors at once', async () => {
+    render(<Controls style={optIn} />);
+    const tab = screen.getByRole('tab', { name: 'Beta' });
+    await userEvent.click(tab);
+    await frame();
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+    expect(props(tab)).toEqual([]);
+
+    const day = screen.getByRole('button', { name: 'Tuesday, October 20, 2026' });
+    await userEvent.click(day);
+    await frame();
+    expect(day).toHaveAttribute('data-selected');
+    expect(props(day)).toEqual([]);
+  });
+
+  it('stops a running hover fade for focus, a pick, an error and the current page', async () => {
+    const { rerender } = render(<Controls style={optIn} />);
+    const fading = async (el: Element) => {
+      await userEvent.hover(el);
+      await frame();
+      expect(props(el).length).toBeGreaterThan(0);
+    };
+
+    const shell = screen.getByTestId('shell');
+    await fading(shell);
+    await userEvent.click(screen.getByRole('spinbutton'));
+    await frame();
+    expect(props(shell)).toEqual([]);
+
+    const row = screen.getByTestId('row');
+    await fading(row);
+    await userEvent.click(row);
+    await frame();
+    expect(screen.getByRole('treeitem', { name: 'README.md' })).toHaveAttribute('aria-selected', 'true');
+    expect(props(row)).toEqual([]);
+
+    // The arrow key moves keyboard focus to the row under the pointer, which shows the ring at once.
+    const next = screen.getByTestId('next-row');
+    await fading(next);
+    await userEvent.keyboard('{ArrowDown}');
+    await frame();
+    expect(document.activeElement).toBe(screen.getByRole('treeitem', { name: 'LICENSE' }));
+    expect(props(next)).toEqual([]);
+
+    // An error and the current page or section come from the app, while the pointer may rest there.
+    await userEvent.unhover(document.body);
+    await fading(shell);
+    rerender(<Controls style={optIn} invalid />);
+    await frame();
+    expect(props(shell)).toEqual([]);
+
+    // Each link turns current on its own, so the other one stays at rest.
+    for (const [name, current] of [['Tokens', 'nav'], ['Usage', 'contents']] as const) {
+      const link = screen.getByRole('link', { name });
+      await fading(link);
+      rerender(<Controls style={optIn} invalid current={current} />);
+      await frame();
+      expect({ name, running: props(link) }).toEqual({ name, running: [] });
+      rerender(<Controls style={optIn} invalid />);
+      await userEvent.unhover(document.body);
+      await frame();
+      for (const a of document.getAnimations()) a.finish();
+    }
   });
 });

@@ -102,15 +102,17 @@ export function slowMotion(overrides: ThemeOverride, factor: number): ThemeOverr
 /**
  * The overrides that turn on the motions Todae ships at 0 (decision 0013), so
  * the preview shows them: popovers and cold tips slide in from their trigger,
- * a switched tab panel and a step's status fade, and a picked check grows in.
- * The fades take the feel's reveal step and the checks its selection step, as
- * hover and selection changes do. A value the theme already sets stays, even
+ * a switched tab panel and a step's status fade, a picked check grows in, and
+ * the other controls' hover colors fade. The fades take the feel's reveal step,
+ * the checks its selection step, and the hover fades the step Button's hover
+ * fade takes (`control.motion.duration`), as hover and selection changes do. A value the theme already sets stays, even
  * 0, so the switch never hides what a theme chose.
  */
 export function optInMotion(overrides: ThemeOverride): ThemeOverride {
   const ms = (path: string) => ({ value: durationOf(path, overrides), unit: 'ms' });
   const reveal = ms('motion.reveal.duration.enter');
   const selection = ms('selection.motion.duration');
+  const hover = ms('control.motion.duration');
   const layer: Record<string, unknown> = {
     'popover.motion.offset': { value: 0.5, unit: 'rem' },
     'tooltip.motion.offset': { value: 0.25, unit: 'rem' },
@@ -118,6 +120,7 @@ export function optInMotion(overrides: ThemeOverride): ThemeOverride {
     'steps.motion.duration': reveal,
     'option.check.motion.duration': selection,
     'menu.item.check.motion.duration': selection,
+    'control.motion.extended.duration': hover,
   };
   const own = overrides as Record<string, unknown>;
   return Object.fromEntries(Object.entries(layer).filter(([path]) => own[path] === undefined)) as ThemeOverride;
