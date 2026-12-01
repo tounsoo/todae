@@ -63,7 +63,7 @@
     "# Button": "a6c63eb8fd83",
     "## Toggle": "e5bd3c655eca",
     "## Button.Group": "f0ded5f40ad7",
-    "## Icons": "52d0a9d4863a",
+    "## Icons": "3202e450594f",
     "## Links": "8287503072f1",
     "## Accessible composition": "3e6c45ede0e5",
     "## When to use": "d57fe8233a0b",
@@ -459,7 +459,7 @@
   "guides/build-on-todae": {
     "(top)": "01a8c1793a65",
     "# Build your design system on Todae": "d56cd7be2b75",
-    "## Token layers": "9ec5daf020a5",
+    "## Token layers": "96a48d578c3e",
     "## A company resolver": "184b205b815f",
     "## Several themes on one page": "a81e42a147ff",
     "## Overrides: CSS or ThemeProvider": "81bfc0b31cda",
@@ -603,7 +603,7 @@
   },
   "platform": {
     "(top)": "37a947c8e5fd",
-    "# Native platform": "75afed0b48cb",
+    "# Native platform": "f61e2427236c",
     "## What Safari and Firefox do differently": "fb68583b26df",
     "(section order)": "838d852d6965"
   },
@@ -1151,7 +1151,7 @@
   "utilities/glyphs-provider": {
     "(top)": "4dc074f7d584",
     "# GlyphsProvider": "fb53ee08b435",
-    "## Glyphs": "a04fb82f395f",
+    "## Glyphs": "f295bdce6fc1",
     "## Accessible composition": "63d5e085e78a",
     "## When to use": "d57fe8233a0b",
     "### GlyphsProvider": "62ce17abb01f",
