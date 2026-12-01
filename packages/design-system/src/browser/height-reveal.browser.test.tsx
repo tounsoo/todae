@@ -291,6 +291,12 @@ describe('Tree group height', () => {
     const partway = height(moving);
     expect(partway).toBeLessThan(open - 0.5);
     expect(partway).toBeGreaterThan(closed + 1);
+    // The rows stay drawn through the shrink and fade, rather than leaving the group empty.
+    const row = moving.querySelector<HTMLElement>('[role=group] > li')!;
+    expect(row.getBoundingClientRect().height).toBeGreaterThan(0);
+    const fading = Number(getComputedStyle(moving.querySelector('[role=group]')!).opacity);
+    expect(fading).toBeGreaterThan(0);
+    expect(fading).toBeLessThan(1);
     await waitFor(() => expect(height(moving)).toBeCloseTo(closed, 0), { timeout: 6000 });
   });
 
