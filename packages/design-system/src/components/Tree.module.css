@@ -40,6 +40,17 @@
     cursor: default;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+    /* The hover fill and its way back fade when a brand sets
+       control.motion.extended.duration (0ms by default, so they change at
+       once); keyboard focus, the row you pick and a disabled row take theirs at
+       once. */
+    transition-property: background-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
+  }
+
+  .item:is(:focus-visible, [data-selected], [data-disabled]) > .label {
+    transition: none;
   }
 
   @media (hover: hover) {

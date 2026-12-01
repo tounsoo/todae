@@ -16,6 +16,32 @@ const sheets: Record<string, string> = Object.fromEntries(
 );
 
 describe('token consistency across component styles', () => {
+  it('fades the hover colors of the controls the tokens and docs name, and only those', () => {
+    const reading = (property: string) =>
+      Object.keys(sheets)
+        .filter((name) => new RegExp(`var\\(${property}\\)`).test(sheets[name] ?? ''))
+        .sort();
+    // On by default (decision 0013, 2026-11-07).
+    expect(reading('--todae-control-motion-duration')).toEqual(['Button', 'Chip', 'Link', 'Pagination']);
+    // Off by default, a brand opts in (2026-11-28).
+    const extended = ['Calendar', 'Contents', 'Field', 'Form', 'Mention', 'Nav', 'Splitter', 'Tabs', 'Tree'];
+    expect(reading('--todae-control-motion-extended-duration')).toEqual(extended);
+    expect(reading('--todae-control-motion-easing')).toEqual([...extended, 'Button', 'Chip', 'Link', 'Pagination'].sort());
+    // The published catalog, which the Tokens page and the MCP token tools read.
+    const catalog = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'tokens', 'tokens.generated.json'), 'utf8'));
+    const token = catalog.tokens.find((entry: { path: string }) => entry.path === 'control.motion.extended.duration');
+    expect(token.cssValue).toBe('0ms');
+    const architecture = readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'ARCHITECTURE.md'), 'utf8');
+    // The sentence in the Motion entry that names the token, up to the controls it leaves out.
+    const start = architecture.indexOf('`control.motion.extended.duration` (0ms');
+    const motion = architecture.slice(start, architecture.indexOf('OptionList and Menu', start));
+    expect(start).toBeGreaterThan(-1);
+    for (const name of extended) {
+      expect({ name, inToken: token.description.includes(name) }).toEqual({ name, inToken: true });
+      expect({ name, inArchitecture: motion.includes(name) }).toEqual({ name, inArchitecture: true });
+    }
+  });
+
   it('keeps a pressed button on its pressed fill while hovered', () => {
     const css = sheets.Button ?? '';
     const hover = css.indexOf('.root:hover:not(:disabled, [aria-disabled=\'true\'], a:not(:any-link))');

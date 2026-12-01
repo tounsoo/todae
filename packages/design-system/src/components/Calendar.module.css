@@ -33,6 +33,12 @@
     font-weight: var(--todae-calendar-heading-font-weight);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+    /* The hover fill and its way back fade when a brand sets
+       control.motion.extended.duration (0ms by default, so they change at
+       once); keyboard focus and a disabled heading take theirs at once. */
+    transition-property: background-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
   }
 
   .heading:enabled:hover {
@@ -87,6 +93,13 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+    /* The hover fill and its way back fade when a brand sets
+       control.motion.extended.duration (0ms by default, so they change at
+       once); keyboard focus, the day you pick and a disabled day take theirs at
+       once. */
+    transition-property: background-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
   }
 
   .nav:focus-visible,
@@ -94,6 +107,10 @@
   .year:focus-visible {
     outline: var(--todae-focus-ring-width) solid var(--todae-calendar-day-ring-focus);
     outline-offset: var(--todae-focus-ring-offset);
+  }
+
+  :is(.heading, .nav, .day, .year):is(:focus-visible, :disabled, [aria-disabled='true'], [data-selected]) {
+    transition: none;
   }
 
   /* Kept at low specificity so the selected day's fill wins over it. */

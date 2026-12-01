@@ -705,6 +705,7 @@
   --todae-motion-window-duration-exit: var(--_todae-motion-window-duration-exit, var(--todae-motion-duration-normal));
   --todae-control-motion-duration: var(--_todae-control-motion-duration, var(--todae-motion-duration-fast));
   --todae-control-motion-easing: var(--_todae-control-motion-easing, var(--todae-motion-easing-enter));
+  --todae-control-motion-extended-duration: var(--_todae-control-motion-extended-duration, 0ms);
   --todae-overlay-scrim-bg: var(--_todae-overlay-scrim-bg, var(--todae-color-bg-scrim));
   --todae-dialog-bg: var(--_todae-dialog-bg, var(--todae-color-bg-elevated));
   --todae-dialog-border: var(--_todae-dialog-border, var(--todae-color-border-default));

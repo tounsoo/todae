@@ -239,6 +239,7 @@ describe('Playground', () => {
       'steps.motion.duration',
       'option.check.motion.duration',
       'menu.item.check.motion.duration',
+      'control.motion.extended.duration',
     ];
     for (const key of OPT_IN) expect(exported()[key], key).toBeUndefined();
     fireEvent.click(screen.getByRole('switch', { name: 'Slow motion (×4)' }));
@@ -253,6 +254,8 @@ describe('Playground', () => {
       'steps.motion.duration': { value: 140, unit: 'ms' },
       'option.check.motion.duration': { value: 120, unit: 'ms' },
       'menu.item.check.motion.duration': { value: 120, unit: 'ms' },
+      // Snappy's fast step, which Button's hover fade takes.
+      'control.motion.extended.duration': { value: 120, unit: 'ms' },
     });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy JSON' })));
     expect(JSON.parse(writeText.mock.calls[0]?.[0] ?? '')).toEqual(exported());

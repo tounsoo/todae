@@ -7840,6 +7840,20 @@
       "description": "The curve of a control's hover fade."
     },
     {
+      "path": "control.motion.extended.duration",
+      "type": "duration",
+      "cssVar": "--todae-control-motion-extended-duration",
+      "cssValue": "0ms",
+      "ref": null,
+      "layer": "contract",
+      "context": null,
+      "entry": {
+        "kind": "set",
+        "name": "contract"
+      },
+      "description": "How long the hover colors of Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree take to fade in and out, on control.motion.easing. 0ms by default, so they change at once until a brand sets it."
+    },
+    {
       "path": "overlay.scrim.bg",
       "type": "color",
       "cssVar": "--todae-overlay-scrim-bg",
