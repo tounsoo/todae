@@ -138,6 +138,38 @@ describe('Tabs indicator motion', () => {
     expect(end.indicator.width).toBeCloseTo(end.tab.width, 0);
   });
 
+  it("keeps sliding when the list's own style sets the anchor property", async () => {
+    render(
+      <Themed>
+        <Tabs.Root defaultValue="a">
+          <Tabs.List aria-label="Sections" style={{ color: 'rgb(1, 2, 3)', ['--_selected-anchor' as string]: '--not-a-tab' }}>
+            <Tabs.Tab value="a">Alpha</Tabs.Tab>
+            <Tabs.Tab value="b">A much longer tab</Tabs.Tab>
+          </Tabs.List>
+        </Tabs.Root>
+      </Themed>,
+    );
+    const list = screen.getByRole('tablist');
+    expect(list.style.color).toBe('rgb(1, 2, 3)');
+    await userEvent.click(screen.getByRole('tab', { name: 'Alpha' }));
+    const start = indicatorAndSelectedTabRects();
+    expect(start.indicator.left).toBeCloseTo(start.tab.left, 0);
+    expect(start.indicator.width).toBeCloseTo(start.tab.width, 0);
+    await userEvent.click(screen.getByRole('tab', { name: 'A much longer tab' }));
+    await frame();
+    await frame();
+    if (server.browser === 'chromium') {
+      expect(runningTransitionProperties(list).length).toBeGreaterThan(0);
+      const mid = indicatorAndSelectedTabRects();
+      expect(mid.indicator.left).toBeGreaterThan(start.tab.left + 1);
+      expect(mid.indicator.left).toBeLessThan(mid.tab.left - 1);
+    }
+    await settle(list);
+    const end = indicatorAndSelectedTabRects();
+    expect(end.indicator.left).toBeCloseTo(end.tab.left, 0);
+    expect(end.indicator.width).toBeCloseTo(end.tab.width, 0);
+  });
+
   it.each([undefined, 'vertical'] as const)('hides the indicator while no tab is selected, orientation %s', async (orientation) => {
     render(
       <Themed>
