@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ComponentPropsWithRef,
+  type CSSProperties,
   type FocusEvent,
   type MouseEvent,
   type ReactNode,
@@ -99,6 +100,8 @@ function useTabs(part: string): TabsContextValue {
 
 const tabId = (baseId: string, value: string) => `${baseId}-tab-${domSafe(value)}`;
 const panelId = (baseId: string, value: string) => `${baseId}-panel-${domSafe(value)}`;
+// Each tab's own anchor name, which the list's indicator follows when the tab is selected.
+const tabAnchor = (baseId: string, value: string) => `--todae-${tabId(baseId, value)}`;
 
 function Root({
   value: valueProp,
@@ -147,7 +150,7 @@ function Root({
   );
 }
 
-function List({ arrows = true, children, className, ref, onBlur, onFocus, ...props }: TabsListProps) {
+function List({ arrows = true, children, className, style, ref, onBlur, onFocus, ...props }: TabsListProps) {
   const ctx = useTabs('List');
   const container = ctx.roving.getContainerProps(props);
   const focusLeave = useFocusLeave(ctx.leave);
@@ -176,16 +179,16 @@ function List({ arrows = true, children, className, ref, onBlur, onFocus, ...pro
       const tab = selected();
       if (!tab || list.clientWidth === 0 || tab.offsetParent !== list) return false;
       if (list.scrollWidth <= list.clientWidth) return false;
-      const style = getComputedStyle(list);
+      const computed = getComputedStyle(list);
       // The scrollport in the content's own coordinates, where a right-to-left
       // list's scrollLeft runs negative.
-      const start = list.scrollLeft + (Number.parseFloat(style.scrollPaddingLeft) || 0);
-      const end = list.scrollLeft + list.clientWidth - (Number.parseFloat(style.scrollPaddingRight) || 0);
+      const start = list.scrollLeft + (Number.parseFloat(computed.scrollPaddingLeft) || 0);
+      const end = list.scrollLeft + list.clientWidth - (Number.parseFloat(computed.scrollPaddingRight) || 0);
       const left = tab.offsetLeft;
       const right = left + tab.offsetWidth;
       if (left >= start && right <= end) return true;
       // A tab wider than the room shows its inline start.
-      if (right - left > end - start) list.scrollLeft += style.direction === 'rtl' ? right - end : left - start;
+      if (right - left > end - start) list.scrollLeft += computed.direction === 'rtl' ? right - end : left - start;
       else list.scrollLeft += left < start ? left - start : right - end;
       return true;
     };
@@ -265,6 +268,10 @@ function List({ arrows = true, children, className, ref, onBlur, onFocus, ...pro
       aria-orientation={ctx.orientation}
       data-orientation={ctx.orientation}
       className={cx(styles.list, className)}
+      // The indicator follows the selected tab's anchor. Every tab keeps its
+      // own name, so changing the selection is this one write, which a
+      // consumer's style can't replace.
+      style={{ ...style, '--_selected-anchor': tabAnchor(ctx.baseId, ctx.value) } as CSSProperties}
       onFocus={(event: FocusEvent<HTMLDivElement>) => {
         onFocus?.(event);
         focusLeave.onFocus();
@@ -343,7 +350,7 @@ function Tab({ value, children, disabled, className, onClick, onFocus, onBlur, o
       {children}
       {/* The list's indicator anchors here, not on the button, so an overlay
           trigger's inline anchor-name on the button can't hide it. */}
-      <span className={styles.anchor} aria-hidden />
+      <span className={styles.anchor} style={{ anchorName: tabAnchor(ctx.baseId, value) } as CSSProperties} aria-hidden />
     </button>
   );
 }

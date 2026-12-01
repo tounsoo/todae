@@ -109,6 +109,82 @@ describe('Tabs indicator motion', () => {
     expect(end.indicator.top + end.indicator.height).toBeGreaterThan(end.tab.bottom);
   });
 
+  // A tab that takes focus from another tab is selected on focus, and Chromium updates style as the focused tab's
+  // tabindex changes. With the anchor name on the selected tab, a move to a later tab hit that update after the old tab
+  // gave up the name and before the new one took it, so the indicator jumped there and slid only to an earlier tab.
+  it.each(['press', 'ArrowRight'] as const)('slides to a later tab selected on focus, by %s', async (how) => {
+    render(
+      <Themed>
+        <SectionTabs />
+      </Themed>,
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Alpha' }));
+    const start = indicatorAndSelectedTabRects();
+    if (how === 'press') await userEvent.click(screen.getByRole('tab', { name: 'A much longer tab' }));
+    else await userEvent.keyboard('{ArrowRight}');
+    await frame();
+    await frame();
+    const list = screen.getByRole('tablist');
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('A much longer tab');
+    if (server.browser === 'chromium') {
+      expect(runningTransitionProperties(list).length).toBeGreaterThan(0);
+      const mid = indicatorAndSelectedTabRects();
+      expect(mid.indicator.left).toBeGreaterThan(start.tab.left + 1);
+      expect(mid.indicator.left).toBeLessThan(mid.tab.left - 1);
+    }
+    await settle(list);
+    const end = indicatorAndSelectedTabRects();
+    expect(end.indicator.left).toBeCloseTo(end.tab.left, 0);
+    expect(end.indicator.width).toBeCloseTo(end.tab.width, 0);
+  });
+
+  it("keeps sliding when the list's own style sets the anchor property", async () => {
+    render(
+      <Themed>
+        <Tabs.Root defaultValue="a">
+          <Tabs.List aria-label="Sections" style={{ color: 'rgb(1, 2, 3)', ['--_selected-anchor' as string]: '--not-a-tab' }}>
+            <Tabs.Tab value="a">Alpha</Tabs.Tab>
+            <Tabs.Tab value="b">A much longer tab</Tabs.Tab>
+          </Tabs.List>
+        </Tabs.Root>
+      </Themed>,
+    );
+    const list = screen.getByRole('tablist');
+    expect(list.style.color).toBe('rgb(1, 2, 3)');
+    await userEvent.click(screen.getByRole('tab', { name: 'Alpha' }));
+    const start = indicatorAndSelectedTabRects();
+    expect(start.indicator.left).toBeCloseTo(start.tab.left, 0);
+    expect(start.indicator.width).toBeCloseTo(start.tab.width, 0);
+    await userEvent.click(screen.getByRole('tab', { name: 'A much longer tab' }));
+    await frame();
+    await frame();
+    if (server.browser === 'chromium') {
+      expect(runningTransitionProperties(list).length).toBeGreaterThan(0);
+      const mid = indicatorAndSelectedTabRects();
+      expect(mid.indicator.left).toBeGreaterThan(start.tab.left + 1);
+      expect(mid.indicator.left).toBeLessThan(mid.tab.left - 1);
+    }
+    await settle(list);
+    const end = indicatorAndSelectedTabRects();
+    expect(end.indicator.left).toBeCloseTo(end.tab.left, 0);
+    expect(end.indicator.width).toBeCloseTo(end.tab.width, 0);
+  });
+
+  it.each([undefined, 'vertical'] as const)('hides the indicator while no tab is selected, orientation %s', async (orientation) => {
+    render(
+      <Themed>
+        <Tabs.Root defaultValue="none" orientation={orientation}>
+          <Tabs.List aria-label="Sections">
+            <Tabs.Tab value="a">Alpha</Tabs.Tab>
+            <Tabs.Tab value="b">Beta</Tabs.Tab>
+          </Tabs.List>
+        </Tabs.Root>
+      </Themed>,
+    );
+    const style = getComputedStyle(screen.getByRole('tablist'), '::after');
+    expect(style.content === 'none' || style.visibility === 'hidden').toBe(true);
+  });
+
   it('stays under a selected tab that also triggers a tooltip', async () => {
     function TipTabs() {
       const tip = useTooltip();

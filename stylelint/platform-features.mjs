@@ -17,7 +17,6 @@ const PROPERTY = 'https://developer.mozilla.org/docs/Web/CSS/@property';
 
 /** @type {Record<string, string>} */
 export const PAGE = {
-  'anchor-name': ANCHOR,
   'position-anchor': ANCHOR,
   'position-area': ANCHOR,
   'position-try-fallbacks': ANCHOR,
@@ -51,7 +50,6 @@ export const POLISH = {
   'interpolate-size': 'Without it a growing message takes its height at once (Conversation).',
   'calc-size': 'Without it a branch or toast changes its height at once (Disclosure, Nav, Toast).',
   'overflow-anchor': 'Without it the browser keeps its own scroll anchoring (Conversation).',
-  'anchor-scope': "Without it, inside @supports (anchor-name), Tabs' indicator moves at once.",
   'scroll-target-group': 'Without it Contents marks its current link once its script runs.',
   ':target-current': 'Without it Contents marks its current link once its script runs.',
   '::picker': "Without customizable select, Field.Select shows the browser's own list.",

@@ -129,21 +129,23 @@
   @supports (anchor-name: --todae-tab) {
     .list {
       position: relative;
-      anchor-scope: --todae-tab-selected;
-    }
-
-    .tab[data-selected] > .anchor {
-      anchor-name: --todae-tab-selected;
     }
 
     .tab[data-selected]::after {
       content: none;
     }
 
-    .list:has(.tab[data-selected])::after {
+    /* Every tab's anchor keeps a name of its own, and the list names the
+       selected one in --_selected-anchor (Tabs.tsx), so one write on the list
+       moves the indicator. Were the name on the selected tab, a move to a
+       later tab would drop it from the old one before giving it to the new
+       one, and a style update between the two, as Chromium runs when the
+       focused tab's tabindex changes, would leave the indicator with no
+       anchor and nothing to slide from. */
+    .list::after {
       content: '';
       position: absolute;
-      position-anchor: --todae-tab-selected;
+      position-anchor: var(--_selected-anchor);
       inset-inline: anchor(start) anchor(end);
       bottom: calc(anchor(bottom) - var(--todae-tabs-border-width));
       height: var(--todae-tabs-indicator-size);
@@ -152,7 +154,12 @@
       transition: inset var(--todae-tabs-motion-duration) var(--todae-tabs-motion-easing);
     }
 
-    .list[data-orientation='vertical']:has(.tab[data-selected])::after {
+    /* No tab is selected, as when the value names none. */
+    .list:not(:has(.tab[data-selected]))::after {
+      visibility: hidden;
+    }
+
+    .list[data-orientation='vertical']::after {
       inset-block: anchor(top) anchor(bottom);
       inset-inline: auto calc(anchor(end) - var(--todae-tabs-border-width));
       width: var(--todae-tabs-indicator-size);
@@ -160,14 +167,14 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .list:has(.tab[data-selected])::after {
+      .list::after {
         transition: none;
       }
     }
 
     /* Chromium misplaces an anchored box in a right-to-left scroller that
        overflows, so such a list draws each tab's own indicator instead. */
-    .list[data-flat-indicator]:has(.tab[data-selected])::after {
+    .list[data-flat-indicator]::after {
       content: none;
     }
 
@@ -224,7 +231,7 @@
      the indicator. */
   @media (forced-colors: active) {
     .tab[data-selected]::after,
-    .list:has(.tab[data-selected])::after {
+    .list::after {
       background: Highlight;
     }
 
