@@ -165,7 +165,8 @@ export function sortInvoices(invoices: readonly Invoice[], sort: Sort): Invoice[
       case 'customer':
         return a.customer.localeCompare(b.customer);
       case 'id':
-        return a.id.localeCompare(b.id);
+        // By the number's value, so INV-100000 comes after INV-99999.
+        return a.id.localeCompare(b.id, undefined, { numeric: true });
     }
   };
   return [...invoices].sort((a, b) => (sort.direction === 'ascending' ? order(a, b) : order(b, a)));

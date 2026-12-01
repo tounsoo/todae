@@ -130,7 +130,7 @@ export function InvoiceDetail({
       <BottomSheet.Root open={shown} onOpenChange={(next) => onOpenChange(next)}>
         <BottomSheet.Grabber />
         <BottomSheet.Header>
-          <BottomSheet.Title>{title}</BottomSheet.Title>
+          <BottomSheet.Title className="preview-detail-title">{title}</BottomSheet.Title>
           <BottomSheet.Close ref={closeRef} />
         </BottomSheet.Header>
         {invoice ? (
@@ -152,7 +152,7 @@ export function InvoiceDetail({
   return (
     <Drawer.Root open={shown} onOpenChange={(next) => onOpenChange(next)}>
       <Drawer.Header>
-        <Drawer.Title>{title}</Drawer.Title>
+        <Drawer.Title className="preview-detail-title">{title}</Drawer.Title>
         <Drawer.Close ref={closeRef} />
       </Drawer.Header>
       {invoice ? (
