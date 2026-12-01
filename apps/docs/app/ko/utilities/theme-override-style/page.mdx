@@ -13,7 +13,7 @@ themeOverrideStyle({ 'color.fg.default': { colorSpace: 'oklch', components: [0.2
 
 - `themeOverrideType(key)`는 Todae 오버라이드 키의 `$type`(예: `color`, `dimension`)을 반환합니다.
 - `parseThemeValue(key, text)`는 텍스트를 `1.5rem`, `200ms`처럼 키의 타입에 맞는 값으로 읽고, 읽지 못하는 텍스트에는 차원 키의 `16px`처럼 `null`을 반환합니다. `parseThemeColor(text)`는 `#3366cc`나 `oklch(0.5 0.1 30)` 같은 색상을 읽습니다.
-- `themeValueCss(key, value)`와 `themeColorCss(value)`는 값을 CSS로 씁니다.
+- `themeValueCss(key, value)`와 `themeColorCss(value)`는 값을 CSS로 씁니다. 스프링은 `themeOverrideStyle`이 둘러 쓰는 동작 줄이기 스위치 없이 `linear(…)` 그대로 반환합니다.
 - `cssVarName(path)`는 토큰 경로의 커스텀 속성을 반환합니다. 예를 들어 `color.fg.default`는 `--todae-color-fg-default`입니다.
 
 [ThemeProvider](/tokens)가 이 오버라이드를 적용합니다. [Playground](/playground)에서 컴포넌트에 적용된 모습을 볼 수 있습니다.

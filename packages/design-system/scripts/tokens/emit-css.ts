@@ -15,7 +15,7 @@ function overridableDecls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  ${t.cssVar}: var(--_${t.cssVar.slice(2)}, ${t.cssValue});`).join('\n');
 }
 
-export const LINEAR_SUPPORT = 'transition-timing-function: linear(0, 1)';
+const LINEAR_SUPPORT = 'transition-timing-function: linear(0, 1)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** The curve a spring falls back to under reduced motion, so nothing overshoots. */
 const PLAIN_ENTER = 'var(--todae-motion-easing-enter)';
@@ -48,6 +48,25 @@ function springConditions(tokens: FlatToken[], write: (tokens: FlatToken[]) => s
 
 function springFallbacks(selector: string, tokens: FlatToken[], write: (tokens: FlatToken[]) => string): string[] {
   return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(block(selector, lines))));
+}
+
+/** The same corrections for a scope root that has no attribute of its own and takes the nearest context around it. */
+function scopedSpringFallbacks(
+  tokens: FlatToken[],
+  write: (tokens: FlatToken[]) => string,
+  fallback: (lines: string[]) => string[],
+): string[] {
+  return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(fallback(lines))));
+}
+
+/**
+ * The reduced-motion switch, re-declared wherever the contract is, so the plain
+ * enter curve it names is the one in force there, as under a provider that
+ * overrides that curve. Only a graph that holds that curve writes it.
+ */
+function springSwitch(entries: ResolvedEntry[], selector: string): string[] {
+  if (!entries.some((entry) => entryTokens(entry).some((t) => t.path === PLAIN_ENTER_PATH))) return [];
+  return block(`@media ${REDUCED_MOTION}`, indent(block(selector, [`  ${SPRING_REDUCED}: ${PLAIN_ENTER};`])));
 }
 
 /** Each token's private override input, which a re-declared token reads before its own value. */
@@ -143,9 +162,7 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
         if (!scope) continue;
         const where = { rootDefault: false, media: null };
         fallbacks.push(...scopeFallbacks(scope, attribute, context, [inputDecls(tokens)], where));
-        for (const spring of springConditions(tokens, inputDecls)) {
-          fallbacks.push(...block(spring.condition, indent(scopeFallbacks(scope, attribute, context, spring.lines, where))));
-        }
+        fallbacks.push(...scopedSpringFallbacks(tokens, inputDecls, (lines) => scopeFallbacks(scope, attribute, context, lines, where)));
       }
       attributes.push(`[${attribute}]`);
       continue;
@@ -176,9 +193,7 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
       if (scope) {
         const where = { rootDefault, media: colorScheme ? media : null };
         fallbacks.push(...scopeFallbacks(scope, attribute, context, lines, where));
-        for (const spring of springConditions(tokens, decls)) {
-          fallbacks.push(...block(spring.condition, indent(scopeFallbacks(scope, attribute, context, spring.lines, where))));
-        }
+        fallbacks.push(...scopedSpringFallbacks(tokens, decls, (lines) => scopeFallbacks(scope, attribute, context, lines, where)));
       }
     }
     if (!alias) attributes.push(`[${attribute}]`);
@@ -204,11 +219,7 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
       : block(rescopedRoot.join(',\n'), [overridableDecls(rescoped), aliasDecls(defaults, aliases)])),
     ...springFallbacks(rescopedRoot.join(',\n'), rescoped, overridableDecls),
     ...aliasBlocks,
-    // Re-declared wherever the contract is, so the plain enter curve it names
-    // is the one in force there, as under a provider that overrides that curve.
-    ...(entries.some((entry) => entryTokens(entry).some((t) => t.path === PLAIN_ENTER_PATH))
-      ? block(`@media ${REDUCED_MOTION}`, indent(block(rescopedRoot.join(',\n'), [`  ${SPRING_REDUCED}: ${PLAIN_ENTER};`])))
-      : []),
+    ...springSwitch(entries, rescopedRoot.join(',\n')),
   ];
   const body = scope ? [`@scope (${scope}) {\n${indent(blocks).join('\n\n')}\n}`, ...fallbacks] : blocks;
   return `${options.preamble ?? ''}@layer ${options.layer ?? 'todae.base'} {\n${body.join('\n\n')}\n}\n`;

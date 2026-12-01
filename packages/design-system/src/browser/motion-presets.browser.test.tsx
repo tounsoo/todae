@@ -179,7 +179,7 @@ describe('A dialog under a motion preset', () => {
     render(<OpenDialog motion={motion} />);
     const seen = await watch(dialog);
     expect(seen.duration).toBe(ENTER[motion].window);
-    expect(seen.properties.has('top')).toBe(false);
+    expect([...seen.properties].filter((p) => ['top', 'scale', 'transform', 'translate', 'rotate'].includes(p) || p.startsWith('margin'))).toEqual([]);
     expect(seen.easing).toMatch(/^cubic-bezier\(/);
     // expressive's spring falls back to the plain enter curve, not its overshooting fallback.
     if (motion === 'expressive') expect(seen.easing).toBe(PLAIN_ENTER);

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { tokenApiSnapshot } from './api.ts';
 import { buildCompanyTokens, buildTokensGraph } from './build.ts';
 import { flattenTokens } from './resolver.ts';
+import { themeOverrideStyle } from '../../src/providers/themeOverride.ts';
 import { serializeValue } from './serialize.ts';
 
 const TODAE = join(import.meta.dirname, '../../tokens');
@@ -120,7 +121,6 @@ describe('a resolver with a spring', () => {
     expect(css).not.toContain('@supports');
     // The only reduced-motion rule left is the switch for springs set outside the stylesheet.
     expect(css.split('prefers-reduced-motion')).toHaveLength(2);
-    expect(css).not.toContain('--_todae-dialog-motion-easing-enter: var(--todae-motion-easing-enter);\n  }\n}');
   });
 
   it('rejects a spring on the core enter curve, which reduced motion falls back to', async () => {
@@ -167,6 +167,14 @@ describe('a resolver with a spring', () => {
     expect(css).toContain(block);
     // Nothing sets it outside that media query, so a spring that reads it first runs as given.
     expect(css.split('--_todae--spring-reduced')).toHaveLength(2);
+  });
+
+  it('sets the very property a ThemeProvider spring override reads, so the two names cannot drift', async () => {
+    const { css } = await build({ standard: plain, expressive: bouncy });
+    const written = themeOverrideStyle({ 'dialog.motion.easing.enter': { points: [0, 0.7, 1.1, 1] } })['--todae-dialog-motion-easing-enter']!;
+    const read = written.match(/^var\((--[a-z_-]+), linear\(0, 0\.7, 1\.1, 1\)\)$/)?.[1];
+    expect(read).toBeDefined();
+    expect(css).toContain(`    ${read}: var(--todae-motion-easing-enter);`);
   });
 });
 
