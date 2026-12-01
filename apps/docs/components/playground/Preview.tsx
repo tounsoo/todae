@@ -505,7 +505,7 @@ export const Preview = memo(function Preview({
         <Toast.Region toaster={toaster}>
           {(toast) => (
             <Toast.Root>
-              <Toast.Title>{toast.title}</Toast.Title>
+              <Toast.Title className="preview-toast-title">{toast.title}</Toast.Title>
               {toast.description ? <Toast.Description>{toast.description}</Toast.Description> : null}
               {toast.onUndo ? (
                 <Toast.Action

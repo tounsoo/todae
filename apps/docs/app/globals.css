@@ -912,9 +912,10 @@ table {
   }
 }
 
-/* Picking a preset, by arrow keys or a press, shows at once, as a pressed
-   control does: the fade is for the hover alone. While a card has keyboard
-   focus none of them fades, so the card an arrow key leaves changes at once too. */
+/* The newly picked preset shows at once, as a pressed control does. While a
+   card has keyboard focus none of them fades, so the card an arrow key leaves
+   changes at once too; after a pointer press the card left behind fades back,
+   as Todae's controls do when they leave a state. */
 .preset[data-selected],
 .preset-grid:has(input:focus-visible) .preset {
   transition: none;
@@ -1448,6 +1449,13 @@ table {
    instead of pushing Close off the header. */
 .preview-detail-title {
   flex: 1 1 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A toast naming a customer by an email with no space wraps instead of running
+   under Dismiss. */
+.preview-toast-title {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }

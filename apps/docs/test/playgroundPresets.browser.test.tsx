@@ -7,7 +7,7 @@ import { Playground } from '../components/Playground';
 import { Providers } from '../components/Providers';
 
 // The preset cards fade their hover border on Todae's control.motion pair, but a
-// pick, by arrow keys or a press, shows at once. Headless Chromium has a fine
+// new pick shows at once, and a pick by arrow keys changes every card at once. Headless Chromium has a fine
 // pointer that hovers, so the hover fade is on here.
 
 afterEach(() => cleanup());
@@ -43,10 +43,15 @@ describe('playground preset cards', () => {
 });
 
 describe('playground preview with the dev-only worst-case data', () => {
-  afterEach(() => window.history.replaceState(null, '', window.location.pathname));
+  // The test runner's page has a query of its own: add to it, and put it back after.
+  let before = '';
+  afterEach(() => window.history.replaceState(null, '', before));
 
   it('keeps a 320px page from scrolling sideways, and an invoice close button in view', async () => {
-    window.history.replaceState(null, '', '?data=worst');
+    before = window.location.href;
+    const url = new URL(before);
+    url.searchParams.set('data', 'worst');
+    window.history.replaceState(null, '', url);
     await page.viewport(320, 700);
     render(
       <Providers>
