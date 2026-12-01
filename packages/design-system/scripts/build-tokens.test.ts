@@ -1570,9 +1570,11 @@ describe('company token build', () => {
         { fg: 'color.on-accent', bg: 'color.accent.default', min: 20 },
         { fg: 'color.accent.default', bg: 'color.bg.canvas', min: 20 },
       ];
-      // The same accent still misses the button text and progress floors.
+      // The same accent still misses the button text floors and the floors of the indicators on their tracks.
       r.sets.brand.$extensions['dev.todae'].contrast = [
         { fg: 'progress.fill', bg: 'progress.track', min: 20 },
+        { fg: 'tabs.indicator.color', bg: 'tabs.border', min: 20 },
+        { fg: 'contents.marker.color', bg: 'contents.rule.color', min: 20 },
         { fg: 'button.primary.fg.default', bg: 'button.primary.bg.default', min: 20 },
         { fg: 'button.primary.fg.focus', bg: 'button.primary.bg.focus', min: 20 },
       ];
