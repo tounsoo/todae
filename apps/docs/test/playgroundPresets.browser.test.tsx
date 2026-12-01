@@ -37,5 +37,32 @@ describe('playground preset cards', () => {
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('radio', { name: 'Porcelain' }).matches(':checked')).toBe(true);
     expect(getComputedStyle(card('Porcelain')).transitionProperty).toBe('none');
+    // The card the arrow key left changes at once too, instead of fading back.
+    expect(getComputedStyle(card('Graphite')).transitionProperty).toBe('none');
+  });
+});
+
+describe('playground preview with the dev-only worst-case data', () => {
+  afterEach(() => window.history.replaceState(null, '', window.location.pathname));
+
+  it('keeps a 320px page from scrolling sideways, and an invoice close button in view', async () => {
+    window.history.replaceState(null, '', '?data=worst');
+    await page.viewport(320, 700);
+    render(
+      <Providers>
+        <Playground locale="en" />
+      </Providers>,
+    );
+    // The worst case is in: the six-digit invoice sorts first.
+    expect(await screen.findByRole('button', { name: 'INV-100000' })).toBeTruthy();
+    expect(document.documentElement.scrollWidth).toBe(320);
+
+    // The unbreakable email in the details' title leaves Close on screen, full size.
+    await userEvent.click(screen.getByRole('button', { name: 'INV-99999' }));
+    const close = await screen.findByRole('button', { name: 'Close' });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const box = close.getBoundingClientRect();
+    expect(box.right).toBeLessThanOrEqual(320);
+    expect(box.width).toBeGreaterThanOrEqual(24);
   });
 });

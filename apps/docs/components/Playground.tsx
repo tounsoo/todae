@@ -31,7 +31,7 @@ import {
   type ThemeOverride,
   type ThemeOverrideKey,
 } from '@tounsoo/todae';
-import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import { packageNameProblem } from '../lib/token-package/packageName';
@@ -244,7 +244,7 @@ function reserveBar(bar: HTMLElement | null) {
 // over a reload, and tells the store here, since replaceState fires no event of its own.
 const DEV = process.env.NODE_ENV !== 'production';
 const DATA_EVENT = 'docs-playground-data';
-const DATA_MODES = ['demo', 'worst', 'empty'] as const;
+const DATA_MODES: readonly PreviewDataMode[] = ['demo', 'worst', 'empty'];
 
 function subscribeData(onChange: () => void) {
   window.addEventListener('popstate', onChange);
@@ -263,7 +263,8 @@ function setPreviewData(mode: PreviewDataMode) {
   const url = new URL(window.location.href);
   if (mode === 'demo') url.searchParams.delete('data');
   else url.searchParams.set('data', mode);
-  window.history.replaceState(window.history.state, '', url);
+  // No state: Next skips its own router sync for state it marked, which could drop ?data= later.
+  window.history.replaceState(null, '', url);
   window.dispatchEvent(new Event(DATA_EVENT));
 }
 
@@ -294,6 +295,10 @@ export function Playground({ locale }: { locale: Locale }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const narrow = useNarrow();
   const data = usePreviewData();
+  // A new data set remounts the preview, so an Undo toast for the old one would undo nothing.
+  useEffect(() => {
+    toaster.dismiss('undo');
+  }, [data, toaster]);
   const Rail = narrow ? 'div' : 'aside';
   const resolved = useResolvedAppearance(appearance);
   const preset = PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0];

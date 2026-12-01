@@ -35,9 +35,9 @@ export function previewFixture(mode: PreviewDataMode, currency: string, demo: Pr
     flagged: false,
     folder: null,
   }));
-  const [longest, email] = invoices;
+  const [longest, email, , , paid] = invoices;
   const activity: ActivityEntry[] = [
-    { kind: 'paid', id: 'INV-99996', customer: '🚀 Rocket & Sons Interplanetary Logistics' },
+    { kind: 'paid', id: paid!.id, customer: paid!.customer },
     { kind: 'reminded', id: longest!.id, customer: longest!.customer },
     { kind: 'created', id: email!.id, customer: email!.customer },
     { kind: 'moved', id: longest!.id, folder: 'disputed' },
