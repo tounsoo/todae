@@ -25,4 +25,4 @@ The work moved to T3 Code threads, and Matt Pocock's skills cover what pstack di
 - **Date:** 2026-11-30
 - **Source:** Ben, 2026-11-30: his approval, in the brief for #544, of the `AGENTS.md` change that adds the cloud-session fallback.
 
-A Claude Code cloud session starts on a blank machine without the `mattpocock-skills` plugin. It loads `mattpocock-skills:<name>` from the copy vendored in home at `.claude/skills/<name>/SKILL.md` (v1.3.2, commit `d1478fcb140db0b93c0c8df17bcfd311844749d0`, MIT) and follows it. `AGENTS.md` says how a thread finds home. Ben's Air keeps the installed plugin.
+A Claude Code cloud session starts on a blank machine without the `mattpocock-skills` plugin. It loads `mattpocock-skills:<name>` from the copy vendored on home's `main` at `.claude/skills/<name>/SKILL.md` (v1.3.2, commit `d1478fcb140db0b93c0c8df17bcfd311844749d0`, MIT) and follows it. Home's pull request #10 added that copy (merge `914edb0249fdfa4ce5ce88aaea93f045b138c4b2`). `AGENTS.md` says how a thread finds home. Ben's Air keeps the installed plugin.
