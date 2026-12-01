@@ -58,6 +58,17 @@
     text-decoration: none;
     overflow-wrap: anywhere;
     -webkit-tap-highlight-color: transparent;
+    /* The hover colors fade when a brand sets control.motion.extended.duration
+       (0ms by default, so they change at once); keyboard focus and the current
+       page take theirs at once. */
+    transition-property: background-color, color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
+  }
+
+  .link:is(:focus-visible, [aria-current]:not([aria-current='false' i], [aria-current=''])),
+  .toggle:focus-visible {
+    transition: none;
   }
 
   .toggle {
@@ -237,6 +248,8 @@
       forced-color-adjust: none;
       background: transparent;
       color: HighlightText;
+      /* It changes with the current link beside it, so at once, as that link does. */
+      transition: none;
     }
 
     .link:where([aria-current]:not([aria-current='false' i], [aria-current=''])) + .branch > .toggle > .chevron {

@@ -1814,6 +1814,10 @@
       "type": "cubicBezier"
     },
     {
+      "path": "control.motion.extended.duration",
+      "type": "duration"
+    },
+    {
       "path": "conversation.gap",
       "type": "dimension"
     },

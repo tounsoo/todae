@@ -29,7 +29,8 @@ export default {
           Field: ['space'],
         },
         // Contract groups several components share: the focus ring, overlay
-        // surfaces, and the hover fade of Button, Chip, Link and Pagination.
+        // surfaces, and the hover fades of Button, Chip, Link, Pagination and the
+        // controls control.motion.extended.duration opts in.
         sharedRoots: ['overlay', 'focus', 'control'],
         // Which component's tokens each sheet reads, when its name is not the root.
         ownRoots: {

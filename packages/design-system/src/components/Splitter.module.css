@@ -103,6 +103,17 @@
     inset: 0;
     margin: auto;
     background: var(--todae-splitter-handle-color-default);
+    /* The hover color fades when a brand sets control.motion.extended.duration
+       (0ms by default, so they change at once); a drag and keyboard focus take
+       theirs at once. */
+    transition-property: background-color;
+    transition-duration: var(--todae-control-motion-extended-duration);
+    transition-timing-function: var(--todae-control-motion-easing);
+  }
+
+  .handle:focus-visible::before,
+  .root[data-dragging] > .handle::before {
+    transition: none;
   }
 
   .root[data-orientation='horizontal'] > .handle::before {
