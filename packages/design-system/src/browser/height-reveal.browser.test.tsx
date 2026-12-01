@@ -295,10 +295,23 @@ describe('Tree group height', () => {
     // The rows stay drawn through the shrink and fade, rather than leaving the group empty.
     const row = moving.querySelector<HTMLElement>('[role=group] > li')!;
     expect(row.getBoundingClientRect().height).toBeGreaterThan(0);
-    const fading = Number(getComputedStyle(moving.querySelector('[role=group]')!).opacity);
+    const group = moving.querySelector<HTMLElement>('[role=group]')!;
+    const fading = Number(getComputedStyle(group).opacity);
     expect(fading).toBeGreaterThan(0);
     expect(fading).toBeLessThan(1);
+    // What holds them drawn is visibility, which every engine paints through the exit. WebKit stops
+    // painting a group the moment content-visibility: hidden is set, whatever transition holds it
+    // (its computed value and the rows' boxes stay, so only a screenshot shows the empty group).
+    expect(getComputedStyle(group).visibility).toBe('visible');
+    expect(getComputedStyle(row).visibility).toBe('visible');
+    expect(getComputedStyle(group).contentVisibility).toBe('visible');
     await waitFor(() => expect(height(moving)).toBeCloseTo(closed, 0), { timeout: 6000 });
+    // Closed, the rows are hidden, and the group clips them at no height, so they add nothing to a scroller.
+    await waitFor(() => expect(getComputedStyle(row).visibility).toBe('hidden'));
+    // Only then do the rows skip layout as well, where the engine has style queries (Chrome does).
+    if (sizesToAuto) await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));
+    expect(height(group)).toBe(0);
+    expect(getComputedStyle(group).overflowY).toBe('clip');
   });
 
   it('keeps the clicked row its own height while its group closes and opens', async () => {

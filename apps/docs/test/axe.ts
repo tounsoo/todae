@@ -38,9 +38,9 @@ export async function runAxe(axe: typeof import('axe-core'), root: Element | Doc
         kept.push(node);
         continue;
       }
-      // A closed group stays drawn while it shrinks (content-visibility, not
-      // display), which axe still reads as visible text, so the recheck takes
-      // the groups out of the layout outright.
+      // A closed group stays drawn while it shrinks and fades (its visibility
+      // is held through the exit, and it is not display: none), so the recheck
+      // takes the groups out of the layout outright.
       for (const group of groups) {
         group.hidden = true;
         group.style.setProperty('display', 'none');

@@ -1,3 +1,12 @@
+/* 1 once a branch has finished closing, 0 while it is open or still closing:
+   the item's transition holds it at 0 for the exit. Registered so it steps
+   rather than flips at once, and never inherits into a branch inside. */
+@property --_tree-closed {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer todae.components {
   .root,
   .group {
@@ -42,20 +51,48 @@
     content: '';
   }
 
-  /* A closed group keeps its box, with its rows skipped: content-visibility
-     hides them from layout, paint, focus and assistive tech, as display: none
-     did, and holds them drawn while the group fades and shrinks. A consumer's
-     display can't show them. It fades with the enter and exit pairs, also
-     under reduced motion, since a fade moves nothing; opening shows the rows
-     at once, as Disclosure does, since a transition there would hold them
-     hidden until the browser started it. */
+  /* A closed group keeps its box, at no height, with its rows hidden:
+     visibility takes them out of paint, focus and assistive tech, as
+     display: none did, and its transition holds them drawn while the group
+     fades and shrinks, in every engine. content-visibility: hidden would also
+     skip their layout, but Safari stops painting the rows the moment it is set,
+     whatever transition holds it, so the group shrank empty there; the rule
+     after this one sets it only once the exit is over. A consumer's display
+     can't show the rows: the group still clips them at no height. It fades
+     with the enter and exit pairs, also under reduced motion, since a fade
+     moves nothing; opening shows the rows at once, as Disclosure does. */
   .group[hidden] {
     display: flex;
-    content-visibility: hidden;
+    visibility: hidden;
     opacity: 0;
     transition:
       opacity var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit),
-      content-visibility var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit) allow-discrete;
+      visibility var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit);
+  }
+
+  /* Once a branch has closed, its rows skip layout too, as they did under
+     display: none, so a large closed branch costs nothing to lay out. The
+     item's own property says when: it turns 1 only after the exit, and back
+     to 0 the moment the branch opens. An engine without style queries keeps
+     laying the hidden rows out. */
+  .item[aria-expanded='false'] {
+    --_tree-closed: 1;
+  }
+
+  @container style(--_tree-closed: 1) {
+    .group[hidden] {
+      content-visibility: hidden;
+    }
+  }
+
+  /* A closed group clips what its row no longer holds, so its hidden rows add
+     nothing to a scroller, and an open one doesn't clip a row's focus ring. */
+  .item[aria-expanded] > .group {
+    overflow-y: clip;
+  }
+
+  .item[aria-expanded='true'] > .group {
+    overflow-y: visible;
   }
 
   /* Server HTML for a Tree.Group inside a wrapper has no aria-expanded on its
@@ -70,10 +107,13 @@
   }
 
   /* The row moves with the enter curve as it opens and the exit curve as it
-     closes, and clips only while it moves, as Disclosure's content does. */
+     closes, and an opening group clips until it has stopped, as Disclosure's
+     content does. */
   @media (prefers-reduced-motion: no-preference) {
     .item[aria-expanded] {
-      transition: grid-template-rows var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit);
+      transition:
+        grid-template-rows var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit),
+        --_tree-closed 0s var(--todae-tree-motion-duration-exit);
     }
 
     .item[aria-expanded='true'] {
@@ -81,15 +121,13 @@
     }
 
     .item[aria-expanded] > .group {
-      overflow-y: clip;
-      transition-property: opacity, content-visibility, overflow-y;
+      transition-property: opacity, visibility, overflow-y;
       transition-duration: var(--todae-tree-motion-duration-exit), var(--todae-tree-motion-duration-exit), 0s;
       transition-timing-function: var(--todae-tree-motion-easing-exit);
-      transition-behavior: normal, allow-discrete, allow-discrete;
+      transition-behavior: normal, normal, allow-discrete;
     }
 
     .item[aria-expanded='true'] > .group {
-      overflow-y: visible;
       transition-property: opacity, overflow-y;
       transition-duration: var(--todae-tree-motion-duration-enter), 0s;
       transition-delay: 0s, var(--todae-tree-motion-duration-enter);
@@ -102,7 +140,9 @@
      a closing group has faded out, so the fade shows. */
   @media (prefers-reduced-motion: reduce) {
     .item[aria-expanded] {
-      transition: grid-template-rows 0s var(--todae-tree-motion-duration-exit) allow-discrete;
+      transition:
+        grid-template-rows 0s var(--todae-tree-motion-duration-exit) allow-discrete,
+        --_tree-closed 0s var(--todae-tree-motion-duration-exit);
     }
 
     .item[aria-expanded='true'] {
