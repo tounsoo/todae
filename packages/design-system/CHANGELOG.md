@@ -1,5 +1,51 @@
 # @tounsoo/todae
 
+## 0.13.0
+
+### Minor Changes
+
+- The token build and ThemeProvider's override check now hold `calendar.day.fg.range` on `calendar.day.bg.range` to APCA Lc 60 over `popover.bg` and each page surface, as they already did for a selected option's text. ([#531](https://github.com/tounsoo/todae/pull/531))
+  
+  - If your theme's calendar range text misses Lc 60 on its tint, `todae-tokens build` now fails and names the nearest lightness that passes. Set that lightness, or retune the pair in your resolver's contrast list.
+
+- Calendar.Grid days and OptionList options with an OptionList.OptionDetail are named by everything they show, so they pass WCAG 2.5.3 Label in Name. ([#526](https://github.com/tounsoo/todae/pull/526))
+  
+  - A Calendar.Grid day with `renderDay` content is named by its date and then that content, such as "Tuesday, October 13, 2026 Review", and has no description. Find it by that name, or by a name that starts with the date.
+  - A day button is named by its content, not `aria-label`, and shows its number in the locale's digits. Read a day's date from its accessible name, not `aria-label`.
+  - An OptionList.Option with an OptionList.OptionDetail is named by its title and then its detail, such as "Apple Crisp and sweet", through `aria-labelledby`, and the detail is no longer its `aria-describedby`.
+
+- Add motion presets, `MotionProvider` and `useMotion` on `data-motion` (`standard`, `snappy`, `expressive` and `calm`), and the `linearEasing` token type for springs, written as CSS `linear()` with a `cubicBezier` fallback and the plain enter curve under reduced motion. A spring set through ThemeProvider `overrides` follows reduced motion in CSS too. ([#540](https://github.com/tounsoo/todae/pull/540))
+  
+  - A company token package that sets a motion role (`motion.<role>.duration.*`), a component's `motion.easing.enter` or `exit`, `popover.motion.scale` or `dialog.motion.offset` in its `contract` set moves it to a context of a `motion` modifier, such as `standard`, whose `dev.todae` extension is `{ "layer": "motion", "attribute": "data-motion", "inputs": true }`, as `examples/fernway` does.
+  - A ThemeProvider override of one of those tokens no longer reaches inside a nested `MotionProvider`; set it inside the provider, or set the preset's token in your token package.
+
+- The token build and ThemeProvider's override check now hold the selected tab's `tabs.indicator.color` on `tabs.border` and the Contents marker `contents.marker.color` on `contents.rule.color` to APCA Lc 30, as they already did for progress fills on `progress.track`. ([#546](https://github.com/tounsoo/todae/pull/546))
+  
+  - If your theme's tab indicator or contents marker is about as light as the line it lies on, `todae-tokens build` now fails and names the nearest lightness that passes. Set that lightness, give `tabs.border` and `contents.rule.color` a color of their own, or retune the pair in your resolver's contrast list.
+
+- Tree's child groups grow and shrink as a branch opens and closes, with a fade, on `tree.motion.*`, in every engine, by CSS alone, and only fade under reduced motion. ([#543](https://github.com/tounsoo/todae/pull/543))
+  
+  - `Tree.Group` no longer takes `aria-hidden` or `inert`: a closed group sets both itself, with `hidden`, so remove them from your `Tree.Group`.
+  - A branch `Tree.Item` is now a grid and its closed `Tree.Group` keeps a box at no height instead of `display: none`, so drop a stylesheet rule that sets `display` on either, or that counts on a closed group having no box, and expect anything an item holds besides its `Tree.Label` and `Tree.Group` to sit after the group.
+
+### Patch Changes
+
+- Add `button.base.motion.press.scale`, an opt-in press scale for `Button.Root` that is 1 by default, so nothing moves until a theme sets it; a pressed button then shrinks by a transform and grows back on `control.motion`, keeps its hit area and moves nothing around it, and never scales under reduced motion. ([#538](https://github.com/tounsoo/todae/pull/538))
+
+- Scroll edge arrows now scroll when the pointer rests on the part of an arrow that a macOS overlay scrollbar lies over in Safari. ([#533](https://github.com/tounsoo/todae/pull/533))
+
+- Scroll edge arrows now stop when a press in a macOS overlay scrollbar under an arrow starts a thumb drag in Safari, so the drag scrolls the list instead of fighting the arrow. ([#534](https://github.com/tounsoo/todae/pull/534))
+
+- Add `control.motion.extended.duration` (0ms by default, so nothing moves until a theme sets it), which fades the hover colors of Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree on `control.motion.easing`, as Button, Chip, Link and Pagination already fade theirs. ([#539](https://github.com/tounsoo/todae/pull/539))
+
+- Add opt-in motion tokens that start at 0 (`popover.motion.offset`, `tooltip.motion.offset`, `tabs.motion.panel.duration`), a `variant="shimmer"` for `Skeleton.Root` with `skeleton.shimmer.color`, and a Steps status color fade (`steps.motion.duration`) and Menu and OptionList check marks that grow in (`menu.item.check.motion.duration`, `option.check.motion.duration`), each 0ms by default so nothing moves until a theme sets it. ([#525](https://github.com/tounsoo/todae/pull/525))
+
+- With `popover.motion.offset` or `tooltip.motion.offset` set, Popover, Menu, the field pickers and Tooltip now slide in Safari too, and a closing Popover slides back toward its trigger instead of jumping onto it and fading there. ([#529](https://github.com/tounsoo/todae/pull/529))
+
+- The package README's For AI agents section says that `get_docs_page` returns example stubs, and that `get_example` returns an example's code. ([#520](https://github.com/tounsoo/todae/pull/520))
+
+- Tabs: the indicator now slides every time a tab is selected in Chrome, including a later tab chosen by a click or an arrow key while focus is on another tab, where it used to jump. ([#548](https://github.com/tounsoo/todae/pull/548))
+
 ## 0.12.1
 
 ### Patch Changes
