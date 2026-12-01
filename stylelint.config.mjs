@@ -8,6 +8,7 @@ export default {
     './stylelint/focus-ring-token.mjs',
     './stylelint/disabled-state.mjs',
     './stylelint/anchored-motion.mjs',
+    './stylelint/platform-feature.mjs',
   ],
   ignoreFiles: ['**/*.generated.css', '**/*.test.css', '**/*.stories.css', 'apps/docs/**'],
   rules: {
@@ -16,6 +17,7 @@ export default {
     'todae/local-custom-property': [true, { severity: 'error' }],
     'todae/disabled-state': [true, { severity: 'error' }],
     'todae/anchored-motion': [true, { severity: 'error' }],
+    'todae/platform-feature': [true, { severity: 'error' }],
     'todae/token-root-scope': [
       true,
       {
