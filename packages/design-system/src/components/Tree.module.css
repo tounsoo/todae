@@ -18,18 +18,23 @@
 
   /* A branch opens and closes by its group's row, 0fr to 1fr, which every
      engine interpolates, so the rows after it slide by layout. The group's
-     ::before stands in for the gap after the row, inside what clips. */
+     ::before stands in for the gap after the row, inside what clips.
+     Partway, an fr row under 1fr takes only that share of the free space, and
+     an auto row would stretch into the rest: the label's row is min-content,
+     so it keeps its height, and the group spans the fr row and an empty auto
+     row after it, so it fills what the item has left. */
   .item[aria-expanded] {
     display: grid;
-    grid-template: auto 0fr / minmax(0, 1fr);
+    grid-template: min-content 0fr auto / minmax(0, 1fr);
     row-gap: 0;
   }
 
   .item[aria-expanded='true'] {
-    grid-template-rows: auto 1fr;
+    grid-template-rows: min-content 1fr auto;
   }
 
   .item[aria-expanded] > .group {
+    grid-row: 2 / 4;
     min-block-size: 0;
   }
 

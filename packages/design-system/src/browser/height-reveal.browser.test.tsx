@@ -301,6 +301,27 @@ describe('Tree group height', () => {
     await waitFor(() => expect(height(moving)).toBeCloseTo(closed, 0), { timeout: 6000 });
   });
 
+  it('keeps the clicked row its own height while its group closes and opens', async () => {
+    render(<Trees style={slow('tree')} open />);
+    const moving = screen.getByTestId('moving');
+    const row = moving.querySelector<HTMLElement>(':scope > div')!;
+    const group = moving.querySelector<HTMLElement>('[role=group]')!;
+    const rest = height(row);
+    const open = height(moving);
+    // It turns back partway through the close, so every sample is taken while it moves.
+    for (const [direction, samples] of [['close', 8], ['open', 4]] as const) {
+      await toggle(moving);
+      for (let sample = 0; sample < samples; sample++) {
+        await wait(100);
+        // Only the group moves: the row keeps its height, and the group takes all the item has left.
+        expect(height(row), `${direction}, sample ${sample}`).toBeCloseTo(rest, 1);
+        expect(height(row) + height(group), `${direction}, sample ${sample}`).toBeCloseTo(height(moving), 0);
+      }
+      // The samples were taken partway, not at rest.
+      expect(height(moving)).toBeLessThan(open - 1);
+    }
+  });
+
   it('turns back from where it is when toggled again partway', async () => {
     render(<Trees style={slow('tree')} />);
     const moving = screen.getByTestId('moving');
