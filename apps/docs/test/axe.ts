@@ -38,12 +38,21 @@ export async function runAxe(axe: typeof import('axe-core'), root: Element | Doc
         kept.push(node);
         continue;
       }
-      for (const group of groups) group.hidden = true;
+      // A closed group stays drawn while it shrinks (content-visibility, not
+      // display), which axe still reads as visible text, so the recheck takes
+      // the groups out of the layout outright.
+      for (const group of groups) {
+        group.hidden = true;
+        group.style.setProperty('display', 'none');
+      }
       try {
         const row = await axe.run(item, { runOnly: [rule], elementRef: true });
         if (row.violations.some((v) => v.nodes.some((n) => n.element === item))) kept.push(node);
       } finally {
-        for (const group of groups) group.hidden = false;
+        for (const group of groups) {
+          group.hidden = false;
+          group.style.removeProperty('display');
+        }
       }
     }
     violation.nodes = kept;

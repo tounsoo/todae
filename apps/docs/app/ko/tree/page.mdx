@@ -18,7 +18,7 @@ chevron은 글리프입니다. [GlyphsProvider](/utilities/glyphs-provider)에�
 
 ## 접근성을 지키는 조합
 
-**Todae가 맡는 것:** `Tree.Root`는 `role="tree"`, 각 `Tree.Item`은 `aria-labelledby`가 `Tree.Label`을 가리키는 `role="treeitem"`, 각 `Tree.Group`은 `role="group"`입니다. 가지는 `aria-expanded`를 받고, 선택이 있는 트리에서는 모든 항목이 `aria-selected`를 받습니다. 비활성 항목은 `aria-disabled`를 받습니다. Todae는 Tab 정지점을 하나로 유지하고, 위의 키로 포커스를 옮기며, 포커스가 안에 있는 동안 닫힌 항목에 포커스를 둡니다. chevron과 `Tree.Icon`은 `aria-hidden`입니다.
+**Todae가 맡는 것:** `Tree.Root`는 `role="tree"`, 각 `Tree.Item`은 `aria-labelledby`가 `Tree.Label`을 가리키는 `role="treeitem"`, 각 `Tree.Group`은 `role="group"`이며, 항목이 닫히면 `hidden`, `aria-hidden`, `inert`를 받으므로 아직 줄어들며 흐려지는 동안에도 접근성 트리에서 바로 빠집니다. 가지는 `aria-expanded`를 받고, 선택이 있는 트리에서는 모든 항목이 `aria-selected`를 받습니다. 비활성 항목은 `aria-disabled`를 받습니다. Todae는 Tab 정지점을 하나로 유지하고, 위의 키로 포커스를 옮기며, 포커스가 안에 있는 동안 닫힌 항목에 포커스를 둡니다. chevron과 `Tree.Icon`은 `aria-hidden`입니다.
 
 **직접 제공할 것:** 트리의 이름: `aria-label`, 또는 보이는 제목을 가리키는 `aria-labelledby`. 타입이 이를 요구하지는 않습니다. 각 항목에 이름이 되는 텍스트를 담은 `Tree.Label` 하나와, 트리 안에서 고유한 `value`.
 

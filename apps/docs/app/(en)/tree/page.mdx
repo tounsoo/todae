@@ -18,7 +18,7 @@ There is no native tree element. Nested `<details>` look similar, but each summa
 
 ## Accessible composition
 
-**Todae handles:** `Tree.Root` is the `role="tree"`, each `Tree.Item` a `role="treeitem"` with `aria-labelledby` pointing at its `Tree.Label`, and each `Tree.Group` a `role="group"`. A branch gets `aria-expanded`, and in a tree with selection every item gets `aria-selected`. A disabled item gets `aria-disabled`. Todae keeps one tab stop, moves focus with the keys above, and keeps focus on an item that closes while focus is inside it. The chevron and `Tree.Icon` are `aria-hidden`.
+**Todae handles:** `Tree.Root` is the `role="tree"`, each `Tree.Item` a `role="treeitem"` with `aria-labelledby` pointing at its `Tree.Label`, and each `Tree.Group` a `role="group"`, which takes `hidden`, `aria-hidden` and `inert` once its item closes, so it leaves the accessibility tree at once while it still shrinks and fades. A branch gets `aria-expanded`, and in a tree with selection every item gets `aria-selected`. A disabled item gets `aria-disabled`. Todae keeps one tab stop, moves focus with the keys above, and keeps focus on an item that closes while focus is inside it. The chevron and `Tree.Icon` are `aria-hidden`.
 
 **You supply:** A name for the tree: `aria-label`, or `aria-labelledby` pointing at a visible heading. The type does not require one. One `Tree.Label` in each item, with text that names it, and a `value` unique in the tree.
 
