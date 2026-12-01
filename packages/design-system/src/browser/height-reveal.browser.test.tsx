@@ -335,6 +335,29 @@ describe('Tree group height', () => {
     }
   });
 
+  it('keeps closing when a stylesheet is added partway', async () => {
+    render(<Trees style={slow('tree')} open />);
+    const moving = screen.getByTestId('moving');
+    const open = height(moving);
+    const closed = height(screen.getByTestId('closed'));
+    await toggle(moving);
+    await wait(300);
+    // A new stylesheet restyles the document. The held --_tree-closed needs a value to start from, or
+    // this shuts the group at once. (On the built docs site WebKit also shut it when the property was
+    // registered; this harness doesn't reproduce that one, so the PR's stills are its check.)
+    const sheet = document.createElement('style');
+    sheet.textContent = '.unused { color: red; }';
+    document.head.append(sheet);
+    try {
+      await wait(300);
+      expect(height(moving)).toBeLessThan(open - 0.5);
+      expect(height(moving)).toBeGreaterThan(closed + 1);
+      expect(height(moving.querySelector('[role=group] > li')!)).toBeGreaterThan(0);
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it('turns back from where it is when toggled again partway', async () => {
     render(<Trees style={slow('tree')} />);
     const moving = screen.getByTestId('moving');
