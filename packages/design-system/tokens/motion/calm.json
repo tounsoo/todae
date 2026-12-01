@@ -1,0 +1,157 @@
+{
+  "motion": {
+    "reveal": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/moderate/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/normal/$value" } }
+      }
+    },
+    "popup": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/slow/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/moderate/$value" } }
+      }
+    },
+    "window": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/slower/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/slow/$value" } }
+      }
+    },
+    "panel": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/slower/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/slow/$value" } }
+      }
+    },
+    "notice": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/moderate/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/normal/$value" } }
+      }
+    }
+  },
+  "alert": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] }
+      }
+    }
+  },
+  "coachmark": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "conversation": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "dialog": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      },
+      "offset": { "$type": "dimension", "$value": { "value": 0.5, "unit": "rem" } }
+    }
+  },
+  "disclosure": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "drawer": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "drilldown": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "field": {
+    "error": {
+      "motion": {
+        "easing": {
+          "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] }
+        }
+      }
+    }
+  },
+  "message": {
+    "actions": {
+      "motion": {
+        "easing": {
+          "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+          "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+        }
+      }
+    }
+  },
+  "nav": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "popover": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      },
+      "scale": { "$type": "number", "$value": 0.96 }
+    }
+  },
+  "sheet": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "toast": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  },
+  "tooltip": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] }
+      }
+    }
+  },
+  "tree": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.33, 1, 0.68, 1] },
+        "exit": { "$type": "cubicBezier", "$value": [0.32, 0, 0.67, 0] }
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@ A different look of the same **Component**, chosen with a prop, such as `Loader.
 A function a **Hook** returns that gives the props for one element, named `get<Element>Props`.
 
 **Provider**:
-A component that sets a value for everything inside it, such as the theme, density, strings or glyphs. Providers sit outside the **Component**, **Hook** and **Recipe** split.
+A component that sets a value for everything inside it, such as the theme, density, motion preset, strings or glyphs. Providers sit outside the **Component**, **Hook** and **Recipe** split.
 
 ## Entries
 
@@ -54,7 +54,7 @@ The committed JSON list of every **Meta**, shipped with the package and read by 
 A DTCG design value. Each token path `a.b.c` becomes the custom property `--todae-a-b-c`. A token changes only with Ben's yes.
 
 **Token layer**:
-One of the four groups a **Token** belongs to, lowest first: core, appearance, density and contract.
+One of the five groups a **Token** belongs to, lowest first: core, appearance, density, motion and contract.
 
 **Core token**:
 A raw scale value, such as a gray step or a font size.
@@ -65,6 +65,9 @@ _Avoid_: theme (a **Theme** is the whole set of token values)
 
 **Density**:
 The spacing setting: compact, comfortable or spacious. Density tokens hold the spacing for each.
+
+**Motion preset**:
+The motion setting: standard, snappy, expressive or calm. Motion tokens hold each preset's role durations and the curves of what appears and goes.
 
 **Contract token**:
 A **Token** a **Component** reads, named for that component, such as `badge.info.bg`.

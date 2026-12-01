@@ -10,11 +10,7 @@
       "focus": { "$type": "color", "$value": { "$ref": "#/focus/ring/$value" } }
     },
     "motion": {
-      "duration": { "$type": "duration", "$value": { "$ref": "#/motion/duration/moderate/$value" } },
-      "easing": {
-        "enter": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
-      }
+      "duration": { "$type": "duration", "$value": { "$ref": "#/motion/duration/moderate/$value" } }
     }
   }
 }

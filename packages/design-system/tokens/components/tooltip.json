@@ -21,9 +21,6 @@
       "duration": {
         "enter": { "$type": "duration", "$value": { "$ref": "#/motion/popup/duration/enter/$value" } }
       },
-      "easing": {
-        "enter": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/enter/$value" } }
-      },
       "offset": {
         "$type": "dimension",
         "$value": { "value": 0, "unit": "px" },

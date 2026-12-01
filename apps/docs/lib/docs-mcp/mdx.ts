@@ -30,8 +30,10 @@ export const EN_WHEN = {
 const PART_PAGE: Record<string, string> = {
   ThemeProvider: 'tokens',
   DensityProvider: 'tokens',
+  MotionProvider: 'tokens',
   useAppearance: 'tokens',
   useDensity: 'tokens',
+  useMotion: 'tokens',
   useStrings: 'utilities/strings-provider',
   useGlyphs: 'utilities/glyphs-provider',
 };

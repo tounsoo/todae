@@ -94,7 +94,7 @@ export function parseSnapshot(json: unknown): Snapshot {
       throw new Error(`tokens.generated.json row ${path} is missing context`);
     }
     const layer = entry.layer;
-    if (layer !== 'core' && layer !== 'appearance' && layer !== 'density' && layer !== 'contract') {
+    if (layer !== 'core' && layer !== 'appearance' && layer !== 'density' && layer !== 'motion' && layer !== 'contract') {
       throw new Error(`tokens.generated.json row ${path} is missing layer`);
     }
     const alias = isRecord(entry.entry) && typeof entry.entry.context === 'string' ? entry.entry.context : undefined;

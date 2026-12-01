@@ -332,7 +332,7 @@ describe('committed token graph', () => {
     const graph = await buildTokensGraph(join(import.meta.dirname, '../tokens'));
     expect(graph.css).toContain('@layer todae.base');
     expect(graph.css).toContain(':root:not([data-appearance]),\n[data-appearance="light"]');
-    expect(graph.css).toContain(':root,\n[data-appearance],\n[data-density]');
+    expect(graph.css).toContain(':root,\n[data-appearance],\n[data-density],\n[data-motion]');
     // Density has a root default too, so spacing exists with no DensityProvider above.
     expect(graph.css).toContain(':root:not([data-density]),\n[data-density="comfortable"]');
     expect(graph.css).toContain('[data-button-variant="primary"]');
@@ -680,6 +680,7 @@ describe('resolver-driven build', () => {
         { $ref: '#/sets/button' },
         { $ref: '#/modifiers/appearance' },
         { $ref: '#/modifiers/density' },
+        { $ref: '#/modifiers/motion' },
         { $ref: '#/sets/focus' },
         { $ref: '#/modifiers/buttonVariant' },
         { $ref: '#/sets/contract' },
@@ -703,6 +704,7 @@ describe('resolver-driven build', () => {
         { $ref: '#/sets/button' },
         { $ref: '#/sets/focus' },
         { $ref: '#/modifiers/buttonVariant' },
+        { $ref: '#/modifiers/motion' },
         { $ref: '#/sets/contract' },
         { $ref: '#/modifiers/density' },
       ];
@@ -830,7 +832,7 @@ describe('resolver-driven build', () => {
       (resolver.sets.contract!.sources as unknown[]).push({ field: { fade: { $type: 'number', $value: 0.5 } } });
     });
     await expect(buildTokensGraph(upward)).rejects.toThrow(
-      /token "color\.veil" reads \$ref "field\.fade" from the contract layer, but a \$ref must point at a lower layer than appearance \(core < appearance < density < contract\)/,
+      /token "color\.veil" reads \$ref "field\.fade" from the contract layer, but a \$ref must point at a lower layer than appearance \(core < appearance < density < motion < contract\)/,
     );
   });
 
@@ -1036,7 +1038,7 @@ describe('resolver-driven build', () => {
 
   it('rejects malformed resolver entries', async () => {
     const cases: [(resolver: Resolver) => void, RegExp][] = [
-      [(r) => r.resolutionOrder.push({ type: 'set', name: 'inline', sources: [] }), /resolutionOrder\[7\] must be/],
+      [(r) => r.resolutionOrder.push({ type: 'set', name: 'inline', sources: [] }), /resolutionOrder\[8\] must be/],
       [(r) => r.resolutionOrder.push({ $ref: '#/sets/missing' }), /#\/sets\/missing does not exist/],
       [(r) => r.resolutionOrder.push({ $ref: '#/sets/core' }), /lists #\/sets\/core twice/],
       [(r) => void (r.modifiers.density!.default = 'huge'), /default must name one of its contexts/],
@@ -1204,16 +1206,22 @@ describe('company token build', () => {
       if (names.has(name)) expect(line).toContain(`${name}: var(--_${name.slice(2)}, `);
       else expect(names.has(line.match(/^ {2}--todae-[a-z0-9-]+: var\((--todae-[a-z0-9-]+)\);$/)?.[1]), line).toBe(true);
     }
-    expect(css.replace(rescoped, '')).not.toContain('--_todae-');
+    // Outside that block, only a motion preset sets inputs, which the block's tokens read,
+    // and the reduced-motion switch that a spring set outside the stylesheet reads.
+    const rest = css.replace(rescoped, '').replace(/\[data-motion="[a-z-]+"\][^{]*\{[^}]*\}/g, '');
+    // Todae's own sheet sets that switch once; a company layer leaves it to Todae's.
+    expect(rest.replace('--_todae--spring-reduced: var(--todae-motion-easing-enter);', '')).not.toContain('--_todae-');
   }
 
   it('lets only re-declared tokens read override inputs', async () => {
     const todae = await readFile(join(import.meta.dirname, '../src/styles/tokens.generated.css'), 'utf8');
-    expectOverrideInputs(todae, ':root,\n[data-appearance],\n[data-density]');
+    expectOverrideInputs(todae, ':root,\n[data-appearance],\n[data-density],\n[data-motion]');
     const { css } = await buildCompanyTokens({ resolver: join(acme, 'resolver.json'), base: tokensDir });
-    expectOverrideInputs(css, ':root:not([data-appearance]):not([data-density]),\n[data-appearance],\n[data-density]');
+    expectOverrideInputs(css, ':root:not([data-appearance]):not([data-density]):not([data-motion]),\n[data-appearance],\n[data-density],\n[data-motion]');
     expect(css).toContain('--todae-brand-logo-fg: var(--_todae-brand-logo-fg, ');
     expect(css).not.toContain('--_todae-brand-ink');
+    expect(todae.split('--_todae--spring-reduced')).toHaveLength(2);
+    expect(css).not.toContain('--_todae--spring-reduced');
   });
 
   it('checks many aliases and long alias chains in time that grows about linearly', async () => {
@@ -1371,14 +1379,14 @@ describe('company token build', () => {
       '[data-appearance="dark"]',
       '@media (prefers-color-scheme: dark)',
       '[data-density="roomy"]',
-      ':root:not([data-appearance]):not([data-density]), [data-appearance], [data-density]',
+      ':root:not([data-appearance]):not([data-density]):not([data-motion]), [data-appearance], [data-density], [data-motion]',
       '[data-button-variant="outline"]',
     ]);
     const light = blockOf(result.css, ':root:not([data-appearance]),\n[data-appearance="light"]');
     expect(light).toContain('--todae-color-accent-default: oklch(0.45 0.16 25);');
     expect(light).toContain('--todae-brand-ink: var(--todae-color-gray-900);');
     expect(light).not.toContain('--todae-color-bg-canvas');
-    const rescoped = blockOf(result.css, '[data-appearance],\n[data-density]');
+    const rescoped = blockOf(result.css, '[data-appearance],\n[data-density],\n[data-motion]');
     expect(rescoped).toContain('--todae-button-outline-bg-default: var(--_todae-button-outline-bg-default, var(--todae-color-bg-transparent));');
     expect(rescoped).toContain('--todae-brand-logo-fg: var(--_todae-brand-logo-fg, var(--todae-brand-ink));');
     expect(rescoped).not.toContain('--todae-button-primary-');
@@ -1408,7 +1416,7 @@ describe('company token build', () => {
       r.resolutionOrder.splice(2, 0, { $ref: '#/sets/button' });
     });
     const { css } = await buildCompanyTokens({ resolver, base: tokensDir });
-    const rescoped = blockOf(css, '[data-appearance],\n[data-density]');
+    const rescoped = blockOf(css, '[data-appearance],\n[data-density],\n[data-motion]');
     expect(rescoped).toContain('--todae-button-primary-bg-default: var(--_todae-button-primary-bg-default, var(--todae-color-red-500));');
     expect(rescoped).toContain('--todae-button-base-radius: var(--_todae-button-base-radius, 1rem);');
     expect(rescoped).not.toMatch(/--todae-button-(bg-default|radius): /);
@@ -1428,7 +1436,7 @@ describe('company token build', () => {
       }
     });
     const { css } = await buildCompanyTokens({ resolver, base: tokensDir });
-    const rescoped = blockOf(css, ':root,\n[data-appearance],\n[data-density]');
+    const rescoped = blockOf(css, ':root,\n[data-appearance],\n[data-density],\n[data-motion]');
     expect(rescoped).toContain('--todae-button-lift: var(--todae-button-primary-lift);');
     expect(rescoped).not.toContain('--todae-button-bg-default:');
     expect(blockOf(css, '[data-button-variant="secondary"]')).toBe(
@@ -1490,8 +1498,8 @@ describe('company token build', () => {
     });
     const { css } = await buildCompanyTokens({ resolver, base: tokensDir });
     // On a bare :root, so data-badge-tone on the root element still wins over the default.
-    expect(blockOf(css, ':root,\n[data-appearance],\n[data-density]')).toContain('--todae-badge-bg: var(--todae-badge-solid-bg);');
-    expect(blockOf(css, ':root:not([data-appearance]):not([data-density]),\n[data-appearance],\n[data-density]')).not.toContain('--todae-badge-bg:');
+    expect(blockOf(css, ':root,\n[data-appearance],\n[data-density],\n[data-motion]')).toContain('--todae-badge-bg: var(--todae-badge-solid-bg);');
+    expect(blockOf(css, ':root:not([data-appearance]):not([data-density]):not([data-motion]),\n[data-appearance],\n[data-density],\n[data-motion]')).not.toContain('--todae-badge-bg:');
     expect(blockOf(css, '[data-badge-tone="soft"]')).toContain('--todae-badge-bg: var(--todae-badge-soft-bg);');
   });
 

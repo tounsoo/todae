@@ -11,9 +11,10 @@ Todae의 토큰은 `tokens/resolver.json`이 구동하는 DTCG 2025.10 파일입
 - `core`: `color.gray.900`, `space.4` 같은 원시 스케일.
 - `appearance`: `color.fg.muted`, `color.accent.default` 같은 라이트와 다크용 시맨틱 색상.
 - `density`: `space.control.x` 같은 밀도별 간격.
+- `motion`: 모션 프리셋(`data-motion`). `motion.popup.duration.enter`, `dialog.motion.easing.enter`처럼 역할의 시간과 나타나고 사라지는 것의 곡선입니다.
 - `contract`: `button.primary.bg.default`, `field.border.focus` 같은 컴포넌트가 읽는 값.
 
-컴포넌트는 contract 토큰만 읽습니다. 리브랜딩은 appearance 레이어를 바꾸고, contract는 그 변경을 따라갑니다.
+컴포넌트는 contract와 motion 토큰만 읽습니다. 리브랜딩은 appearance 레이어를 바꾸고, contract는 그 변경을 따라갑니다.
 
 CSS에서 모든 토큰은 경로를 이름으로 하는 커스텀 프로퍼티입니다. `color.accent.default`는 `--todae-color-accent-default`입니다. Todae의 토큰은 `todae.base` 캐스케이드 레이어에 있습니다.
 
@@ -64,6 +65,7 @@ Todae 자체 토큰을 바꾸려면, 그 토큰을 선언한 Todae의 세트나 
 - `focus`: `focus.ring`, `focus.ring-width`, `focus.ring-offset`.
 - `button`: `button.base.*`. 모든 버튼 변형이 공유하는 형태입니다.
 - `buttonVariant`: `button.<variant>.*`. 변형 이름의 컨텍스트에 둡니다.
+- `motion`: 역할의 시간, 각 컴포넌트의 `motion.easing.enter`와 `exit`, `popover.motion.scale`, `dialog.motion.offset`. `standard`처럼 프리셋 이름의 컨텍스트에 둡니다. `$extensions`는 `{ "dev.todae": { "layer": "motion", "attribute": "data-motion", "inputs": true } }`입니다.
 - `contract`: `card.shadow`, `field.radius` 같은 나머지 컴포넌트 토큰.
 
 ```json
@@ -124,7 +126,7 @@ npx --no todae-tokens build --resolver ./tokens/business.resolver.json --scope .
 
 그러면 CSS는 Todae와 회사의 모든 토큰을 `@scope (.business)` 안에 담으므로, 선택자에 맞는 요소와 그 안의 모든 것이 테마를 받고 바깥은 받지 않습니다. 위처럼 Todae의 CSS 다음에 로드하고, 페이지에 필요한 만큼 스코프 테마를 로드하세요. 스코프는 테마 전체를 담으므로, 다른 스코프 안의 스코프에는 바깥 테마의 토큰도, 바깥 `ThemeProvider`의 `overrides`도 보이지 않고, 어느 파일이 나중에 로드되든 더 가까운 스코프가 이깁니다. 그래서 스코프 파일은 Todae 자체의 토큰 CSS보다 큽니다. gzip으로 약 17 KB이고, Todae는 11 KB입니다.
 
-선택자에 맞는 요소는 `ThemeProvider`처럼 `data-appearance`나 `data-density`를 지정한 가장 가까운 바깥 요소의 appearance와 density를 따르고, 그런 요소가 없으면 기본값을 씁니다. 스코프 안이나 스코프 요소 자체의 `ThemeProvider`는 다른 곳에서처럼 이를 바꿉니다.
+선택자에 맞는 요소는 `ThemeProvider`처럼 `data-appearance`, `data-density`, `data-motion`을 지정한 가장 가까운 바깥 요소의 appearance, density, 모션 프리셋을 따르고, 그런 요소가 없으면 기본값을 씁니다. 스코프 안이나 스코프 요소 자체의 `ThemeProvider`는 다른 곳에서처럼 이를 바꿉니다.
 
 ```tsx
 <ThemeProvider appearance="dark" className="business">
@@ -155,7 +157,7 @@ npx --no todae-tokens build --resolver ./tokens/business.resolver.json --scope .
 
 `ThemeProvider appearance="system"`은 `data-appearance="system"`을 렌더링하고, 이 값은 CSS에서 사용자의 색 구성표를 따릅니다. 그래서 직접 쓴 `light`나 `dark` 오버라이드에는 맞는 `prefers-color-scheme` 쿼리 안의 `system` 규칙도 필요합니다. 회사 토큰 빌드는 이 규칙을 만들어 줍니다.
 
-`data-appearance`나 `data-density`가 있는 요소에 설정하세요. contract 토큰은 그 요소에서 계산되므로, 하위 요소에 둔 오버라이드는 contract 토큰에 닿지 않습니다. 이런 요소마다 contract 토큰을 다시 계산하므로, CSS로 contract 토큰을 오버라이드할 때는 가장 바깥 요소만이 아니라 그 요소 모두에 맞게 설정하세요.
+`data-appearance`, `data-density`, `data-motion`이 있는 요소에 설정하세요. contract 토큰은 그 요소에서 계산되므로, 하위 요소에 둔 오버라이드는 contract 토큰에 닿지 않습니다. 이런 요소마다 contract 토큰을 다시 계산하므로, CSS로 contract 토큰을 오버라이드할 때는 가장 바깥 요소만이 아니라 그 요소 모두에 맞게 설정하세요.
 
 **`ThemeProvider`의 `overrides`**는 고객의 브랜드 색상처럼 런타임에 들어오는 값에 씁니다. 토큰 경로와 DTCG 값을 받아 자신의 요소에 커스텀 프로퍼티로 설정하고, 모르는 경로와 잘못된 값은 거부합니다. 개발 환경에서는 오류를 던지고 프로덕션에서는 건너뜁니다. 개발 환경에서는 렌더링된 위치에서 Todae resolver의 APCA 대비 쌍도 검사하고, 오버라이드 때문에 Todae의 최솟값에 못 미치게 된 쌍을 `console.warn`으로 알려 줍니다. 프로덕션에서는 대비 검사를 하지 않습니다.
 
@@ -233,10 +235,13 @@ declare module '@tounsoo/todae' {
   interface Densities {
     roomy: true;
   }
+  interface Motions {
+    brisk: true;
+  }
 }
 ```
 
-이제 `<Button.Root variant="outline">`과 `<DensityProvider density="roomy">`가 타입 검사를 통과하고 새 토큰을 사용합니다.
+이제 `<Button.Root variant="outline">`, `<DensityProvider density="roomy">`, 그리고 `motion` 모디파이어에 `brisk` 컨텍스트를 둔 경우 `<MotionProvider motion="brisk">`가 타입 검사를 통과하고 새 토큰을 사용합니다.
 
 ## 컴포넌트 감싸기
 

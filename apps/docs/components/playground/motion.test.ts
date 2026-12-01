@@ -62,7 +62,7 @@ const KEYS = new Set<string>(THEME_OVERRIDE_KEYS);
 // A toast never springs, since its neighbours move with it.
 const OVERSHOOT_ALLOWED = ['popover.motion.easing.enter', 'dialog.motion.easing.enter'];
 
-// Todae's core duration scale and what each role points at (tokens/core.json and tokens/components/motion.json).
+// Todae's core duration scale and what each role points at (tokens/core.json and tokens/motion/standard.json).
 const CORE = { fast: 160, normal: 200, moderate: 240, slow: 280, slower: 300 } as const;
 type Step = keyof typeof CORE;
 const ROLES: Record<string, readonly [enter: Step, exit: Step]> = {

@@ -1,6 +1,6 @@
 import { clearedInputs, parseScope, scopeFallbacks } from './scope.ts';
 import { aliasGroups, consumeCssVar, type AliasGroup } from './serialize.ts';
-import { block, fail, indent, type FlatToken, type ResolvedEntry } from './shared.ts';
+import { block, entryTokens, fail, indent, type FlatToken, type ResolvedEntry } from './shared.ts';
 
 function decls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  ${t.cssVar}: ${t.cssValue};`).join('\n');
@@ -13,6 +13,65 @@ function decls(tokens: FlatToken[]): string {
  */
 function overridableDecls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  ${t.cssVar}: var(--_${t.cssVar.slice(2)}, ${t.cssValue});`).join('\n');
+}
+
+const LINEAR_SUPPORT = 'transition-timing-function: linear(0, 1)';
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+/** The curve a spring falls back to under reduced motion, so nothing overshoots. */
+const PLAIN_ENTER = 'var(--todae-motion-easing-enter)';
+const PLAIN_ENTER_PATH = 'motion.easing.enter';
+/**
+ * Set only under reduced motion, to the plain enter curve. A spring written
+ * outside a stylesheet, as a ThemeProvider override is in an inline style,
+ * reads it first: `var(--_todae--spring-reduced, linear(…))`. So the media
+ * query stays in CSS and no script follows the setting. The doubled hyphen
+ * keeps the name clear of every token's `--_todae-*` override input.
+ */
+const SPRING_REDUCED = '--_todae--spring-reduced';
+
+/**
+ * For a block holding springs (`linearEasing` literals), the declarations to
+ * write after it under each condition: their cubicBezier where the browser has
+ * no `linear()`, then the plain enter curve under reduced motion, so nothing
+ * overshoots. Each follows the block it corrects at the same specificity, so it
+ * wins by source order.
+ */
+function springConditions(tokens: FlatToken[], write: (tokens: FlatToken[]) => string): { condition: string; lines: string[] }[] {
+  const springs = tokens.filter((t) => t.fallbackCss !== undefined);
+  if (springs.length === 0) return [];
+  const as = (cssValue: (t: FlatToken) => string) => [write(springs.map((t) => ({ ...t, cssValue: cssValue(t) })))];
+  return [
+    { condition: `@supports not (${LINEAR_SUPPORT})`, lines: as((t) => t.fallbackCss!) },
+    { condition: `@media ${REDUCED_MOTION}`, lines: as(() => PLAIN_ENTER) },
+  ];
+}
+
+function springFallbacks(selector: string, tokens: FlatToken[], write: (tokens: FlatToken[]) => string): string[] {
+  return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(block(selector, lines))));
+}
+
+/** The same corrections for a scope root that has no attribute of its own and takes the nearest context around it. */
+function scopedSpringFallbacks(
+  tokens: FlatToken[],
+  write: (tokens: FlatToken[]) => string,
+  fallback: (lines: string[]) => string[],
+): string[] {
+  return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(fallback(lines))));
+}
+
+/**
+ * The reduced-motion switch, re-declared wherever the contract is, so the plain
+ * enter curve it names is the one in force there, as under a provider that
+ * overrides that curve. Only a graph that holds that curve writes it.
+ */
+function springSwitch(entries: ResolvedEntry[], selector: string): string[] {
+  if (!entries.some((entry) => entryTokens(entry).some((t) => t.path === PLAIN_ENTER_PATH))) return [];
+  return block(`@media ${REDUCED_MOTION}`, indent(block(selector, [`  ${SPRING_REDUCED}: ${PLAIN_ENTER};`])));
+}
+
+/** Each token's private override input, which a re-declared token reads before its own value. */
+function inputDecls(tokens: FlatToken[]): string {
+  return tokens.map((t) => `  --_${t.cssVar.slice(2)}: ${t.cssValue};`).join('\n');
 }
 
 function aliasDecls(tokens: FlatToken[], aliases: readonly AliasGroup[]): string {
@@ -89,8 +148,25 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
       }
       continue;
     }
-    const { attribute, alias, colorScheme } = entry.extension;
+    const { attribute, alias, colorScheme, inputs } = entry.extension;
     if (!attribute) fail(`modifier "${entry.name}" is missing an attribute`);
+    if (inputs) {
+      // The default context's tokens are re-declared everywhere, like a later
+      // set, so they re-resolve under a ThemeProvider that overrides a core
+      // value they read. Each context sets their override inputs, which inherit,
+      // so the nearest provider's context wins.
+      rescoped.push(...(entry.contexts.get(entry.defaultContext) ?? []));
+      for (const [context, tokens] of entry.contexts) {
+        const selector = at(`[${attribute}="${context}"]`);
+        scopedBlocks.push(...block(selector, [inputDecls(tokens)]), ...springFallbacks(selector, tokens, inputDecls));
+        if (!scope) continue;
+        const where = { rootDefault: false, media: null };
+        fallbacks.push(...scopeFallbacks(scope, attribute, context, [inputDecls(tokens)], where));
+        fallbacks.push(...scopedSpringFallbacks(tokens, inputDecls, (lines) => scopeFallbacks(scope, attribute, context, lines, where)));
+      }
+      attributes.push(`[${attribute}]`);
+      continue;
+    }
     for (const [context, tokens] of entry.contexts) {
       const selector = `[${attribute}="${context}"]`;
       if (alias) {
@@ -106,14 +182,19 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
       // earlier context's selector on the root element and win by source order.
       const rootSelector = `:root:not([${attribute}])`;
       const lines = [decls(tokens), colorScheme ? `  color-scheme: ${context};` : ''];
-      scopedBlocks.push(...block(rootDefault && !scope ? `${rootSelector},\n${selector}` : at(selector), lines));
+      const contextSelector = rootDefault && !scope ? `${rootSelector},\n${selector}` : at(selector);
+      scopedBlocks.push(...block(contextSelector, lines), ...springFallbacks(contextSelector, tokens, decls));
       // A color-scheme modifier also takes "system", which follows the
       // user's prefers-color-scheme in CSS, so no script picks it first.
       // Each context's system rule has its own media condition, so it never
       // competes with the other context's, whatever their order or layer.
       const media = context === 'dark' ? '(prefers-color-scheme: dark)' : 'not (prefers-color-scheme: dark)';
       if (colorScheme) scopedBlocks.push(...block(`@media ${media}`, indent(block(at(`[${attribute}="system"]`), lines))));
-      if (scope) fallbacks.push(...scopeFallbacks(scope, attribute, context, lines, { rootDefault, media: colorScheme ? media : null }));
+      if (scope) {
+        const where = { rootDefault, media: colorScheme ? media : null };
+        fallbacks.push(...scopeFallbacks(scope, attribute, context, lines, where));
+        fallbacks.push(...scopedSpringFallbacks(tokens, decls, (lines) => scopeFallbacks(scope, attribute, context, lines, where)));
+      }
     }
     if (!alias) attributes.push(`[${attribute}]`);
   }
@@ -126,6 +207,7 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
     // A scope also clears the override inputs an outer ThemeProvider set, so
     // they don't reach its tokens; a provider on or inside it sets them again.
     ...block(scope ? ':scope' : ':root', [decls(root), aliasDecls(rootAliases, aliases), scope ? clearedInputs(rescoped) : '']),
+    ...springFallbacks(scope ? ':scope' : ':root', root, decls),
     ...scopedBlocks,
     // Alias defaults keep a bare :scope's or :root's lower specificity, so an
     // alias attribute on that element itself still wins over them.
@@ -135,7 +217,9 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
           ...block([scope ? ':scope' : ':root', ...attributes.map(at)].join(',\n'), [aliasDecls(defaults, aliases)]),
         ]
       : block(rescopedRoot.join(',\n'), [overridableDecls(rescoped), aliasDecls(defaults, aliases)])),
+    ...springFallbacks(rescopedRoot.join(',\n'), rescoped, overridableDecls),
     ...aliasBlocks,
+    ...springSwitch(entries, rescopedRoot.join(',\n')),
   ];
   const body = scope ? [`@scope (${scope}) {\n${indent(blocks).join('\n\n')}\n}`, ...fallbacks] : blocks;
   return `${options.preamble ?? ''}@layer ${options.layer ?? 'todae.base'} {\n${body.join('\n\n')}\n}\n`;

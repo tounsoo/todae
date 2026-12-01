@@ -30,7 +30,7 @@ export type ScaffoldOptions = {
   core?: Record<string, unknown>;
   /**
    * Contract token values to replace, by path, such as `button.base.radius`, `card.shadow` or
-   * `motion.popup.duration.enter`. Each is a DTCG `$value` or an alias such as `{ "$ref": "#/radius/full/$value" }`. A path under `button.<variant>.` for a
+   * `motion.popup.duration.enter` (a motion preset token, which goes in the default `standard` preset). Each is a DTCG `$value` or an alias such as `{ "$ref": "#/radius/full/$value" }`. A path under `button.<variant>.` for a
    * name in `buttonVariants` changes that new variant's copy of `secondary`.
    */
   contract?: Record<string, unknown>;
@@ -87,7 +87,9 @@ function declarations(variants: readonly string[], densities: readonly string[])
  */
 function layerTokens(layer: 'core' | 'contract', values: Record<string, unknown>, variants: readonly string[]): PackageToken[] {
   const rows = new Map<string, CatalogToken>();
-  for (const row of catalogTokens()) if (row.layer === layer && !rows.has(row.path)) rows.set(row.path, row);
+  // A motion preset token, such as a role duration, is set in the default preset, standard.
+  const takes = (row: CatalogToken) => row.layer === layer || (layer === 'contract' && row.layer === 'motion' && row.context === 'standard');
+  for (const row of catalogTokens()) if (takes(row) && !rows.has(row.path)) rows.set(row.path, row);
   const tokens: PackageToken[] = [];
   for (const [path, value] of Object.entries(values)) {
     const variant = layer === 'contract' ? variants.find((name) => path.startsWith(`button.${name}.`)) : undefined;

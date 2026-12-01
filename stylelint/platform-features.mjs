@@ -103,7 +103,8 @@ export const BASELINE = new Set([
   'transition-behavior', 'transition-delay', 'transition-duration', 'transition-property', 'transition-timing-function', 'user-select',
   'vertical-align', 'visibility', 'white-space', 'width', 'z-index',
   // Functions and units.
-  'calc', 'color-mix', 'conic-gradient', 'cubic-bezier', 'env', 'hsl', 'inset', 'linear-gradient', 'max', 'min', 'minmax',
+  // `linear()` is the easing function the motion presets' springs write (Chrome 113, Firefox 112, Safari 17.2).
+  'calc', 'color-mix', 'conic-gradient', 'cubic-bezier', 'env', 'hsl', 'inset', 'linear', 'linear-gradient', 'max', 'min', 'minmax',
   'oklch', 'radial-gradient', 'repeat', 'rotate', 'saturate', 'steps', 'translatex', 'var', 'lh',
 ]);
 

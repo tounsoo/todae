@@ -36,7 +36,7 @@ function readCatalog(): TokenRow[] {
   return catalog.tokens;
 }
 
-const LAYERS = ['core', 'appearance', 'density', 'contract', 'variant'] as const;
+const LAYERS = ['core', 'appearance', 'density', 'motion', 'contract', 'variant'] as const;
 
 export function TokensCatalog() {
   const tokens = readCatalog();

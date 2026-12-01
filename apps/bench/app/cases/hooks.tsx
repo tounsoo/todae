@@ -11,6 +11,7 @@ import {
   DensityProvider,
   Field,
   GlyphsProvider,
+  MotionProvider,
   OptionList,
   Popover,
   StringsProvider,
@@ -24,6 +25,7 @@ import {
   useCombobox,
   useControlledState,
   useDensity,
+  useMotion,
   useDropzone,
   useField,
   useFocusHandoff,
@@ -304,6 +306,26 @@ function DensityCase({ copies, tick }: CaseProps) {
         <DensityReader key={index} index={index} tick={tick} />
       ))}
     </DensityProvider>
+  );
+}
+
+/** The motion preset the provider and its readers pass along. */
+function MotionReader({ index, tick }: ItemProps) {
+  const motion = useMotion();
+  return (
+    <span>
+      Row {index} moves {motion} {tick}
+    </span>
+  );
+}
+
+function MotionCase({ copies, tick }: CaseProps) {
+  return (
+    <MotionProvider motion="snappy">
+      {range(copies).map((index) => (
+        <MotionReader key={index} index={index} tick={tick} />
+      ))}
+    </MotionProvider>
   );
 }
 
@@ -811,6 +833,13 @@ export const HOOKS = {
       id: 'use-density',
       title: 'useDensity in readers under one DensityProvider',
       Case: DensityCase,
+    },
+  ],
+  useMotion: [
+    {
+      id: 'use-motion',
+      title: 'useMotion in readers under one MotionProvider',
+      Case: MotionCase,
     },
   ],
   useDropzone: [

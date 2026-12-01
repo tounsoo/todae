@@ -11,10 +11,17 @@ exports[`committed token graph > builds and snapshots CSS selectors 1`] = `
   "[data-density="compact"]",
   ":root:not([data-density]), [data-density="comfortable"]",
   "[data-density="spacious"]",
-  ":root, [data-appearance], [data-density]",
+  "[data-motion="standard"]",
+  "[data-motion="snappy"]",
+  "[data-motion="expressive"]",
+  "@supports not (transition-timing-function: linear(0, 1))",
+  "@media (prefers-reduced-motion: reduce)",
+  "[data-motion="calm"]",
+  ":root, [data-appearance], [data-density], [data-motion]",
   "[data-button-variant="primary"]",
   "[data-button-variant="secondary"]",
   "[data-button-variant="ghost"]",
   "[data-button-variant="critical"]",
+  "@media (prefers-reduced-motion: reduce)",
 ]
 `;

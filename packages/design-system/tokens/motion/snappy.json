@@ -1,0 +1,157 @@
+{
+  "motion": {
+    "reveal": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/fast/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/fast/$value" } }
+      }
+    },
+    "popup": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/normal/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/fast/$value" } }
+      }
+    },
+    "window": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/moderate/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/fast/$value" } }
+      }
+    },
+    "panel": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/moderate/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/normal/$value" } }
+      }
+    },
+    "notice": {
+      "duration": {
+        "enter": { "$type": "duration", "$value": { "$ref": "#/motion/duration/fast/$value" } },
+        "exit": { "$type": "duration", "$value": { "$ref": "#/motion/duration/fast/$value" } }
+      }
+    }
+  },
+  "alert": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] }
+      }
+    }
+  },
+  "coachmark": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "conversation": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "dialog": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      },
+      "offset": { "$type": "dimension", "$value": { "value": 0.5, "unit": "rem" } }
+    }
+  },
+  "disclosure": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "drawer": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "drilldown": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "field": {
+    "error": {
+      "motion": {
+        "easing": {
+          "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] }
+        }
+      }
+    }
+  },
+  "message": {
+    "actions": {
+      "motion": {
+        "easing": {
+          "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+          "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+        }
+      }
+    }
+  },
+  "nav": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "popover": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      },
+      "scale": { "$type": "number", "$value": 0.96 }
+    }
+  },
+  "sheet": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "toast": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  },
+  "tooltip": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] }
+      }
+    }
+  },
+  "tree": {
+    "motion": {
+      "easing": {
+        "enter": { "$type": "cubicBezier", "$value": [0.25, 1, 0.5, 1] },
+        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
+      }
+    }
+  }
+}
