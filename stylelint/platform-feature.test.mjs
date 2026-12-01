@@ -26,7 +26,7 @@ async function lint(code) {
 
 test('classed features pass, whichever class they are in', async () => {
   const good = `@layer todae.components {
-    .a:has(> .b):focus-visible { anchor-name: --a; color: hsl(from var(--x) h s l / 50%); block-size: 100dvh; }
+    .a:has(> .b):focus-visible { position-anchor: --a; color: hsl(from var(--x) h s l / 50%); block-size: 100dvh; }
     .a::-webkit-slider-thumb { interpolate-size: allow-keywords; }
     @supports (clip-path: shape(from 0 0, line to 1px 0)) { .c { clip-path: shape(from 0 0, line to 1px 0); } }
     .d[data-x=':nope'] { content: 'color: lab(from red l a b)'; }
