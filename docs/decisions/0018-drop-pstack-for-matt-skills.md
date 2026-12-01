@@ -23,8 +23,14 @@ The work moved to T3 Code threads, and Matt Pocock's skills cover what pstack di
 ## Amendment
 
 - **Date:** 2026-11-30
-- **Source:** Ben, 2026-11-30: his approval, in the brief for #544, of the `AGENTS.md` change that adds the cloud-session fallback. Then, at 11:35pm PT the same day, "Use Matt skill from tounsoo/home and t3 is fallback.", and at 11:36pm PT, that the whole pull request flow follows Matt's skills from home, in the brief for the follow-up to #544.
+- **Source:** Ben, 2026-11-30:
+  - his approval, in the brief for #544, of the `AGENTS.md` change that adds the cloud-session fallback.
+  - 11:35pm PT, in the brief for #545: "Use Matt skill from tounsoo/home and t3 is fallback."
+  - 11:36pm PT, in the brief for #545: the whole pull request flow follows Matt's skills from home.
+  - 11:38pm PT, in #545: home is reachable in the Main environment, so a session there does not fall back to the plugin.
 
-Every session, cloud or local and T3 on Ben's Air included, loads `mattpocock-skills:<name>` from the copy vendored on home's `main` at `.claude/skills/<name>/SKILL.md` (v1.3.2, commit `d1478fcb140db0b93c0c8df17bcfd311844749d0`, MIT) and follows it. Home's pull request #10 added that copy (merge `914edb0249fdfa4ce5ce88aaea93f045b138c4b2`). `AGENTS.md` says how a thread finds home. Only when home cannot be read does a thread use the installed `mattpocock-skills` plugin on Ben's Air, as the fallback. #544 had the order the other way round, with the plugin first and home only where the plugin was missing.
+Every session, cloud or local and T3 on Ben's Air included, loads `mattpocock-skills:<name>` from the copy vendored on home's `main` at `.claude/skills/<name>/SKILL.md` (v1.3.2, commit `d1478fcb140db0b93c0c8df17bcfd311844749d0`, MIT) and follows it. Home's pull request #10 added that copy (merge `914edb0249fdfa4ce5ce88aaea93f045b138c4b2`). `AGENTS.md` says how a thread finds home. The installed `mattpocock-skills` plugin on Ben's Air is a fallback only on a machine where home truly cannot be read. #544 had the order the other way round, with the plugin first and home only where the plugin was missing.
 
-The pull request flow follows those skills. A thread creates its pull request and writes the body with `mattpocock-skills:pr`, and reviews and checks the pull request with `mattpocock-skills:code-review`. Both load from home first.
+Home is reachable in the Main environment, the default Claude Code cloud environment. A session there loads the skills from home and never from the plugin.
+
+The pull request flow follows those skills. A thread creates its pull request and writes the body with `mattpocock-skills:pr`, and each review round reviews and checks the pull request with `mattpocock-skills:code-review`.
