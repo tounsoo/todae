@@ -1206,8 +1206,11 @@ describe('company token build', () => {
       if (names.has(name)) expect(line).toContain(`${name}: var(--_${name.slice(2)}, `);
       else expect(names.has(line.match(/^ {2}--todae-[a-z0-9-]+: var\((--todae-[a-z0-9-]+)\);$/)?.[1]), line).toBe(true);
     }
-    // Outside that block, only a motion preset sets inputs, which the block's tokens read.
-    expect(css.replace(rescoped, '').replace(/\[data-motion="[a-z-]+"\][^{]*\{[^}]*\}/g, '')).not.toContain('--_todae-');
+    // Outside that block, only a motion preset sets inputs, which the block's tokens read,
+    // and the reduced-motion switch that a spring set outside the stylesheet reads.
+    const rest = css.replace(rescoped, '').replace(/\[data-motion="[a-z-]+"\][^{]*\{[^}]*\}/g, '');
+    // Todae's own sheet sets that switch once; a company layer leaves it to Todae's.
+    expect(rest.replace('--_todae--spring-reduced: var(--todae-motion-easing-enter);', '')).not.toContain('--_todae-');
   }
 
   it('lets only re-declared tokens read override inputs', async () => {
@@ -1217,6 +1220,8 @@ describe('company token build', () => {
     expectOverrideInputs(css, ':root:not([data-appearance]):not([data-density]):not([data-motion]),\n[data-appearance],\n[data-density],\n[data-motion]');
     expect(css).toContain('--todae-brand-logo-fg: var(--_todae-brand-logo-fg, ');
     expect(css).not.toContain('--_todae-brand-ink');
+    expect(todae.split('--_todae--spring-reduced')).toHaveLength(2);
+    expect(css).not.toContain('--_todae--spring-reduced');
   });
 
   it('checks many aliases and long alias chains in time that grows about linearly', async () => {

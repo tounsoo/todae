@@ -118,7 +118,9 @@ describe('a resolver with a spring', () => {
   it('writes no fallback rules for a context with no spring', async () => {
     const { css } = await build({ standard: plain, calm: plain });
     expect(css).not.toContain('@supports');
-    expect(css).not.toContain('prefers-reduced-motion');
+    // The only reduced-motion rule left is the switch for springs set outside the stylesheet.
+    expect(css.split('prefers-reduced-motion')).toHaveLength(2);
+    expect(css).not.toContain('--_todae-dialog-motion-easing-enter: var(--todae-motion-easing-enter);\n  }\n}');
   });
 
   it('rejects a spring on the core enter curve, which reduced motion falls back to', async () => {
@@ -144,6 +146,27 @@ describe('a resolver with a spring', () => {
     );
     const core = { ...plain, motion: { duration: { fast: { $type: 'duration', $value: { value: 100, unit: 'ms' } } } } };
     await expect(build({ standard: core })).rejects.toThrow(/motion preset token "motion\.duration\.fast" must be/);
+  });
+
+  it('keeps hover fades and the toast offset out of a preset, since they stay in the contract', async () => {
+    const duration = { $type: 'duration', $value: { value: 100, unit: 'ms' } };
+    const strays: [string, Record<string, unknown>][] = [
+      ['control.motion.duration', { control: { motion: { duration } } }],
+      ['control.motion.extended.duration', { control: { motion: { extended: { duration } } } }],
+      ['control.motion.easing', { control: { motion: { easing: { $type: 'cubicBezier', $value: [0.2, 0.8, 0.2, 1] } } } }],
+      ['toast.motion.offset', { toast: { motion: { offset: { $type: 'dimension', $value: { value: 0.5, unit: 'rem' } } } } }],
+    ];
+    for (const [path, tree] of strays) {
+      await expect(build({ standard: { ...plain, ...tree } }), path).rejects.toThrow(`motion preset token "${path}" must be`);
+    }
+  });
+
+  it('sets the reduced-motion switch a spring outside the stylesheet reads, wherever the contract is re-declared', async () => {
+    const { css } = await build({ standard: plain, expressive: bouncy });
+    const block = '@media (prefers-reduced-motion: reduce) {\n  :root,\n  [data-motion] {\n    --_todae--spring-reduced: var(--todae-motion-easing-enter);\n  }\n}';
+    expect(css).toContain(block);
+    // Nothing sets it outside that media query, so a spring that reads it first runs as given.
+    expect(css.split('--_todae--spring-reduced')).toHaveLength(2);
   });
 });
 
@@ -179,6 +202,32 @@ describe('a company package with a spring in one preset', () => {
     expect(overrideTypes).not.toContain('linearEasing');
   });
 
+  it('names the motion modifier for a role, curve, scale or offset left in the contract set', async () => {
+    const strays: [string, Record<string, unknown>][] = [
+      ['motion.reveal.duration.enter', { motion: { reveal: { duration: { enter: { $type: 'duration', $value: { value: 300, unit: 'ms' } } } } } }],
+      ['dialog.motion.easing.enter', { dialog: { motion: { easing: { enter: { $type: 'cubicBezier', $value: [0.3, 0.7, 0.2, 1] } } } } }],
+      ['popover.motion.scale', { popover: { motion: { scale: { $type: 'number', $value: 0.9 } } } }],
+      ['dialog.motion.offset', { dialog: { motion: { offset: { $type: 'dimension', $value: { value: 1, unit: 'rem' } } } } }],
+    ];
+    for (const [path, tree] of strays) {
+      const root = await mkdtemp(join(tmpdir(), 'todae-motion-contract-'));
+      temps.push(root);
+      await writeFile(join(root, 'contract.json'), JSON.stringify(tree));
+      await writeFile(
+        join(root, 'resolver.json'),
+        JSON.stringify({
+          version: '2025.10',
+          sets: { contract: { sources: [{ $ref: './contract.json' }], $extensions: { 'dev.todae': { layer: 'contract' } } } },
+          modifiers: {},
+          resolutionOrder: [{ $ref: '#/sets/contract' }],
+        }),
+      );
+      await expect(buildCompanyTokens({ resolver: join(root, 'resolver.json'), base: TODAE }), path).rejects.toThrow(
+        `set "contract" sources: token "${path}" belongs to Todae's modifier "motion", so override it in a context of the modifier named "motion"`,
+      );
+    }
+  });
+
   it('writes a scoped theme that takes the nearest outer preset, with its spring fallbacks', async () => {
     const root = await mkdtemp(join(tmpdir(), 'todae-spring-scope-'));
     temps.push(root);
@@ -193,6 +242,8 @@ describe('a company package with a spring in one preset', () => {
     expect(supports).toBeGreaterThan(css.indexOf(nearest));
     expect(reduced).toBeGreaterThan(supports);
     expect(css.slice(reduced, css.indexOf('}\n}', reduced))).toContain('--_todae-popover-motion-easing-enter: var(--todae-motion-easing-enter);');
+    // A scope sets the switch for override springs on its own root and providers.
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\n {4}:scope[^{]*\{\n {6}--_todae--spring-reduced: var\(--todae-motion-easing-enter\);/);
   });
 });
 

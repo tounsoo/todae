@@ -64,9 +64,9 @@ function listed(key: ThemeOverrideKey) {
 
 ### useMotion
 
-**When:** A component of your own that must know the motion preset in JavaScript, such as one that times a script-driven animation.
+**When:** A component of your own that must know the motion preset in JavaScript, such as one that shows the preset's name or picks which content to render.
 
-**When not:** CSS motion → tokens, which follow the preset in CSS.
+**When not:** Motion → tokens, which follow the preset in CSS. Todae's motion is CSS only, so no script times it.
 
 ## Contrast
 
@@ -142,7 +142,7 @@ The nearest provider wins, so a `standard` provider inside an `expressive` one m
 
 ### Springs
 
-DTCG 2025.10 has no type for a spring, so Todae adds a second type of its own: `linearEasing`. Its value is `{ "points": [...] }`, the eased progress at evenly spaced times, which starts at 0, ends at 1 and may pass 1 on the way. The build writes it as CSS `linear()`. It needs a `cubicBezier` fallback in `$extensions["dev.todae"].fallback`, which the build writes under `@supports not (transition-timing-function: linear(0, 1))`. Under reduced motion a spring becomes the plain enter curve, `motion.easing.enter`, so nothing overshoots; that curve can't be a spring itself. A spring may stand in for any `cubicBezier` curve in one context, so the token keeps the type `cubicBezier` in the catalog's API. ThemeProvider `overrides` take a spring on any curve key, in the same `{ points }` shape, and write the plain enter curve while the user prefers reduced motion; an inline style can't hold an `@supports` rule, so an override spring has no fallback. Tools that only know the DTCG types may not accept a `linearEasing` token.
+DTCG 2025.10 has no type for a spring, so Todae adds a second type of its own: `linearEasing`. Its value is `{ "points": [...] }`, the eased progress at evenly spaced times, which starts at 0, ends at 1 and may pass 1 on the way. The build writes it as CSS `linear()`. It needs a `cubicBezier` fallback in `$extensions["dev.todae"].fallback`, which the build writes under `@supports not (transition-timing-function: linear(0, 1))`. Under reduced motion a spring becomes the plain enter curve, `motion.easing.enter`, so nothing overshoots; that curve can't be a spring itself. A spring may stand in for any `cubicBezier` curve in one context, so the token keeps the type `cubicBezier` in the catalog's API. ThemeProvider `overrides` take a spring on any curve key, in the same `{ points }` shape. An override spring follows reduced motion in CSS as well, with no script: the stylesheet turns it into the plain enter curve while the user prefers reduced motion, in server-rendered markup too. An inline style can't hold an `@supports` rule, so an override spring has no fallback. Tools that only know the DTCG types may not accept a `linearEasing` token.
 
 ```json
 "enter": {

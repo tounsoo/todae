@@ -211,6 +211,17 @@ describe('A spring set through ThemeProvider overrides', () => {
     expect(seen.easing).toBe(PLAIN_ENTER);
     expect(seen.properties.has('scale')).toBe(false);
   });
+
+  it('falls back under reduced motion to the plain enter curve its own provider sets', async () => {
+    await reduce();
+    render(
+      <ThemeProvider appearance="light" overrides={{ 'motion.easing.enter': [0, 0, 0.2, 1], 'popover.motion.easing.enter': spring }}>
+        <OpenPopover />
+      </ThemeProvider>,
+    );
+    const seen = await watch(popover);
+    expect(seen.easing).toBe('cubic-bezier(0, 0, 0.2, 1)');
+  });
 });
 
 describe('Nested motion presets', () => {

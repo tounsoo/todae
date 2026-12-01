@@ -124,7 +124,7 @@
   },
   "coachmark": {
     "(top)": "61bfa5251333",
-    "# Coachmark": "0e83fd8b638b",
+    "# Coachmark": "fb2bfd3e4503",
     "## A tour": "7213c657532d",
     "## Accessible composition": "dcfe5a5803cd",
     "## When to use": "854c00834705",
@@ -205,7 +205,7 @@
   },
   "dialog": {
     "(top)": "e7e6fc366a28",
-    "# Dialog": "9bd78336dfec",
+    "# Dialog": "5a0fec5f4e19",
     "## Alert dialog": "6ce81842f302",
     "## Icons": "53e5ccf42b18",
     "## Accessible composition": "9d44feb03621",
@@ -609,7 +609,7 @@
   },
   "popover": {
     "(top)": "3e89bd45eeb2",
-    "# Popover": "5943bc3aa5ef",
+    "# Popover": "29017e6432e5",
     "## Examples": "447a73474218",
     "## What goes where": "29b404e398a5",
     "## Accessible composition": "71f70ec143b8",
@@ -1027,7 +1027,7 @@
     "### MotionProvider": "242d361175d8",
     "### useAppearance": "8d5dfda228bf",
     "### useDensity": "49f8e7f1cea5",
-    "### useMotion": "fc023d77ddd7",
+    "### useMotion": "fbc995a11557",
     "## Contrast": "44eaedc60d4a",
     "## References and opacity": "dbea45e0372e",
     "## Letter case": "943aff38b55f",
@@ -1036,7 +1036,7 @@
     "## Focus ring": "c4641c4527e8",
     "## Motion": "1058204455c5",
     "### Motion presets": "cad72574c8b1",
-    "### Springs": "93faeccd7dd3",
+    "### Springs": "9a92bd031c5f",
     "## Descriptions": "5d62059d2b28",
     "## Catalog": "fbadfcf96811",
     "(section order)": "85f2ba496ed0"
@@ -1193,7 +1193,7 @@
     "(section order)": "bf6c068e392e"
   },
   "utilities/theme-override-style": {
-    "# themeOverrideStyle": "df29e94c4185",
+    "# themeOverrideStyle": "eafe4126cb1b",
     "## Accessible composition": "16686f8a538b",
     "## When to use": "ef727144bb95",
     "## Props": "35105b6c4f4f",

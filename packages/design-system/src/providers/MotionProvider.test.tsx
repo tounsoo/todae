@@ -62,12 +62,12 @@ describe('MotionProvider', () => {
 describe('spring overrides', () => {
   const spring = { points: [0, 0.8, 1.06, 1] } as const;
 
-  it('writes a spring on an easing key as CSS linear()', () => {
+  it('writes a spring on an easing key as CSS linear(), behind the reduced-motion switch', () => {
     expect(themeOverrideStyle({ 'popover.motion.easing.enter': spring })).toEqual({
-      '--todae-popover-motion-easing-enter': 'linear(0, 0.8, 1.06, 1)',
+      '--todae-popover-motion-easing-enter': 'var(--_todae--spring-reduced, linear(0, 0.8, 1.06, 1))',
     });
     expect(themeOverrideStyle({ 'brand.ease': spring }, { 'brand.ease': 'linearEasing' })).toEqual({
-      '--todae-brand-ease': 'linear(0, 0.8, 1.06, 1)',
+      '--todae-brand-ease': 'var(--_todae--spring-reduced, linear(0, 0.8, 1.06, 1))',
     });
   });
 
@@ -95,31 +95,28 @@ describe('spring overrides', () => {
     expect(parseThemeValue('popover.motion.easing.enter', 'linear(0.2, 1)')).toBeNull();
   });
 
-  it('writes the plain enter curve for a spring under reduced motion, so nothing overshoots', () => {
-    expect(themeOverrideStyle({ 'popover.motion.easing.enter': spring, 'popover.motion.easing.exit': [0.4, 0, 1, 1] }, undefined, { reducedMotion: true })).toEqual({
-      '--todae-popover-motion-easing-enter': 'var(--todae-motion-easing-enter)',
+  it('writes a spring behind the reduced-motion switch, which the stylesheet sets, so no script reads the setting', () => {
+    expect(themeOverrideStyle({ 'popover.motion.easing.enter': spring, 'popover.motion.easing.exit': [0.4, 0, 1, 1] })).toEqual({
+      '--todae-popover-motion-easing-enter': 'var(--_todae--spring-reduced, linear(0, 0.8, 1.06, 1))',
       '--todae-popover-motion-easing-exit': 'cubic-bezier(0.4, 0, 1, 1)',
     });
   });
 
-  it('follows prefers-reduced-motion in ThemeProvider', () => {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('prefers-reduced-motion: reduce'),
-        media: query,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })),
-    });
-    render(<ThemeProvider data-testid="theme" overrides={{ 'popover.motion.easing.enter': spring }} />);
-    const style = screen.getByTestId('theme').style;
-    expect(style.getPropertyValue('--todae-popover-motion-easing-enter')).toBe('var(--todae-motion-easing-enter)');
-    expect(style.getPropertyValue('--_todae-popover-motion-easing-enter')).toBe('var(--todae-motion-easing-enter)');
+  it('never asks the browser for the reduced-motion setting in ThemeProvider', () => {
+    const matchMedia = vi.spyOn(window, 'matchMedia');
+    try {
+      render(<ThemeProvider data-testid="theme" appearance="light" overrides={{ 'popover.motion.easing.enter': spring }} />);
+      const style = screen.getByTestId('theme').style;
+      expect(style.getPropertyValue('--todae-popover-motion-easing-enter')).toBe('var(--_todae--spring-reduced, linear(0, 0.8, 1.06, 1))');
+      expect(style.getPropertyValue('--_todae-popover-motion-easing-enter')).toBe('var(--_todae--spring-reduced, linear(0, 0.8, 1.06, 1))');
+      expect(matchMedia.mock.calls.filter(([query]) => query.includes('reduced-motion'))).toEqual([]);
+    } finally {
+      matchMedia.mockRestore();
+    }
   });
 
-  it('server-renders the spring, as no media query runs on the server', () => {
+  it('server-renders the same switch, so reduced motion holds before hydration and with no script', () => {
     const html = renderToString(<ThemeProvider overrides={{ 'popover.motion.easing.enter': spring }} />);
-    expect(html).toContain('--todae-popover-motion-easing-enter:linear(0, 0.8, 1.06, 1)');
+    expect(html).toContain('--todae-popover-motion-easing-enter:var(--_todae--spring-reduced, linear(0, 0.8, 1.06, 1))');
   });
 });

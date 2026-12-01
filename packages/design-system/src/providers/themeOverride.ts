@@ -105,7 +105,13 @@ export type ThemeOverrideTypes<Key extends string = string> = Readonly<Record<Ke
 const KEYS = /* @__PURE__ */ new Set<string>(THEME_OVERRIDE_KEYS);
 /** The curve a spring falls back to under reduced motion; it can't be a spring itself. */
 const PLAIN_ENTER_KEY = 'motion.easing.enter';
-const PLAIN_ENTER = 'var(--todae-motion-easing-enter)';
+/**
+ * The token stylesheet sets this to the plain enter curve under
+ * `prefers-reduced-motion: reduce`, and nowhere else. An override spring reads
+ * it first, so reduced motion is followed in CSS: no script reads the setting,
+ * and the server's markup is already right.
+ */
+const SPRING_REDUCED = '--_todae--spring-reduced';
 const DEV = process.env.NODE_ENV !== 'production';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const PATH = /^[a-z][a-z0-9]*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
@@ -394,20 +400,10 @@ function reject(message: string): void {
   if (DEV) throw new Error(message);
 }
 
-export type ThemeOverrideStyleOptions = {
-  /**
-   * Under `prefers-reduced-motion: reduce`, a spring is written as the plain
-   * enter curve, so nothing overshoots. ThemeProvider passes it from the media query.
-   */
-  reducedMotion?: boolean;
-};
-
 export function themeOverrideStyle(
   overrides: Readonly<Record<string, ThemeOverrideValue | undefined>> | null | undefined,
   overrideTypes?: ThemeOverrideTypes,
-  options: ThemeOverrideStyleOptions = {},
 ): Record<string, string> {
-  const reducedMotion = options.reducedMotion === true;
   if (overrides == null) return {};
   if (!isRecord(overrides)) {
     reject('ThemeProvider overrides must be an object');
@@ -425,7 +421,9 @@ export function themeOverrideStyle(
       reject(`Invalid theme override value for "${key}"`);
       continue;
     }
-    style[cssVarName(key)] = reducedMotion && isThemeLinearEasingValue(value) ? PLAIN_ENTER : valueCss(type, value);
+    const css = valueCss(type, value);
+    // Under reduced motion a spring becomes the plain enter curve, so nothing overshoots.
+    style[cssVarName(key)] = isThemeLinearEasingValue(value) ? `var(${SPRING_REDUCED}, ${css})` : css;
   }
   return style;
 }

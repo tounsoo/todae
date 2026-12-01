@@ -488,7 +488,6 @@ export {
   type ThemeLengthValue,
   type ThemeOverride,
   type ThemeOverrideKey,
-  type ThemeOverrideStyleOptions,
   type ThemeOverrideTypes,
   type ThemeOverrideValue,
   type ThemeShadowLayer,

@@ -1,6 +1,6 @@
 import { clearedInputs, parseScope, scopeFallbacks } from './scope.ts';
 import { aliasGroups, consumeCssVar, type AliasGroup } from './serialize.ts';
-import { block, fail, indent, type FlatToken, type ResolvedEntry } from './shared.ts';
+import { block, entryTokens, fail, indent, type FlatToken, type ResolvedEntry } from './shared.ts';
 
 function decls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  ${t.cssVar}: ${t.cssValue};`).join('\n');
@@ -19,6 +19,15 @@ export const LINEAR_SUPPORT = 'transition-timing-function: linear(0, 1)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** The curve a spring falls back to under reduced motion, so nothing overshoots. */
 const PLAIN_ENTER = 'var(--todae-motion-easing-enter)';
+const PLAIN_ENTER_PATH = 'motion.easing.enter';
+/**
+ * Set only under reduced motion, to the plain enter curve. A spring written
+ * outside a stylesheet, as a ThemeProvider override is in an inline style,
+ * reads it first: `var(--_todae--spring-reduced, linear(…))`. So the media
+ * query stays in CSS and no script follows the setting. The doubled hyphen
+ * keeps the name clear of every token's `--_todae-*` override input.
+ */
+export const SPRING_REDUCED = '--_todae--spring-reduced';
 
 /**
  * For a block holding springs (`linearEasing` literals), the declarations to
@@ -195,6 +204,11 @@ export function emitCss(entries: ResolvedEntry[], options: EmitCssOptions = {}):
       : block(rescopedRoot.join(',\n'), [overridableDecls(rescoped), aliasDecls(defaults, aliases)])),
     ...springFallbacks(rescopedRoot.join(',\n'), rescoped, overridableDecls),
     ...aliasBlocks,
+    // Re-declared wherever the contract is, so the plain enter curve it names
+    // is the one in force there, as under a provider that overrides that curve.
+    ...(entries.some((entry) => entryTokens(entry).some((t) => t.path === PLAIN_ENTER_PATH))
+      ? block(`@media ${REDUCED_MOTION}`, indent(block(rescopedRoot.join(',\n'), [`  ${SPRING_REDUCED}: ${PLAIN_ENTER};`])))
+      : []),
   ];
   const body = scope ? [`@scope (${scope}) {\n${indent(blocks).join('\n\n')}\n}`, ...fallbacks] : blocks;
   return `${options.preamble ?? ''}@layer ${options.layer ?? 'todae.base'} {\n${body.join('\n\n')}\n}\n`;

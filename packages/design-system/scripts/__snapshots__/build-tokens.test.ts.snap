@@ -22,5 +22,6 @@ exports[`committed token graph > builds and snapshots CSS selectors 1`] = `
   "[data-button-variant="secondary"]",
   "[data-button-variant="ghost"]",
   "[data-button-variant="critical"]",
+  "@media (prefers-reduced-motion: reduce)",
 ]
 `;

@@ -7,7 +7,7 @@ themeOverrideStyle({ 'color.fg.default': { colorSpace: 'oklch', components: [0.2
 // { '--todae-color-fg-default': 'oklch(0.2 0 0)' }
 ```
 
-A curve key also takes a spring, `{ points: [...] }`, written as CSS `linear()`. A third argument, `{ reducedMotion: true }`, writes each spring as the plain enter curve instead, as ThemeProvider does while the user prefers reduced motion. An inline style can't hold an `@supports` rule, so a spring override has no `cubic-bezier()` fallback; a browser without `linear()` uses `ease`.
+A curve key also takes a spring, `{ points: [...] }`, written as CSS `linear()`. Each spring is written as `var(--_todae--spring-reduced, linear(…))`. Todae's token stylesheet sets that property to the plain enter curve while the user prefers reduced motion, so a spring follows the setting in CSS, with no script, in server-rendered markup too. An inline style can't hold an `@supports` rule, so a spring override has no `cubic-bezier()` fallback; a browser without `linear()` uses `ease`.
 
 The other helpers here work on one key or value, for a tool that edits overrides as text, such as a theme editor:
 

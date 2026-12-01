@@ -14,7 +14,7 @@ Dark compact, backdrop dismiss off.
 
 <Example of={DialogThemed} />
 
-Overlays inherit tokens from `ThemeProvider` / `DensityProvider`. They do not inherit extra classes on the provider node.
+Overlays inherit tokens from `ThemeProvider` / `DensityProvider` / `MotionProvider`. They do not inherit extra classes on the provider node.
 
 iOS may still rubber-band the page behind an open overlay. Chrome may ignore `cancel.preventDefault()` without user activation. State still resyncs from the native `close` event.
 

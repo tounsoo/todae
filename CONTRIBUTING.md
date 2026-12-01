@@ -108,7 +108,7 @@ The token layers apply in this order:
 1. Core: literals on `:root`.
 2. Appearance: `[data-appearance]`, and light on a `:root` without that attribute.
 3. Density: `[data-density]`, and comfortable on a `:root` without that attribute.
-4. Motion presets: standard's tokens are re-declared with the contract, and `[data-motion]` sets their `--_todae-*` override inputs for its preset. A spring is followed by its fallback under `@supports not (transition-timing-function: linear(0, 1))` and the plain enter curve under `prefers-reduced-motion: reduce`.
+4. Motion presets: standard's tokens are re-declared with the contract, and `[data-motion]` sets their `--_todae-*` override inputs for its preset. A spring is followed by its fallback under `@supports not (transition-timing-function: linear(0, 1))` and the plain enter curve under `prefers-reduced-motion: reduce`. The same media query sets `--_todae--spring-reduced`, which a ThemeProvider spring override reads first.
 5. Contract: `:root, [data-appearance], [data-density], [data-motion]`.
 6. Button variants: `[data-button-variant]`.
 
