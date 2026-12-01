@@ -128,7 +128,7 @@ The generator reads `packages/design-system/src/**/*.meta.ts` and writes `packag
 
 The [`no-raw-value`](AGENTS.md#rule-table) check is `stylelint/no-raw-value.mjs`. `stylelint/raw-value-allowlist.mjs` lists literals it allows, each with a reason.
 
-The other Stylelint rules are [`no-raw-literal`](AGENTS.md#rule-table) (`stylelint/no-raw-literal.mjs`), [`token-root-scope`](AGENTS.md#rule-table) (`stylelint/token-root-scope.mjs`), [`local-custom-property`](AGENTS.md#rule-table) (`stylelint/local-custom-property.mjs`), [`focus-ring-token`](AGENTS.md#rule-table) (`stylelint/focus-ring-token.mjs`), and [`disabled-state`](AGENTS.md#rule-table) (`stylelint/disabled-state.mjs`).
+The other Stylelint rules are [`no-raw-literal`](AGENTS.md#rule-table) (`stylelint/no-raw-literal.mjs`), [`token-root-scope`](AGENTS.md#rule-table) (`stylelint/token-root-scope.mjs`), [`local-custom-property`](AGENTS.md#rule-table) (`stylelint/local-custom-property.mjs`), [`focus-ring-token`](AGENTS.md#rule-table) (`stylelint/focus-ring-token.mjs`), [`disabled-state`](AGENTS.md#rule-table) (`stylelint/disabled-state.mjs`), and [`platform-feature`](AGENTS.md#rule-table) (`stylelint/platform-feature.mjs`), which fails a CSS feature that `stylelint/platform-features.mjs` doesn't class for the [Native platform](apps/docs/app/(en)/platform/page.mdx) page; `pnpm check:self` then requires a bullet there, in English and Korean, for each feature it classes `PAGE`.
 
 Any of these fails `pnpm check` and CI.
 

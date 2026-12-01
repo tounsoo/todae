@@ -28,6 +28,7 @@
     "!scripts/check-token-api.ts",
     "!scripts/firefox-quarantine.ts",
     "!scripts/meta-types.ts",
+    "!scripts/temporal-exports.ts",
     "!scripts/package-tokens.ts",
     "!scripts/token-consumers.ts",
     "!scripts/tokens/consumers.ts",

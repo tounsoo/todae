@@ -49,3 +49,4 @@ date	class	ref	caught_by	note
 2026-11-27	verify-free-port	#530	ben	Local verify on the Air was BLOCKED again on a busy fixed port, 3322 this time; #531's free-port verify now picks a port; CI passed.
 2026-11-28	overlay-scrollbar-hit	d8e4aac5	ben	Scroll edge arrows ignored the foot of the arrow, where macOS WebKit's overlay scrollbar sends pointer events to the scroller; CI's Linux scrollbars take room, so only the Air failed.
 2026-11-28	overlay-scrollbar-hit	#533	ben	A drag of the macOS WebKit overlay scrollbar thumb from under a scroll edge arrow lost to the arrow, which the move into the strip had started and no event stopped; the real-mouse browser tests Ben asked for in the strip follow-up caught it on the Air.
+2026-11-28	readme-claim-drift	#538	review	The Button docs and changeset named the press scale button.motion.press.scale, a shared CSS variable's words, not the path a theme sets, and /platform (en and ko) left out the container style query it needs.
