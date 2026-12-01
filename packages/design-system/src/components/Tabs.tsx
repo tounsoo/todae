@@ -179,16 +179,16 @@ function List({ arrows = true, children, className, style, ref, onBlur, onFocus,
       const tab = selected();
       if (!tab || list.clientWidth === 0 || tab.offsetParent !== list) return false;
       if (list.scrollWidth <= list.clientWidth) return false;
-      const style = getComputedStyle(list);
+      const computed = getComputedStyle(list);
       // The scrollport in the content's own coordinates, where a right-to-left
       // list's scrollLeft runs negative.
-      const start = list.scrollLeft + (Number.parseFloat(style.scrollPaddingLeft) || 0);
-      const end = list.scrollLeft + list.clientWidth - (Number.parseFloat(style.scrollPaddingRight) || 0);
+      const start = list.scrollLeft + (Number.parseFloat(computed.scrollPaddingLeft) || 0);
+      const end = list.scrollLeft + list.clientWidth - (Number.parseFloat(computed.scrollPaddingRight) || 0);
       const left = tab.offsetLeft;
       const right = left + tab.offsetWidth;
       if (left >= start && right <= end) return true;
       // A tab wider than the room shows its inline start.
-      if (right - left > end - start) list.scrollLeft += style.direction === 'rtl' ? right - end : left - start;
+      if (right - left > end - start) list.scrollLeft += computed.direction === 'rtl' ? right - end : left - start;
       else list.scrollLeft += left < start ? left - start : right - end;
       return true;
     };
