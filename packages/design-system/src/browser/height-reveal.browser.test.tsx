@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import type { CSSProperties, ReactNode } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Disclosure } from '../components/Disclosure.js';
 import { Nav } from '../components/Nav.js';
@@ -335,6 +336,38 @@ describe('Tree group height', () => {
     // In place while it fades out, never partway.
     expect(height(moving)).toBeCloseTo(open, 0);
     expect(Number(getComputedStyle(group()).opacity)).toBeLessThan(1);
+  });
+
+  it("gives a wrapped group's item no gap in server HTML, before the group registers", () => {
+    const Wrapped = () => (
+      <Tree.Group>
+        <Tree.Item value="a">
+          <Tree.Label>a.ts</Tree.Label>
+        </Tree.Item>
+      </Tree.Group>
+    );
+    const html = renderToString(
+      <Themed>
+        <Tree.Root aria-label="server">
+          <Tree.Item value="src" data-testid="server">
+            <Tree.Label>src</Tree.Label>
+            <Wrapped />
+          </Tree.Item>
+        </Tree.Root>
+      </Themed>,
+    );
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    document.body.append(host);
+    try {
+      const item = host.querySelector<HTMLElement>('[data-testid=server]')!;
+      // The server can't see a group inside a wrapper, so the item is not a branch yet.
+      expect(item.hasAttribute('aria-expanded')).toBe(false);
+      expect(height(item.querySelector('[role=group]')!)).toBe(0);
+      expect(height(item)).toBeCloseTo(height(item.querySelector(':scope > div')!), 1);
+    } finally {
+      host.remove();
+    }
   });
 });
 

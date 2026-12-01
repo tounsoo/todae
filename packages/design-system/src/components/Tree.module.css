@@ -53,6 +53,13 @@
       content-visibility var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit) allow-discrete;
   }
 
+  /* Server HTML for a Tree.Group inside a wrapper has no aria-expanded on its
+     item until the group registers, so the item is still a flex column there.
+     Its closed group takes no box, and so no gap that hydration would remove. */
+  .item:not([aria-expanded]) > .group[hidden] {
+    display: none;
+  }
+
   .group:not([hidden]) {
     transition: opacity var(--todae-tree-motion-duration-enter) var(--todae-tree-motion-easing-enter);
   }
