@@ -62,7 +62,7 @@ export type TreeLabelProps = {
 export type TreeGroupProps = {
   children?: ReactNode;
   className?: string;
-} & Omit<ComponentPropsWithRef<'ul'>, 'role' | 'hidden' | 'children'>;
+} & Omit<ComponentPropsWithRef<'ul'>, 'role' | 'hidden' | 'aria-hidden' | 'inert' | 'children'>;
 
 export type TreeIconProps = ComponentPropsWithRef<'span'>;
 
@@ -327,7 +327,17 @@ function Group({ children, className, ...props }: TreeGroupProps) {
   useLayoutEffect(registerGroup, [registerGroup]);
   return (
     <LevelContext.Provider value={level + 1}>
-      <ul {...props} role="group" hidden={!expanded} className={cx(styles.group, className)}>
+      {/* A closed group stays drawn while it shrinks and fades, so aria-hidden
+          and inert take it, and its rows, out of the accessibility tree and out
+          of reach at once, as display: none did. */}
+      <ul
+        {...props}
+        role="group"
+        hidden={!expanded}
+        aria-hidden={expanded ? undefined : true}
+        inert={!expanded || undefined}
+        className={cx(styles.group, className)}
+      >
         {children}
       </ul>
     </LevelContext.Provider>

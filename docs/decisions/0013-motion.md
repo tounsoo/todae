@@ -16,6 +16,7 @@ Every animation reads its timing and curve from tokens. The rules, and the reaso
 - **2026-11-28:** opt-in hover fades on Calendar, Contents, Field, Form's summary buttons, Mention, Nav, Splitter, Tabs and Tree with `control.motion.extended.duration`, 0ms by default, on `control.motion.easing`.
 - **2026-11-28:** Button's press scale, `button.base.motion.press.scale` (1, so off), timed by `control.motion` (Ben approved it at 11:31am PT).
 - **2026-11-28:** motion presets, the `motion` modifier on `data-motion` with `MotionProvider` and `useMotion` (`standard`, `snappy`, `expressive` and `calm`), between density and the contract; the roles, the enter and exit curves of what appears and goes, `popover.motion.scale` and `dialog.motion.offset` moved into the preset files under `tokens/motion/`; the `linearEasing` type for springs, with a required `cubicBezier` fallback and the plain enter curve under reduced motion.
+- **2026-11-30:** motion is CSS alone, Chrome first, with Safari and Firefox matched where CSS allows and no script that measures or drives motion (Ben, 7:18pm PT), which the presets keep to, since `MotionProvider` only sets `data-motion` and a spring is CSS `linear()`; Tree's groups open and close by a grid row on `tree.motion.*` in every engine, replacing the 2026-11-07 choice to keep them instant.
 
 ## Why
 
