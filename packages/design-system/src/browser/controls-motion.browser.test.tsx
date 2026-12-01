@@ -109,6 +109,50 @@ describe('Tabs indicator motion', () => {
     expect(end.indicator.top + end.indicator.height).toBeGreaterThan(end.tab.bottom);
   });
 
+  // A tab that takes focus from another tab is selected on focus, and Chromium updates style as the focused tab's
+  // tabindex changes. With the anchor name on the selected tab, a move to a later tab hit that update after the old tab
+  // gave up the name and before the new one took it, so the indicator jumped: Ben saw it slide only sometimes.
+  it.each(['press', 'ArrowRight'] as const)('slides to a later tab selected on focus, by %s', async (how) => {
+    render(
+      <Themed>
+        <SectionTabs />
+      </Themed>,
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Alpha' }));
+    const start = indicatorAndSelectedTabRects();
+    if (how === 'press') await userEvent.click(screen.getByRole('tab', { name: 'A much longer tab' }));
+    else await userEvent.keyboard('{ArrowRight}');
+    await frame();
+    await frame();
+    const list = screen.getByRole('tablist');
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('A much longer tab');
+    if (server.browser === 'chromium') {
+      expect(runningTransitionProperties(list).length).toBeGreaterThan(0);
+      const mid = indicatorAndSelectedTabRects();
+      expect(mid.indicator.left).toBeGreaterThan(start.tab.left + 1);
+      expect(mid.indicator.left).toBeLessThan(mid.tab.left - 1);
+    }
+    await settle(list);
+    const end = indicatorAndSelectedTabRects();
+    expect(end.indicator.left).toBeCloseTo(end.tab.left, 0);
+    expect(end.indicator.width).toBeCloseTo(end.tab.width, 0);
+  });
+
+  it('hides the indicator while no tab is selected', async () => {
+    render(
+      <Themed>
+        <Tabs.Root defaultValue="none">
+          <Tabs.List aria-label="Sections">
+            <Tabs.Tab value="a">Alpha</Tabs.Tab>
+            <Tabs.Tab value="b">Beta</Tabs.Tab>
+          </Tabs.List>
+        </Tabs.Root>
+      </Themed>,
+    );
+    const style = getComputedStyle(screen.getByRole('tablist'), '::after');
+    expect(style.content === 'none' || style.visibility === 'hidden').toBe(true);
+  });
+
   it('stays under a selected tab that also triggers a tooltip', async () => {
     function TipTabs() {
       const tip = useTooltip();
