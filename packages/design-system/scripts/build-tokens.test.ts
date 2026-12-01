@@ -1570,9 +1570,11 @@ describe('company token build', () => {
         { fg: 'color.on-accent', bg: 'color.accent.default', min: 20 },
         { fg: 'color.accent.default', bg: 'color.bg.canvas', min: 20 },
       ];
-      // The same accent still misses the button text and progress floors.
+      // The same accent still misses the button text floors and the floors of the indicators on their tracks.
       r.sets.brand.$extensions['dev.todae'].contrast = [
         { fg: 'progress.fill', bg: 'progress.track', min: 20 },
+        { fg: 'tabs.indicator.color', bg: 'tabs.border', min: 20 },
+        { fg: 'contents.marker.color', bg: 'contents.rule.color', min: 20 },
         { fg: 'button.primary.fg.default', bg: 'button.primary.bg.default', min: 20 },
         { fg: 'button.primary.fg.focus', bg: 'button.primary.bg.focus', min: 20 },
       ];
@@ -1659,6 +1661,24 @@ describe('company token build', () => {
     expect(error).toMatch(/^contrast: \d+ pair\(s\) fail APCA/);
     for (const over of ['popover.bg', 'color.bg.canvas', 'color.bg.surface', 'color.bg.subtle', 'color.bg.elevated']) {
       expect(error).toContain(`"calendar.day.fg.range" on "calendar.day.bg.range" over "${over}" in appearance "light"`);
+    }
+  });
+
+  it('holds a company to the tab indicator on its track and the contents marker on its rule', async () => {
+    // A track drawn in the accent hides the selected tab's indicator and the contents marker that lie on it.
+    const hidden = await company((r) => {
+      const accent = { $type: 'color', $value: { $ref: '#/color/accent/default/$value' } };
+      r.sets.contract = {
+        sources: [{ tabs: { border: accent }, contents: { rule: { color: accent } } }],
+        $extensions: { 'dev.todae': { layer: 'contract' } },
+      };
+      r.resolutionOrder.push({ $ref: '#/sets/contract' });
+    });
+    const error = await buildCompanyTokens({ resolver: hidden, base: tokensDir }).then(() => '', (e: Error) => e.message);
+    expect(error).toMatch(/^contrast: \d+ pair\(s\) fail APCA/);
+    for (const appearance of ['light', 'dark']) {
+      expect(error).toContain(`"tabs.indicator.color" on "tabs.border" in appearance "${appearance}" is Lc 0.0, below 30`);
+      expect(error).toContain(`"contents.marker.color" on "contents.rule.color" in appearance "${appearance}" is Lc 0.0, below 30`);
     }
   });
 

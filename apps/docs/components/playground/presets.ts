@@ -94,6 +94,16 @@ function hardShadows(color: ThemeColorValue): ThemeOverride {
   return { 'card.shadow': shadow(6, 6, 0, 0, color), 'button.primary.shadow': shadow(3, 3, 0, 0, color), 'button.secondary.shadow': shadow(3, 3, 0, 0, color) };
 }
 
+/**
+ * The lines an accent indicator lies on: the progress bar's track, the line
+ * under the tabs and the contents rule. All three read the subtle border, so
+ * a preset whose subtle border is as light or as dark as its accent gives
+ * them one color of their own, and the indicators stay visible on it.
+ */
+function tracks(color: ThemeColorValue): ThemeOverride {
+  return { 'progress.track': color, 'tabs.border': color, 'contents.rule.color': color };
+}
+
 /** Riso's second ink, printed off-register behind cards and the filled buttons. */
 function offsetInk(ink: ThemeColorValue): ThemeOverride {
   return { 'card.shadow': shadow(5, 5, 0, 0, ink), 'button.primary.shadow': shadow(3, 3, 0, 0, ink), 'button.secondary.shadow': shadow(3, 3, 0, 0, ink) };
@@ -271,8 +281,9 @@ export const PRESETS: readonly ThemePreset[] = [
     },
     {
       // Chartreuse can't carry a checkbox or a tab line on a light canvas, so
-      // the accent stays ink. Progress aliases that accent and the subtle border,
-      // which are both ink here, so the bar sets its own fill and track.
+      // the accent stays ink. The subtle border is ink too, so the progress bar,
+      // the tab line and the contents rule get a gray track the ink indicators
+      // show on, and the bar sets its own fill.
       ...accent(oklch(0.15, 0.028, 110), oklch(0.26, 0.028, 110), oklch(0.1, 0.028, 110), oklch(0.9, 0.2, 122)),
       ...chartreuseButton(oklch(0.15, 0.028, 110)),
       ...hardShadows(oklch(0.15, 0.028, 110)),
@@ -280,15 +291,18 @@ export const PRESETS: readonly ThemePreset[] = [
       'color.border.default': oklch(0.15, 0.028, 110),
       'color.border.subtle': oklch(0.2, 0.024, 110),
       'progress.fill': oklch(0.9, 0.2, 122),
-      'progress.track': oklch(0.68, 0.024, 110),
+      ...tracks(oklch(0.68, 0.024, 110)),
       'focus.ring': oklch(0.6, 0.25, 330),
     },
     {
       ...accent(oklch(0.9, 0.2, 122), oklch(0.93, 0.19, 122), oklch(0.85, 0.2, 122), oklch(0.15, 0.02, 120)),
       'color.border.default': oklch(0.92, 0.014, 120),
       ...hardShadows(oklch(0.92, 0.014, 120)),
+      // The subtle border is as light as the chartreuse accent, so the
+      // indicators lie on a mid-gray track instead, which still shows on the
+      // canvas.
       'color.border.subtle': oklch(0.9, 0.012, 120),
-      'progress.track': oklch(0.35, 0.012, 120),
+      ...tracks(oklch(0.65, 0.012, 120)),
       'focus.ring': oklch(0.72, 0.22, 330),
     },
   ),

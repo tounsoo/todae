@@ -2415,6 +2415,8 @@ export const CONTRAST_PAIRS: readonly { fg: string; bg: string; min: number; ove
   { fg: 'selection.thumb.bg', bg: 'selection.bg.checked', min: 30 },
   { fg: 'selection.thumb.border', bg: 'selection.track.bg', min: 30 },
   { fg: 'selection.indicator.fg', bg: 'selection.bg.checked', min: 30 },
+  { fg: 'tabs.indicator.color', bg: 'tabs.border', min: 30 },
+  { fg: 'contents.marker.color', bg: 'contents.rule.color', min: 30 },
   { fg: 'button.primary.fg.default', bg: 'button.primary.bg.default', min: 60 },
   { fg: 'button.primary.fg.hover', bg: 'button.primary.bg.hover', min: 60 },
   { fg: 'button.primary.fg.active', bg: 'button.primary.bg.active', min: 60 },
