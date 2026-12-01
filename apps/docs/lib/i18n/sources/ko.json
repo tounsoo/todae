@@ -603,7 +603,7 @@
   },
   "platform": {
     "(top)": "37a947c8e5fd",
-    "# Native platform": "f61e2427236c",
+    "# Native platform": "fcf7813317c8",
     "## What Safari and Firefox do differently": "fb68583b26df",
     "(section order)": "838d852d6965"
   },
@@ -1063,8 +1063,8 @@
   },
   "tree": {
     "(top)": "0db1f3e80bae",
-    "# Tree": "e43b7a86106b",
-    "## Accessible composition": "8d4dd5abadf4",
+    "# Tree": "0e42b39102ab",
+    "## Accessible composition": "bd25d6107fee",
     "## When to use": "88bfa9517cad",
     "## Props": "5dc9e1f0ecff",
     "(section order)": "a507fd436fd2"

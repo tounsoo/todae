@@ -9,17 +9,148 @@
     list-style: none;
   }
 
-  /* `display` on a consumer class must not show a closed item's children. A
-     layered rule loses to any unlayered one, so only !important holds here. */
-  .group[hidden] {
-    display: none !important;
-  }
-
   .item {
     display: flex;
     flex-direction: column;
     gap: var(--todae-tree-gap);
     outline: none;
+  }
+
+  /* A branch opens and closes by its group's row, 0fr to 1fr, which every
+     engine interpolates, so the rows after it slide by layout. The group's
+     ::before stands in for the gap after the row, inside what clips.
+     Partway, an fr row under 1fr takes only that share of the free space, and
+     an auto row would stretch into the rest: the label's row is min-content,
+     so it keeps its height, and the group spans the fr row and an empty auto
+     row after it, so it fills what the item has left. */
+  .item[aria-expanded] {
+    display: grid;
+    grid-template: min-content 0fr auto / minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .item[aria-expanded='true'] {
+    grid-template-rows: min-content 1fr auto;
+  }
+
+  /* The label takes the first row wherever it sits among the item's children,
+     and anything else an item holds goes after the group. */
+  .item[aria-expanded] > .label {
+    grid-row: 1;
+  }
+
+  .item[aria-expanded] > .group {
+    grid-row: 2 / 4;
+    min-block-size: 0;
+  }
+
+  .item[aria-expanded] > .group::before {
+    content: '';
+  }
+
+  /* A closed group that is not its branch item's own child has no row to
+     shrink into, so it takes no box, as every closed group did before: one in
+     an element of the consumer's, and one in server HTML for a Tree.Group
+     inside a wrapper component, whose item has no aria-expanded until the
+     group registers. A layered rule loses to a consumer's display there. */
+  .group[hidden] {
+    display: none;
+  }
+
+  /* A branch's closed group keeps its box, at no height, with its rows hidden:
+     visibility takes them out of paint, focus and assistive tech, as
+     display: none did, and its transition holds them drawn while the group
+     fades and shrinks, in every engine. content-visibility: hidden would also
+     skip their layout, but Safari stops painting the rows the moment it is set,
+     whatever transition holds it, so the group shrank empty there; the rule
+     after this one sets it only once the exit is over. A consumer's display
+     can't show the rows: the group still clips them at no height. It fades
+     with the enter and exit pairs, also under reduced motion, since a fade
+     moves nothing; opening shows the rows at once, as Disclosure does. */
+  .item[aria-expanded] > .group[hidden] {
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit),
+      visibility var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit);
+  }
+
+  /* Once a branch has closed, its rows skip layout too, as they did under
+     display: none, so a large closed branch costs nothing to lay out. The
+     item's own property says when: its transition holds it for the exit, so
+     it turns 1 only once that is over, and it is 0 again the moment the branch
+     opens. It is not registered: Safari ends a registered property's
+     transition whenever a stylesheet is added, which shut a closing branch at
+     once. So it inherits, and every branch sets its own. An engine without
+     style queries keeps laying the hidden rows out, and so does Firefox for a
+     branch closed since it loaded: it doesn't answer the query again when the
+     transition lands the value. */
+  .item[aria-expanded] {
+    --_tree-closed: 0;
+  }
+
+  .item[aria-expanded='false'] {
+    --_tree-closed: 1;
+  }
+
+  @container style(--_tree-closed: 1) {
+    .item[aria-expanded] > .group[hidden] {
+      content-visibility: hidden;
+    }
+  }
+
+  /* A closed group clips what its row no longer holds, so its hidden rows add
+     nothing to a scroller, and an open one doesn't clip a row's focus ring. */
+  .item[aria-expanded] > .group {
+    overflow-y: clip;
+  }
+
+  .item[aria-expanded='true'] > .group {
+    overflow-y: visible;
+  }
+
+  /* An opening group fades in with the enter pair. */
+  .group:not([hidden]) {
+    transition: opacity var(--todae-tree-motion-duration-enter) var(--todae-tree-motion-easing-enter);
+  }
+
+  /* The row moves with the enter curve as it opens and the exit curve as it
+     closes, and an opening group clips until it has stopped, as Disclosure's
+     content does. A closing group's fade and visibility are timed by the
+     [hidden] rule above, and its clip comes at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .item[aria-expanded] {
+      transition:
+        grid-template-rows var(--todae-tree-motion-duration-exit) var(--todae-tree-motion-easing-exit),
+        --_tree-closed 0s var(--todae-tree-motion-duration-exit) allow-discrete;
+    }
+
+    .item[aria-expanded='true'] {
+      transition: grid-template-rows var(--todae-tree-motion-duration-enter) var(--todae-tree-motion-easing-enter);
+    }
+
+    .item[aria-expanded='true'] > .group {
+      transition-property: opacity, overflow-y;
+      transition-duration: var(--todae-tree-motion-duration-enter), 0s;
+      transition-delay: 0s, var(--todae-tree-motion-duration-enter);
+      transition-timing-function: var(--todae-tree-motion-easing-enter);
+      transition-behavior: normal, allow-discrete;
+    }
+  }
+
+  /* Under reduced motion the row takes its new height at once, but only once
+     a closing group has faded out, so the fade shows. */
+  @media (prefers-reduced-motion: reduce) {
+    .item[aria-expanded] {
+      transition:
+        grid-template-rows 0s var(--todae-tree-motion-duration-exit) allow-discrete,
+        --_tree-closed 0s var(--todae-tree-motion-duration-exit) allow-discrete;
+    }
+
+    .item[aria-expanded='true'] {
+      transition: none;
+    }
   }
 
   /* The row: indented by the item's depth, so its highlight spans the tree. */

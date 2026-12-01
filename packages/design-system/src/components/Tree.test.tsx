@@ -62,6 +62,17 @@ describe('Tree', () => {
     expect(screen.queryByRole('treeitem', { name: 'index.ts' })).toBeNull();
   });
 
+  it('takes a closed group out of the accessibility tree and out of reach while it is still drawn', () => {
+    render(<Files defaultExpanded={['src']} />);
+    const open = item('src').querySelector(':scope > [role="group"]')!;
+    const closed = item('components').querySelector(':scope > [role="group"]')!;
+    // It stays drawn as it shrinks and fades, so hidden alone no longer removes it.
+    expect(closed.getAttribute('aria-hidden')).toBe('true');
+    expect(closed.hasAttribute('inert')).toBe(true);
+    expect(open.hasAttribute('aria-hidden')).toBe(false);
+    expect(open.hasAttribute('inert')).toBe(false);
+  });
+
   it('marks a branch before hydration, from a direct Tree.Group child', () => {
     const html = renderToString(<Files defaultExpanded={['src']} />);
     expect(html).toMatch(/role="treeitem"[^>]*aria-expanded="true"/);
