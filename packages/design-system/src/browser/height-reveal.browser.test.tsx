@@ -332,8 +332,9 @@ describe('Tree group height', () => {
     // Only then do the rows skip layout as well, in an engine that has style queries, as a group
     // that was never open does from the start.
     const neverOpen = screen.getByTestId('closed').querySelector('[role=group]')!;
-    if (hasStyleQueries()) expect(getComputedStyle(neverOpen).contentVisibility).toBe('hidden');
-    if (hasStyleQueries() && server.browser !== 'firefox') await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));
+    const styleQueries = hasStyleQueries();
+    if (styleQueries) expect(getComputedStyle(neverOpen).contentVisibility).toBe('hidden');
+    if (styleQueries && server.browser !== 'firefox') await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));
     expect(height(group)).toBe(0);
     expect(getComputedStyle(group).overflowY).toBe('clip');
   });

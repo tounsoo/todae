@@ -76,8 +76,8 @@ export interface FirefoxBranch {
 export const firefoxBranches: readonly FirefoxBranch[] = [
   {
     file: 'src/browser/height-reveal.browser.test.tsx',
-    code: "if (hasStyleQueries() && server.browser !== 'firefox') await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));",
-    reason: "Firefox doesn't answer a style query again when a transition lands the property it reads, so a branch closed there keeps laying out its hidden rows, and motion only has to work in Chrome.",
+    code: "if (styleQueries && server.browser !== 'firefox') await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));",
+    reason: "Firefox doesn't answer a style query again when a transition lands the property it reads (it reads --_tree-closed as 1 and still draws content-visibility: visible), so a branch closed there keeps laying out its hidden rows. Nothing a person sees changes: the rows stay hidden and clipped.",
   },
   {
     file: 'src/browser/conversation.browser.test.tsx',

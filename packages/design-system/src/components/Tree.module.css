@@ -117,7 +117,8 @@
 
   /* The row moves with the enter curve as it opens and the exit curve as it
      closes, and an opening group clips until it has stopped, as Disclosure's
-     content does. */
+     content does. A closing group's fade and visibility are timed by the
+     [hidden] rule above, and its clip comes at once. */
   @media (prefers-reduced-motion: no-preference) {
     .item[aria-expanded] {
       transition:
@@ -127,13 +128,6 @@
 
     .item[aria-expanded='true'] {
       transition: grid-template-rows var(--todae-tree-motion-duration-enter) var(--todae-tree-motion-easing-enter);
-    }
-
-    .item[aria-expanded] > .group {
-      transition-property: opacity, visibility, overflow-y;
-      transition-duration: var(--todae-tree-motion-duration-exit), var(--todae-tree-motion-duration-exit), 0s;
-      transition-timing-function: var(--todae-tree-motion-easing-exit);
-      transition-behavior: normal, normal, allow-discrete;
     }
 
     .item[aria-expanded='true'] > .group {
