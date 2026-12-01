@@ -31,7 +31,7 @@ import {
   type ThemeOverride,
   type ThemeOverrideKey,
 } from '@tounsoo/todae';
-import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import { packageNameProblem } from '../lib/token-package/packageName';
@@ -42,6 +42,7 @@ import { ICON_LIBRARIES } from './iconLibraries';
 import { MotionStage } from './playground/MotionStage';
 import { optInMotion } from './playground/replay';
 import { Preview, type PreviewToaster } from './playground/Preview';
+import { previewDataMode, type PreviewDataMode } from './playground/worstCase';
 
 const LAYERS = {
   raw: RAW_OVERRIDE_KEYS,
@@ -239,6 +240,34 @@ function reserveBar(bar: HTMLElement | null) {
   };
 }
 
+// The dev-only worst-case switch. It writes ?data= without a navigation, so the URL keeps the choice
+// over a reload, and tells the store here, since replaceState fires no event of its own.
+const DEV = process.env.NODE_ENV !== 'production';
+const DATA_EVENT = 'docs-playground-data';
+const DATA_MODES: readonly PreviewDataMode[] = ['demo', 'worst', 'empty'];
+
+function subscribeData(onChange: () => void) {
+  window.addEventListener('popstate', onChange);
+  window.addEventListener(DATA_EVENT, onChange);
+  return () => {
+    window.removeEventListener('popstate', onChange);
+    window.removeEventListener(DATA_EVENT, onChange);
+  };
+}
+
+function usePreviewData(): PreviewDataMode {
+  return useSyncExternalStore(subscribeData, () => previewDataMode(window.location.search, !DEV), () => 'demo');
+}
+
+function setPreviewData(mode: PreviewDataMode) {
+  const url = new URL(window.location.href);
+  if (mode === 'demo') url.searchParams.delete('data');
+  else url.searchParams.set('data', mode);
+  // No state: Next skips its own router sync for state it marked, which could drop ?data= later.
+  window.history.replaceState(null, '', url);
+  window.dispatchEvent(new Event(DATA_EVENT));
+}
+
 /** The theme playground. Each locale's /playground page renders it. */
 export function Playground({ locale }: { locale: Locale }) {
   // Option values, layer names and preset names are Todae's own names and stay in English; the preview follows the locale.
@@ -265,6 +294,11 @@ export function Playground({ locale }: { locale: Locale }) {
   const [computed, setComputed] = useState<Partial<Record<ThemeOverrideKey, string>>>({});
   const [sheetOpen, setSheetOpen] = useState(false);
   const narrow = useNarrow();
+  const data = usePreviewData();
+  // A new data set remounts the preview, so an Undo toast for the old one would undo nothing.
+  useEffect(() => {
+    toaster.dismiss('undo');
+  }, [data, toaster]);
   const Rail = narrow ? 'div' : 'aside';
   const resolved = useResolvedAppearance(appearance);
   const preset = PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0];
@@ -594,11 +628,33 @@ export function Playground({ locale }: { locale: Locale }) {
           <StringsProvider strings={TODAE_STRINGS[locale]}>
             {/* The replay lays slow motion and the opt-in motions over the preview too, but not over the stage's own tokens, so the editor never shows them. The JSON carries the opt-in motions while that switch is on. */}
             <MotionStage overrides={overrides} optIn={optIn} onOptInChange={setOptIn} toaster={toaster} copy={motionCopy}>
-              <Preview locale={locale} library={ICON_LIBRARIES.find((library) => library.id === iconsId)} toaster={toaster} />
+              <Preview
+                key={data}
+                data={data}
+                locale={locale}
+                library={ICON_LIBRARIES.find((library) => library.id === iconsId)}
+                toaster={toaster}
+              />
             </MotionStage>
           </StringsProvider>
         </ThemeProvider>
       </div>
+      {DEV ? (
+        // Plain chrome, not part of the theme under test, and never in a production build.
+        <div className="pg-dev-data" lang="en">
+          <ToggleGroup.Root
+            aria-label="Preview data (dev only)"
+            value={data}
+            onValueChange={(next) => next && setPreviewData(next as PreviewDataMode)}
+          >
+            {DATA_MODES.map((mode) => (
+              <ToggleGroup.Item key={mode} value={mode}>
+                {{ demo: 'Demo data', worst: 'Worst case', empty: 'Empty' }[mode]}
+              </ToggleGroup.Item>
+            ))}
+          </ToggleGroup.Root>
+        </div>
+      ) : null}
       {narrow ? (
         <>
           {/* Narrow screens: the stage sits right under the theme controls, and the

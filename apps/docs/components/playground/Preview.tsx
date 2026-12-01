@@ -35,7 +35,7 @@ import {
   type Glyphs,
   type Toaster,
 } from '@tounsoo/todae';
-import { useId, useMemo, useReducer, useState } from 'react';
+import { memo, useId, useMemo, useReducer, useState } from 'react';
 import type { Locale } from '../../lib/i18n/config';
 import { ICON_LIBRARIES, type IconLibrary } from '../iconLibraries';
 import { AssistantCard } from './AssistantCard';
@@ -46,6 +46,7 @@ import { makeKit, type InvoiceActions } from './kit';
 import { NewInvoice, type NewInvoiceValues } from './NewInvoice';
 import { PREVIEW_COPY } from './previewCopy';
 import { SearchPalette, type PaletteCommand } from './SearchPalette';
+import { previewFixture, type PreviewDataMode } from './worstCase';
 
 const NO_GLYPHS: Glyphs = {};
 
@@ -65,11 +66,25 @@ const isFile = (value: string): value is FileKey => value in FILES;
  * playground's theme paints it, and its icons and Todae's own glyphs come from
  * `library` when one is picked. Its words are in the page's language.
  *
+ * Memoized: the theme reaches it through CSS alone, so a token edit, which can come
+ * every frame while a color picker drags, doesn't re-render the whole app.
+ *
  * Everything works on made-up data: search with Ctrl K, sort and page the
  * invoices, open one, mark it paid and undo, or make a new one. Nothing leaves
  * the page, and a reload starts over.
  */
-export function Preview({ library, locale, toaster: shared }: { library?: IconLibrary; locale: Locale; toaster?: PreviewToaster }) {
+export const Preview = memo(function Preview({
+  library,
+  locale,
+  toaster: shared,
+  data = 'demo',
+}: {
+  library?: IconLibrary;
+  locale: Locale;
+  toaster?: PreviewToaster;
+  /** The dev-only worst-case and empty data. The reducer reads it once, so a change needs a new key. */
+  data?: PreviewDataMode;
+}) {
   const icons = library?.icons;
   const copy = PREVIEW_COPY[locale];
   const kit = useMemo(() => makeKit(copy, locale), [copy, locale]);
@@ -77,12 +92,16 @@ export function Preview({ library, locale, toaster: shared }: { library?: IconLi
   // Todae draws no icons, so with its own glyphs the actions take Lucide's.
   const actionLibrary = library ?? ICON_LIBRARIES[0];
 
-  const [billing, dispatch] = useReducer(billingReducer, copy.invoices, (invoices) =>
-    startBilling(invoices, [
-      { kind: 'paid', id: 'INV-1042', customer: 'Northwind' },
-      { kind: 'reminded', id: 'INV-1039', customer: 'Vandelay' },
-    ]),
-  );
+  const [billing, dispatch] = useReducer(billingReducer, copy.invoices, (invoices) => {
+    const start = previewFixture(data, copy.currency, {
+      invoices,
+      activity: [
+        { kind: 'paid', id: 'INV-1042', customer: 'Northwind' },
+        { kind: 'reminded', id: 'INV-1039', customer: 'Vandelay' },
+      ],
+    });
+    return startBilling(start.invoices, start.activity);
+  });
   const [own] = useState<PreviewToaster>(() => createToaster());
   const toaster = shared ?? own;
   const [showDrafts, setShowDrafts] = useState(true);
@@ -486,7 +505,7 @@ export function Preview({ library, locale, toaster: shared }: { library?: IconLi
         <Toast.Region toaster={toaster}>
           {(toast) => (
             <Toast.Root>
-              <Toast.Title>{toast.title}</Toast.Title>
+              <Toast.Title className="preview-toast-title">{toast.title}</Toast.Title>
               {toast.description ? <Toast.Description>{toast.description}</Toast.Description> : null}
               {toast.onUndo ? (
                 <Toast.Action
@@ -505,4 +524,4 @@ export function Preview({ library, locale, toaster: shared }: { library?: IconLi
       </div>
     </GlyphsProvider>
   );
-}
+});
