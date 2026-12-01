@@ -75,6 +75,11 @@ export interface FirefoxBranch {
  */
 export const firefoxBranches: readonly FirefoxBranch[] = [
   {
+    file: 'src/browser/height-reveal.browser.test.tsx',
+    code: "if (hasStyleQueries() && server.browser !== 'firefox') await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));",
+    reason: "Firefox doesn't answer a style query again when a transition lands the property it reads, so a branch closed there keeps laying out its hidden rows, and motion only has to work in Chrome.",
+  },
+  {
     file: 'src/browser/conversation.browser.test.tsx',
     code: "if (server.browser === 'firefox') {",
     reason: "Firefox can't keep a hidden element drawn while it fades, so the button hides at once.",

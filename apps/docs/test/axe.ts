@@ -38,9 +38,9 @@ export async function runAxe(axe: typeof import('axe-core'), root: Element | Doc
         kept.push(node);
         continue;
       }
-      // A closed group stays drawn while it shrinks and fades (its visibility
-      // is held through the exit, and it is not display: none), so the recheck
-      // takes the groups out of the layout outright.
+      // Setting hidden alone would not do: a group that closes stays drawn while
+      // it shrinks and fades, and is not display: none after it. So the recheck
+      // takes the open groups out of the layout outright.
       for (const group of groups) {
         group.hidden = true;
         group.style.setProperty('display', 'none');

@@ -33,6 +33,12 @@
     grid-template-rows: min-content 1fr auto;
   }
 
+  /* The label takes the first row wherever it sits among the item's children,
+     and anything else an item holds goes after the group. */
+  .item[aria-expanded] > .label {
+    grid-row: 1;
+  }
+
   .item[aria-expanded] > .group {
     grid-row: 2 / 4;
     min-block-size: 0;
@@ -42,7 +48,16 @@
     content: '';
   }
 
-  /* A closed group keeps its box, at no height, with its rows hidden:
+  /* A closed group that is not its branch item's own child has no row to
+     shrink into, so it takes no box, as every closed group did before: one in
+     an element of the consumer's, and one in server HTML for a Tree.Group
+     inside a wrapper component, whose item has no aria-expanded until the
+     group registers. A layered rule loses to a consumer's display there. */
+  .group[hidden] {
+    display: none;
+  }
+
+  /* A branch's closed group keeps its box, at no height, with its rows hidden:
      visibility takes them out of paint, focus and assistive tech, as
      display: none did, and its transition holds them drawn while the group
      fades and shrinks, in every engine. content-visibility: hidden would also
@@ -52,7 +67,7 @@
      can't show the rows: the group still clips them at no height. It fades
      with the enter and exit pairs, also under reduced motion, since a fade
      moves nothing; opening shows the rows at once, as Disclosure does. */
-  .group[hidden] {
+  .item[aria-expanded] > .group[hidden] {
     display: flex;
     visibility: hidden;
     opacity: 0;
@@ -68,7 +83,9 @@
      opens. It is not registered: Safari ends a registered property's
      transition whenever a stylesheet is added, which shut a closing branch at
      once. So it inherits, and every branch sets its own. An engine without
-     style queries keeps laying the hidden rows out. */
+     style queries keeps laying the hidden rows out, and so does Firefox for a
+     branch closed since it loaded: it doesn't answer the query again when the
+     transition lands the value. */
   .item[aria-expanded] {
     --_tree-closed: 0;
   }
@@ -78,7 +95,7 @@
   }
 
   @container style(--_tree-closed: 1) {
-    .group[hidden] {
+    .item[aria-expanded] > .group[hidden] {
       content-visibility: hidden;
     }
   }
@@ -93,13 +110,7 @@
     overflow-y: visible;
   }
 
-  /* Server HTML for a Tree.Group inside a wrapper has no aria-expanded on its
-     item until the group registers, so the item is still a flex column there.
-     Its closed group takes no box, and so no gap that hydration would remove. */
-  .item:not([aria-expanded]) > .group[hidden] {
-    display: none;
-  }
-
+  /* An opening group fades in with the enter pair. */
   .group:not([hidden]) {
     transition: opacity var(--todae-tree-motion-duration-enter) var(--todae-tree-motion-easing-enter);
   }

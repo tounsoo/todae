@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import type { CSSProperties, ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import { server } from 'vitest/browser';
 import { Disclosure } from '../components/Disclosure.js';
 import { Nav } from '../components/Nav.js';
 import { Toast } from '../components/Toast.js';
@@ -10,8 +11,28 @@ import { createToaster } from '../components/toaster.js';
 import { emulateMedia } from '../test/media.js';
 
 // Chrome sizes to and from auto; the other engines keep showing and hiding
-// the content at once, so these tests check them for that.
+// Disclosure's, Nav's and Toast's content at once, so those tests check them
+// for that. Tree's group moves by a grid row, in every engine.
 const sizesToAuto = CSS.supports('block-size', 'calc-size(auto, size)');
+
+/** Whether the engine answers a container style query, which CSS.supports can't say. */
+function hasStyleQueries(): boolean {
+  const sheet = document.createElement('style');
+  sheet.textContent = '@container style(--probe-on: 1) { .style-query-probe { --probe-hit: 1; } }';
+  const host = document.createElement('div');
+  host.style.setProperty('--probe-on', '1');
+  const probe = document.createElement('span');
+  probe.className = 'style-query-probe';
+  host.append(probe);
+  document.head.append(sheet);
+  document.body.append(host);
+  try {
+    return getComputedStyle(probe).getPropertyValue('--probe-hit').trim() === '1';
+  } finally {
+    host.remove();
+    sheet.remove();
+  }
+}
 
 /** Slow, even motion, so a frame partway through lands well inside it. */
 function slow(component: string, phases: ('enter' | 'exit')[] = ['enter', 'exit']): CSSProperties {
@@ -308,8 +329,11 @@ describe('Tree group height', () => {
     await waitFor(() => expect(height(moving)).toBeCloseTo(closed, 0), { timeout: 6000 });
     // Closed, the rows are hidden, and the group clips them at no height, so they add nothing to a scroller.
     await waitFor(() => expect(getComputedStyle(row).visibility).toBe('hidden'));
-    // Only then do the rows skip layout as well, where the engine has style queries (Chrome does).
-    if (sizesToAuto) await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));
+    // Only then do the rows skip layout as well, in an engine that has style queries, as a group
+    // that was never open does from the start.
+    const neverOpen = screen.getByTestId('closed').querySelector('[role=group]')!;
+    if (hasStyleQueries()) expect(getComputedStyle(neverOpen).contentVisibility).toBe('hidden');
+    if (hasStyleQueries() && server.browser !== 'firefox') await waitFor(() => expect(getComputedStyle(group).contentVisibility).toBe('hidden'));
     expect(height(group)).toBe(0);
     expect(getComputedStyle(group).overflowY).toBe('clip');
   });
@@ -332,6 +356,7 @@ describe('Tree group height', () => {
       }
       // The samples were taken partway, not at rest.
       expect(height(moving)).toBeLessThan(open - 1);
+      expect(height(moving)).toBeGreaterThan(height(row) + 1);
     }
   });
 
@@ -342,9 +367,8 @@ describe('Tree group height', () => {
     const closed = height(screen.getByTestId('closed'));
     await toggle(moving);
     await wait(300);
-    // A new stylesheet restyles the document. The held --_tree-closed needs a value to start from, or
-    // this shuts the group at once. (On the built docs site WebKit also shut it when the property was
-    // registered; this harness doesn't reproduce that one, so the PR's stills are its check.)
+    // A new stylesheet restyles the document, as a lazy chunk's does. The held --_tree-closed needs a
+    // value to start from on every branch, or WebKit takes its end value here and shuts the group at once.
     const sheet = document.createElement('style');
     sheet.textContent = '.unused { color: red; }';
     document.head.append(sheet);
@@ -393,6 +417,51 @@ describe('Tree group height', () => {
     // In place while it fades out, never partway.
     expect(height(moving)).toBeCloseTo(open, 0);
     expect(Number(getComputedStyle(group()).opacity)).toBeLessThan(1);
+    // And closed in one step once the fade ends, not before.
+    const closed = height(screen.getByTestId('closed'));
+    await wait(1500);
+    expect(height(moving)).toBeCloseTo(open, 0);
+    await waitFor(() => expect(height(moving)).toBeCloseTo(closed, 0), { timeout: 6000 });
+    expect(getComputedStyle(group()).opacity).toBe('0');
+  });
+
+  it("gives a closed group inside a consumer's element no box, and pins the label to the first row", async () => {
+    render(
+      <Themed>
+        <Tree.Root aria-label="wrapped">
+          <Tree.Item value="in-element" data-testid="in-element">
+            <div data-testid="wrapper">
+              <Tree.Label>src</Tree.Label>
+              <Tree.Group>
+                <Tree.Item value="a">
+                  <Tree.Label>a.ts</Tree.Label>
+                </Tree.Item>
+              </Tree.Group>
+            </div>
+          </Tree.Item>
+          <Tree.Item value="extra" data-testid="extra">
+            <span data-testid="badge">new</span>
+            <Tree.Label>lib</Tree.Label>
+            <Tree.Group>
+              <Tree.Item value="b">
+                <Tree.Label>b.ts</Tree.Label>
+              </Tree.Item>
+            </Tree.Group>
+          </Tree.Item>
+        </Tree.Root>
+      </Themed>,
+    );
+    // The group is not the item's own child, so no grid row shrinks it: it takes no box, as before.
+    const inElement = screen.getByTestId('in-element');
+    await waitFor(() => expect(inElement.getAttribute('aria-expanded')).toBe('false'));
+    const wrapper = screen.getByTestId('wrapper');
+    expect(height(wrapper.querySelector('[role=group]')!)).toBe(0);
+    expect(height(inElement)).toBeCloseTo(height(wrapper.querySelector(':scope > div')!), 1);
+    // A child before the label doesn't take the label's row.
+    const extra = screen.getByTestId('extra');
+    const label = extra.querySelector<HTMLElement>(':scope > div')!;
+    expect(label.getBoundingClientRect().top).toBeCloseTo(extra.getBoundingClientRect().top, 1);
+    expect(screen.getByTestId('badge').getBoundingClientRect().top).toBeGreaterThanOrEqual(label.getBoundingClientRect().bottom - 0.5);
   });
 
   it("gives a wrapped group's item no gap in server HTML, before the group registers", () => {
