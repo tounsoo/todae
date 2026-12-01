@@ -18,11 +18,6 @@
         "enter": { "$type": "duration", "$value": { "$ref": "#/motion/popup/duration/enter/$value" } },
         "exit": { "$type": "duration", "$value": { "$ref": "#/motion/popup/duration/exit/$value" } }
       },
-      "easing": {
-        "enter": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
-      },
-      "scale": { "$type": "number", "$value": 0.96 },
       "offset": {
         "$type": "dimension",
         "$value": { "value": 0, "unit": "px" },

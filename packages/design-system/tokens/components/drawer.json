@@ -22,10 +22,6 @@
       "duration": {
         "enter": { "$type": "duration", "$value": { "$ref": "#/motion/panel/duration/enter/$value" } },
         "exit": { "$type": "duration", "$value": { "$ref": "#/motion/panel/duration/exit/$value" } }
-      },
-      "easing": {
-        "enter": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } }
       }
     }
   }

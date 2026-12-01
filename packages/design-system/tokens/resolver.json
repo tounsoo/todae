@@ -2,7 +2,7 @@
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
   "name": "todae",
   "version": "2025.10",
-  "description": "Todae core, appearance, density, and seed component contract.",
+  "description": "Todae core, appearance, density, motion, and seed component contract.",
   "sets": {
     "core": {
       "sources": [{ "$ref": "./core.json" }],
@@ -38,7 +38,6 @@
         { "$ref": "./components/prose.json" },
         { "$ref": "./components/field.json" },
         { "$ref": "./components/chip.json" },
-        { "$ref": "./components/motion.json" },
         { "$ref": "./components/control.json" },
         { "$ref": "./components/overlay.json" },
         { "$ref": "./components/dialog.json" },
@@ -229,6 +228,19 @@
         "dev.todae": { "layer": "density", "rules": ["reserved-roots", "density-space"], "attribute": "data-density", "root": true }
       }
     },
+    "motion": {
+      "description": "Motion presets: how long things take to appear and go, and their curves",
+      "default": "standard",
+      "contexts": {
+        "standard": [{ "$ref": "./motion/standard.json" }],
+        "snappy": [{ "$ref": "./motion/snappy.json" }],
+        "expressive": [{ "$ref": "./motion/expressive.json" }],
+        "calm": [{ "$ref": "./motion/calm.json" }]
+      },
+      "$extensions": {
+        "dev.todae": { "layer": "motion", "rules": ["reserved-roots", "motion-preset"], "attribute": "data-motion", "inputs": true }
+      }
+    },
     "buttonVariant": {
       "description": "Button variant value sets",
       "default": "primary",
@@ -258,6 +270,7 @@
     { "$ref": "#/sets/core" },
     { "$ref": "#/modifiers/appearance" },
     { "$ref": "#/modifiers/density" },
+    { "$ref": "#/modifiers/motion" },
     { "$ref": "#/sets/focus" },
     { "$ref": "#/sets/button" },
     { "$ref": "#/modifiers/buttonVariant" },

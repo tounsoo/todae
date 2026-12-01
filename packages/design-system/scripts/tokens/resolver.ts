@@ -9,6 +9,7 @@ import {
   fail,
   isFiniteNumber,
   isRecord,
+  sameKind,
   type ContrastPair,
   type EntryToken,
   type FlatToken,
@@ -51,7 +52,10 @@ export function flattenTokens(tree: TokenTree, inheritedType?: string): Map<stri
       const resolvedType = typeof node.$type === 'string' ? node.$type : type;
       if (!resolvedType) fail(`Token "${path}" is missing $type`);
       const own = describe(node, path, description);
-      out.set(path, own === undefined ? { $type: resolvedType, $value: node.$value } : { $type: resolvedType, $value: node.$value, $description: own });
+      const token: TokenNode = { $type: resolvedType, $value: node.$value };
+      if (own !== undefined) token.$description = own;
+      if (isRecord(node.$extensions)) token.$extensions = node.$extensions;
+      out.set(path, token);
       return;
     }
     const nextType = typeof node.$type === 'string' ? node.$type : type;
@@ -169,15 +173,15 @@ export function parseExtension(def: Record<string, unknown>, kind: 'set' | 'modi
   const extensions = def.$extensions;
   const ext = isRecord(extensions) ? extensions[TODAE_EXTENSION] : undefined;
   if (!isRecord(ext)) fail(`${loc} must declare $extensions["${TODAE_EXTENSION}"]`);
-  const { layer, attribute, root, colorScheme, alias, rules, slots, contrast } = ext;
-  const known = ['layer', 'rules', 'slots', 'contrast', ...(kind === 'modifier' ? ['attribute', 'root', 'colorScheme', 'alias'] : [])];
+  const { layer, attribute, root, colorScheme, alias, inputs, rules, slots, contrast } = ext;
+  const known = ['layer', 'rules', 'slots', 'contrast', ...(kind === 'modifier' ? ['attribute', 'root', 'colorScheme', 'alias', 'inputs'] : [])];
   const unknown = Object.keys(ext).find((key) => !known.includes(key));
   if (unknown) fail(`${loc} has unknown ${TODAE_EXTENSION} key "${unknown}" (allowed: ${known.join(', ')})`);
   if (typeof layer !== 'string' || !Object.hasOwn(LAYER_RANK, layer)) {
     fail(`${loc} layer must be one of ${Object.keys(LAYER_RANK).join('|')}`);
   }
   const checks = { ...parseRules(rules, loc), ...parseSlots(slots, loc), ...parseContrast(contrast, loc) };
-  for (const [key, value] of Object.entries({ root, colorScheme, alias })) {
+  for (const [key, value] of Object.entries({ root, colorScheme, alias, inputs })) {
     if (value !== undefined && typeof value !== 'boolean') fail(`${loc} ${key} must be a boolean`);
   }
   if (kind === 'set') return { layer: layer as Layer, ...checks };
@@ -185,6 +189,7 @@ export function parseExtension(def: Record<string, unknown>, kind: 'set' | 'modi
     fail(`${loc} attribute must be a lowercase data-* attribute`);
   }
   if (alias && (root || colorScheme)) fail(`${loc} an alias modifier cannot set root or colorScheme`);
+  if (inputs && (alias || root || colorScheme)) fail(`${loc} an inputs modifier cannot set alias, root or colorScheme`);
   return {
     layer: layer as Layer,
     ...checks,
@@ -192,6 +197,7 @@ export function parseExtension(def: Record<string, unknown>, kind: 'set' | 'modi
     ...(root === true ? { root } : {}),
     ...(colorScheme === true ? { colorScheme } : {}),
     ...(alias === true ? { alias } : {}),
+    ...(inputs === true ? { inputs } : {}),
   };
 }
 
@@ -277,7 +283,7 @@ function checkPlacement(owner: TokenEntry | undefined, entry: TokenEntry, path: 
 }
 
 
-const MATCHED_EXTENSION_KEYS = ['layer', 'attribute', 'root', 'colorScheme', 'alias'] as const;
+const MATCHED_EXTENSION_KEYS = ['layer', 'attribute', 'root', 'colorScheme', 'alias', 'inputs'] as const;
 
 /**
  * Loads a resolver and the token files it names. With `upstream` (Todae's own
@@ -425,7 +431,7 @@ function mergeTokens(base: EntryToken[], extra: EntryToken[], loc: string): Entr
   const merged = new Map(base.map((token) => [token.path, token]));
   for (const token of extra) {
     const previous = merged.get(token.path);
-    if (previous && previous.type !== token.type) {
+    if (previous && !sameKind(previous.type, token.type)) {
       fail(`${loc} token "${token.path}" overrides a ${previous.type} with a ${token.type}`);
     }
     merged.set(token.path, token);

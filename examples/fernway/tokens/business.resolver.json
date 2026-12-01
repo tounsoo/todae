@@ -31,6 +31,14 @@
         "dev.todae": { "layer": "appearance", "attribute": "data-appearance", "root": true, "colorScheme": true }
       }
     },
+    "motion": {
+      "contexts": {
+        "standard": [{ "$ref": "./motion/standard.json" }]
+      },
+      "$extensions": {
+        "dev.todae": { "layer": "motion", "attribute": "data-motion", "inputs": true }
+      }
+    },
     "buttonVariant": {
       "contexts": {
         "soft": [{ "$ref": "./button.soft.json" }]
@@ -43,6 +51,7 @@
   "resolutionOrder": [
     { "$ref": "#/sets/core" },
     { "$ref": "#/modifiers/appearance" },
+    { "$ref": "#/modifiers/motion" },
     { "$ref": "#/sets/button" },
     { "$ref": "#/modifiers/buttonVariant" },
     { "$ref": "#/sets/contract" },

@@ -64,6 +64,11 @@ export const TODAE_ENTRIES: readonly { kind: 'set' | 'modifier'; name: string; e
     name: 'density',
     extension: { layer: 'density', rules: ['density-space'], attribute: 'data-density', root: true },
   },
+  {
+    kind: 'modifier',
+    name: 'motion',
+    extension: { layer: 'motion', rules: ['motion-preset'], attribute: 'data-motion', inputs: true },
+  },
   { kind: 'set', name: 'focus', extension: { layer: 'contract' } },
   { kind: 'set', name: 'button', extension: { layer: 'contract' } },
   {

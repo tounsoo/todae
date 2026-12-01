@@ -213,7 +213,9 @@ describe('override keys', () => {
     const catalog = JSON.parse(readFileSync(join(import.meta.dirname, '../../tokens/tokens.generated.json'), 'utf8')) as {
       tokens: { path: string; type: string }[];
     };
-    const types = new Map(catalog.tokens.map((token) => [token.path, token.type]));
+    // A curve that is a spring in one motion preset is still a cubicBezier key.
+    const types = new Map<string, string>();
+    for (const { path, type } of catalog.tokens) types.set(path, types.has(path) && types.get(path) !== type ? 'cubicBezier' : type);
     expect([...THEME_OVERRIDE_KEYS].sort()).toEqual([...types.keys()].sort());
     expect(new Set(THEME_OVERRIDE_KEYS).size).toBe(THEME_OVERRIDE_KEYS.length);
     for (const key of THEME_OVERRIDE_KEYS) expect(themeOverrideType(key), key).toBe(types.get(key));

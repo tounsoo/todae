@@ -2,7 +2,7 @@ import catalog from '@tounsoo/todae/tokens.json';
 import { DOCS_ORIGIN } from '../origin';
 import { envelope, fitSlice, type NextCall } from './budget';
 
-export const LAYERS = ['core', 'appearance', 'density', 'contract'] as const;
+export const LAYERS = ['core', 'appearance', 'density', 'motion', 'contract'] as const;
 export type TokenLayer = (typeof LAYERS)[number];
 
 export type CatalogToken = {

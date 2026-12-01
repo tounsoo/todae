@@ -28,6 +28,7 @@ export const THEME_OVERRIDE_TYPE_NAMES = [
   'number',
   'duration',
   'cubicBezier',
+  'linearEasing',
   'fontFamily',
   'shadow',
   'textTransform',
@@ -54,6 +55,14 @@ export type ThemeDurationValue = {
 };
 
 export type ThemeCubicBezierValue = readonly [number, number, number, number];
+
+/**
+ * A spring: the eased progress at evenly spaced times, from 0 to 1, written as
+ * CSS `linear()`. It may pass 1 on the way. Any easing key takes one, except
+ * the plain enter curve (`motion.easing.enter`), which is what a spring falls
+ * back to under reduced motion.
+ */
+export type ThemeLinearEasingValue = { readonly points: readonly number[] };
 
 /** One family name, or a fallback list. Generic families such as `sans-serif` are left unquoted. */
 export type ThemeFontFamilyValue = string | readonly string[];
@@ -84,6 +93,7 @@ export type ThemeOverrideValue =
   | number
   | ThemeDurationValue
   | ThemeCubicBezierValue
+  | ThemeLinearEasingValue
   | ThemeFontFamilyValue
   | ThemeShadowValue
   | ThemeTextTransformValue;
@@ -93,6 +103,15 @@ export type ThemeOverride = { [K in ThemeOverrideKey]?: ThemeOverrideValue };
 export type ThemeOverrideTypes<Key extends string = string> = Readonly<Record<Key, ThemeOverrideType>>;
 
 const KEYS = /* @__PURE__ */ new Set<string>(THEME_OVERRIDE_KEYS);
+/** The curve a spring falls back to under reduced motion; it can't be a spring itself. */
+const PLAIN_ENTER_KEY = 'motion.easing.enter';
+/**
+ * The token stylesheet sets this to the plain enter curve under
+ * `prefers-reduced-motion: reduce`, and nowhere else. An override spring reads
+ * it first, so reduced motion is followed in CSS: no script reads the setting,
+ * and the server's markup is already right.
+ */
+const SPRING_REDUCED = '--_todae--spring-reduced';
 const DEV = process.env.NODE_ENV !== 'production';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const PATH = /^[a-z][a-z0-9]*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
@@ -157,7 +176,8 @@ function isValueOfType(type: ThemeOverrideType, value: unknown, key: string): va
   if (type === 'dimension') return isThemeDimensionValue(value) || (isSigned(key) && isRemValue(value));
   if (type === 'fontWeight') return isFontWeight(value);
   if (type === 'duration') return isThemeDurationValue(value);
-  if (type === 'cubicBezier') return isThemeCubicBezierValue(value);
+  if (type === 'cubicBezier') return isThemeCubicBezierValue(value) || (key !== PLAIN_ENTER_KEY && isThemeLinearEasingValue(value));
+  if (type === 'linearEasing') return isThemeLinearEasingValue(value);
   if (type === 'fontFamily') return isThemeFontFamilyValue(value);
   if (type === 'shadow') return isThemeShadowValue(value);
   if (type === 'textTransform') return isThemeTextTransformValue(value);
@@ -169,6 +189,7 @@ function valueCss(type: ThemeOverrideType, value: ThemeOverrideValue): string {
   if (type === 'dimension' && isRemValue(value)) return `${value.value}${value.unit}`;
   if (type === 'duration' && isThemeDurationValue(value)) return `${value.value}${value.unit}`;
   if (type === 'cubicBezier' && isThemeCubicBezierValue(value)) return `cubic-bezier(${value.join(', ')})`;
+  if ((type === 'cubicBezier' || type === 'linearEasing') && isThemeLinearEasingValue(value)) return `linear(${value.points.join(', ')})`;
   if (type === 'fontFamily' && isThemeFontFamilyValue(value)) {
     const names: readonly string[] = typeof value === 'string' ? [value] : value;
     return names.map((name) => (GENERIC_FONT_FAMILIES.has(name) ? name : `"${name}"`)).join(', ');
@@ -209,6 +230,12 @@ export function isThemeCubicBezierValue(value: unknown): value is ThemeCubicBezi
   if (!Array.isArray(value) || value.length !== 4 || !value.every(finite)) return false;
   const [x1, , x2] = value as number[];
   return x1! >= 0 && x1! <= 1 && x2! >= 0 && x2! <= 1;
+}
+
+export function isThemeLinearEasingValue(value: unknown): value is ThemeLinearEasingValue {
+  if (!isRecord(value) || !onlyKeys(value, ['points']) || !Array.isArray(value.points)) return false;
+  const { points } = value;
+  return points.length >= 2 && points.every(finite) && points[0] === 0 && points.at(-1) === 1;
 }
 
 export function isThemeFontFamilyValue(value: unknown): value is ThemeFontFamilyValue {
@@ -305,6 +332,13 @@ export function parseThemeValue(key: ThemeOverrideKey, text: string): ThemeOverr
     const match = value.match(DURATION);
     return match ? { value: Number(match[1]), unit: match[2] as ThemeDurationValue['unit'] } : null;
   }
+  const linear = value.match(/^linear\((.*)\)$/)?.[1];
+  if ((type === 'cubicBezier' || type === 'linearEasing') && linear !== undefined) {
+    const parts = linear.split(',').map((part) => part.trim());
+    if (!parts.every((part) => NUMBER.test(part))) return null;
+    const spring: ThemeLinearEasingValue = { points: parts.map(Number) };
+    return isValueOfType(type, spring, key) ? spring : null;
+  }
   if (type === 'cubicBezier') {
     const inner = value.match(/^cubic-bezier\((.*)\)$/)?.[1] ?? value;
     const parts = inner.split(',').map((part) => part.trim());
@@ -353,6 +387,8 @@ export function themeColorCss(value: ThemeColorValue): string {
 }
 
 export function themeValueCss(key: ThemeOverrideKey, value: ThemeOverrideValue): string {
+  // The plain enter curve takes no spring, since reduced motion falls back to it.
+  if (key === PLAIN_ENTER_KEY && isThemeLinearEasingValue(value)) return '';
   return valueCss(themeOverrideType(key), value);
 }
 
@@ -385,7 +421,9 @@ export function themeOverrideStyle(
       reject(`Invalid theme override value for "${key}"`);
       continue;
     }
-    style[cssVarName(key)] = valueCss(type, value);
+    const css = valueCss(type, value);
+    // Under reduced motion a spring becomes the plain enter curve, so nothing overshoots.
+    style[cssVarName(key)] = isThemeLinearEasingValue(value) ? `var(${SPRING_REDUCED}, ${css})` : css;
   }
   return style;
 }

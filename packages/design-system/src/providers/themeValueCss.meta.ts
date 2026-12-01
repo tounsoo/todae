@@ -2,7 +2,7 @@ import type { ComponentMeta } from '../meta.ts';
 
 export const meta = {
   name: 'themeValueCss',
-  description: "themeValueCss(key, value) returns an override value as the CSS ThemeProvider writes for that key's type.",
+  description: "themeValueCss(key, value) returns an override value as CSS for that key's type. A spring comes back as the bare linear(…), without the reduced-motion switch themeOverrideStyle writes around it.",
   props: [
     {
       name: 'key',

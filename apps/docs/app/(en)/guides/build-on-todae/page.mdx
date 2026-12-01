@@ -11,9 +11,10 @@ Todae's tokens are DTCG 2025.10 files driven by `tokens/resolver.json`. Each set
 - `core`: raw scales, such as `color.gray.900` and `space.4`.
 - `appearance`: semantic colors for light and dark, such as `color.fg.muted` and `color.accent.default`.
 - `density`: spacing for each density, such as `space.control.x`.
+- `motion`: the motion presets (`data-motion`): the role durations and the curves of what appears and goes, such as `motion.popup.duration.enter` and `dialog.motion.easing.enter`.
 - `contract`: what components read, such as `button.primary.bg.default` and `field.border.focus`.
 
-Components read contract tokens only. A rebrand changes the appearance layer, and the contract follows.
+Components read contract and motion tokens only. A rebrand changes the appearance layer, and the contract follows.
 
 In CSS, every token is a custom property named after its path: `color.accent.default` is `--todae-color-accent-default`. Todae's tokens sit in the `todae.base` cascade layer.
 
@@ -64,6 +65,7 @@ To change one of Todae's own tokens, declare it again in a set or modifier with 
 - `focus`: `focus.ring`, `focus.ring-width` and `focus.ring-offset`.
 - `button`: `button.base.*`, the geometry every button variant shares.
 - `buttonVariant`: `button.<variant>.*`, in a context named after the variant.
+- `motion`: the role durations, each component's `motion.easing.enter` and `exit`, `popover.motion.scale` and `dialog.motion.offset`, in a context named after the preset, such as `standard`. Its `$extensions` are `{ "dev.todae": { "layer": "motion", "attribute": "data-motion", "inputs": true } }`.
 - `contract`: every other component token, such as `card.shadow` and `field.radius`.
 
 ```json
@@ -124,7 +126,7 @@ npx --no todae-tokens build --resolver ./tokens/business.resolver.json --scope .
 
 The CSS then holds all of Todae's tokens and the company's inside `@scope (.business)`, so an element that matches the selector and everything in it take the theme, and nothing outside it does. Load it after Todae's CSS, as above, and load as many scoped themes as the page needs. A scope holds the whole theme, so a scope inside another scope shows none of the outer theme's tokens, nor the `overrides` of a `ThemeProvider` around it, and the nearer scope wins whichever file loads last. That makes a scoped file larger than Todae's own token CSS: about 17 KB gzipped, against 11 KB.
 
-An element the selector matches takes the appearance and density of the nearest element around it that sets `data-appearance` or `data-density`, such as a `ThemeProvider`, or the defaults when there is none. A `ThemeProvider` inside the scope, or on the scoped element itself, switches them as it does anywhere:
+An element the selector matches takes the appearance, density and motion preset of the nearest element around it that sets `data-appearance`, `data-density` or `data-motion`, such as a `ThemeProvider`, or the defaults when there is none. A `ThemeProvider` inside the scope, or on the scoped element itself, switches them as it does anywhere:
 
 ```tsx
 <ThemeProvider appearance="dark" className="business">
@@ -155,7 +157,7 @@ There are two ways to change a token for part of a page.
 
 `ThemeProvider appearance="system"` renders `data-appearance="system"`, which follows the user's color scheme in CSS. So a hand-written `light` or `dark` override also needs a `system` rule under the matching `prefers-color-scheme` query. A company token build emits these for you.
 
-Set it on an element that carries `data-appearance` or `data-density`. Contract tokens are computed there, so an override on a descendant does not reach them. Each of those elements computes the contract tokens again, so a contract-token override set in CSS must match every one of them, not only the outermost.
+Set it on an element that carries `data-appearance`, `data-density` or `data-motion`. Contract tokens are computed there, so an override on a descendant does not reach them. Each of those elements computes the contract tokens again, so a contract-token override set in CSS must match every one of them, not only the outermost.
 
 **`ThemeProvider` `overrides`** is for values that arrive at runtime, such as a customer's brand color. It takes token paths and DTCG values, sets them as custom properties on its own element, and rejects unknown paths and invalid values: it throws in development and skips them in production. In development it also checks the APCA contrast pairs from Todae's resolver where it renders, and logs a `console.warn` naming the pairs its overrides push below Todae's minimum. Production runs no contrast check.
 
@@ -233,10 +235,13 @@ declare module '@tounsoo/todae' {
   interface Densities {
     roomy: true;
   }
+  interface Motions {
+    brisk: true;
+  }
 }
 ```
 
-`<Button.Root variant="outline">` and `<DensityProvider density="roomy">` now type check and pick up the new tokens.
+`<Button.Root variant="outline">`, `<DensityProvider density="roomy">` and, for a `brisk` context of the `motion` modifier, `<MotionProvider motion="brisk">` now type check and pick up the new tokens.
 
 ## Wrapping a component
 

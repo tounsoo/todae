@@ -3648,6 +3648,25 @@
       ]
     },
     {
+      "name": "MotionProvider",
+      "description": "Sets data-motion for a motion preset: standard, snappy, expressive or calm. A preset retimes the motion roles and the curves of things that appear and go; reduced motion still wins.",
+      "props": [
+        {
+          "name": "motion",
+          "type": "\"standard\" | \"snappy\" | \"expressive\" | \"calm\"",
+          "required": false,
+          "description": "Motion preset written to data-motion.",
+          "default": "the enclosing MotionProvider's, or \"standard\""
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": false,
+          "description": "Subtree that inherits the preset’s motion tokens."
+        }
+      ]
+    },
+    {
       "name": "Nav.Branch",
       "description": "A native details with a toggle and a nested list. Takes native details attributes.",
       "props": [
@@ -5022,7 +5041,7 @@
     },
     {
       "name": "themeOverrideStyle",
-      "description": "themeOverrideStyle(overrides, overrideTypes) returns the public --todae-* custom properties ThemeProvider sets for overrides, as a style object such as { \"--todae-color-fg-default\": \"oklch(0.2 0 0)\" }. An unknown key or a value of the wrong type throws in development and is skipped in production.",
+      "description": "themeOverrideStyle(overrides, overrideTypes) returns the public --todae-* custom properties ThemeProvider sets for overrides, as a style object such as { \"--todae-color-fg-default\": \"oklch(0.2 0 0)\" }. A spring (linearEasing value) is written as var(--_todae--spring-reduced, linear(…)), which the token stylesheet turns into the plain enter curve under prefers-reduced-motion: reduce. An unknown key or a value of the wrong type throws in development and is skipped in production.",
       "props": [
         {
           "name": "overrides",
@@ -5083,7 +5102,7 @@
     },
     {
       "name": "themeValueCss",
-      "description": "themeValueCss(key, value) returns an override value as the CSS ThemeProvider writes for that key's type.",
+      "description": "themeValueCss(key, value) returns an override value as CSS for that key's type. A spring comes back as the bare linear(…), without the reduced-motion switch themeOverrideStyle writes around it.",
       "props": [
         {
           "name": "key",
@@ -6133,6 +6152,11 @@
           "description": "Whether the dialog may be shown. It joins once this is true and it is shown with showModal(), and stays until close()."
         }
       ]
+    },
+    {
+      "name": "useMotion",
+      "description": "useMotion() returns the nearest MotionProvider's motion preset, or standard outside one.",
+      "props": []
     },
     {
       "name": "usePopover",

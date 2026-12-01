@@ -12,8 +12,6 @@
         "move": { "$type": "duration", "$description": "How long the popup and the hole take to slide to a tour's next target. Under reduced motion they move at once.", "$value": { "$ref": "#/motion/duration/normal/$value" } }
       },
       "easing": {
-        "enter": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/enter/$value" } },
-        "exit": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/exit/$value" } },
         "move": { "$type": "cubicBezier", "$value": { "$ref": "#/motion/easing/enter/$value" } }
       }
     }
