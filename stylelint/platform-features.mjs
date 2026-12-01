@@ -82,7 +82,7 @@ export const BASELINE = new Set([
   'border-end-end-radius', 'border-end-start-radius', 'border-inline-end', 'border-inline-end-width',
   'border-inline-start', 'border-inline-width', 'border-radius', 'border-spacing', 'border-start-end-radius',
   'border-start-start-radius', 'border-style', 'border-width', 'bottom', 'box-shadow', 'box-sizing',
-  'clip-path', 'color', 'color-scheme', 'column-gap', 'content', 'cursor', 'direction', 'display', 'filter', 'flex',
+  'clip-path', 'color', 'color-scheme', 'column-gap', 'content', 'content-visibility', 'cursor', 'direction', 'display', 'filter', 'flex',
   'flex-basis', 'flex-direction', 'flex-grow', 'flex-shrink', 'flex-wrap', 'font', 'font-family',
   'font-size', 'font-variant-numeric', 'font-weight', 'gap', 'grid-area', 'grid-auto-flow', 'grid-column',
   'grid-row', 'grid-template', 'grid-template-columns', 'grid-template-rows', 'height', 'inset',
@@ -100,7 +100,7 @@ export const BASELINE = new Set([
   'scroll-padding-inline-start', 'text-align', 'text-decoration', 'text-decoration-color',
   'text-decoration-line', 'text-decoration-thickness', 'text-overflow', 'text-shadow', 'text-transform',
   'text-underline-offset', 'top', 'touch-action', 'transform', 'transform-origin', 'transition',
-  'transition-duration', 'transition-property', 'transition-timing-function', 'user-select',
+  'transition-behavior', 'transition-delay', 'transition-duration', 'transition-property', 'transition-timing-function', 'user-select',
   'vertical-align', 'visibility', 'white-space', 'width', 'z-index',
   // Functions and units.
   'calc', 'color-mix', 'conic-gradient', 'cubic-bezier', 'env', 'hsl', 'inset', 'linear-gradient', 'max', 'min', 'minmax',
