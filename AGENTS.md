@@ -37,6 +37,16 @@ Build the package with `pnpm build:ds`. [Build the design system](CONTRIBUTING.m
 
 The required checks are `Checks` and `rule-checker`. `Token consumers` is informational (`continue-on-error: true`) and lists the components that read a changed token. [Changesets](CONTRIBUTING.md#changesets) version and publish `@tounsoo/todae`. [Releases](ARCHITECTURE.md#releases) records the same rules.
 
+## Deploys
+
+Production deploys only from the `docs-stable` branch. A merge to `main` reaches production only when the job that moves `docs-stable` moves it there, which happens often. Read [Deploy the docs](CONTRIBUTING.md#deploy-the-docs) before you say what a merge, release or push deploys.
+
+- A push to `main` deploys previews: a Vercel preview, and the Cloudflare Worker preview `main` (`wrangler preview --name main` in `ci.yml`).
+- A ready pull request gets a Vercel preview and the Worker preview `pr-<n>`.
+- A push to `docs-stable` deploys production: `docs-deploy.yml` to Vercel and `cloudflare-deploy.yml` (`wrangler deploy`) to the Worker.
+- The Move docs-stable job in `release.yml` runs on every push to `main`, even when the release jobs skip, and moves `docs-stable` forward with the release app's token. It moves it to `main`'s tip when the tip's package version is on npm, no changeset that releases something is waiting, and the package source matches that version's tag, as after a docs-only or CI-only merge (#553). When only the source differs it moves it to that tag. Otherwise it targets the tag of npm's latest version, which leaves `docs-stable` where it is unless a release just landed.
+- To redeploy production, run `gh workflow run docs-deploy.yml --ref docs-stable` and `gh workflow run cloudflare-deploy.yml --ref docs-stable`. On any other ref, Docs deploy deploys a preview and Cloudflare deploy builds nothing. When `docs-stable` lags a release, re-run Move docs-stable. Only that job moves `docs-stable`: never push, reset or force-push it by hand.
+
 ## Repo lines
 
 These fill the **Repo lines** in home's `playbooks/pull-request.md`. [0016](docs/decisions/0016-shared-agent-rules-live-in-home.md) records why the copies are not in this repo.
