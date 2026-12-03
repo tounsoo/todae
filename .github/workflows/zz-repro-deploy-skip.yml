@@ -1,0 +1,27 @@
+name: Repro deploy skip
+on:
+  push:
+    branches: [claude/todae-cloudflare-workers-2p5omf]
+permissions: {}
+jobs:
+  token-api:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
+  checks:
+    needs: [docs, token-api]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
+  deploy-cloudflare:
+    needs: [docs, checks]
+    if: "(github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
