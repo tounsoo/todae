@@ -1,1 +1,2 @@
 Workers Builds native comment test. Safe to delete.
+Second commit, pushed after the PR was opened.
