@@ -390,7 +390,7 @@ jobs:
 
   deploy-cloudflare:
     needs: [docs, checks]
-    if: "(github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
+    if: "!cancelled() && needs.docs.result == 'success' && needs.checks.result == 'success' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
