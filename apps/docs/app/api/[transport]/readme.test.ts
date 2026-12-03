@@ -8,7 +8,7 @@ const { POST } = await import('./route');
 
 const README_PATH = 'packages/design-system/README.md';
 const README = readFileSync(new URL(`../../../../../${README_PATH}`, import.meta.url), 'utf8');
-const ROUTE = 'apps/docs/app/api/[transport]/route.ts';
+const ROUTE = 'apps/docs/lib/docs-mcp/route.ts';
 /** The MCP server bullet, with any lines it wraps onto, up to a blank line, the next item or a heading. */
 const MCP_BULLET = /^- \*\*MCP server:\*\*.*(?:\n(?!\n|- |#).*)*/m;
 const FENCE = /^```[\s\S]*?^```/gm;

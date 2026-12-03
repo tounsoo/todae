@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DOCS_ORIGIN } from '../origin';
 import { resolveEntries } from '@tounsoo/todae/tokens-builder';
-import { buildTokenFiles, todaeTokensDir, type BuildResult } from './build';
+import { buildTokenFiles, todaeTokensDir, type BuildResult, type TokensRunner } from './build';
 import { envelope, MAX_RESPONSE_CHARS, type NextCall } from './budget';
 import { BUILD_COMMAND, TOKENS_FOLDER, rowEntry, tokenPackage, type PackageSeed, type PackageToken, type TokenEntry } from '../token-package/package';
 import { catalogTokens, type CatalogToken } from './tokens';
@@ -111,7 +111,7 @@ function layerTokens(layer: 'core' | 'contract', values: Record<string, unknown>
  * the shape `build_tokens` takes; `otherFiles` are by path from the project
  * root. Nothing is written to the caller's machine; the caller saves the files.
  */
-export async function scaffoldDesignSystem(options: ScaffoldOptions, base = todaeTokensDir()) {
+export async function scaffoldDesignSystem(options: ScaffoldOptions, { base = todaeTokensDir(), run }: { base?: string; run?: TokensRunner } = {}) {
   const { name, colors, buttonVariants = [], densities = [], core = {}, contract = {} } = options;
   checkName('name', name);
   unique('button variant', buttonVariants);
@@ -160,7 +160,7 @@ export async function scaffoldDesignSystem(options: ScaffoldOptions, base = toda
   tokens.push(...layerTokens('core', core, []), ...layerTokens('contract', contract, buttonVariants));
 
   const files = tokenPackage({ name, tokens, seeds });
-  const build: BuildResult = await buildTokenFiles(files, { base });
+  const build: BuildResult = await buildTokenFiles(files, { base, ...(run ? { run } : {}) });
 
   const otherFiles: ScaffoldFile[] = [];
   if (buttonVariants.length > 0 || densities.length > 0) {

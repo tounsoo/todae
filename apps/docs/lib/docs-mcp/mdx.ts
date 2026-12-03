@@ -236,7 +236,12 @@ function readPages(): PageDoc[] {
   return loadPages(join(process.cwd(), 'app', '(en)'));
 }
 
-const pages = readPages();
+let pages: PageDoc[] | undefined;
+
+function englishPages(): PageDoc[] {
+  pages ??= readPages();
+  return pages;
+}
 
 export function missingWhenNote(markdown: string, slug: string): string {
   const page = outline(markdown);
@@ -247,14 +252,15 @@ export function missingWhenNote(markdown: string, slug: string): string {
 }
 
 export function listPages(): readonly PageDoc[] {
-  return pages;
+  return englishPages();
 }
 
 export function pageBySlug(slug: string): PageDoc | null {
-  return pages.find((page) => page.slug === slug) ?? null;
+  return englishPages().find((page) => page.slug === slug) ?? null;
 }
 
 function findPage(name: string): PageDoc | null {
+  const pages = englishPages();
   const host = PART_PAGE[name];
   if (host) return pages.find((page) => page.slug === host) ?? null;
   return (

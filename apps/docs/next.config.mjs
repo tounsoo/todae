@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import createMDX from '@next/mdx';
 import { remarkPlugins } from './lib/remarkPlugins.mjs';
+import { MCP_FILES } from './lib/mcpFiles.mjs';
+import { SECURITY_HEADERS } from './lib/securityHeaders.mjs';
 import { stableBuild } from './lib/stableBuild.mjs';
 
 // The non-default locales in lib/i18n/config.ts, as URL prefixes.
@@ -18,15 +20,6 @@ const REDIRECTS = [
   ['/spinner', '/loader'],
   ['/composer', '/recipes/chat-composer-mentions'],
   ['/utilities/use-controlled-value', '/utilities/use-controlled-state'],
-];
-
-// Every response, pages and the MCP endpoint alike: no MIME sniffing, no framing by another site, no <base> or
-// plugin content, and only the origin in a referrer sent to another site. A script-src would need hashes for
-// SiteShell's two inline appearance scripts, so the policy leaves scripts alone.
-const SECURITY_HEADERS = [
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
 ];
 
 // Vercel names the project's production domain in every deployment, previews included.
@@ -65,18 +58,7 @@ const nextConfig = {
     return dev ? config : stableBuild(config);
   },
   outputFileTracingIncludes: {
-    // The MCP reads English pages only, with the example files, sibling modules and stylesheets they show, builds company tokens on Todae's token
-    // files with its CLI, and reads the changelog. The CLI in dist/scripts imports the shared color math from dist/src/color.
-    '/api/[transport]': [
-      '../../packages/design-system/CHANGELOG.md',
-      './app/(en)/**/page.mdx',
-      './examples/**/*.tsx',
-      './examples/**/!(*.test).ts',
-      './examples/**/*.module.css',
-      '../../packages/design-system/tokens/**/*.json',
-      '../../packages/design-system/dist/scripts/**/*.js',
-      '../../packages/design-system/dist/src/color/*.js',
-    ],
+    '/api/[transport]': MCP_FILES,
   },
   headers: async () => [{ source: '/:path*', headers: SECURITY_HEADERS }],
   // Every English redirect also applies under each locale prefix.

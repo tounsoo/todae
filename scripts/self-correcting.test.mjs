@@ -140,6 +140,8 @@ describe('checkRepository', () => {
     files['dist/built.ts'] = `${lineComment(eslintNext('no-console'))}\n`;
     files['.claude/vendor.ts'] = `${lineComment('@ts-ignore')}\n`;
     files['src/tokens.generated.ts'] = `${lineComment('biome-ignore lint: x')}\n`;
+    files['apps/docs/.cloudflare/worker/index.js'] = `${lineComment('@ts-nocheck')}\n`;
+    files['apps/docs/.wrangler/tmp/bundle.js'] = `${lineComment('@ts-nocheck')}\n`;
     const report = checkRepository(tempRepo(files), NOW);
     assert.deepEqual(report.problems, []);
     assert.equal(report.suppressions.total, 0);

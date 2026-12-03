@@ -3,7 +3,18 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DOCS_ORIGIN } from '../origin';
-import { MAX_CONCURRENT_BUILDS, MAX_ERROR_BYTES, baseContrast, buildTokenFiles, checkFiles, resumeBuild, todaeTokensCli, todaeTokensDir } from './build';
+import {
+  MAX_CONCURRENT_BUILDS,
+  MAX_ERROR_BYTES,
+  baseContrast,
+  buildTokenFiles,
+  checkFiles,
+  childProcess,
+  runInProcess,
+  resumeBuild,
+  todaeTokensCli,
+  todaeTokensDir,
+} from './build';
 import { MAX_RESPONSE_CHARS, deliver } from './budget';
 import { GUIDES, GUIDE_TOPICS, getGuide } from './guides';
 import { presentScaffold, scaffoldDesignSystem, type ScaffoldDraft } from './scaffold';
@@ -173,7 +184,7 @@ describe('build_tokens', () => {
     try {
       const noisy = join(dir, 'noisy.js');
       writeFileSync(noisy, `process.stderr.write('contrast: pair failed\\n'.repeat(${MAX_ERROR_BYTES})); process.exitCode = 1;`);
-      const loud = await buildTokenFiles(readTree(ACME), { cli: noisy });
+      const loud = await buildTokenFiles(readTree(ACME), { run: childProcess(noisy) });
       expect(loud.ok).toBe(false);
       if (!loud.ok) {
         expect(loud.error).toMatch(/^contrast: pair failed\n/);
@@ -182,13 +193,37 @@ describe('build_tokens', () => {
       }
       const quiet = join(dir, 'quiet.js');
       writeFileSync(quiet, 'process.exitCode = 3;');
-      expect(await buildTokenFiles(readTree(ACME), { cli: quiet })).toEqual({
+      expect(await buildTokenFiles(readTree(ACME), { run: childProcess(quiet) })).toEqual({
         ok: false,
         error: 'The build failed with exit code 3',
         source: 'todae-docs',
       });
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('builds in process with the same results as the CLI', async () => {
+    const contrastFailure = readTree(ACME);
+    contrastFailure['appearance/light.json'] = {
+      color: { accent: { default: { $type: 'color', $value: { colorSpace: 'oklch', components: [0.97, 0.02, 90] } } } },
+      brand: { ink: { $type: 'color', $value: { $ref: '#/color/gray/900/$value' } } },
+    };
+    const nested = Object.fromEntries(Object.entries(readTree(ACME)).map(([path, value]) => [`tokens/${path}`, value]));
+    const calls: [Record<string, unknown>, { resolver?: string; scope?: string }][] = [
+      [readTree(ACME), {}],
+      [readTree(ACME), { scope: '.acme' }],
+      [readTree(ACME), { scope: '.acme { color: red' }],
+      [contrastFailure, {}],
+      [{ 'resolver.json': contrastFailure['resolver.json'], 'brand.json': contrastFailure['brand.json'] }, {}],
+      [{ 'resolver.json': {} }, {}],
+      [{ 'resolver.json': '{' }, {}],
+      [nested, { resolver: 'tokens/resolver.json' }],
+    ];
+    for (const [files, options] of calls) {
+      const inProcess = await buildTokenFiles(files, { ...options, run: runInProcess });
+      expect(inProcess).toEqual(await buildTokenFiles(files, options));
+      if (!inProcess.ok) expect(inProcess.error).not.toContain(tmpdir());
     }
   });
 
