@@ -19,7 +19,7 @@
       },
       "300": {
         "$type": "color",
-        "$value": { "colorSpace": "oklch", "components": [0.82, 0.01, 255], "alpha": 1 }
+        "$value": { "colorSpace": "oklch", "components": [0.86, 0.01, 255], "alpha": 1 }
       },
       "400": {
         "$type": "color",
@@ -31,7 +31,7 @@
       },
       "600": {
         "$type": "color",
-        "$value": { "colorSpace": "oklch", "components": [0.48, 0.012, 255], "alpha": 1 }
+        "$value": { "colorSpace": "oklch", "components": [0.46, 0.012, 255], "alpha": 1 }
       },
       "700": {
         "$type": "color",

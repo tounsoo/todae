@@ -7,6 +7,7 @@
     "fg": { "$type": "color", "$value": { "$ref": "#/color/fg/default/$value" } },
     "font": {
       "scale": { "$type": "number", "$value": 0.4 },
+      "min-size": { "$type": "dimension", "$value": { "$ref": "#/font/size/1/$value" } },
       "weight": { "$type": "fontWeight", "$value": { "$ref": "#/font/weight/medium/$value" } }
     },
     "category-1": {

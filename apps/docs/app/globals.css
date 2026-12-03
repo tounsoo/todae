@@ -707,6 +707,7 @@ table {
 }
 
 .showcase-card {
+  min-block-size: 22rem;
   box-shadow:
     0 1px 2px oklch(0 0 0 / 0.06),
     0 16px 40px -16px oklch(0 0 0 / 0.22);
@@ -735,8 +736,24 @@ table {
 
 .showcase-panel {
   display: grid;
+  align-content: start;
   gap: 0.875rem;
+  min-block-size: 10.5rem;
   padding-block-start: 1rem;
+}
+
+.showcase-footer {
+  align-items: center;
+}
+
+.showcase-status {
+  margin-inline-end: auto;
+  font-size: 0.875rem;
+}
+
+.showcase-usage {
+  display: grid;
+  gap: 0.5rem;
 }
 
 .showcase-member {
@@ -751,7 +768,7 @@ table {
 
 .home-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -762,10 +779,18 @@ table {
   background: var(--todae-color-bg-surface);
 }
 
-@media (min-width: 48rem) {
-  /* The long lists, components and utilities, get the room. */
+/* Three-column bento from 64rem: Foundations (1) + Components (2), Utilities (3), Recipes (2) + Tools (1). */
+@media (min-width: 64rem) {
+  .home-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .home-group:has(li:nth-child(10)) {
     grid-column: span 2;
+  }
+
+  .home-groups > .home-group[data-group='utilities'] {
+    grid-column: 1 / -1;
   }
 }
 
@@ -801,6 +826,19 @@ table {
 .home-group a:hover {
   border-color: var(--todae-color-border-default);
   background: var(--todae-color-bg-highlight);
+}
+
+/* Touch devices need 44px minimum targets on landing pill links. */
+@media (pointer: coarse) {
+  .showcase-docs a,
+  .home-group a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+  }
 }
 
 /* ---------- Playground ---------- */

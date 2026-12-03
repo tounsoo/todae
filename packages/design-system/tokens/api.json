@@ -250,6 +250,10 @@
       "type": "color"
     },
     {
+      "path": "avatar.font.min-size",
+      "type": "dimension"
+    },
+    {
       "path": "avatar.font.scale",
       "type": "number"
     },

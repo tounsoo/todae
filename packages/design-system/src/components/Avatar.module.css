@@ -17,7 +17,7 @@
     border-radius: var(--todae-avatar-radius);
     background: var(--_tone-bg);
     color: var(--_tone-fg);
-    font-size: calc(var(--_size) * var(--todae-avatar-font-scale));
+    font-size: max(var(--todae-avatar-font-min-size), calc(var(--_size) * var(--todae-avatar-font-scale)));
     font-weight: var(--todae-avatar-font-weight);
     line-height: 1;
     vertical-align: middle;

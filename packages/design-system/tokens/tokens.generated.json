@@ -215,7 +215,7 @@
       "path": "color.gray.300",
       "type": "color",
       "cssVar": "--todae-color-gray-300",
-      "cssValue": "oklch(0.82 0.01 255)",
+      "cssValue": "oklch(0.86 0.01 255)",
       "ref": null,
       "layer": "core",
       "context": null,
@@ -257,7 +257,7 @@
       "path": "color.gray.600",
       "type": "color",
       "cssVar": "--todae-color-gray-600",
-      "cssValue": "oklch(0.48 0.012 255)",
+      "cssValue": "oklch(0.46 0.012 255)",
       "ref": null,
       "layer": "core",
       "context": null,
@@ -17603,6 +17603,20 @@
       "cssVar": "--todae-avatar-fg",
       "cssValue": "var(--todae-color-fg-default)",
       "ref": "color.fg.default",
+      "layer": "contract",
+      "context": null,
+      "entry": {
+        "kind": "set",
+        "name": "contract"
+      },
+      "description": "Avatar.Root: a round image or initials, with category tones for its fallback colors. It draws at avatar.size, one length. Todae does not ship a size scale."
+    },
+    {
+      "path": "avatar.font.min-size",
+      "type": "dimension",
+      "cssVar": "--todae-avatar-font-min-size",
+      "cssValue": "var(--todae-font-size-1)",
+      "ref": "font.size.1",
       "layer": "contract",
       "context": null,
       "entry": {
