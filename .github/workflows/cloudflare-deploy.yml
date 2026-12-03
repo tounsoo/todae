@@ -63,6 +63,7 @@ jobs:
             .nvmrc
             apps/docs/package.json
             apps/docs/wrangler.jsonc
+            apps/docs/worker/index.ts
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

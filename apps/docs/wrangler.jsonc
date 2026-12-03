@@ -2,12 +2,19 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "todae",
   "compatibility_date": "2026-11-24",
+  // Runs only for /api/*, which it forwards to the Vercel deployment that runs the MCP route. CONTRIBUTING.md says why.
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./.cloudflare/assets",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
   "workers_dev": true,
   "preview_urls": true,
-  "previews": {}
+  // Vercel's production alias. The Worker secret VERCEL_AUTOMATION_BYPASS_SECRET gets past its SSO.
+  "vars": { "MCP_ORIGIN": "https://todae-ben-eunsoo-hos-projects.vercel.app" },
+  // Previews don't inherit vars.
+  "previews": { "vars": { "MCP_ORIGIN": "https://todae-ben-eunsoo-hos-projects.vercel.app" } }
 }

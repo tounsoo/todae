@@ -37,3 +37,10 @@ Vercel no longer hosts every copy of the docs. An assets-only Cloudflare Worker 
 - **Source:** Ben, after #552 merged: "For Todae, main is not the deploy branch. Todae production (Vercel) deploys from the `docs-stable` branch, which the release workflow moves. A push to `main` only makes a Vercel preview. So PR #553 (and the merged #552 design) is wrong: production `wrangler deploy` must NOT run on a `main` push."
 
 The Worker now deploys the way Vercel does. `.github/workflows/cloudflare-deploy.yml` runs `wrangler deploy` on each push to `docs-stable`, from that commit, so the Worker's production also follows npm releases. `release.yml` moves `docs-stable` with the release app's token, and pushes made with it start workflows, as they start `docs-deploy.yml`. A push to `main` gets the Worker preview `main`, as it gets a Vercel preview, and pull requests keep `pr-<n>`.
+
+## Amendment: the Worker forwards /api/* to Vercel
+
+- **Date:** 2026-12-03
+- **Source:** Ben's brief after `todae.omsoo.design` moved to the Worker: "make the Worker's MCP endpoint method handling match Vercel's. A plain GET to /api/mcp returns 405 Method Not Allowed [...] and the real MCP transport works on the Worker exactly as it does on Vercel."
+
+The Worker is no longer assets-only. `apps/docs/worker/index.ts` runs first for `/api/*` and forwards each request to Vercel's production, which still runs the MCP route, so the domain's MCP endpoint answers as it did on Vercel. Porting the route to the Worker would mean bundling the docs it reads from disk and running `build_tokens` without its child process, so Vercel keeps it for now. CONTRIBUTING.md (MCP on the Worker) says how the forward works and which secret it needs.
