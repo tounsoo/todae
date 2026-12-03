@@ -39,13 +39,14 @@ The required checks are `Checks` and `rule-checker`. `Token consumers` is inform
 
 ## Deploys
 
-Production deploys only from the `docs-stable` branch. A merge to `main` reaches production only when the job that moves `docs-stable` moves it there, which happens often. Read [Deploy the docs](CONTRIBUTING.md#deploy-the-docs) before you say what a merge, release or push deploys.
+Production deploys only from the `docs-stable` branch. A merge to `main` reaches production when `release.yml` moves `docs-stable` to it. Read [Deploy the docs](CONTRIBUTING.md#deploy-the-docs) before you say what a merge, release or push deploys.
 
-- A push to `main` deploys previews: a Vercel preview, and the Cloudflare Worker preview `main` (`wrangler preview --name main` in `ci.yml`).
-- A ready pull request gets a Vercel preview and the Worker preview `pr-<n>`.
+- A push to `main` deploys previews: a Vercel preview, and once `Checks` passes, the Cloudflare Worker preview `main` (`wrangler preview --name main` in `ci.yml`).
+- A ready pull request from this repository gets the same two previews, the Worker's named `pr-<n>`. A Markdown-only change gets neither.
 - A push to `docs-stable` deploys production: `docs-deploy.yml` to Vercel and `cloudflare-deploy.yml` (`wrangler deploy`) to the Worker.
-- The Move docs-stable job in `release.yml` runs on every push to `main`, even when the release jobs skip, and moves `docs-stable` forward with the release app's token. It moves it to `main`'s tip when the tip's package version is on npm, no changeset that releases something is waiting, and the package source matches that version's tag, as after a docs-only or CI-only merge (#553). When only the source differs it moves it to that tag. Otherwise it targets the tag of npm's latest version, which leaves `docs-stable` where it is unless a release just landed.
-- To redeploy production, run `gh workflow run docs-deploy.yml --ref docs-stable` and `gh workflow run cloudflare-deploy.yml --ref docs-stable`. On any other ref, Docs deploy deploys a preview and Cloudflare deploy builds nothing. When `docs-stable` lags a release, re-run Move docs-stable. Only that job moves `docs-stable`: never push, reset or force-push it by hand.
+- Only the Move docs-stable job in `release.yml` moves `docs-stable`, and it runs on every push to `main`, even when the release jobs skip. It moves `docs-stable` to that push when its package version is on npm, no releasing changeset waits, and the package source is unchanged since that version's tag, as after #553's merge. Otherwise it goes no further than the latest release's tag. Never push, reset or force-push `docs-stable` by hand.
+- To redeploy production, run `gh workflow run docs-deploy.yml --ref docs-stable` and `gh workflow run cloudflare-deploy.yml --ref docs-stable`. On another ref, Docs deploy deploys a preview and Cloudflare deploy builds nothing.
+- When `docs-stable` lags a release, re-run Move docs-stable.
 
 ## Repo lines
 
