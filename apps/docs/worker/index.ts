@@ -1,5 +1,5 @@
 import { runInProcess } from '../lib/docs-mcp/build';
-import { createMcpRoute } from '../lib/docs-mcp/route';
+import { createMcpRoute, withHeaders } from '../lib/docs-mcp/route';
 import { SECURITY_HEADERS } from '../lib/securityHeaders.mjs';
 
 type Env = { ASSETS: { fetch(request: Request): Promise<Response> } };
@@ -9,11 +9,7 @@ const TRANSPORT = /^\/api\/[^/]+$/;
 const TRANSPORT_WITH_SLASH = /^\/api\/[^/]+\/$/;
 const ALLOW = 'DELETE, GET, HEAD, OPTIONS, POST';
 
-function secured(response: Response): Response {
-  const headers = new Headers(response.headers);
-  for (const { key, value } of SECURITY_HEADERS) headers.set(key, value);
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-}
+const SECURED = Object.fromEntries(SECURITY_HEADERS.map(({ key, value }) => [key, value]));
 
 function withoutSlash(url: URL): Response {
   const location = `${url.pathname.slice(0, -1)}${url.search}`;
@@ -44,6 +40,6 @@ export default {
     const url = new URL(request.url);
     if (TRANSPORT_WITH_SLASH.test(url.pathname)) return withoutSlash(url);
     if (!TRANSPORT.test(url.pathname)) return env.ASSETS.fetch(request);
-    return secured(await answer(request));
+    return withHeaders(await answer(request), SECURED);
   },
 };

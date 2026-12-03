@@ -111,7 +111,7 @@ function layerTokens(layer: 'core' | 'contract', values: Record<string, unknown>
  * the shape `build_tokens` takes; `otherFiles` are by path from the project
  * root. Nothing is written to the caller's machine; the caller saves the files.
  */
-export async function scaffoldDesignSystem(options: ScaffoldOptions, base = todaeTokensDir(), run?: TokensRunner) {
+export async function scaffoldDesignSystem(options: ScaffoldOptions, { base = todaeTokensDir(), run }: { base?: string; run?: TokensRunner } = {}) {
   const { name, colors, buttonVariants = [], densities = [], core = {}, contract = {} } = options;
   checkName('name', name);
   unique('button variant', buttonVariants);

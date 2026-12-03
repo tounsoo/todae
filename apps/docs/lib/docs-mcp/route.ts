@@ -249,7 +249,7 @@ function registerTools(server: McpServer, run: TokensRunner | undefined) {
     },
     async ({ offset: from, char, ...options }) => {
       try {
-        return ok(presentScaffold(await scaffoldDesignSystem(options, undefined, run), from ?? 0, char ?? 0, options));
+        return ok(presentScaffold(await scaffoldDesignSystem(options, run ? { run } : {}), from ?? 0, char ?? 0, options));
       } catch (error) {
         return fail(error);
       }
@@ -294,10 +294,14 @@ function createHandler(maxToolInputElements: number, run: TokensRunner | undefin
 // no-transform keeps proxies from buffering or rewriting a streamed answer, as the SDK's own header asked.
 const NO_STORE = 'no-store, no-transform';
 
-function noStore(response: Response): Response {
+export function withHeaders(response: Response, set: Record<string, string>): Response {
   const headers = new Headers(response.headers);
-  headers.set('cache-control', NO_STORE);
+  for (const [key, value] of Object.entries(set)) headers.set(key, value);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function noStore(response: Response): Response {
+  return withHeaders(response, { 'cache-control': NO_STORE });
 }
 
 function jsonRpcError(status: number, code: number, message: string, id: string | number | null = null): Response {
@@ -316,10 +320,10 @@ function requestId(body: unknown): string | number | null {
  * process by default. The handlers are made on the first request, since mcp-handler starts a timer when it makes one.
  */
 export function createMcpRoute({ run }: { run?: TokensRunner } = {}) {
-  let made: { tool: (request: Request) => Promise<Response>; build: (request: Request) => Promise<Response> } | undefined;
+  let handlersByCap: { tool: (request: Request) => Promise<Response>; build: (request: Request) => Promise<Response> } | undefined;
   // One cap for every server would let any tool take as many elements as build_tokens' files can hold, and zod 3
   // checks every element of an oversized array after its .max() fails, so a small tool gets the small cap.
-  const handlers = () => (made ??= { tool: createHandler(TOOL_INPUT_ELEMENTS, run), build: createHandler(BUILD_TOOL_INPUT_ELEMENTS, run) });
+  const handlers = () => (handlersByCap ??= { tool: createHandler(TOOL_INPUT_ELEMENTS, run), build: createHandler(BUILD_TOOL_INPUT_ELEMENTS, run) });
 
   async function POST(request: Request): Promise<Response> {
     const text = await readBody(request);

@@ -77,11 +77,11 @@ export type BuildResult =
   | { ok: true; css: string; overrideTypes: string; source: typeof SOURCE }
   | { ok: false; error: string; source: typeof SOURCE };
 
-type CliRun = { ok: true } | { ok: false; error: string };
+type BuildRun = { ok: true } | { ok: false; error: string };
 
 export type TokensBuild = { resolver: string; base: string; scope?: string; css: string; catalog: string; types: string; cwd: string; timeout: number };
 
-export type TokensRunner = (build: TokensBuild) => Promise<CliRun>;
+export type TokensRunner = (build: TokensBuild) => Promise<BuildRun>;
 
 function cutErrors(text: string): string {
   const kept = text.slice(0, Math.max(0, text.lastIndexOf('\n'))).trim();
@@ -138,11 +138,10 @@ export async function buildTokenFiles(
   {
     resolver = 'resolver.json',
     base = todaeTokensDir(),
-    cli,
-    run = childProcess(cli ?? todaeTokensCli()),
+    run = childProcess(todaeTokensCli()),
     timeout = BUILD_TIMEOUT_MS,
     scope,
-  }: { resolver?: string; base?: string; cli?: string; run?: TokensRunner; timeout?: number; scope?: string } = {},
+  }: { resolver?: string; base?: string; run?: TokensRunner; timeout?: number; scope?: string } = {},
 ): Promise<BuildResult> {
   const contents = checkFiles(files, resolver);
   if (running >= MAX_CONCURRENT_BUILDS) {

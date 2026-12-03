@@ -9,6 +9,7 @@ import {
   baseContrast,
   buildTokenFiles,
   checkFiles,
+  childProcess,
   runInProcess,
   resumeBuild,
   todaeTokensCli,
@@ -183,7 +184,7 @@ describe('build_tokens', () => {
     try {
       const noisy = join(dir, 'noisy.js');
       writeFileSync(noisy, `process.stderr.write('contrast: pair failed\\n'.repeat(${MAX_ERROR_BYTES})); process.exitCode = 1;`);
-      const loud = await buildTokenFiles(readTree(ACME), { cli: noisy });
+      const loud = await buildTokenFiles(readTree(ACME), { run: childProcess(noisy) });
       expect(loud.ok).toBe(false);
       if (!loud.ok) {
         expect(loud.error).toMatch(/^contrast: pair failed\n/);
@@ -192,7 +193,7 @@ describe('build_tokens', () => {
       }
       const quiet = join(dir, 'quiet.js');
       writeFileSync(quiet, 'process.exitCode = 3;');
-      expect(await buildTokenFiles(readTree(ACME), { cli: quiet })).toEqual({
+      expect(await buildTokenFiles(readTree(ACME), { run: childProcess(quiet) })).toEqual({
         ok: false,
         error: 'The build failed with exit code 3',
         source: 'todae-docs',
