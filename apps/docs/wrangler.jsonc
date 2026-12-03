@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "todae",
+  "compatibility_date": "2026-11-24",
+  "assets": {
+    "directory": "./.cloudflare/assets",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "previews": {}
+}

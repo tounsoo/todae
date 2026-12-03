@@ -17,3 +17,5 @@ __screenshots__/
 apps/docs/test-results
 .audit/
 .verify/
+.wrangler/
+apps/*/.cloudflare

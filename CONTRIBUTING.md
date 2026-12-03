@@ -234,6 +234,16 @@ The Vercel project's Root Directory is `apps/docs`. `apps/docs/vercel.json` inst
 
 The workflow needs one repository secret, `VERCEL_TOKEN`: a token made at vercel.com/account/tokens, scoped to the team that owns the `todae` project, with the shortest expiry you're willing to renew. `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`, as secrets or repository variables, name the team and the project; without them the workflow uses the ids in `.cursor/skills/verify/SKILL.md`. Without the secret, the workflow skips with a notice instead of failing.
 
+### Cloudflare Worker
+
+The docs also go to a Cloudflare Worker named `todae`, beside Vercel, which keeps `todae.omsoo.design`. The Worker has no script: it serves static assets only. After the `docs` job in `ci.yml` builds and tests the site, `pnpm --filter docs cf:assets` copies every prerendered page and route, `_next/static` and `public/` into `apps/docs/.cloudflare/assets`, and writes Next's redirects and headers there as `_redirects` and `_headers`. `apps/docs/wrangler.jsonc` points the Worker at that folder.
+
+- **Pull requests** that are ready for review, from this repository, get `wrangler preview --name pr-<n>` at `https://pr-<n>-todae.tounsoo.workers.dev`, and one comment that the workflow edits on each push. `.github/workflows/cloudflare-preview-cleanup.yml` deletes the preview when the pull request closes.
+- **`main`** runs `wrangler deploy` on every push, once `Checks` passes.
+- The MCP endpoint, `/api/mcp`, renders on request, so the Worker doesn't serve it. Client-side navigation there falls back to full page loads, because the Worker answers Next's RSC requests with the page's HTML.
+
+Both workflows need the repository secret `CLOUDFLARE_API_TOKEN` and the repository variable `CLOUDFLARE_ACCOUNT_ID`. Without the token they warn and pass. The Worker has no gate of its own: Cloudflare Access, set up outside this repository, is what gates the workers.dev URLs. `pnpm --filter docs cf:dev` builds the site and serves it with `wrangler dev`.
+
 ## Docs MCP server
 
 The docs site serves a Streamable HTTP MCP server at `https://todae.omsoo.design/api/mcp`, from `apps/docs/app/api/[transport]`. The [MCP server](apps/docs/app/(en)/mcp/page.mdx) docs page shows how to connect each client. The tools live in `apps/docs/lib/docs-mcp`:
