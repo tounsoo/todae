@@ -30,7 +30,7 @@ export function HomeContent({ locale }: { locale: Locale }) {
       </section>
       <div className="home-groups">
         {localizedGroups(locale).map((group) => (
-          <section key={group.id} className="home-group" aria-labelledby={`home-${group.id}`}>
+          <section key={group.id} className="home-group" data-group={group.id} aria-labelledby={`home-${group.id}`}>
             <Stack.Root direction="row" justify="between" align="baseline">
               <h2 id={`home-${group.id}`}>{group.label}</h2>
               <span className="home-group-count">
