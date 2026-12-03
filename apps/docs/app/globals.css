@@ -670,7 +670,7 @@ table {
   border: 1px solid var(--todae-color-border-subtle);
   border-radius: 999px;
   background: var(--todae-color-bg-subtle);
-  color: var(--todae-color-fg-muted);
+  color: var(--todae-color-fg-default);
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -707,6 +707,7 @@ table {
 }
 
 .showcase-card {
+  min-block-size: 22rem;
   box-shadow:
     0 1px 2px oklch(0 0 0 / 0.06),
     0 16px 40px -16px oklch(0 0 0 / 0.22);
@@ -726,17 +727,39 @@ table {
   color: var(--todae-color-fg-default);
   font-size: 0.8125rem;
   text-decoration: none;
+  transition:
+    color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    background-color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    border-color var(--todae-control-motion-duration) var(--todae-control-motion-easing);
 }
 
-.showcase-docs a:hover {
-  border-color: var(--todae-color-border-default);
-  background: var(--todae-color-bg-highlight);
+@media (hover: hover) and (pointer: fine) {
+  .showcase-docs a:hover {
+    border-color: var(--todae-color-border-default);
+    background: var(--todae-color-bg-highlight);
+  }
 }
 
 .showcase-panel {
   display: grid;
+  align-content: start;
   gap: 0.875rem;
+  min-block-size: 10.5rem;
   padding-block-start: 1rem;
+}
+
+.showcase-footer {
+  align-items: center;
+}
+
+.showcase-status {
+  margin-inline-end: auto;
+  font-size: 0.875rem;
+}
+
+.showcase-usage {
+  display: grid;
+  gap: 0.5rem;
 }
 
 .showcase-member {
@@ -751,7 +774,7 @@ table {
 
 .home-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -762,10 +785,45 @@ table {
   background: var(--todae-color-bg-surface);
 }
 
+/* Two-column bento from 48rem: Foundations + Tools pair on row 1; long lists span full width. */
 @media (min-width: 48rem) {
-  /* The long lists, components and utilities, get the room. */
-  .home-group:has(li:nth-child(10)) {
+  .home-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+
+  .home-group[data-group='components'],
+  .home-group[data-group='utilities'],
+  .home-group[data-group='recipes'] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Three-column bento from 64rem: Foundations (1) + Components (2), Utilities (3), Recipes (2) + Tools (1). */
+@media (min-width: 64rem) {
+  .home-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .home-group[data-group='components'],
+  .home-group[data-group='recipes'] {
     grid-column: span 2;
+  }
+
+  .home-group[data-group='utilities'] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Dark fg.muted is Lc -70.1/-70.6 on dark surfaces; lift small/secondary docs landing text to fg.default (Lc -97+) in dark appearance. */
+:root[data-appearance='dark'] :is(.home-group-count, .home-group p, .top-links a, .language-switcher a, .site-footer-inner > *, .showcase-status) {
+  color: var(--todae-color-fg-default);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-appearance='system'] :is(.home-group-count, .home-group p, .top-links a, .language-switcher a, .site-footer-inner > *, .showcase-status) {
+    color: var(--todae-color-fg-default);
   }
 }
 
@@ -796,11 +854,51 @@ table {
   color: var(--todae-color-fg-default);
   font-size: 0.8125rem;
   text-decoration: none;
+  transition:
+    color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    background-color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    border-color var(--todae-control-motion-duration) var(--todae-control-motion-easing);
 }
 
-.home-group a:hover {
-  border-color: var(--todae-color-border-default);
-  background: var(--todae-color-bg-highlight);
+@media (hover: hover) and (pointer: fine) {
+  .home-group a:hover {
+    border-color: var(--todae-color-border-default);
+    background: var(--todae-color-bg-highlight);
+  }
+}
+
+/* Touch devices need 44px minimum targets on landing links and CTAs. */
+@media (pointer: coarse) {
+  .showcase-docs a,
+  .home-group a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .hero-actions a,
+  .brand,
+  .site-footer-inner a {
+    min-block-size: 2.75rem;
+  }
+
+  .top-links a,
+  .language-switcher a,
+  .topbar-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+
+  .site-footer-inner a {
+    display: inline-flex;
+    align-items: center;
+  }
 }
 
 /* ---------- Playground ---------- */

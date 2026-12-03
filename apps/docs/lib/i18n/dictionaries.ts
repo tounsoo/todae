@@ -49,8 +49,11 @@ export type Dictionary = {
     people: Record<'ada' | 'grace' | 'alan', { name: string; initials: string; team: string }>;
     pending: string;
     plan: string;
+    seats: string;
+    seatsUsage: string;
     cancel: string;
     save: string;
+    saved: string;
     /** Accessible name of the links under the panel. */
     docsLabel: string;
     docs: Record<'card' | 'tabs' | 'field' | 'switch', string>;
@@ -194,8 +197,11 @@ const en: Dictionary = {
     },
     pending: '12 members, 3 pending invites.',
     plan: 'Pro plan, renews 2027-01-04.',
+    seats: 'Seats used',
+    seatsUsage: '12 of 20 seats used',
     cancel: 'Cancel',
     save: 'Save changes',
+    saved: 'Saved',
     docsLabel: 'Components in this example',
     docs: { card: 'Card', tabs: 'Tabs', field: 'Field', switch: 'Switch' },
   },
@@ -347,8 +353,11 @@ const ko: Dictionary = {
     },
     pending: '구성원 12명, 대기 중인 초대 3건.',
     plan: 'Pro 요금제, 2027-01-04에 갱신됩니다.',
+    seats: '사용 중인 좌석',
+    seatsUsage: '20석 중 12석 사용 중',
     cancel: '취소',
     save: '변경 사항 저장',
+    saved: '저장됨',
     docsLabel: '이 예시의 컴포넌트',
     docs: { card: 'Card', tabs: 'Tabs', field: 'Field', switch: 'Switch' },
   },
