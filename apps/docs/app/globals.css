@@ -727,11 +727,17 @@ table {
   color: var(--todae-color-fg-default);
   font-size: 0.8125rem;
   text-decoration: none;
+  transition:
+    color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    background-color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    border-color var(--todae-control-motion-duration) var(--todae-control-motion-easing);
 }
 
-.showcase-docs a:hover {
-  border-color: var(--todae-color-border-default);
-  background: var(--todae-color-bg-highlight);
+@media (hover: hover) and (pointer: fine) {
+  .showcase-docs a:hover {
+    border-color: var(--todae-color-border-default);
+    background: var(--todae-color-bg-highlight);
+  }
 }
 
 .showcase-panel {
@@ -821,11 +827,17 @@ table {
   color: var(--todae-color-fg-default);
   font-size: 0.8125rem;
   text-decoration: none;
+  transition:
+    color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    background-color var(--todae-control-motion-duration) var(--todae-control-motion-easing),
+    border-color var(--todae-control-motion-duration) var(--todae-control-motion-easing);
 }
 
-.home-group a:hover {
-  border-color: var(--todae-color-border-default);
-  background: var(--todae-color-bg-highlight);
+@media (hover: hover) and (pointer: fine) {
+  .home-group a:hover {
+    border-color: var(--todae-color-border-default);
+    background: var(--todae-color-bg-highlight);
+  }
 }
 
 /* Touch devices need 44px minimum targets on landing pill links. */
