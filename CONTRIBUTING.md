@@ -236,13 +236,14 @@ The workflow needs one repository secret, `VERCEL_TOKEN`: a token made at vercel
 
 ### Cloudflare Worker
 
-The docs also go to a Cloudflare Worker named `todae`, beside Vercel, which keeps `todae.omsoo.design`. The Worker has no script: it serves static assets only. `pnpm --filter docs build` ends with `apps/docs/scripts/cloudflare-assets.ts`, which skips itself inside `vercel build` (which sets `VERCEL`) and otherwise copies every prerendered page and route, `_next/static` and `public/` into `apps/docs/.cloudflare/assets`, and writes Next's redirects and headers there as `_redirects` and `_headers`. `apps/docs/wrangler.jsonc` points the Worker at that folder. The `docs` job in `ci.yml` uploads the folder it built and tested, and the deploy job deploys it.
+The docs also go to a Cloudflare Worker named `todae`, beside Vercel, which keeps `todae.omsoo.design`. The Worker has no script: it serves static assets only. `pnpm --filter docs build` ends with `apps/docs/scripts/cloudflare-assets.ts`, which skips itself inside `vercel build` (which sets `VERCEL`) and otherwise copies every prerendered page and route, `_next/static` and `public/` into `apps/docs/.cloudflare/assets`, and writes Next's redirects and headers there as `_redirects` and `_headers`. `apps/docs/wrangler.jsonc` points the Worker at that folder. It deploys the way Vercel does: production from `docs-stable`, previews from `main` and pull requests. For those previews, the `docs` job in `ci.yml` uploads the folder it built and tested, and `deploy-cloudflare` previews it.
 
 - **Pull requests** that are ready for review, from this repository, get `wrangler preview --name pr-<n>` at `https://pr-<n>-todae.tounsoo.workers.dev`, and one comment that the workflow edits on each push. `.github/workflows/cloudflare-preview-cleanup.yml` deletes the preview when the pull request closes.
-- **`main`** runs `wrangler deploy` on every push, once `Checks` passes.
+- **`main`** gets `wrangler preview --name main` at `https://main-todae.tounsoo.workers.dev` on every push, once `Checks` passes. It never deploys production.
+- **`docs-stable`** deploys production at `https://todae.tounsoo.workers.dev`. `.github/workflows/cloudflare-deploy.yml` runs on every push to `docs-stable`, builds the docs from that commit and runs `wrangler deploy`, in the `cloudflare-production` environment. `release.yml` moves `docs-stable` with the release app's token, which starts the workflow, as it starts `docs-deploy.yml`. Running the workflow by hand on `docs-stable` redeploys production.
 - The MCP endpoint, `/api/mcp`, renders on request, so the Worker doesn't serve it. Client-side navigation there falls back to full page loads, because the Worker answers Next's RSC requests with the page's HTML.
 
-Both workflows need the repository secret `CLOUDFLARE_API_TOKEN` and the repository variable `CLOUDFLARE_ACCOUNT_ID`. Without the token they warn and pass. The Worker has no gate of its own: Cloudflare Access, set up outside this repository, is what gates the workers.dev URLs. `pnpm --filter docs cf:dev` builds the site and serves it with `wrangler dev`.
+All three workflows need the repository secret `CLOUDFLARE_API_TOKEN` and the repository variable `CLOUDFLARE_ACCOUNT_ID`. Without the token they warn and pass. The Worker has no gate of its own: Cloudflare Access, set up outside this repository, is what gates the workers.dev URLs. `pnpm --filter docs cf:dev` builds the site and serves it with `wrangler dev`.
 
 ## Docs MCP server
 
