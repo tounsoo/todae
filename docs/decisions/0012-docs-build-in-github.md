@@ -23,3 +23,10 @@ The repository is public, so GitHub Actions minutes on standard runners cost not
 - **Source:** Ben approved the docs follow-up after #508.
 
 A draft gets no preview. Gate skips the deploy with a notice and the job still passes, and marking the pull request ready deploys one at once. A push to a ready pull request deploys one too. Pull requests that are ready for review, and `main`, still get preview deployments.
+
+## Amendment: a Cloudflare Worker beside Vercel
+
+- **Date:** 2026-12-03
+- **Source:** Ben's brief for #552: "add Cloudflare Workers deploys to Todae, mirroring exactly what tounsoo/p-2026 PR #123 did", with "wrangler deploy --message <sha> on push to main and wrangler preview --name pr-<n> on pull requests", and "Keep the existing Vercel deploy working, since the custom domain stays on Vercel."
+
+Vercel no longer hosts every copy of the docs. An assets-only Cloudflare Worker named `todae` (`apps/docs/wrangler.jsonc`) also serves the prerendered site, from the build that CI's `docs` job tested. `ci.yml` deploys it on every push to `main` and previews each ready pull request from this repository as `pr-<n>`, and `.github/workflows/cloudflare-preview-cleanup.yml` deletes the preview when the pull request closes. Vercel keeps `todae.omsoo.design`, production from `docs-stable`, and the MCP server, which the Worker doesn't serve. Cloudflare Access gates the Worker's workers.dev URLs, so the public docs still follow npm releases. CONTRIBUTING.md (Cloudflare Worker) says how it works.
