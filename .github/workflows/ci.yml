@@ -390,14 +390,14 @@ jobs:
 
   deploy-cloudflare:
     needs: [docs, checks]
-    if: "(github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
+    if: "!cancelled() && needs.docs.result == 'success' && needs.checks.result == 'success' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
       group: deploy-cloudflare-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     environment:
-      name: ${{ github.event_name == 'push' && 'cloudflare-production' || 'cloudflare-preview' }}
+      name: cloudflare-preview
       url: ${{ steps.deploy.outputs.url }}
     outputs:
       url: ${{ steps.deploy.outputs.url }}
@@ -435,18 +435,14 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = push ]; then
-            wrangler deploy --message "$SHA"
-            url=$(jq -r 'select(.type == "deploy") | (.targets // [])[0] // empty' "$WRANGLER_OUTPUT_FILE_PATH" | head -n 1)
-          else
-            wrangler preview --name "pr-$PR" --message "$SHA"
-            url=$(jq -r 'select(.type == "preview") | (.preview_urls // [])[0] // (.deployment_urls // [])[0] // empty' "$WRANGLER_OUTPUT_FILE_PATH" | head -n 1)
-          fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then name=main; else name="pr-$PR"; fi
+          wrangler preview --name "$name" --message "$SHA"
+          url=$(jq -r 'select(.type == "preview") | (.preview_urls // [])[0] // (.deployment_urls // [])[0] // empty' "$WRANGLER_OUTPUT_FILE_PATH" | head -n 1)
           url=${url%/}
           case "$url" in https://*|"") ;; *) url="https://$url" ;; esac
           if [[ $url =~ ^https://[a-z0-9.-]+\.workers\.dev$ ]]; then
             echo "url=$url" >> "$GITHUB_OUTPUT"
-            echo "Deployed to Cloudflare: $url" >> "$GITHUB_STEP_SUMMARY"
+            echo "Cloudflare preview $name: $url" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::Wrangler deployed but reported no workers.dev URL, so no preview comment is posted."
           fi
