@@ -21,22 +21,23 @@ const DROPPED_RESPONSE_HEADERS = ['connection', 'keep-alive', 'set-cookie', 'tra
 
 const NO_STORE = 'no-store, no-transform';
 
-function originError(message: string, status = 502): Response {
+function mcpError(message: string, status = 502): Response {
   return Response.json({ jsonrpc: '2.0', error: { code: -32000, message }, id: null }, { status, headers: { 'cache-control': NO_STORE } });
 }
 
-function isApi(pathname: string): boolean {
-  return pathname === '/api' || pathname.startsWith('/api/');
+/** A URL, or null for text that isn't one. */
+function parse(url: string, base: URL): URL | null {
+  try {
+    return new URL(url, base);
+  } catch {
+    return null;
+  }
 }
 
 async function forward(request: Request, env: Env): Promise<Response> {
-  let origin: URL;
-  try {
-    origin = new URL(env.MCP_ORIGIN ?? '');
-  } catch {
-    return originError('The MCP server has no origin on this host', 503);
-  }
   const url = new URL(request.url);
+  const origin = env.MCP_ORIGIN ? parse(env.MCP_ORIGIN, url) : null;
+  if (!origin || origin.origin === url.origin) return mcpError('The MCP server has no origin on this host', 503);
   const target = new URL(url.pathname + url.search, origin);
   const headers = new Headers();
   for (const name of FORWARDED_REQUEST_HEADERS) {
@@ -57,27 +58,25 @@ async function forward(request: Request, env: Env): Promise<Response> {
       duplex: 'half',
     } as RequestInit);
   } catch {
-    return originError('The MCP server could not be reached');
+    return mcpError('The MCP server could not be reached');
   }
   // The route never answers 401 or 403, and its only redirects stay on its own host. Either one here is
   // Vercel's SSO turning the Worker away, whose sign-in page means nothing to an MCP client.
   const location = upstream.headers.get('location');
-  const leaves = location !== null && new URL(location, target).origin !== origin.origin;
-  if (upstream.status === 401 || upstream.status === 403 || (upstream.status >= 300 && upstream.status < 400 && leaves)) {
-    return originError('The MCP server refused this host');
+  const moved = location === null ? null : parse(location, target);
+  const leaves = location !== null && moved?.origin !== origin.origin;
+  if (upstream.status === 401 || upstream.status === 403 || leaves) {
+    return mcpError('The MCP server refused this host');
   }
   const out = new Headers(upstream.headers);
   for (const name of DROPPED_RESPONSE_HEADERS) out.delete(name);
-  if (location !== null) {
-    const moved = new URL(location, target);
-    out.set('location', new URL(moved.pathname + moved.search + moved.hash, url).href);
-  }
+  if (moved) out.set('location', new URL(moved.pathname + moved.search + moved.hash, url).href);
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (isApi(new URL(request.url).pathname)) return forward(request, env);
+    if (new URL(request.url).pathname.startsWith('/api/')) return forward(request, env);
     return env.ASSETS.fetch(request);
   },
 };

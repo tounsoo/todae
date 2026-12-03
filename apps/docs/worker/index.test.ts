@@ -105,21 +105,35 @@ describe('the Worker at /api/mcp', () => {
     expect(response.headers.get('location')).toBe(ENDPOINT);
   });
 
+  it('answers a JSON-RPC error when the origin sends a location it can’t parse', async () => {
+    serveOrigin(async () => new Response(null, { status: 302, headers: { location: 'http://[' } }));
+    const response = await worker.fetch(new Request(ENDPOINT), env());
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ error: { message: 'The MCP server refused this host' } });
+  });
+
   it('answers 503 when no origin is set', async () => {
     const response = await worker.fetch(new Request(ENDPOINT), env({ MCP_ORIGIN: undefined }));
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ error: { message: 'The MCP server has no origin on this host' } });
+  });
+
+  it('answers 503 rather than calling itself when the origin is its own host', async () => {
+    const seen = serveOrigin();
+    const response = await worker.fetch(new Request(ENDPOINT), env({ MCP_ORIGIN: PUBLIC }));
+    expect(response.status).toBe(503);
+    expect(seen).toEqual([]);
   });
 });
 
 describe('the Worker elsewhere', () => {
   it('serves every other path from the assets', async () => {
     const seen = serveOrigin();
-    for (const path of ['/', '/mcp', '/apis', '/button']) {
+    for (const path of ['/', '/mcp', '/api', '/apis', '/button']) {
       const response = await worker.fetch(new Request(`${PUBLIC}${path}`), env());
       expect(await response.text()).toBe('asset');
     }
-    expect(assets).toHaveBeenCalledTimes(4);
+    expect(assets).toHaveBeenCalledTimes(5);
     expect(seen).toEqual([]);
   });
 });
