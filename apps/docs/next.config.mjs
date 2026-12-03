@@ -22,7 +22,6 @@ const REDIRECTS = [
   ['/utilities/use-controlled-value', '/utilities/use-controlled-state'],
 ];
 
-
 // Vercel names the project's production domain in every deployment, previews included.
 // `env` inlines it at build, so client components read the same origin as the server.
 const PRODUCTION_HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL;
