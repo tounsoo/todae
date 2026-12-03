@@ -670,7 +670,7 @@ table {
   border: 1px solid var(--todae-color-border-subtle);
   border-radius: 999px;
   background: var(--todae-color-bg-subtle);
-  color: var(--todae-color-fg-muted);
+  color: var(--todae-color-fg-default);
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -792,7 +792,9 @@ table {
     grid-auto-flow: dense;
   }
 
-  .home-group:has(li:nth-child(10)) {
+  .home-group[data-group='components'],
+  .home-group[data-group='utilities'],
+  .home-group[data-group='recipes'] {
     grid-column: 1 / -1;
   }
 }
@@ -804,12 +806,24 @@ table {
     grid-auto-flow: row;
   }
 
-  .home-group:has(li:nth-child(10)) {
+  .home-group[data-group='components'],
+  .home-group[data-group='recipes'] {
     grid-column: span 2;
   }
 
-  .home-groups > .home-group[data-group='utilities'] {
+  .home-group[data-group='utilities'] {
     grid-column: 1 / -1;
+  }
+}
+
+/* Dark fg.muted is Lc -70.1/-70.6 on dark surfaces; lift small/secondary docs landing text to fg.default (Lc -97+) in dark appearance. */
+:root[data-appearance='dark'] :is(.home-group-count, .home-group p, .top-links a, .language-switcher a, .site-footer-inner > *, .showcase-status) {
+  color: var(--todae-color-fg-default);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-appearance='system'] :is(.home-group-count, .home-group p, .top-links a, .language-switcher a, .site-footer-inner > *, .showcase-status) {
+    color: var(--todae-color-fg-default);
   }
 }
 

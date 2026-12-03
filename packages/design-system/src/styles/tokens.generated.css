@@ -15,10 +15,10 @@
   --todae-color-gray-50: oklch(0.985 0.004 255);
   --todae-color-gray-100: oklch(0.955 0.006 255);
   --todae-color-gray-200: oklch(0.9 0.008 255);
-  --todae-color-gray-300: oklch(0.86 0.01 255);
+  --todae-color-gray-300: oklch(0.82 0.01 255);
   --todae-color-gray-400: oklch(0.78 0.011 255);
   --todae-color-gray-500: oklch(0.6 0.012 255);
-  --todae-color-gray-600: oklch(0.46 0.012 255);
+  --todae-color-gray-600: oklch(0.48 0.012 255);
   --todae-color-gray-700: oklch(0.36 0.011 255);
   --todae-color-gray-800: oklch(0.28 0.01 255);
   --todae-color-gray-850: oklch(0.235 0.009 255);
@@ -1469,7 +1469,6 @@
   --todae-avatar-category-8-bg: var(--_todae-avatar-category-8-bg, var(--todae-color-category-8-bg));
   --todae-avatar-category-8-fg: var(--_todae-avatar-category-8-fg, var(--todae-color-category-8-fg));
   --todae-avatar-fg: var(--_todae-avatar-fg, var(--todae-color-fg-default));
-  --todae-avatar-font-min-size: var(--_todae-avatar-font-min-size, var(--todae-font-size-1));
   --todae-avatar-font-scale: var(--_todae-avatar-font-scale, 0.4);
   --todae-avatar-font-weight: var(--_todae-avatar-font-weight, var(--todae-font-weight-medium));
   --todae-avatar-radius: var(--_todae-avatar-radius, var(--todae-radius-full));

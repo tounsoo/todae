@@ -1550,7 +1550,7 @@ describe('company token build', () => {
     });
     const onTodaeError = await buildCompanyTokens({ resolver: onTodae, base: tokensDir }).then(() => '', (e: Error) => e.message);
     expect(onTodaeError).toContain(
-      'fix: set the lightness of "color.gray.300" (Todae\'s set "core"; override it in your resolver\'s set "core") from 0.86 to 0.917, for Lc 90.0',
+      'fix: set the lightness of "color.gray.300" (Todae\'s set "core"; override it in your resolver\'s set "core") from 0.82 to 0.917, for Lc 90.0',
     );
 
     // A text color whose lightness is another token's chroma gets no fix of its own.

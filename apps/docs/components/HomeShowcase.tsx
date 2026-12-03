@@ -6,7 +6,7 @@ import { localizePath, type Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import { SiteLink } from './SiteLink';
 
-const smallAvatar = { '--todae-avatar-size': '1.75rem' } as CSSProperties;
+const smallAvatar = { '--todae-avatar-size': '1.875rem' } as CSSProperties;
 
 const MEMBERS: readonly { id: 'ada' | 'grace' | 'alan'; teamTone: CategoryTone }[] = [
   { id: 'ada', teamTone: 'category-7' },
