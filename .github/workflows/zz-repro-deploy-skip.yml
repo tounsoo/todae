@@ -25,3 +25,39 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: "true"
+  checks-no-skipped-need:
+    needs: [docs]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
+  h1-no-skipped-ancestor:
+    needs: [docs, checks-no-skipped-need]
+    if: "(github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
+  h2-expression-direct-need-only:
+    needs: [docs]
+    if: "(github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
+  fixed:
+    needs: [docs, checks]
+    if: "!cancelled() && needs.docs.result == 'success' && needs.checks.result == 'success' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
+  checks-failing:
+    needs: [docs, token-api]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "false"
+  fixed-when-checks-fail:
+    needs: [docs, checks-failing]
+    if: "!cancelled() && needs.docs.result == 'success' && needs.checks-failing.result == 'success' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'push' || !github.event.pull_request.draft)"
+    runs-on: ubuntu-24.04
+    steps:
+      - run: "true"
