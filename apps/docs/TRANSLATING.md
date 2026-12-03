@@ -73,3 +73,4 @@ List its slug in `lib/i18n/englishPages.ts` as well as in `components/siteGroups
 
 Korean is in `COMPLETE_LOCALES`, so the same pull request also adds the Korean page, and stamps it when it is a `page.mdx`. A locale that is still being translated falls back to the English page instead.
 
+
