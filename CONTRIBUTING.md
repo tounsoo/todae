@@ -236,26 +236,32 @@ The workflow needs one repository secret, `VERCEL_TOKEN`: a token made at vercel
 
 ### Cloudflare Worker
 
-The docs also go to a Cloudflare Worker named `todae`, beside Vercel, which keeps `todae.omsoo.design`. The Worker has no script: it serves static assets only. `pnpm --filter docs build` ends with `apps/docs/scripts/cloudflare-assets.ts`, which skips itself inside `vercel build` (which sets `VERCEL`) and otherwise copies every prerendered page and route, `_next/static` and `public/` into `apps/docs/.cloudflare/assets`, and writes Next's redirects and headers there as `_redirects` and `_headers`. `apps/docs/wrangler.jsonc` points the Worker at that folder. It deploys the way Vercel does: production from `docs-stable`, previews from `main` and pull requests. For those previews, the `docs` job in `ci.yml` uploads the folder it built and tested, and `deploy-cloudflare` previews it.
+The docs also go to a Cloudflare Worker named `todae`, beside Vercel. Since 2026-12-03 the Worker serves `todae.omsoo.design` as its custom domain. `pnpm --filter docs build` ends with two steps that skip themselves inside `vercel build` (which sets `VERCEL`):
+
+- `apps/docs/scripts/cloudflare-assets.ts` copies every prerendered page and route, `_next/static` and `public/` into `apps/docs/.cloudflare/assets`, and writes Next's redirects and headers there as `_redirects` and `_headers`.
+- `apps/docs/scripts/cloudflare-worker.ts` bundles `apps/docs/worker/index.ts` with Wrangler into `apps/docs/.cloudflare/worker/index.js`, and copies beside it the files the MCP route reads (`apps/docs/lib/mcpFiles.mjs`, the same list Vercel traces), at the paths the route finds them from the Worker's working directory.
+
+`apps/docs/wrangler.jsonc` deploys that prebuilt script with `no_bundle`, its files as text modules, and the assets folder. The script runs first for `/api/*` only, and every other path is served from the assets. It deploys the way Vercel does: production from `docs-stable`, previews from `main` and pull requests. For those previews, the `docs` job in `ci.yml` uploads the `.cloudflare` folder it built and tested, and `deploy-cloudflare` previews it. The deploy jobs install only Wrangler and never build, so they deploy exactly the tested script.
 
 - **Pull requests** that are ready for review, from this repository, get `wrangler preview --name pr-<n>` at `https://pr-<n>-todae.tounsoo.workers.dev`, and one comment that the workflow edits on each push. `.github/workflows/cloudflare-preview-cleanup.yml` deletes the preview when the pull request closes.
 - **`main`** gets `wrangler preview --name main` at `https://main-todae.tounsoo.workers.dev` on every push, once `Checks` passes. It never deploys production.
 - **`docs-stable`** deploys production at `https://todae.tounsoo.workers.dev`. `.github/workflows/cloudflare-deploy.yml` runs on every push to `docs-stable`, builds the docs from that commit and runs `wrangler deploy`, in the `cloudflare-production` environment. `release.yml` moves `docs-stable` with the release app's token, which starts the workflow, as it starts `docs-deploy.yml`. Running the workflow by hand on `docs-stable` redeploys production.
-- The MCP endpoint, `/api/mcp`, renders on request, so the Worker doesn't serve it. Client-side navigation there falls back to full page loads, because the Worker answers Next's RSC requests with the page's HTML.
+- The Worker serves the MCP endpoint, `/api/mcp`, itself, from the same route code as Vercel (`apps/docs/lib/docs-mcp/route.ts`), with no call to Vercel. `build_tokens` and `scaffold_design_system` run the token build in the Worker's own process, not in a child process, since a Worker can't start one. `apps/docs/worker/index.test.ts` runs the built Worker in workerd and checks it answers as the Next route does.
+- Client-side navigation falls back to full page loads, because the Worker answers Next's RSC requests with the page's HTML.
 
-All three workflows need the repository secret `CLOUDFLARE_API_TOKEN` and the repository variable `CLOUDFLARE_ACCOUNT_ID`. Without the token they warn and pass. The Worker has no gate of its own: Cloudflare Access, set up outside this repository, is what gates the workers.dev URLs. `pnpm --filter docs cf:dev` builds the site and serves it with `wrangler dev`.
+All three workflows need the repository secret `CLOUDFLARE_API_TOKEN` and the repository variable `CLOUDFLARE_ACCOUNT_ID`. Without the token they warn and pass. The Worker has no gate of its own: Cloudflare Access, set up outside this repository, is what gates the workers.dev URLs. `pnpm --filter docs cf:dev` builds the site and the Worker and serves them with `wrangler dev`.
 
 ## Docs MCP server
 
-The docs site serves a Streamable HTTP MCP server at `https://todae.omsoo.design/api/mcp`, from `apps/docs/app/api/[transport]`. The [MCP server](apps/docs/app/(en)/mcp/page.mdx) docs page shows how to connect each client. The tools live in `apps/docs/lib/docs-mcp`:
+The docs site serves a Streamable HTTP MCP server at `https://todae.omsoo.design/api/mcp`. Its route is `apps/docs/lib/docs-mcp/route.ts`, which `apps/docs/app/api/[transport]` serves on Vercel and `apps/docs/worker/index.ts` serves on the Cloudflare Worker ([Cloudflare Worker](#cloudflare-worker)). The [MCP server](apps/docs/app/(en)/mcp/page.mdx) docs page shows how to connect each client. The tools live in `apps/docs/lib/docs-mcp`:
 
 - `list_components`, `get_component` and `when_to_use` read `@tounsoo/todae/schema/components.json` and the English pages, `apps/docs/app/(en)/**/page.mdx`. A missing "When to use" section returns `status: "missing"` and is not inferred.
 - `get_docs_page` returns one English page by slug, `docsUrl` or a name it documents, with each `<Example of={…} />`'s code inlined by `withExampleCode`.
 - `list_recipes` and `get_recipe` read the English pages under `apps/docs/app/(en)/recipes/`, so a new recipe page shows up with no change to the server.
 - `list_tokens` and `get_token` read the token catalog, `@tounsoo/todae/tokens.json`.
-- `get_contrast_pairs` runs `@tounsoo/todae/tokens-builder` on Todae's `tokens/` folder. `build_tokens` and `scaffold_design_system` write token files to a temporary folder and run the built `todae-tokens` CLI on them in a child process, stopped after 10 seconds, then remove the folder; a server instance runs at most two builds at once. `next.config.mjs` traces the tokens folder and the CLI into the route. Both return results and write nothing to the caller's machine.
+- `get_contrast_pairs` runs `@tounsoo/todae/tokens-builder` on Todae's `tokens/` folder. `build_tokens` and `scaffold_design_system` write token files to a temporary folder and build them, then remove the folder; a server instance runs at most two builds at once. On Vercel the build runs the built `todae-tokens` CLI in a child process, stopped after 10 seconds or 256 MB. On the Worker it runs `buildCompanyTokens`, the function the CLI runs, in the Worker's own process, with the same results and errors, and only the Worker's own CPU and memory limits stop it. `next.config.mjs` traces the tokens folder and the CLI into the route, from `apps/docs/lib/mcpFiles.mjs`. Both return results and write nothing to the caller's machine.
 - `get_guide` returns the English source of the pages in `GUIDES` (`lib/docs-mcp/guides.ts`).
-- `get_changes` reads `packages/design-system/CHANGELOG.md`, which `next.config.mjs` traces into the route, since the npm package doesn't ship it.
+- `get_changes` reads `packages/design-system/CHANGELOG.md`, which `next.config.mjs` traces into the route and the Worker build copies beside the script, since the npm package doesn't ship it.
 
 ## Graft
 

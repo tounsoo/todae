@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
-import { contrastResults, resolveEntries } from '@tounsoo/todae/tokens-builder';
+import { dirname, join, relative, resolve } from 'node:path';
+import { buildCompanyTokens, contrastResults, resolveEntries } from '@tounsoo/todae/tokens-builder';
 import { packageFile } from './package-file';
 
 const SOURCE = 'todae-docs' as const;
@@ -79,47 +79,70 @@ export type BuildResult =
 
 type CliRun = { ok: true } | { ok: false; error: string };
 
-/** Runs the CLI in its own Node process, which is killed once `timeout` passes or its heap fills. */
-function runCli(cli: string, args: string[], cwd: string, timeout: number): Promise<CliRun> {
-  return new Promise((resolve) => {
-    execFile(
-      process.execPath,
-      [`--max-old-space-size=${BUILD_MEMORY_MB}`, cli, ...args],
-      { cwd, env: { NODE_ENV: 'production' }, timeout, killSignal: 'SIGKILL', maxBuffer: MAX_ERROR_BYTES },
-      (error, _stdout, stderr) => {
-        if (!error) return resolve({ ok: true });
-        // Node kills a child whose output passes `maxBuffer`, so this comes before the time limit check.
-        if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
-          // Cut at a line break, so no line, and no temporary path in it, is left half written.
-          const text = String(stderr);
-          const kept = text.slice(0, Math.max(0, text.lastIndexOf('\n'))).trim();
-          return resolve({ ok: false, error: `${kept ? `${kept}\n` : ''}The build printed more errors than fit, and the rest were cut` });
-        }
-        if (error.killed || error.signal) {
-          return resolve({ ok: false, error: `The build ran longer than ${timeout / 1000} seconds or ran out of memory, and was stopped` });
-        }
-        // Node's own message names the server's paths, so it is not passed on.
-        resolve({ ok: false, error: String(stderr).trim() || (typeof error.code === 'number' ? `The build failed with exit code ${error.code}` : 'The build failed') });
-      },
-    );
-  });
+export type TokensBuild = { resolver: string; base: string; scope?: string; css: string; catalog: string; types: string; cwd: string; timeout: number };
+
+export type TokensRunner = (build: TokensBuild) => Promise<CliRun>;
+
+function cutErrors(text: string): string {
+  const kept = text.slice(0, Math.max(0, text.lastIndexOf('\n'))).trim();
+  return `${kept ? `${kept}\n` : ''}The build printed more errors than fit, and the rest were cut`;
 }
+
+/** Runs the CLI in its own Node process, which is killed once `timeout` passes or its heap fills. */
+export function childProcess(cli: string): TokensRunner {
+  return ({ resolver, base, scope, css, catalog, types, cwd, timeout }) =>
+    new Promise((resolve) => {
+      const args = ['build', '--resolver', resolver, '--base', base, '--css', css, '--catalog', catalog, '--types', types];
+      if (scope !== undefined) args.push('--scope', scope);
+      execFile(
+        process.execPath,
+        [`--max-old-space-size=${BUILD_MEMORY_MB}`, cli, ...args],
+        { cwd, env: { NODE_ENV: 'production' }, timeout, killSignal: 'SIGKILL', maxBuffer: MAX_ERROR_BYTES },
+        (error, _stdout, stderr) => {
+          if (!error) return resolve({ ok: true });
+          // Node kills a child whose output passes `maxBuffer`, so this comes before the time limit check.
+          // Cut at a line break, so no line, and no temporary path in it, is left half written.
+          if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return resolve({ ok: false, error: cutErrors(String(stderr)) });
+          if (error.killed || error.signal) {
+            return resolve({ ok: false, error: `The build ran longer than ${timeout / 1000} seconds or ran out of memory, and was stopped` });
+          }
+          // Node's own message names the server's paths, so it is not passed on.
+          resolve({ ok: false, error: String(stderr).trim() || (typeof error.code === 'number' ? `The build failed with exit code ${error.code}` : 'The build failed') });
+        },
+      );
+    });
+}
+
+export const runInProcess: TokensRunner = async ({ resolver, base, scope, css, catalog, types, cwd }) => {
+  try {
+    const built = await buildCompanyTokens({ resolver: resolve(cwd, resolver), base, ...(scope === undefined ? {} : { scope }) });
+    await writeFile(css, built.css);
+    await writeFile(catalog, built.json);
+    await writeFile(types, built.overrideTypes);
+    return { ok: true };
+  } catch (error) {
+    const text = `${error instanceof Error ? error.message : String(error)}\n`;
+    if (Buffer.byteLength(text) > MAX_ERROR_BYTES) return { ok: false, error: cutErrors(Buffer.from(text).subarray(0, MAX_ERROR_BYTES).toString()) };
+    return { ok: false, error: text.trim() || 'The build failed' };
+  }
+};
 
 /**
  * Runs `todae-tokens build` on a company's token files, given as contents by
  * path relative to the folder they sit in, with `resolver` naming the
- * resolver among them and `scope`, when given, passed as `--scope`. The build runs in a child process with a time and
- * memory limit, in a temporary folder that is removed when it ends.
+ * resolver among them and `scope`, when given, passed as `--scope`. By default the build runs in a child process with a
+ * time and memory limit, in a temporary folder that is removed when it ends.
  */
 export async function buildTokenFiles(
   files: Record<string, unknown>,
   {
     resolver = 'resolver.json',
     base = todaeTokensDir(),
-    cli = todaeTokensCli(),
+    cli,
+    run = childProcess(cli ?? todaeTokensCli()),
     timeout = BUILD_TIMEOUT_MS,
     scope,
-  }: { resolver?: string; base?: string; cli?: string; timeout?: number; scope?: string } = {},
+  }: { resolver?: string; base?: string; cli?: string; run?: TokensRunner; timeout?: number; scope?: string } = {},
 ): Promise<BuildResult> {
   const contents = checkFiles(files, resolver);
   if (running >= MAX_CONCURRENT_BUILDS) {
@@ -138,26 +161,17 @@ export async function buildTokenFiles(
       await writeFile(file, text);
     }
     await mkdir(out);
-    const run = await runCli(
-      cli,
-      [
-        'build',
-        '--resolver',
-        resolver,
-        '--base',
-        base,
-        '--css',
-        join(out, 'theme.css'),
-        '--catalog',
-        join(out, 'catalog.json'),
-        '--types',
-        join(out, 'types.ts'),
-        ...(scope === undefined ? [] : ['--scope', scope]),
-      ],
-      root,
+    const ran = await run({
+      resolver,
+      base,
+      ...(scope === undefined ? {} : { scope }),
+      css: join(out, 'theme.css'),
+      catalog: join(out, 'catalog.json'),
+      types: join(out, 'types.ts'),
+      cwd: root,
       timeout,
-    );
-    if (!run.ok) return { ok: false, error: scrub(run.error, root), source: SOURCE };
+    });
+    if (!ran.ok) return { ok: false, error: scrub(ran.error, root), source: SOURCE };
     const cssFile = join(out, 'theme.css');
     const typesFile = join(out, 'types.ts');
     if ((await stat(cssFile)).size > MAX_CSS_BYTES || (await stat(typesFile)).size > MAX_CSS_BYTES) {

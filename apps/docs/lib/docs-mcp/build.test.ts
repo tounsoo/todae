@@ -3,7 +3,17 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DOCS_ORIGIN } from '../origin';
-import { MAX_CONCURRENT_BUILDS, MAX_ERROR_BYTES, baseContrast, buildTokenFiles, checkFiles, resumeBuild, todaeTokensCli, todaeTokensDir } from './build';
+import {
+  MAX_CONCURRENT_BUILDS,
+  MAX_ERROR_BYTES,
+  baseContrast,
+  buildTokenFiles,
+  checkFiles,
+  runInProcess,
+  resumeBuild,
+  todaeTokensCli,
+  todaeTokensDir,
+} from './build';
 import { MAX_RESPONSE_CHARS, deliver } from './budget';
 import { GUIDES, GUIDE_TOPICS, getGuide } from './guides';
 import { presentScaffold, scaffoldDesignSystem, type ScaffoldDraft } from './scaffold';
@@ -189,6 +199,30 @@ describe('build_tokens', () => {
       });
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('builds in process with the same results as the CLI', async () => {
+    const contrastFailure = readTree(ACME);
+    contrastFailure['appearance/light.json'] = {
+      color: { accent: { default: { $type: 'color', $value: { colorSpace: 'oklch', components: [0.97, 0.02, 90] } } } },
+      brand: { ink: { $type: 'color', $value: { $ref: '#/color/gray/900/$value' } } },
+    };
+    const nested = Object.fromEntries(Object.entries(readTree(ACME)).map(([path, value]) => [`tokens/${path}`, value]));
+    const calls: [Record<string, unknown>, { resolver?: string; scope?: string }][] = [
+      [readTree(ACME), {}],
+      [readTree(ACME), { scope: '.acme' }],
+      [readTree(ACME), { scope: '.acme { color: red' }],
+      [contrastFailure, {}],
+      [{ 'resolver.json': contrastFailure['resolver.json'], 'brand.json': contrastFailure['brand.json'] }, {}],
+      [{ 'resolver.json': {} }, {}],
+      [{ 'resolver.json': '{' }, {}],
+      [nested, { resolver: 'tokens/resolver.json' }],
+    ];
+    for (const [files, options] of calls) {
+      const inProcess = await buildTokenFiles(files, { ...options, run: runInProcess });
+      expect(inProcess).toEqual(await buildTokenFiles(files, options));
+      if (!inProcess.ok) expect(inProcess.error).not.toContain(tmpdir());
     }
   });
 

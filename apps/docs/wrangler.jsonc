@@ -1,9 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "todae",
+  "main": "./.cloudflare/worker/index.js",
+  "no_bundle": true,
+  "base_dir": "./.cloudflare/worker",
+  "find_additional_modules": true,
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["app/**/*.mdx", "examples/**/*.tsx", "examples/**/*.ts", "examples/**/*.css", "node_modules/@tounsoo/todae/**/*.json", "node_modules/@tounsoo/todae/*.md"],
+      "fallthrough": false
+    }
+  ],
   "compatibility_date": "2026-11-24",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./.cloudflare/assets",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },

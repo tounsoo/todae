@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/sort-prerender-manifest.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/cloudflare-assets.ts",
+    "build": "next build && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/sort-prerender-manifest.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/cloudflare-assets.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/cloudflare-worker.ts",
     "cf:dev": "pnpm build && wrangler dev",
     "start": "next start",
     "typecheck": "tsc --noEmit",

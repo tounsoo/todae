@@ -1,9 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, matchesGlob } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { ASSETS_DIR, headersFile, placePrerendered, redirectsFile } from './cloudflareAssets.mjs';
+import { WORKER_DIR, workerFiles } from './cloudflareWorker.mjs';
+import { MCP_FILES } from './mcpFiles.mjs';
 
 const docsRoot = join(import.meta.dirname, '..');
 
@@ -82,16 +84,72 @@ describe('scripts/cloudflare-assets.ts', () => {
   });
 });
 
+describe('scripts/cloudflare-worker.ts', () => {
+  it("does nothing inside vercel build, so a Cloudflare limit can't fail a Vercel deploy", () => {
+    const output = execFileSync(
+      process.execPath,
+      ['--experimental-strip-types', '--no-warnings=ExperimentalWarning', join(docsRoot, 'scripts', 'cloudflare-worker.ts')],
+      { env: { ...process.env, VERCEL: '1' }, encoding: 'utf8' },
+    );
+    expect(output).toBe('VERCEL is set, so no Cloudflare Worker was built.\n');
+  });
+});
+
+describe('workerFiles', () => {
+  it("places the package's files where the MCP finds them through the docs app's dependency link, and leaves out the CLI the Worker runs in process", () => {
+    const files = workerFiles(MCP_FILES, docsRoot);
+    const to = files.map((file) => file.to);
+    expect(to).toContain('node_modules/@tounsoo/todae/CHANGELOG.md');
+    expect(to).toContain('node_modules/@tounsoo/todae/tokens/resolver.json');
+    expect(to).toContain('app/(en)/button/page.mdx');
+    expect(to).toContain('examples/button/ButtonVariants.tsx');
+    expect(to.some((path) => path.endsWith('.js'))).toBe(false);
+    expect(to.some((path) => path.endsWith('.test.ts'))).toBe(false);
+    expect(to.some((path) => path.startsWith('app/ko/'))).toBe(false);
+  });
+
+  it('refuses a file outside the docs app and the package', () => {
+    expect(() => workerFiles(['../../README.md'], docsRoot)).toThrow("the Worker can't read it");
+  });
+});
+
 describe('wrangler.jsonc', () => {
-  it('serves the assembled assets from the todae Worker, with no script, and the 404 page for a missing path', () => {
-    const { config, error } = ts.parseConfigFileTextToJson('wrangler.jsonc', readFileSync(join(docsRoot, 'wrangler.jsonc'), 'utf8'));
+  const { config, error } = ts.parseConfigFileTextToJson('wrangler.jsonc', readFileSync(join(docsRoot, 'wrangler.jsonc'), 'utf8'));
+
+  it('runs the prebuilt Worker for /api/* and serves every other path from the assembled assets, with the 404 page for a missing path', () => {
     expect(error).toBeUndefined();
     expect(config.name).toBe('todae');
-    expect(config.main).toBeUndefined();
+    expect(config.main).toBe(`./${WORKER_DIR}/index.js`);
+    expect(config.no_bundle).toBe(true);
+    expect(config.base_dir).toBe(`./${WORKER_DIR}`);
+    expect(config.find_additional_modules).toBe(true);
+    expect(config.compatibility_flags).toEqual(['nodejs_compat']);
     expect(config.vars).toBeUndefined();
-    expect(config.assets).toEqual({ directory: `./${ASSETS_DIR}`, not_found_handling: '404-page', html_handling: 'auto-trailing-slash' });
+    expect(config.assets).toEqual({
+      directory: `./${ASSETS_DIR}`,
+      binding: 'ASSETS',
+      run_worker_first: ['/api/*'],
+      not_found_handling: '404-page',
+      html_handling: 'auto-trailing-slash',
+    });
     expect(config.workers_dev).toBe(true);
     expect(config.preview_urls).toBe(true);
     expect(config.previews).toEqual({});
+  });
+
+  it('uploads every file the MCP reads as a text module', () => {
+    const globs: string[] = config.rules.flatMap((rule: { type: string; globs: string[] }) => (rule.type === 'Text' ? rule.globs : []));
+    const unmatched = workerFiles(MCP_FILES, docsRoot).filter(({ to }) => !globs.some((glob) => matchesGlob(to, glob)));
+    expect(unmatched).toEqual([]);
+  });
+});
+
+describe('the deploy jobs', () => {
+  it('deploy the Worker and the assets that the build job built', () => {
+    for (const workflow of ['ci.yml', 'cloudflare-deploy.yml']) {
+      const text = readFileSync(join(docsRoot, '..', '..', '.github', 'workflows', workflow), 'utf8');
+      const paths = [...text.matchAll(/name: docs-cloudflare\n\s+path: (\S+)/g)].map((match) => match[1]);
+      expect(paths, workflow).toEqual(['apps/docs/.cloudflare', 'apps/docs/.cloudflare']);
+    }
   });
 });

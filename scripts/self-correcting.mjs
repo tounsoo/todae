@@ -17,6 +17,8 @@ const SKIP_DIRS = new Set([
   'coverage',
   '.next',
   '.vercel',
+  '.cloudflare',
+  '.wrangler',
   '.git',
   '.claude',
   '.cursor',
