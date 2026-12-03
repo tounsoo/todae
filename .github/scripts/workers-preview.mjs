@@ -77,9 +77,10 @@ export function commentBody({ sha, url, run, worker, waitedMinutes }) {
   return `${MARKER}\n${text}`;
 }
 
-async function api(path, { method = 'GET', body } = {}) {
+async function githubRequest(path, { method = 'GET', body } = {}) {
   const response = await fetch(`https://api.github.com/${path}`, {
     method,
+    signal: AbortSignal.timeout(30_000),
     headers: {
       accept: 'application/vnd.github+json',
       authorization: `Bearer ${process.env.GH_TOKEN}`,
@@ -95,9 +96,15 @@ async function api(path, { method = 'GET', body } = {}) {
 async function waitForRun({ repository, sha, worker, waitMinutes, pollSeconds }) {
   const deadline = Date.now() + waitMinutes * 60_000;
   const name = encodeURIComponent(`Workers Builds: ${worker}`);
+  let run;
   for (;;) {
-    const { check_runs: runs } = await api(`repos/${repository}/commits/${sha}/check-runs?check_name=${name}&per_page=100`);
-    const run = workersBuildsRun(runs, worker);
+    // A failed read keeps the last run seen and tries again, so one GitHub error does not end the wait.
+    try {
+      const { check_runs: runs } = await githubRequest(`repos/${repository}/commits/${sha}/check-runs?check_name=${name}&per_page=100`);
+      run = workersBuildsRun(runs, worker) ?? run;
+    } catch (error) {
+      console.log(`::warning::Reading the check runs failed, retrying: ${error.message}`);
+    }
     if (run?.status === 'completed' || Date.now() >= deadline) return run;
     await new Promise((resolve) => setTimeout(resolve, pollSeconds * 1000));
   }
@@ -105,28 +112,27 @@ async function waitForRun({ repository, sha, worker, waitMinutes, pollSeconds })
 
 async function upsertComment({ repository, pr, body }) {
   for (let page = 1; ; page += 1) {
-    const comments = await api(`repos/${repository}/issues/${pr}/comments?per_page=100&page=${page}`);
+    const comments = await githubRequest(`repos/${repository}/issues/${pr}/comments?per_page=100&page=${page}`);
     const mine = comments.find((comment) => comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(MARKER));
-    if (mine) return api(`repos/${repository}/issues/comments/${mine.id}`, { method: 'PATCH', body: { body } });
+    if (mine) return githubRequest(`repos/${repository}/issues/comments/${mine.id}`, { method: 'PATCH', body: { body } });
     if (comments.length < 100) break;
   }
-  return api(`repos/${repository}/issues/${pr}/comments`, { method: 'POST', body: { body } });
+  return githubRequest(`repos/${repository}/issues/${pr}/comments`, { method: 'POST', body: { body } });
 }
 
 async function main() {
+  const missing = ['GH_TOKEN', 'REPOSITORY', 'PR', 'SHA', 'BRANCH', 'WORKER', 'WORKERS_SUBDOMAIN'].filter((key) => !process.env[key]);
+  if (missing.length > 0) throw new Error(`${missing.join(', ')} not set`);
   const { REPOSITORY: repository, PR: pr, SHA: sha, BRANCH: branch, WORKER: worker, WORKERS_SUBDOMAIN: subdomain } = process.env;
-  for (const [key, value] of Object.entries({ REPOSITORY: repository, PR: pr, SHA: sha, BRANCH: branch, WORKER: worker, WORKERS_SUBDOMAIN: subdomain, GH_TOKEN: process.env.GH_TOKEN })) {
-    if (!value) throw new Error(`${key} is not set`);
-  }
   const waitMinutes = Number(process.env.WAIT_MINUTES ?? 20);
   const pollSeconds = Number(process.env.POLL_SECONDS ?? 20);
   const run = await waitForRun({ repository, sha, worker, waitMinutes, pollSeconds });
-  const computed = previewName(branch, worker);
-  const built = previewNameFromDetailsUrl(run?.details_url, worker);
-  if (built && computed && built !== computed) {
-    console.log(`::warning::Workers Builds named the preview ${built}, not ${computed} as computed from ${branch}. The comment uses ${built}.`);
+  const fromBranch = previewName(branch, worker);
+  const fromCheckRun = previewNameFromDetailsUrl(run?.details_url, worker);
+  if (fromCheckRun && fromBranch && fromCheckRun !== fromBranch) {
+    console.log(`::warning::Workers Builds named the preview ${fromCheckRun}, not ${fromBranch} as worked out from ${branch}. The comment uses ${fromCheckRun}.`);
   }
-  const url = previewUrl(built ?? computed, worker, subdomain);
+  const url = previewUrl(fromCheckRun ?? fromBranch, worker, subdomain);
   if (!run || run.status !== 'completed' || run.conclusion !== 'success') {
     console.log(`::warning::Workers Builds had no passing ${worker} build for ${sha}: ${run ? `${run.status} ${run.conclusion ?? ''}`.trim() : 'no check run'}.`);
   }
