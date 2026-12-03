@@ -83,15 +83,31 @@ describe('scripts/cloudflare-assets.ts', () => {
 });
 
 describe('wrangler.jsonc', () => {
-  it('serves the assembled assets from the todae Worker, with no script, and the 404 page for a missing path', () => {
+  it('serves the assembled assets from the todae Worker, runs its script first for /api/*, and the 404 page for a missing path', () => {
     const { config, error } = ts.parseConfigFileTextToJson('wrangler.jsonc', readFileSync(join(docsRoot, 'wrangler.jsonc'), 'utf8'));
     expect(error).toBeUndefined();
     expect(config.name).toBe('todae');
-    expect(config.main).toBeUndefined();
-    expect(config.vars).toBeUndefined();
-    expect(config.assets).toEqual({ directory: `./${ASSETS_DIR}`, not_found_handling: '404-page', html_handling: 'auto-trailing-slash' });
+    expect(config.main).toBe('./worker/index.ts');
+    expect(config.assets).toEqual({
+      directory: `./${ASSETS_DIR}`,
+      binding: 'ASSETS',
+      run_worker_first: ['/api/*'],
+      not_found_handling: '404-page',
+      html_handling: 'auto-trailing-slash',
+    });
     expect(config.workers_dev).toBe(true);
     expect(config.preview_urls).toBe(true);
-    expect(config.previews).toEqual({});
+    // Previews don't inherit vars, so production and previews forward to the same origin.
+    expect(config.vars).toEqual({ MCP_ORIGIN: expect.stringMatching(/^https:\/\/todae-[a-z0-9-]+\.vercel\.app$/) });
+    expect(config.previews).toEqual({ vars: config.vars });
+  });
+
+  it('deploys a script that the deploy jobs check out and that imports nothing', () => {
+    const script = readFileSync(join(docsRoot, 'worker', 'index.ts'), 'utf8');
+    expect(script).not.toMatch(/^\s*import\s/m);
+    for (const workflow of ['ci.yml', 'cloudflare-deploy.yml']) {
+      const text = readFileSync(join(docsRoot, '..', '..', '.github', 'workflows', workflow), 'utf8');
+      expect(text, workflow).toContain('            apps/docs/wrangler.jsonc\n            apps/docs/worker/index.ts\n');
+    }
   });
 });
