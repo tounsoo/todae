@@ -17,17 +17,21 @@ describe('HomeShowcase', () => {
     expect(input.value).toBe('Acme Inc.');
     expect(weekly.checked).toBe(true);
     expect(cancel.disabled).toBe(true);
+    expect(save.disabled).toBe(true);
+    expect(screen.getByRole('status').textContent).toBe('');
 
     fireEvent.change(input, { target: { value: 'Northstar' } });
     fireEvent.click(weekly);
     expect(input.value).toBe('Northstar');
     expect(weekly.checked).toBe(false);
     expect(cancel.disabled).toBe(false);
+    expect(save.disabled).toBe(false);
 
     fireEvent.click(cancel);
     expect(input.value).toBe('Acme Inc.');
     expect(weekly.checked).toBe(true);
     expect(cancel.disabled).toBe(true);
+    expect(save.disabled).toBe(true);
 
     fireEvent.change(input, { target: { value: 'Seongsu Studio' } });
     fireEvent.click(save);

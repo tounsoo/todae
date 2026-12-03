@@ -146,7 +146,7 @@ export function HomeShowcase({ locale }: { locale: Locale }) {
             <Button.Root variant="ghost" disabled={!dirty} onClick={handleCancel}>
               {copy.cancel}
             </Button.Root>
-            <Button.Root disabled={!dirty && status === 'saved'} onClick={handleSave}>
+            <Button.Root disabled={!dirty} onClick={handleSave}>
               {copy.save}
             </Button.Root>
           </Card.Footer>

@@ -785,10 +785,23 @@ table {
   background: var(--todae-color-bg-surface);
 }
 
+/* Two-column bento from 48rem: Foundations + Tools pair on row 1; long lists span full width. */
+@media (min-width: 48rem) {
+  .home-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+
+  .home-group:has(li:nth-child(10)) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Three-column bento from 64rem: Foundations (1) + Components (2), Utilities (3), Recipes (2) + Tools (1). */
 @media (min-width: 64rem) {
   .home-groups {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
   }
 
   .home-group:has(li:nth-child(10)) {
@@ -840,7 +853,7 @@ table {
   }
 }
 
-/* Touch devices need 44px minimum targets on landing pill links. */
+/* Touch devices need 44px minimum targets on landing links and CTAs. */
 @media (pointer: coarse) {
   .showcase-docs a,
   .home-group a {
@@ -850,6 +863,27 @@ table {
     min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
     padding-inline: 0.75rem;
+  }
+
+  .hero-actions a,
+  .brand,
+  .site-footer-inner a {
+    min-block-size: 2.75rem;
+  }
+
+  .top-links a,
+  .language-switcher a,
+  .topbar-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+
+  .site-footer-inner a {
+    display: inline-flex;
+    align-items: center;
   }
 }
 
