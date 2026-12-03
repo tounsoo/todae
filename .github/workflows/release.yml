@@ -240,7 +240,7 @@ jobs:
   # this job catches up after one. With no tag to compare against, it warns and leaves docs-stable
   # where it is.
   docs:
-    name: Deploy the docs
+    name: Move docs-stable
     needs: [select-mode, publish]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
