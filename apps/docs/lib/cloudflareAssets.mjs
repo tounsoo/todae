@@ -29,12 +29,12 @@ export function headersFile({ headers }) {
     .join('');
 }
 
-export function redirectsFile({ redirects }, rewritten) {
+export function redirectsFile({ redirects }, servedWithoutExtension) {
   const lines = redirects
     .filter(({ internal }) => !internal)
     .map(({ source, destination, statusCode }) => {
       if (/[:(*]/.test(source + destination)) throw new Error(`_redirects can't hold the redirect ${source} -> ${destination}`);
       return `${source} ${destination} ${statusCode}`;
     });
-  return [...lines, ...rewritten.map(({ to, servedAt }) => `${servedAt} /${to} 200`)].map((line) => `${line}\n`).join('');
+  return [...lines, ...servedWithoutExtension.map(({ to, servedAt }) => `${servedAt} /${to} 200`)].map((line) => `${line}\n`).join('');
 }

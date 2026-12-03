@@ -236,7 +236,7 @@ The workflow needs one repository secret, `VERCEL_TOKEN`: a token made at vercel
 
 ### Cloudflare Worker
 
-The docs also go to a Cloudflare Worker named `todae`, beside Vercel, which keeps `todae.omsoo.design`. The Worker has no script: it serves static assets only. `pnpm --filter docs build` ends with `apps/docs/scripts/cloudflare-assets.ts`, which copies every prerendered page and route, `_next/static` and `public/` into `apps/docs/.cloudflare/assets`, and writes Next's redirects and headers there as `_redirects` and `_headers`. `apps/docs/wrangler.jsonc` points the Worker at that folder. The `docs` job in `ci.yml` uploads the folder it built and tested, and the deploy job deploys it.
+The docs also go to a Cloudflare Worker named `todae`, beside Vercel, which keeps `todae.omsoo.design`. The Worker has no script: it serves static assets only. `pnpm --filter docs build` ends with `apps/docs/scripts/cloudflare-assets.ts`, which skips itself inside `vercel build` (which sets `VERCEL`) and otherwise copies every prerendered page and route, `_next/static` and `public/` into `apps/docs/.cloudflare/assets`, and writes Next's redirects and headers there as `_redirects` and `_headers`. `apps/docs/wrangler.jsonc` points the Worker at that folder. The `docs` job in `ci.yml` uploads the folder it built and tested, and the deploy job deploys it.
 
 - **Pull requests** that are ready for review, from this repository, get `wrangler preview --name pr-<n>` at `https://pr-<n>-todae.tounsoo.workers.dev`, and one comment that the workflow edits on each push. `.github/workflows/cloudflare-preview-cleanup.yml` deletes the preview when the pull request closes.
 - **`main`** runs `wrangler deploy` on every push, once `Checks` passes.

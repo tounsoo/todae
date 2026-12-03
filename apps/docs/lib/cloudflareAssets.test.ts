@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
@@ -67,6 +68,17 @@ describe('redirectsFile', () => {
     expect(() => redirectsFile({ redirects: [{ source: '/old/:slug', destination: '/new/:slug', statusCode: 308 }] }, [])).toThrow(
       '/old/:slug',
     );
+  });
+});
+
+describe('scripts/cloudflare-assets.ts', () => {
+  it("does nothing inside vercel build, so a Cloudflare limit can't fail a Vercel deploy", () => {
+    const output = execFileSync(
+      process.execPath,
+      ['--experimental-strip-types', '--no-warnings=ExperimentalWarning', join(docsRoot, 'scripts', 'cloudflare-assets.ts')],
+      { env: { ...process.env, VERCEL: '1' }, encoding: 'utf8' },
+    );
+    expect(output).toBe('VERCEL is set, so no Cloudflare assets were written.\n');
   });
 });
 
