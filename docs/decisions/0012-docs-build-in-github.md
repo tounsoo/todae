@@ -36,7 +36,7 @@ Vercel no longer hosts every copy of the docs. An assets-only Cloudflare Worker 
 - **Date:** 2026-12-03
 - **Source:** Ben, after #552 merged: "For Todae, main is not the deploy branch. Todae production (Vercel) deploys from the `docs-stable` branch, which the release workflow moves. A push to `main` only makes a Vercel preview. So PR #553 (and the merged #552 design) is wrong: production `wrangler deploy` must NOT run on a `main` push."
 
-The Worker now deploys the way Vercel does. `.github/workflows/cloudflare-deploy.yml` runs `wrangler deploy` on each push to `docs-stable`, from that commit, so the Worker's production also follows npm releases. `release.yml` moves `docs-stable` with the release app's token, and pushes made with it start workflows, as they start `docs-deploy.yml`. A push to `main` gets the Worker preview `main`, as it gets a Vercel preview, and pull requests keep `pr-<n>`.
+The Worker now deploys the way Vercel does. ~~`.github/workflows/cloudflare-deploy.yml`~~ (removed by the [Workers Builds amendment](#amendment-workers-builds-deploys-the-worker)) runs `wrangler deploy` on each push to `docs-stable`, from that commit, so the Worker's production also follows npm releases. `release.yml` moves `docs-stable` with the release app's token, and pushes made with it start workflows, as they start `docs-deploy.yml`. A push to `main` gets the Worker preview `main`, as it gets a Vercel preview, and pull requests keep `pr-<n>`.
 
 ## Amendment: the Worker serves the MCP server
 
@@ -44,3 +44,10 @@ The Worker now deploys the way Vercel does. `.github/workflows/cloudflare-deploy
 - **Source:** Ben, after `todae.omsoo.design` moved to the Worker: "the `todae` Cloudflare Worker serves the docs MCP server itself at /api/mcp, with no dependency on Vercel at runtime", with "Keep Vercel's route working unchanged until Vercel is decommissioned."
 
 The Worker is no longer assets-only. A script, prebuilt by the docs build and deployed with `no_bundle`, runs first for `/api/*` and serves the MCP route from the same code as Vercel's (`apps/docs/lib/docs-mcp/route.ts`). The docs it reads ship beside it as text modules. Every other path is still served from the assets. `build_tokens` and `scaffold_design_system` build in the Worker's process, since a Worker can't start a child process, so the Worker's CPU and memory limits stand in for the CLI's 10-second and 256 MB ones. Vercel keeps its own copy of the route until it is decommissioned. CONTRIBUTING.md (Cloudflare Worker) says how it works.
+
+## Amendment: Workers Builds deploys the Worker
+
+- **Date:** 2026-12-03
+- **Source:** Ben's brief after #559 and #560: "Workers Builds (Cloudflare Git integration) now deploys production from the docs-stable branch and builds a branch preview on every push to a non-production branch", with "Remove that duplication, and keep a custom PR comment that now points at the Workers Builds branch preview URL."
+
+GitHub Actions no longer deploys the Worker. Workers Builds deploys production from `docs-stable` and a Preview of every other branch, named after the branch, and deletes a branch's Preview when its pull request closes and the branch is deleted. `cloudflare-deploy.yml` and the `deploy-cloudflare` job in `ci.yml` are gone, and with them the `docs-cloudflare` artifact. The Worker now deploys a build Cloudflare made, not the one CI's `docs` job tested. Workers Builds posts no pull request comment, so `ci.yml` keeps `cloudflare-preview-comment`: it waits for the check run `Workers Builds: todae` on the head commit and links the branch Preview, or says the build failed or is late. `cloudflare-preview-cleanup.yml` deletes only the legacy `pr-<n>` Previews, until none is left. CONTRIBUTING.md (Cloudflare Worker) says how it works.

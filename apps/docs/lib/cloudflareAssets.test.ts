@@ -143,13 +143,3 @@ describe('wrangler.jsonc', () => {
     expect(unmatched).toEqual([]);
   });
 });
-
-describe('the deploy jobs', () => {
-  it('deploy the Worker and the assets that the build job built', () => {
-    for (const workflow of ['ci.yml', 'cloudflare-deploy.yml']) {
-      const text = readFileSync(join(docsRoot, '..', '..', '.github', 'workflows', workflow), 'utf8');
-      const paths = [...text.matchAll(/name: docs-cloudflare\n\s+path: (\S+)/g)].map((match) => match[1]);
-      expect(paths, workflow).toEqual(['apps/docs/.cloudflare', 'apps/docs/.cloudflare']);
-    }
-  });
-});
