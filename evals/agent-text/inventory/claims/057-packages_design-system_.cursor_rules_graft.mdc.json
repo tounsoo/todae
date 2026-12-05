@@ -1,0 +1,29 @@
+{
+  "file": "packages/design-system/.cursor/rules/graft.mdc",
+  "heading": "(top)",
+  "bytes": 189,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Graft Cursor wiring (rules, MCP pin, hooks) lives at the repo-root .cursor/ directory",
+      "start": "Graft Cursor wiring (rules, MCP pin `@nanonets/graft@0.18.0`,",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/mcp.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use the repo-root .cursor/ wiring rather than a package-local one",
+      "start": "the repo-root `.cursor/`. Use that.",
+      "bytes": 30,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

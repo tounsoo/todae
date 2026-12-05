@@ -1,0 +1,879 @@
+{
+  "file": "CONTRIBUTING.md",
+  "heading": "(top) + Repository layout + Where a change goes + Set up + Build the design system + Run the docs + Tokens + Component schema + Lint + Check your change + Changesets + Pull requests",
+  "bytes": 18646,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Guide covers setup, commands, and PR requirements",
+      "start": "This guide covers setting up the repository,",
+      "bytes": 115,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Read ARCHITECTURE.md before adding or changing component, hook, recipe, token or docs page",
+      "start": "Before you add or change a component,",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Record newly settled decisions in ARCHITECTURE.md in the same PR",
+      "start": "When your change settles a new question,",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae is a pnpm workspace",
+      "start": "Todae is a pnpm workspace:",
+      "bytes": 26,
+      "class": "restates",
+      "kind": "domain",
+      "source": "pnpm-workspace.yaml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "packages/design-system is @tounsoo/todae, Vite library released to npm; README is npm page",
+      "start": "`packages/design-system` is `@tounsoo/todae`, the Vite",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "apps/docs is the Next.js 15 docs site rendering live MDX examples and serving docs MCP server",
+      "start": "`apps/docs` is the Next.js 15 docs site.",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "examples/fernway is a Vite app theming Todae for a fictional company with tokens only",
+      "start": "`examples/fernway` is a small Vite app",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "examples/fernway/README.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Where-a-change-goes map conventions: package paths relative to package, docs paths to apps/docs, Name/slug forms",
+      "start": "This map lists the files each common change",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component change touches tsx, css, test, metas, parts.test case, index export",
+      "start": "`src/components/<Name>.tsx`, `<Name>.module.css` when it draws",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/metaCoverage.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add bench case to a group; coverage.ts fails typecheck without one",
+      "start": "Add the bench case to a group in",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/bench/app/coverage.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run pnpm schema after adding a component",
+      "start": "Run `pnpm schema`. |",
+      "bytes": 20,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI step running pnpm schema and failing on git diff"
+    },
+    {
+      "claim": "Compound part needs a meta per part and a parts.test.tsx case; metaCoverage test fails otherwise",
+      "start": "`src/components/<Name>.<Part>.meta.ts`, one per part,",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/metaCoverage.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Server entry goes in src/server/<slug>.ts and in four lists: vite config, package.json, entries.test, docs tsconfig",
+      "start": "`src/server/<slug>.ts`, then the slug in",
+      "bytes": 280,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/entries.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Client wrapper is <Name>.client.tsx exported from index while server entry exports <Name>.tsx",
+      "start": "`src/components/<Name>.client.tsx`, exported from `src/index.ts`,",
+      "bytes": 160,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test asserting client wrapper exports in index and server entry exports base file"
+    },
+    {
+      "claim": "Token changes only with Ben's yes in his own message",
+      "start": "Only with Ben's yes in his own",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "process",
+      "source": ".agents/playbooks/tokens.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token sheet goes in tokens/components/<slug>.json, listed in resolver.json contract sources",
+      "start": "`tokens/components/<slug>.json`, listed in the contract set's",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "pnpm tokens:check fails when sheet not in resolver sources"
+    },
+    {
+      "claim": "Sheets whose token root differs from name go in ownRoots in stylelint.config.mjs",
+      "start": "A sheet whose token root is not",
+      "bytes": 140,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "stylelint/token-root-scope.mjs",
+      "enforced_by": "stylelint/token-root-scope.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run pnpm tokens and commit generated files",
+      "start": "Run `pnpm tokens` and commit the generated files.",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "pnpm tokens:check in CI"
+    },
+    {
+      "claim": "Hook change files: hook, meta, test, index export, bench hooks case, run pnpm schema",
+      "start": "`src/hooks/use<Name>.ts`, `use<Name>.meta.ts`, `use<Name>.test.tsx`, an",
+      "bytes": 200,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/metaCoverage.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs page needs English and Korean page.mdx in same PR; hook/helper pages under utilities/",
+      "start": "`app/(en)/<slug>/page.mdx` and its Korean twin",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "docs test checking every en page has ko twin"
+    },
+    {
+      "claim": "List docs slug in englishPages.ts and siteGroups.ts; add prop en/ko text to ko.json",
+      "start": "List the slug in `lib/i18n/englishPages.ts` and",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "docs test cross-checking pages against englishPages, siteGroups and props ko.json"
+    },
+    {
+      "claim": "After Korean matches, run i18n:stamp and commit sources/ko.json change",
+      "start": "Once the Korean matches, run `pnpm --filter",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": ".agents/playbooks/docs-translation.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs example: one file per example at examples/<slug>/<Name><What>.tsx with optional module.css",
+      "start": "One file per example in `examples/<slug>/<Name><What>.tsx`, with",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0009-docs-example-files.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A page shows an example with <Example of={…} />",
+      "start": "A page shows it with `<Example of={…} />`.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Recipe touches page.mdx, ko twin, examples/recipes/<slug>, list/translate/stamp; nothing in design-system package",
+      "start": "`app/(en)/recipes/<slug>/page.mdx`, its twin `app/ko/recipes/<slug>/page.mdx`, and",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Browser tests go at src/browser/<slug>.browser.test.tsx or components/demos/<Name>.browser.test.tsx for layout, focus, top layer",
+      "start": "`src/browser/<slug>.browser.test.tsx` for the package, or",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision records: docs/decisions/NNNN-short-slug.md from template, next number, line atop README list; amend in own file",
+      "start": "`docs/decisions/NNNN-short-slug.md` from `template.md`, with",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "script checking decision numbering and README listing"
+    },
+    {
+      "claim": "Design-system rule decisions also go in ARCHITECTURE.md",
+      "start": "A design-system rule also goes in",
+      "bytes": 55,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changeset file from pnpm changeset for any change to what package ships",
+      "start": "`.changeset/<name>.md` from `pnpm changeset`, for any",
+      "bytes": 160,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".github/workflows",
+      "enforced_by": ".github/scripts/changeset-exempt.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Files-to-copy table: copy current exemplar files since ARCHITECTURE warns against copying exceptions",
+      "start": "These are the current files to copy for",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Update the copy table in the same PR if an exemplar file moves",
+      "start": "If one has moved, update this table in",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "link/path-existence check over CONTRIBUTING.md file table"
+    },
+    {
+      "claim": "Exemplar file list per change kind (Badge, Alert, Breadcrumbs, useClipboard, etc.)",
+      "start": "| Small server-safe component | `src/components/Badge.tsx`,",
+      "bytes": 1500,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Requires Node 24; nvm use reads .nvmrc; docs engines.node 24.x read by Vercel",
+      "start": "Node 24. `nvm use` reads `.nvmrc`. The",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".nvmrc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Requires pnpm 10, pinned by packageManager in root package.json",
+      "start": "pnpm 10. The `packageManager` field in",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Install dependencies with pnpm install",
+      "start": "Install the dependencies:",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build package first because docs unit tests and MCP token build use dist/ with pnpm build:ds",
+      "start": "The docs site compiles the package from source,",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build writes dist/index.js, index.d.ts, todae.css; CSS declares todae layers and token variables",
+      "start": "The build writes `packages/design-system/dist/index.js`, `index.d.ts` and",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/vite.config.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm dev:ds rebuilds the package while editing",
+      "start": "To rebuild the package while you edit it:",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "dev:ds does not rebuild .d.ts; run build:ds for fresh types",
+      "start": "`dev:ds` does not rebuild the `.d.ts` files.",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": "packages/design-system/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run docs with pnpm build:ds then pnpm dev:docs; pnpm dev is alias",
+      "start": "pnpm build:ds pnpm dev:docs `pnpm dev` is",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "/ is the index grouped like sidebar; pages show live example and generated props table",
+      "start": "`/` is the index, grouped as the",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/siteGroups.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs are English and Korean; en pages in app/(en), ko under app/ko",
+      "start": "The docs are in English and Korean. English",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English page.mdx change also changes Korean page in same PR",
+      "start": "A change to an English `page.mdx` also",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check comparing translation stamps for changed en pages"
+    },
+    {
+      "claim": "DTCG token source in tokens/; build emits CSS custom property chains and JSON catalog",
+      "start": "The DTCG token source lives in `packages/design-system/tokens/`.",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "tokens:check fails when generated files are out of date; commit generated files",
+      "start": "Commit the generated files. `tokens:check` fails",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token layer order: core, appearance, density, motion presets, contract, button variants with selectors",
+      "start": "The token layers apply in this order:",
+      "bytes": 1100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token path a.b.c becomes --todae-a-b-c",
+      "start": "A token path `a.b.c` becomes the",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm schema generates schema/components.json from *.meta.ts; commit it; rerun leaves no diff",
+      "start": "The generator reads `packages/design-system/src/**/*.meta.ts` and",
+      "bytes": 200,
+      "class": "enforceable",
+      "kind": "process",
+      "source": "packages/design-system/scripts",
+      "enforced_by": null,
+      "proposed_enforcer": "CI step running pnpm schema then git diff --exit-code"
+    },
+    {
+      "claim": "meta-types.test.ts fails when meta prop name/type/required/default disagrees with TS types",
+      "start": "`pnpm test` also runs `packages/design-system/scripts/meta-types.test.ts`, which",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/scripts/meta-types.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm lint runs ESLint; pnpm stylelint runs Stylelint on design-system CSS",
+      "start": "`pnpm lint` runs ESLint. `pnpm stylelint` runs",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "no-raw-value check is stylelint/no-raw-value.mjs; allowlist file lists allowed literals with reasons",
+      "start": "The [`no-raw-value`](AGENTS.md#rule-table) check is `stylelint/no-raw-value.mjs`.",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "stylelint/no-raw-value.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Other Stylelint rules listed with file paths",
+      "start": "The other Stylelint rules are [`no-raw-literal`](AGENTS.md#rule-table)",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "stylelint/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "platform-feature fails unclassed CSS features; check:self requires PAGE features bullet in en and ko",
+      "start": "which fails a CSS feature that",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "stylelint/platform-feature.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Any of these lint failures fails pnpm check and CI",
+      "start": "Any of these fails `pnpm check` and CI.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run the checks before opening a PR",
+      "start": "Run these before you open a pull request.",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI runs all checks once PR ready, with exceptions for docs-only and md-only PRs listing which jobs run",
+      "start": "Once a pull request is ready for review, CI",
+      "bytes": 1400,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Command list: check, tokens:check, schema, build:ds, publish:check, ssr:smoke, test, test:browser",
+      "start": "pnpm check pnpm tokens:check pnpm schema",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs change also runs docs build, test:axe, test:peek",
+      "start": "A docs change also runs `pnpm --filter docs",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm check composition and which CI jobs run it",
+      "start": "`pnpm check` runs `pnpm lint`, `pnpm typecheck`, `pnpm stylelint`,",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pinned-actions.mjs fails on remote actions by tag/branch; Static job runs it; Releases says why",
+      "start": "`node .github/scripts/pinned-actions.mjs` fails when a workflow",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/scripts/pinned-actions.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ci-apt-install self-test behavior: fails on apt installs in workflows, names Playwright image, covers #347 #381",
+      "start": "`node .github/scripts/ci-apt-install.mjs --self-test` fails when a push,",
+      "bytes": 850,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/scripts/ci-apt-install.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "publish:check packs package, runs publint and attw; build first; CI runs after build",
+      "start": "`pnpm publish:check` packs `@tounsoo/todae` and runs",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ssr:smoke packs, installs tarball into fixture, resolves exports, imports/requires, builds, fetches HTML",
+      "start": "`pnpm ssr:smoke` packs `@tounsoo/todae`, installs that tarball",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "process",
+      "source": "examples/ssr-smoke",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs unit tests import built package; run build:ds before pnpm test in fresh checkout",
+      "start": "The docs unit tests import the built package,",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "test:browser runs browser tests in both workspaces across engines; install browsers; CDP tests Chromium only; Firefox quarantine warns in CI",
+      "start": "`pnpm test:browser` runs the `*.browser.test.tsx` files in",
+      "bytes": 1000,
+      "class": "restates",
+      "kind": "process",
+      "source": "packages/design-system/scripts/firefox-quarantine.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Real layout, focus or top-layer behavior goes in browser tests",
+      "start": "Behavior that needs real layout, focus or",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "test:axe scope, prerequisites and install; no pixel screenshot tests per 0010",
+      "start": "`pnpm --filter docs test:axe` runs axe over",
+      "bytes": 640,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0010-pixel-baselines-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "test:peek runs behavior tests in apps/docs/peek on built site across devices; CI runs after axe",
+      "start": "`pnpm --filter docs test:peek` runs the docs",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm bench measures performance on demand, not in CI; builds itself; main comparison; README",
+      "start": "`pnpm bench` measures performance when you want",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/bench/README.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changesets versions and publishes the package; PRs changing shipped content add a changeset",
+      "start": "[Changesets](https://github.com/changesets/changesets) versions and publishes `@tounsoo/todae`.",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": ".changeset/config.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pick bump and write changelog entry via pnpm changeset",
+      "start": "Pick the bump and write the changelog entry.",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "process",
+      "source": ".agents/playbooks/changesets.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Until 1.0.0 bumps stay on 0.x: breaking is minor, else patch",
+      "start": "Until 1.0.0, changeset bumps stay on 0.x.",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "From 1.0.0 use major for removing, renaming, narrowing API or changing token meaning",
+      "start": "Use `major` when a change removes, renames,",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use minor for adding to or deprecating API",
+      "start": "Use `minor` when a change adds to",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use patch for token value or product copy change, named in changelog",
+      "start": "Use `patch` for a token value change",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "From 1.0.0 remove deprecated API only in later major",
+      "start": "From 1.0.0, remove a deprecated API only",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": "README.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changeset is a Markdown file in .changeset/ committed with the change",
+      "start": "The changeset is a Markdown file in",
+      "bytes": 75,
+      "class": "restates",
+      "kind": "process",
+      "source": ".changeset/config.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep entry short: first line one sentence naming component/hook/token; omit why/how/edge cases",
+      "start": "Keep the entry short. The first line says",
+      "bytes": 320,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Breaking change adds one bullet per break saying what to change, with example",
+      "start": "A breaking change adds one bullet per break,",
+      "bytes": 700,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI changeset status fails when package changed without changeset; config excludes tests, fixtures, snapshots, CHANGELOG, dotfiles",
+      "start": "CI runs `changeset status`, which fails when",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".changeset/config.json",
+      "enforced_by": ".changeset/config.json",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Test-only devDependency changes pass without changeset; listed in changeset-exempt.mjs; Vitest bump doesn't change built files; Vite/TS/@types need one",
+      "start": "A change to only the package's test-only",
+      "bytes": 680,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/scripts/changeset-exempt.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "PR touching .changeset/ still runs changeset status",
+      "start": "a pull request that touches `.changeset/`, other than",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use pnpm changeset --empty for other changes shipping nothing that trip the check",
+      "start": "For any other change that ships nothing",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".changeset/config.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep a pull request to one change",
+      "start": "Keep a pull request to one change.",
+      "bytes": 35,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Write PR body from pull_request_template.md; Verification names tested commit full SHA and commands with results",
+      "start": "Write the body from [`.github/pull_request_template.md`](.github/pull_request_template.md). Its",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Include tests, docs in both languages, and changeset the change needs",
+      "start": "Include the tests, docs (in both languages)",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI changeset status and translation-stamp checks"
+    },
+    {
+      "claim": "Draft PR CI jobs; Checks fails on draft; markdown-only draft skips Check; Checks required jobs; Token consumers informational",
+      "start": "On a draft pull request, CI runs only",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,429 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Platform (part 1)",
+  "bytes": 8016,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Use best native HTML/CSS features; no JS fallbacks, no support matrix",
+      "start": "Use the best native HTML and CSS",
+      "bytes": 105,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Feature list lives on Native platform page; add feature when a component depends on it",
+      "start": "The feature list is on the Native",
+      "bytes": 165,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Test that scans component CSS for newer features (anchor-name, popover, closedby) and fails if absent from the platform page"
+    },
+    {
+      "claim": "Root README holds dated browser-version table derived from the page; recheck when newer feature needed",
+      "start": "The root README carries a dated table",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Script generating the README table from the platform page, with a CI freshness check"
+    },
+    {
+      "claim": "Rationale: Todae stays small and improves as browsers do",
+      "start": "*Why:* Todae stays small and gets",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dialog and BottomSheet render in place on a modal dialog, no portal, inheriting theme",
+      "start": "**Overlays.** `Dialog` and `BottomSheet` render in",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/dialogShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Popover, Menu, Tooltip use popover=manual with CSS anchor positioning",
+      "start": "`Popover`, `Menu` and `Tooltip` use `popover=\"manual\"`",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ (Popover, Menu, Tooltip)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Popover surfaces mount content on first open and keep it; surface element always present so ids resolve",
+      "start": "`Menu.Content`, `Menu.SubmenuContent` and every Popover surface",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ (Menu, Popover, Coachmark, ChipList, Mention)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: pages hold hundreds of unopened menus; keeping content holds uncontrolled state and exit fade",
+      "start": "a page can hold hundreds of row",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tooltip.Root renders a span; tips hold phrasing content only; dev error logged for p/div",
+      "start": "`Tooltip.Root` renders a `<span>`, so a",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/tooltip (Tooltip.Root dev check)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: mounted tip with div inside SSR p made parser close the paragraph",
+      "start": "*Why:* an interactive tip stays mounted while",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Mention.Root peek is a span popover rendering content only while open; server HTML empty span",
+      "start": "`Mention.Root`'s peek is a `<span>` popover",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ (Mention)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Only pinned peek moves focus and returns it; hover/focus peek leaves focus where it is",
+      "start": "Only a pinned peek (a click, or",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ (Mention)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: focus moved on hover is announced and then holds the peek open",
+      "start": "since focus moved on hover is announced",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Page scroll stops via :root:has(dialog:modal) CSS, not a scroll-lock hook",
+      "start": "Page scroll stops through `:root:has(dialog:modal)` in",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "CSS (:root:has(dialog:modal) rule)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Coachmark.Root is not a modal dialog; coachmark.ts sets inert on all but target, aria-controls, popup, layers, dialogs via inertOutside",
+      "start": "`Coachmark.Root` is the one overlay that",
+      "bytes": 720,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/coachmark.ts, src/overlay/inertOutside.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dim page is a popover=manual box anchored over target, shadow covers screen, presses pass through",
+      "start": "The dim page is a `popover=\"manual\"` box",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/coachmark.ts and coachmark CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: showModal makes target inert, but coachmark must keep target pressable",
+      "start": "*Why:* `showModal()` makes everything outside the",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "liftDialog lifts a dialog out of dim page before opening; modal surfaces call it from useModalDialog; page dialogs via beforetoggle",
+      "start": "A dialog moves focus in as it",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/coachmark.ts, useModalDialog",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Closed or non-modal-open dialogs stay dimmed; page-lifted dialog stays lifted until close or no coachmark",
+      "start": "A closed dialog stays dimmed as part",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/coachmark.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Incident 2026-11-06: coachmark on combobox trigger left focus because aria-controls named listbox only after focus",
+      "start": "on 2026-11-06 a coachmark on a",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Escape and close requests go to innermost layer first through one selection",
+      "start": "**Escape and close requests go to",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/useEscapeKey.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useEscapeKey holds the single layer stack; key and dialog cancel ask same question with focused element; non-popup layers yield",
+      "start": "`useEscapeKey` holds the page's one stack",
+      "bytes": 470,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/useEscapeKey.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Menu, Popover, Drilldown, anchored range Calendar take close requests; Tooltip and Toast only Escape key",
+      "start": "Menu, Popover, Drilldown and a range",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/useEscapeKey.ts and component registrations",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Components claim Escape by registering a layer, never by stopping propagation",
+      "start": "A component claims Escape by registering",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint no-restricted-syntax banning stopPropagation on keydown Escape handlers in src/components"
+    },
+    {
+      "claim": "Surface closes only when no layer takes request, also when Chromium prevents cancel",
+      "start": "The surface closes only when no layer",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/dialogShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "closedby follows registered close-taking layers, not current state; uncancelable request with hidden layer closes natively and shell reshows",
+      "start": "`closedby` follows the layers that take",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/dialogShell.tsx, useEscapeKey",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: back gesture sends no key and Chromium cancels only some requests; render-time closedby can't track tab switch",
+      "start": "*Why:* the back gesture reaches a",
+      "bytes": 240,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "dialogShell.tsx holds modal machinery shared by Dialog, Drawer, BottomSheet",
+      "start": "`components/dialogShell.tsx` holds the modal machinery",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/dialogShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each modal passes a DialogShell config naming classes, exit, panel vs self, keepMounted; BottomSheet adds only snap/drag/grabber",
+      "start": "Each passes a `DialogShell` that names",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/dialogShell.tsx (DialogShell type)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every close part renders CloseButton supplying ghost look, glyph, no tip, fallback name",
+      "start": "Every close part (the three modals' `Close`,",
+      "bytes": 380,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Test that every *.Close/Attachment.Remove component renders CloseButton (import check)"
+    },
+    {
+      "claim": "A new modal or close part must build on shell and CloseButton",
+      "start": "A new modal or close part builds",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint banning direct showModal() and raw close buttons outside dialogShell/closeButton"
+    },
+    {
+      "claim": "Rationale: 2026-11-02 audit found BottomSheet copied 72% of shell and close button copied five times",
+      "start": "*Why:* the 2026-11-02 audit found BottomSheet",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Toast holds text and buttons only, no nested menus or dialogs",
+      "start": "**Toast** holds text and buttons, no",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Typed children or test forbidding Menu/Dialog inside Toast"
+    },
+    {
+      "claim": "Toast region follows modal stack into front modal; product modals join via useModalLayer",
+      "start": "Its region follows Todae's modal stack into",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/useToastHost.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Toast and region are Escape layers while focus is in region; Escape dismisses toast; region Escape returns focus",
+      "start": "Each toast, and the region itself, is",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ (Toast, useRegionFocus)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Toast.Region composes useToastHost, useRaiseOnNew, useRegionPointer, useRegionFocus, useStackMeasure per concern",
+      "start": "`Toast.Region` composes one hook per concern:",
+      "bytes": 470,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/useToastHost.ts, src/components/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: region was a 434-line function with seven concerns sharing refs",
+      "start": "*Why:* the region was one 434-line",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A timing only a hook reads (tooltip delays, stepper repeat) is a contract token",
+      "start": "**A timing only a hook reads**, such",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Contract-token check that hook-read timing constants appear in the token list"
+    },
+    {
+      "claim": "Hook reads token from computed style and falls back to default token value",
+      "start": "The hook or part reads it from",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/ hooks (useTooltip, stepper)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Hover skipDelay is exception: 300ms default in useTooltip, not a token",
+      "start": "The hover skip window is the exception.",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ useTooltip",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each tip reads skipDelay at pointer enter; shared state is open count and last hover-close time",
+      "start": "Each tip reads its own `skipDelay` when",
+      "bytes": 160,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ useTooltip",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: a theme tunes every timing in one place, CSS or not",
+      "start": "*Why:* a theme tunes every timing",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

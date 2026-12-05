@@ -1,0 +1,179 @@
+{
+  "file": ".cursor/skills/verify/features/playground.md",
+  "heading": "(top) + Sub-features + How to get to it (user POV) + Driving it with verify.mjs + Gotchas",
+  "bytes": 1733,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Playground lets a reader change tokens on live components",
+      "start": "The playground lets a reader change tokens",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "playground page source and its content",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Page heading is Playground in English and 플레이그라운드 in Korean",
+      "start": "The page heading is `Playground` in English",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "playground page i18n strings and verify.mjs heading expectations",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "playground-en sub-feature renders /playground with heading Playground",
+      "start": "`playground-en` renders `/playground` with heading `Playground`.",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs and route/page code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "playground-ko sub-feature renders /ko/playground with Korean heading",
+      "start": "`playground-ko` renders `/ko/playground` with heading `플레이그라운드`.",
+      "bytes": 75,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs and route/page code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "playground-menu sub-feature keeps menu button visible at 1280",
+      "start": "`playground-menu` keeps the menu button visible at 1280.",
+      "bytes": 58,
+      "class": "restates",
+      "kind": "domain",
+      "source": "layout CSS/header code and verify.mjs header check",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reach playground via top bar link in either language",
+      "start": "Choose `Playground` or `플레이그라운드` in the top bar.",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "domain",
+      "source": "site navigation config/i18n strings",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reach playground via home page hero button in either language",
+      "start": "On the home page, choose `Open the playground`",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "home page source and i18n strings",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Precondition: doctor passed for /playground and /ko/playground",
+      "start": "Doctor passed for `/playground` and `/ko/playground`.",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs run refuses to start unless doctor result for these paths is recorded as passing"
+    },
+    {
+      "claim": "Exact verify.mjs run command with url, expect-sha, deployment-sha and paths flags",
+      "start": "Run `node --experimental-strip-types --no-warnings=ExperimentalWarning .cursor/skills/verify/verify.mjs run",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs and verify SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper also opens /ko/playground automatically",
+      "start": "The helper also opens `/ko/playground`.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Report contains specific English and Korean heading lines",
+      "start": "The report contains `heading en 1280 /playground Playground`",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs report output",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "At 1280 menu button stays visible; helper must not fail header check for it",
+      "start": "At 1280 the menu button stays visible. The helper",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs header check with a per-route allowlist and a test asserting playground does not fail"
+    },
+    {
+      "claim": "Proof for text change is heading lines; UI change needs four named screenshots",
+      "start": "Heading lines for a text change. `en-1280-playground.png`, `en-390-playground.png`,",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md and verify.mjs screenshot naming",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Playground has no sidebar, so .mobile-nav-trigger stays visible at 1280",
+      "start": "The playground has no sidebar, so `.mobile-nav-trigger` stays",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "layout CSS and playground page template",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Treating the menu button as narrow-only fails this page",
+      "start": "Treating that button as a narrow-only control fails this page.",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs test that header check passes on /playground at 1280 with trigger visible"
+    },
+    {
+      "claim": "Top link text is Playground; hero button text is Open the playground",
+      "start": "The top link and the hero button use different strings.",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "domain",
+      "source": "i18n strings and nav/home page source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token edits are tab-local; verification runs must not depend on them",
+      "start": "Token edits in the playground are local to the browser tab.",
+      "bytes": 115,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

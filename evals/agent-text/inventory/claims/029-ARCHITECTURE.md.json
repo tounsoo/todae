@@ -1,0 +1,849 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Tests + Docs",
+  "bytes": 18628,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Unit tests sit beside code as *.test.ts(x) and run in jsdom unless a file sets another environment",
+      "start": "Design-system unit tests sit next to the code",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "process",
+      "source": "vitest config",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Behavior needing real layout, focus or top layer goes in src/browser/*.browser.test.tsx, run in three engines via Playwright (pnpm test:browser)",
+      "start": "Behavior that needs real layout, focus or the",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": "vitest browser config / package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Media features are emulated through Playwright emulateMedia in src/test/media.ts so every engine takes them",
+      "start": "Media features are emulated through Playwright (`emulateMedia`",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "src/test/media.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CDP-driven tests run in Chromium only via it.runIf(server.browser === 'chromium'); known-gap engine failures are skipped with a comment naming the gap",
+      "start": "A test that drives Chromium's CDP session (a",
+      "bytes": 300,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule: CDP session use requires runIf chromium guard; skip requires comment"
+    },
+    {
+      "claim": "Anchored overlay tests are never skipped; each engine is held to its own expected value",
+      "start": "A test of an anchored overlay is never",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule forbidding skip in overlay browser tests"
+    },
+    {
+      "claim": "Every line naming Firefox/Gecko/Moz or using a value built from one goes on firefoxBranches in scripts/firefox-quarantine.ts with a reason; a unit test enforces it",
+      "start": "Every line of code in a browser test,",
+      "bytes": 720,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": "scripts/firefox-quarantine.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Firefox failures tracked in issue 367 go on the Firefox quarantine list instead of a skip",
+      "start": "A Firefox failure tracked in issue 367",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI runs quarantined tests, warns on fail, notes on pass, and fails on unlisted Firefox failures, entries naming no test, or skipped listed tests",
+      "start": "CI still runs the test, warns when it",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": "scripts/firefox-quarantine.ts and CI workflow",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "By 1.0 the quarantine list must be empty and Firefox fully blocking again",
+      "start": "By 1.0 the list must be empty",
+      "bytes": 75,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "release check that fails when the quarantine list is non-empty at 1.0"
+    },
+    {
+      "claim": "Firefox and WebKit get a page tall enough that Vitest doesn't scale the test frame down",
+      "start": "Firefox and WebKit get a page tall",
+      "bytes": 95,
+      "class": "restates",
+      "kind": "process",
+      "source": "vitest browser config",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI runs Firefox's files one at a time because its pages share one content process and take each other's clicks",
+      "start": "CI runs Firefox's files one at a",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": "CI workflow",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Shared cleanup closes Firefox's popup for failed native form checks via blurBeforeCleanup, refocusing each value input then blurring; open popups take later clicks",
+      "start": "The shared cleanup closes Firefox's popup for",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "process",
+      "source": "src/test/focus.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: README publishes browser floors for all three engines and overlays rely on anchor positioning each engine implements separately",
+      "start": "*Why:* README publishes browser floors for all",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add each new part to src/components/parts.test.tsx; it fails when an exported part has no case",
+      "start": "Add each new part to `src/components/parts.test.tsx`,",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "src/components/parts.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "overlay.parity.test.tsx holds Dialog, Drawer and BottomSheet to one contract listing specific behaviors",
+      "start": "`src/components/overlay.parity.test.tsx` holds Dialog, Drawer and",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/overlay.parity.test.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A new modal overlay should join the overlay parity test",
+      "start": "A new modal overlay should join it.",
+      "bytes": 40,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "parity test enumerates overlay parts and fails when a modal overlay is missing"
+    },
+    {
+      "claim": "Keep one copy of a check: keep a browser test only if jsdom can't model the behavior",
+      "start": "Keep one copy of a check: when",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs tests import the built package, so run pnpm build:ds before pnpm test in a fresh checkout",
+      "start": "Docs tests import the built package, so",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json scripts / docs test imports",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Performance is measured on demand not in CI: apps/bench renders cases at 10/100/1000 copies in Chromium, run by pnpm bench or the Bench workflow, using public API only",
+      "start": "**Performance is measured on demand, not in",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/bench and Bench workflow",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: benchmark on demand rationale recorded in decision 0011",
+      "start": "*Why:* [0011](docs/decisions/0011-on-demand-benchmark.md).",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0011-on-demand-benchmark.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "There are no pixel screenshot tests; computed-style browser checks, axe and APCA checks guard appearance in light and dark",
+      "start": "**There are no pixel screenshot tests.** The",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": "docs/decisions/0010-pixel-baselines-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "apps/docs/axe runs axe over built Korean home, Button and playground pages and smoke-loads every English page with an example",
+      "start": "`apps/docs/axe` runs axe over the built",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/axe",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Axe pages run on a fake clock, advancing timers a minute at a time until stable, failing after 20 rounds",
+      "start": "Those pages run on a fake clock",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/axe",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben chose computed-style/axe checks over pixel diffs with no backstop; recorded in 0010",
+      "start": "*Why:* once those checks covered every overlay",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each component, hook and recipe gets an English page and a Korean twin, changed in the same pull request",
+      "start": "Each component, hook and recipe gets a",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".agents/playbooks/docs-translation.md",
+      "enforced_by": null,
+      "proposed_enforcer": "test that every app/(en) page has a matching app/ko page"
+    },
+    {
+      "claim": "Draw the mark from apps/docs/lib/brand.tsx for header, favicons, touch icon and preview card; don't copy it elsewhere",
+      "start": "**Draw Todae's mark from `apps/docs/lib/brand.tsx`.**",
+      "bytes": 400,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test grepping docs for duplicated mark path data outside brand.tsx"
+    },
+    {
+      "claim": "Why: each copy of the mark drifts when the mark changes",
+      "start": "*Why:* each copy drifts when the mark",
+      "bytes": 55,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "remarkPageMetadata uses export description or opening sentences fitting 160 width (CJK counts two); below 50 or cut mid-sentence fails the build",
+      "start": "`remarkPageMetadata` takes the page's `export const",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/pageSummary.mjs",
+      "enforced_by": "apps/docs/lib/pageSummary.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Write export const description under the imports in both languages when intro sentences don't summarize the page",
+      "start": "Write `export const description` under the imports,",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: search results cut near 160 Latin letters so longer descriptions lost their ends",
+      "start": "*Why:* search results cut a snippet near",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "robots.txt and sitemap.xml come from app/robots.ts and app/sitemap.ts; sitemap lists pages per language with alternates, omits Korean URLs showing English; robots blocks /api/",
+      "start": "**`/robots.txt` and `/sitemap.xml` come from `app/robots.ts`",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/robots.ts, apps/docs/app/sitemap.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component/hook page shape: intro with live Example, topic sections, Accessible composition, When to use, Props; the MCP reads When to use",
+      "start": "**Page shape for a component or hook:**",
+      "bytes": 420,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs/lib/pageSections.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The MCP is the docs site's server at /api/mcp served by Vercel route and Cloudflare Worker, not a separate package",
+      "start": "**The Todae MCP is the docs site's",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/route.ts, apps/docs/worker/index.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "MCP tools look up, build and draft; they return files and keep nothing; build_tokens runs the same build as todae-tokens build",
+      "start": "Its tools look things up, build and",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "On Vercel builds run the CLI in a child process with limits; on Worker they run in-process with CPU limit; at most two concurrent builds, refusing more",
+      "start": "On Vercel it runs the built CLI in",
+      "bytes": 470,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/ and worker/index.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: builder is for trusted files and some checks grow superlinearly, so input caps didn't bound cost",
+      "start": "*Why:* the builder is written for trusted",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The MCP server page lists every tool; update it when a tool changes",
+      "start": "The [MCP server](apps/docs/app/(en)/mcp/page.mdx) page lists",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test comparing registered MCP tools with tools listed on the mcp page"
+    },
+    {
+      "claim": "MCP endpoint limits: 2 MB body, JSON/nesting checks, at most 4 tool calls, array/member/key caps, 64 files, Cache-Control no-store",
+      "start": "**The MCP endpoint bounds what a request",
+      "bytes": 1100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/limits.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: zod 3 checks all array elements after max fails, batches multiplied caps, long keys amplified errors",
+      "start": "*Why:* zod 3 checks every element of",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Non-redirect responses send nosniff, Referrer-Policy and frame-ancestors CSP headers from SECURITY_HEADERS, via next.config headers, _headers and Worker",
+      "start": "**Every page and endpoint response but a",
+      "bytes": 650,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/securityHeaders.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The CSP sets no script-src because it would need hashes for two inline appearance scripts",
+      "start": "The policy sets no `script-src`, which would",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: site sent no security headers so another site could frame it",
+      "start": "*Why:* the site sent no security headers,",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "get_changes reads CHANGELOG.md, counts breaking changes under Major or pre-1.0 Minor, refuses unplaceable lines and prerelease versions",
+      "start": "**`get_changes` on the MCP reads the",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/ get_changes and its tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A test fails while .changeset/pre.json exists; CI tests the real changelog",
+      "start": "a test fails while `.changeset/pre.json` exists.",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs-mcp changes test",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: agents upgrading need changes after their version, which neither installed package nor npm tarball holds",
+      "start": "*Why:* an agent upgrading a project needs",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A part with enough to say gets its own page under its component, listed as a child in siteGroups.ts; sidebar uses Nav.Branch not role=tree",
+      "start": "**A part with enough to say gets",
+      "bytes": 370,
+      "class": "judgment",
+      "kind": "domain",
+      "source": "apps/docs siteGroups.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben chose collapsible links so every entry stays a link",
+      "start": "*Why:* Ben chose collapsible links, so every",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every exported function and namespace part has a *.meta.ts, enforced by metaCoverage.test.ts",
+      "start": "**Every function and namespace part the main",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "src/metaCoverage.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each meta needs a docs page with props table or PART_PAGE entry, plus When copy",
+      "start": "Give it a docs page: a props table",
+      "bytes": 280,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test checking every meta has a page or PART_PAGE entry and When copy"
+    },
+    {
+      "claim": "Why: docs MCP lists only what has a meta, so exports without one are invisible to agents",
+      "start": "*Why:* the docs MCP lists only what",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prop descriptions live in *.meta.ts and reach the props table via pnpm schema",
+      "start": "**Prop descriptions** live in each part's",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "package.json schema script",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When a prop description changes, update its Korean entry in apps/docs/lib/i18n/props/ko.json",
+      "start": "When one changes, update its Korean entry",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test that ko.json props match meta descriptions' hash"
+    },
+    {
+      "claim": "Get started is the install page; READMEs' install and quick start say the same briefly; change them together and check in new Next.js and Vite apps",
+      "start": "**[Get started](apps/docs/app/(en)/guides/get-started/page.mdx) is the install page,**",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Install guidance: TypeScript pinned ~6.0 in install command, stylesheet in todae layer, parts in client components on Next.js",
+      "start": "TypeScript 6 for the types (pinned to",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs get-started page and README",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: a fresh-install check found npm refusing TS 5, Server Component failure and Tailwind reset stripping styles",
+      "start": "*Why:* a fresh-install check on 2026-10-21",
+      "bytes": 270,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "remarkPageContents gives ## and ### headings ids, wraps page in DocsPage with Contents; {/*#id*/} overrides id; fewer than two sections gets no list",
+      "start": "**Every MDX page lists its sections.** `lib/remarkPageContents.mjs`",
+      "bytes": 600,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/remarkPageContents.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Headings scroll clear of the top bar with their own scroll-margin-block-start, which Contents reads",
+      "start": "Headings scroll clear of the top bar",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tables are JSX Table parts because docs MDX has no GFM and pipe tables render as plain text",
+      "start": "**Tables are JSX** with `Table` parts.",
+      "bytes": 120,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint/test rejecting pipe-table syntax in MDX"
+    },
+    {
+      "claim": "Write narrow claims; avoid absolute words like only, never, always; state what the code does",
+      "start": "**Write narrow claims.** Absolute words such as",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A meta description copies source JSDoc in whole sentences, or says what the function returns with an example; omits wrong-typed input, round trips, grammar",
+      "start": "A meta's description copies the source's JSDoc",
+      "bytes": 340,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test comparing meta description to JSDoc"
+    },
+    {
+      "claim": "Code on docs pages is copied into products so uses package's own style and wiring",
+      "start": "Code on a docs page is copied into",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "codeBlocks.test.ts checks fences name an allowed language, no leading tabs, no ... placeholder",
+      "start": "`apps/docs/lib/codeBlocks.test.ts` checks three of these rules",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/codeBlocks.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A live example is one file under apps/docs/examples/<slug>/ default-exporting the demo, used via <Example of={Name} /> on its own top-level line",
+      "start": "**A live example is one file, shown",
+      "bytes": 420,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs/lib/remarkExamples.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "remarkExamples shows the whole file above the demo without 'use client' and renders with the page's locale; English and Korean share the file",
+      "start": "`lib/remarkExamples.mjs` shows the whole file",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/remarkExamples.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Examples needing language take a locale prop, import only package/React/icon libraries, and use no docs stylesheet class",
+      "start": "An example that needs the language takes",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule restricting example imports and docs classes"
+    },
+    {
+      "claim": "Examples whose CSS is product-relevant import a local CSS module (only CSS import allowed); page shows that file after the first example",
+      "start": "An example whose CSS is part of",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/remarkExamples.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "exampleDependencyLoader rebuilds pages when examples change; the docs MCP inlines code with withExampleCode; fences remain for code without demo",
+      "start": "`lib/exampleDependencyLoader.mjs` makes a page rebuild",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/exampleDependencyLoader.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The build refuses an <Example> without `of`",
+      "start": "The build refuses an `<Example>` without `of`,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/remarkExamples.mjs",
+      "enforced_by": "apps/docs/lib/remarkExamples.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben chose one file per example after page copies drifted from demos; decision 0009",
+      "start": "*Why:* Ben chose one file per example",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "domain",
+      "source": "docs/decisions/0009-docs-example-files.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every fence names its language: tsx, ts, css, json, sh or text",
+      "start": "**Every fence names its language:** `tsx` for",
+      "bytes": 180,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs/lib/codeBlocks.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Indent with two spaces; TS uses single quotes, double-quoted JSX attributes, semicolons, trailing commas",
+      "start": "**Indent with two spaces**, not tabs. In",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "prettier/eslint config",
+      "enforced_by": "apps/docs/lib/codeBlocks.test.ts",
+      "proposed_enforcer": "run prettier over fenced code blocks"
+    },
+    {
+      "claim": "Mark left-out content with … not ..., which reads as a spread",
+      "start": "**Mark left-out content with `…`**, such",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs/lib/codeBlocks.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Declare each id named in htmlFor or aria-* above the JSX via useId or a hook; app state may be assumed",
+      "start": "**Declare each id that a snippet",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "type-check or lint docs snippets for undeclared ids"
+    },
+    {
+      "claim": "Show real wiring: Label.Root in Field.Group with id from useId, accessible names, Link.Root with router link via render",
+      "start": "**Show real wiring.** A `Label.Root` sits",
+      "bytes": 320,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint/typecheck snippets with jsx-a11y rules"
+    },
+    {
+      "claim": "Icons are real lucide-react icons with imports, not placeholders; in slots put icon element on its own line",
+      "start": "**Icons are real icons with their import,**",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "typecheck snippets so unresolved icon names fail"
+    },
+    {
+      "claim": "A block with an export function imports everything it uses from @tounsoo/todae or a server entry",
+      "start": "**Imports.** A block with an `export",
+      "bytes": 240,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "typecheck exported-function snippets"
+    },
+    {
+      "claim": "MDX maps fenced blocks to CodeBlock.Root in ScrollArea.Root via DocsPre and inline code to Code.Root; site doesn't override code block tokens",
+      "start": "**The site renders code with Todae's own",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs MDX components mapping",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "DocsPre shows blocks over 40 lines as first 20 with a Show all code button using aria-expanded, sticky collapse, hidden=until-found, print shows whole",
+      "start": "**A long code block shows a peek.**",
+      "bytes": 680,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs DocsPre component",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The docs MCP reads page MDX and example files so it gets every line",
+      "start": "The docs MCP reads the page's MDX",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben chose a peek for long blocks over full collapse or file tabs since code is the point of a recipe",
+      "start": "*Why:* Ben chose (2026-11-13) a peek for",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "apps/docs sets no Todae token in site chrome and loads no font of its own",
+      "start": "**The site shows Todae as it ships.**",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint/test rejecting --todae-* overrides and @font-face in docs CSS"
+    },
+    {
+      "claim": "Demos may set --todae-avatar-size on their element; a data-appearance/density/motion element or scoped theme root between resets it",
+      "start": "A demo, including the home showcase, may",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Avatar CSS in packages/design-system",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Themes appear only inside the Playground, through ThemeProvider overrides",
+      "start": "Themes appear only inside the Playground, through",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test that ThemeProvider overrides are used only in Playground"
+    },
+    {
+      "claim": "Why: people judge Todae's base theme by the site itself",
+      "start": "*Why:* people judge Todae's base theme by",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

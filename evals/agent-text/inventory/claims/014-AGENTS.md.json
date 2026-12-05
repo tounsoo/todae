@@ -1,0 +1,59 @@
+{
+  "file": "AGENTS.md",
+  "heading": "Where the tools look",
+  "bytes": 272,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Cursor reads AGENTS.md as its instruction file",
+      "start": "Cursor reads this file.",
+      "bytes": 24,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/rules/graft.mdc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The docs-site verify skill stays at .cursor/skills/verify/",
+      "start": "Its docs-site skill stays at `.cursor/skills/verify/`.",
+      "bytes": 57,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that .cursor/skills/verify/SKILL.md exists"
+    },
+    {
+      "claim": "Graft's rule, hooks and MCP config stay in .cursor/",
+      "start": "Graft's rule, hooks and MCP config stay in",
+      "bytes": 58,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that .cursor/rules/graft.mdc, hooks.json and mcp.json exist"
+    },
+    {
+      "claim": "Claude reads CLAUDE.md, which imports AGENTS.md",
+      "start": "Claude reads `CLAUDE.md`, which imports this file.",
+      "bytes": 52,
+      "class": "restates",
+      "kind": "process",
+      "source": "CLAUDE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A T3 Code thread loads both files from the checkout it runs in",
+      "start": "A T3 Code thread loads both from the",
+      "bytes": 66,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

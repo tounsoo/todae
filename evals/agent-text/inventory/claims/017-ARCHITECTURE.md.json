@@ -1,0 +1,829 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Component API (part 2)",
+  "bytes": 18519,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Button in a field's line is an icon-only Button.Root inside Field.Root",
+      "start": "A button in a field's line is",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Outside Textarea, field button takes field.action.size and is centered on first line, keeping one-line fields one line",
+      "start": "In any field but a `Field.Textarea`,",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field (CSS for field action button)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field button's CSS rule outweighs Button's icon-only padding in any sheet order",
+      "start": "and its rule outweighs Button's own icon-only",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CSS specificity/visual regression test with reversed sheet order"
+    },
+    {
+      "claim": "Pressing the field button keeps focus in the field because the shell cancels mousedown; Tab still reaches it",
+      "start": "In any field, a press on it",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field (shell mousedown handler)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cost: mouse press doesn't move focus to button so screen reader doesn't read it",
+      "start": "The cost, which the step buttons share:",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field button stays a plain button; Field.Root disabled doesn't reach it",
+      "start": "It stays a plain button: it is",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No Field.Action part and no reveal or clear prop; product owns behavior, Todae owns size and press",
+      "start": "There is no `Field.Action` part and",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.TextInput keeps caret when type changes while focused, restored next frame; tested in three browsers",
+      "start": "**`Field.TextInput` keeps its caret when",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field.TextInput.tsx and its browser tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Parts rendering an element forward native attributes and ref via ComponentPropsWithRef, spread rest, merge className with cx",
+      "start": "A part that renders an element forwards",
+      "bytes": 240,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule requiring ComponentPropsWithRef and cx for className in parts"
+    },
+    {
+      "claim": "Rationale: company wrapper only needs to spread props",
+      "start": "*Why:* a company wrapper only has",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't make behavior depend on a child's component type; use context registration or data attributes",
+      "start": "Don't make behavior depend on a child's",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule banning child.type comparisons / Children.map type checks"
+    },
+    {
+      "claim": "Type check may only guess first server render if corrected after hydration",
+      "start": "A type check may only guess the",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: wrapped OptionList.Option or Button.Icon must still work",
+      "start": "*Why:* a company's wrapped `OptionList.Option` or",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Parts pick element via as (fixed tag list: Stack.Root, Text.Root) or render (single interactive element)",
+      "start": "A part that must know its tag,",
+      "bytes": 520,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Type render props as <Part>RenderProps or reuse the kind-of part's type; omit default-element-only props; add no role",
+      "start": "Type the props `render` gets as",
+      "bytes": 330,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "type test/lint that render prop param uses *RenderProps type"
+    },
+    {
+      "claim": "Log development-only error when render element can't carry the part's role (Button.Root: only a or button)",
+      "start": "and log a development-only error when",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Button/Button.Root.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Parts whose element must stay a button (close buttons, Menu.Trigger) take ButtonActionProps with no render",
+      "start": "Parts whose element must stay a button,",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ButtonActionProps type in src/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Routers plug in with no router dependency",
+      "start": "Routers plug in the same way, with",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "package.json dependency check / lint no-restricted-imports for router packages"
+    },
+    {
+      "claim": "Rationale: Ben chose one render mechanism over per-role components; render over as keeps types simple",
+      "start": "*Why:* Ben chose (2026-10-20) one mechanism",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae-written text comes from StringsProvider/useStrings, not hard-coded English",
+      "start": "**Text Todae writes by itself**, such as",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule banning string literals in JSX/aria-label in components"
+    },
+    {
+      "claim": "Server entries that can't read context use DEFAULT_STRINGS",
+      "start": "A server entry, which can't read context,",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/strings (DEFAULT_STRINGS)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Glyphs are read from GlyphsProvider",
+      "start": "**Glyphs** are read from `GlyphsProvider`.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/glyphs (GlyphsProvider)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Put glyph state on the [data-todae-glyph] wrapper span, not the svg",
+      "start": "Put glyph state (hidden, rotated, mirrored) on",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CSS lint banning glyph state selectors targeting svg"
+    },
+    {
+      "claim": "Server-safe components get src/server/<slug>.ts entry imported as @tounsoo/todae/<slug>",
+      "start": "A component that a Server Component",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "vite.config.ts and entries.test.ts read slugs from src/server/",
+      "start": "`vite.config.ts` and `src/entries.test.ts` read the",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "vite.config.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add slug to package.json exports and apps/docs/tsconfig.json paths; entries.test.ts fails otherwise",
+      "start": "Add the slug to `exports` in",
+      "bytes": 160,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "src/entries.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Client-reading components use a *.client.tsx wrapper exported from root entry",
+      "start": "Where the component reads a client",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep 'use client' out of component and hook files; only in src/index.ts and provider files",
+      "start": "**Keep `'use client'` out of component",
+      "bytes": 120,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint/grep test banning 'use client' outside index.ts and providers"
+    },
+    {
+      "claim": "entries.test.ts checks server entry import closure has no use client, hooks, createContext or CSS",
+      "start": "`src/entries.test.ts` checks that a server",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/entries.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Controlled state uses value/defaultValue/onValueChange triples via useControlledState with defined semantics",
+      "start": "**Controlled state comes in triples:**",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useControlledState.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "onOpenChange(open, reason) passes typed reason such as escape, backdrop, close-button",
+      "start": "**`onOpenChange(open, reason)`** passes a typed reason,",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "OpenChangeReason type in src/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Props types named <Component><Part>Props; union types <Component><Prop>",
+      "start": "**Names.** Props types are `<Component><Part>Props` (`BadgeRootProps`).",
+      "bytes": 200,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule on exported type naming"
+    },
+    {
+      "claim": "Form state props are disabled and invalid; modal overlays take dismissOnEscape, dismissOnBackdrop, initialFocusRef, restoreFocusRef",
+      "start": "Form state is `disabled` and `invalid`,",
+      "bytes": 200,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "type test banning isDisabled/error props; prop-name lint"
+    },
+    {
+      "claim": "Read Fieldset state through useFieldsetState; disabled OR-ed with Fieldset, control's own invalid wins",
+      "start": "**Read Fieldset state** through `useFieldsetState`: `disabled`",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useFieldsetState.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run consumer's handler first with composeHandlers, skipping Todae's on preventDefault; opening handlers follow this",
+      "start": "**Run the consumer's handler first** with",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint banning direct onClick overrides without composeHandlers"
+    },
+    {
+      "claim": "Release/focus-bookkeeping handlers run Todae's part after consumer's regardless, with listed examples and rationale",
+      "start": "A handler that releases or keeps focus",
+      "bytes": 620,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Form validation is the browser's; Todae decides when, wording and focus; Form.Root is a component with noValidate, no values/schema",
+      "start": "**Form validation is the browser's, and",
+      "bytes": 620,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae never computes required/min; describeValidity words first failed flag via StringsProvider; validationMessage only for customError",
+      "start": "Nothing in Todae computes `required` or",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/validation/describeValidity.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "customValidity on Field.Root, Fieldset.Root, Checkbox.Root, RadioGroup.Root goes through setCustomValidity",
+      "start": "`customValidity` on `Field.Root`, `Fieldset.Root`, `Checkbox.Root`",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "custom validity hook in src/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Per-control custom validity registry: innermost owner's first non-empty message wins; owners unregister on unmount/target change",
+      "start": "One control has one custom validity, so",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "custom validity registry in src/ and its tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae writes winning message when element's differs, clears only if it still holds exactly what Todae wrote",
+      "start": "Todae reads the element before it",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "custom validity registry in src/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Barred controls report empty validationMessage, so Todae trusts its record; product message may be cleared",
+      "start": "A control barred from validation (disabled,",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "custom validity registry in src/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "On Fieldset.Root, customValidity goes to its own first validating control, else first at any depth, dev warning if none",
+      "start": "On a `Fieldset.Root` it goes to",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Fieldset",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: second validity engine drifts; browser message is in browser's language",
+      "start": "*Why:* a second validity engine drifts",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Multi-step forms are a Wizard recipe: one Form.Root per step, hidden but current, no Wizard part",
+      "start": "**A form of several steps is a",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/wizard/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Steps.Root variant=progress shows position with still marker; default plan draws running work",
+      "start": "`Steps.Root variant=\"progress\"` draws where a person",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Steps",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focusing the step heading stays in recipe, via microtask from layout effect, skipped if focus already in form",
+      "start": "Moving focus to the shown step's",
+      "bytes": 470,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/wizard/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale for wizard design: product's flow, per-step forms, no spinner on filling step",
+      "start": "*Why:* the steps and where they",
+      "bytes": 380,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sign-in/sign-up is a recipe: password toggle, errors via Form.Root, code in second Form.Root; no SignIn/PasswordInput part",
+      "start": "**Sign-in and sign-up are a recipe.**",
+      "bytes": 760,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/sign-in/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: accounts, checks and code delivery are product's; parts carry focus, validation, autofill",
+      "start": "*Why:* which accounts exist, how they",
+      "bytes": 210,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A validation scope is Field.Group or Fieldset.Root in Form.Root, not a new wrapper; controls defined by nearest scope attribute",
+      "start": "**A validation scope is a `Field.Group`",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field and Fieldset scope code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scopes carry data-todae-validation-scope in or out of a form so customValidity lands on same control",
+      "start": "`Field.Group` and `Fieldset.Root` carry that",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field, Fieldset",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ErrorMessage.Root without id registers with scope, renders only on problem, sole source of error id in aria-describedby",
+      "start": "An `ErrorMessage.Root` with no `id`",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/ErrorMessage",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scope joins controls via FieldsetContext merge; control's own invalid wins; outside Form.Root scope is inert",
+      "start": "The scope joins controls through the",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Fieldset context",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Field.Group and Fieldset.Root already hold label and messages; Ben chose one wrapper",
+      "start": "*Why:* `Field.Group` and `Fieldset.Root` already",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scope display is pure function of validity, server errors, dismissals and reveal flag; state split between Form.Root and scope",
+      "start": "**What a scope shows is a",
+      "bytes": 370,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form and scope code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Change marks only owning scope touched; portaled outside-form changes/resets act on nothing",
+      "start": "A change marks only the scope",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scope revealed after change then focus leave (useFocusLeave) or any submit attempt; reset un-reveals all; one timing, no mode prop",
+      "start": "A scope is revealed after a",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form, useFocusLeave",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: rewards early fixes, punishes late, keeps prop surface small",
+      "start": "*Why:* it rewards early fixes and",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Server errors keyed by control name don't block submit, show at once and win over native problems",
+      "start": "**Server errors are the product's `errors`,",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae never writes errors; product clears on send and sets on reply",
+      "start": "Todae never writes `errors`: a product",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Editing a control hides its error entry until next submit or errors change; reset hides all",
+      "start": "An edit to a control hides",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form dismissal code and tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A reply is a content change in errors after a send with entries, unless edit/reset/failed submit came first",
+      "start": "A reply is a change of",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form reply detection",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reply lists and focuses only server errors; disabled control rows in summary are plain text",
+      "start": "A reply lists and focuses only",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Summary stores each row's Reading compared by sameReading",
+      "start": "The summary stores each row's `Reading`",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form (Reading, sameReading)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dev warning when reply names a control no scope shows, once per form and name, rechecked one task later",
+      "start": "In development `Form.Root` warns, when",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "After successful send form keeps waiting, so an unprompted errors change is taken as reply",
+      "start": "After a successful send the form",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: server knows what browser can't; stale blocking error would trap the person",
+      "start": "*Why:* the server knows what the",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Form's submit check runs before onSubmit, cancelling invalid submits; deliberate exception to consumer-first rule",
+      "start": "**Form's submit check runs before the",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "formNoValidate submitter reaches onSubmit, clears dismissals, waits for reply, doesn't change attempt count; NumberInput non-number blocks",
+      "start": "unless the submitter has `formNoValidate`, which",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Failed submit focuses Form.Summary else first problem in document order; focus derives from failingEntries",
+      "start": "A failed submit focuses `Form.Summary` if",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Summary lists scopes failing at last attempt; entries computed outside render by one refresh action; Summary reads nothing during render",
+      "start": "The summary lists the scopes that",
+      "bytes": 760,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form (refresh, Form.Summary)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A summary row links to its control if it has an id, else is a button",
+      "start": "A row links to its control",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Form.Summary",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: product handler runs for valid form without rechecking; person with problem told where",
+      "start": "*Why:* the product's handler should run",
+      "bytes": 160,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.Root owns a FieldRegistry, the only way field parts learn of each other; elements register once from ref via useField",
+      "start": "**A `Field.Root`'s parts meet in",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/fieldRegistry.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Registry entry shape {node, role, takesName, toggle?} with role control or picker, takesName recorded at props creation",
+      "start": "as `{ node, role, takesName, toggle? }`: `role`",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/fieldRegistry.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Nested Field.Root adds its registry to outer via addChild so outer shell press can open inner picker",
+      "start": "A `Field.Root` nested in another adds",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/fieldRegistry.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Controls publish text, stepper, picks, onPick to registry; counter counts last-mounted text control",
+      "start": "A text control publishes its text",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/fieldRegistry.ts, useTextControl",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A pick calls picked() so typed input drops typed text; editableChanged() re-places customValidity",
+      "start": "A pick in a `Field.Picker` calls",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/fieldRegistry.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Parts write from refs and layout effects, read via useRegistryValue; only render write is seedText for server snapshot",
+      "start": "Parts write from refs and layout",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/fieldRegistry.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: audit 2026-11-02 found old count-store ownership with many stores, WeakMaps and render-time writes",
+      "start": "*Why:* a field's ownership was decided",
+      "bytes": 380,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The rules below were read from code, not decided; follow unless there is a reason not to",
+      "start": "The rules below were read from",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

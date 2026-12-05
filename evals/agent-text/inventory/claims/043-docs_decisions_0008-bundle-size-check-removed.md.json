@@ -1,0 +1,79 @@
+{
+  "file": "docs/decisions/0008-bundle-size-check-removed.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 665,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Decision approved by Ben on 2026-11-02 (source/approval metadata)",
+      "start": "**Source:** Ben, approved 2026-11-02.",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae has no bundle size check; CI neither fails on size nor reports it",
+      "start": "Todae has no bundle size check. CI neither",
+      "bytes": 75,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows (CI workflow contains no size step)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "This decision supersedes ADR 0004 (size-budget tripwire)",
+      "start": "This supersedes [0004](0004-size-budget-tripwire.md), and",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0004-size-budget-tripwire.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "size-check.mjs script and size-budget.json file no longer exist",
+      "start": "`scripts/size-check.mjs` and `packages/design-system/size-budget.json` are gone.",
+      "bytes": 85,
+      "class": "restates",
+      "kind": "process",
+      "source": "repository file tree (files absent)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Budget summed gzip size of all published files including Node-only CLI, so misrepresented app cost",
+      "start": "The budget summed the gzip size of",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "In its last week the budget forced four bumps, a merge conflict, and a trimmed component",
+      "start": "In its last week it forced four",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Because Todae is 0.x, Ben chose removal over replacing the check with a size report",
+      "start": "Todae is in 0.x, so Ben",
+      "bytes": 105,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

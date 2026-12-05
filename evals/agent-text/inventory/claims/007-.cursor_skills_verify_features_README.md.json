@@ -1,0 +1,259 @@
+{
+  "file": ".cursor/skills/verify/features/README.md",
+  "heading": "(top) + Baseline preconditions + Driving conventions + Proof and skip reporting + Feature entry contract + Features",
+  "bytes": 2285,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Directory is the source for driving the docs site; read before a run",
+      "start": "This directory is the source for driving",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Follow the feature file for each page the change touches",
+      "start": "Read it before a run, then follow",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use Node 24, taken from .nvmrc",
+      "start": "Node 24, from `.nvmrc`.",
+      "bytes": 30,
+      "class": "restates",
+      "kind": "process",
+      "source": ".nvmrc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Preview needs a READY deployment whose commit SHA equals the PR head; project todae id given",
+      "start": "For a preview, a `READY` deployment whose",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs preview check comparing meta.githubCommitSha to the PR head, with the project id in config"
+    },
+    {
+      "claim": "Local run uses the verify.mjs launch command on a clean apps/docs tree",
+      "start": "For a local run, `node --experimental-strip-types --no-warnings=ExperimentalWarning",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "verify.mjs self-test must pass; pnpm check runs it",
+      "start": "`node --experimental-strip-types --no-warnings=ExperimentalWarning .cursor/skills/verify/verify.mjs self-test` passes.",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Do not drive a docs server on port 3321 the helper did not start",
+      "start": "Do not drive a docs server on",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs refuses to attach to a port 3321 listener it did not spawn"
+    },
+    {
+      "claim": "The todae.omsoo.design URL is not a PR preview; it tracks docs-stable",
+      "start": "Do not treat `https://todae.omsoo.design` as",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Start from paths the PR edits; with no docs route edited, drive / and /ko",
+      "start": "Start from the paths the pull",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drive English and Korean; Korean paths use the /ko prefix",
+      "start": "Drive English and Korean. Korean paths use",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drive at 1280 and 390 CSS pixel widths",
+      "start": "Drive at 1280 and 390 CSS",
+      "bytes": 40,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs fixed viewport list that fails when a width is missing from the report"
+    },
+    {
+      "claim": "Use accessible names from the i18n dictionaries file",
+      "start": "Use accessible names from `apps/docs/lib/i18n/dictionaries.ts`.",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/dictionaries.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run the helper from repo root and keep every flag it prints",
+      "start": "Run the helper from the repo root.",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs cwd check that exits when not run from the repo root"
+    },
+    {
+      "claim": "Leave .verify/evidence in place after cleanup",
+      "start": "Leave `.verify/evidence` in place after cleanup.",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs self-test asserting cleanup preserves .verify/evidence"
+    },
+    {
+      "claim": "Record path, locale, width, and result",
+      "start": "Record the path, the locale, the",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "report schema validation in verify.mjs"
+    },
+    {
+      "claim": "UI proof is the PNG pair at both widths in both languages",
+      "start": "UI proof is the PNG pair",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs checks that four PNGs exist per UI path"
+    },
+    {
+      "claim": "Docs proof is the rendered heading and count lines in report.txt",
+      "start": "Docs proof is the rendered heading",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs report check for heading and count lines"
+    },
+    {
+      "claim": "Logic proof is the test command and output; CI proof is the run link",
+      "start": "Logic proof is the test command",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Name the feature file used; an unopened path is unverified",
+      "start": "Name the feature file used. A",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each feature file has an H1, one paragraph, then four H2 sections in order",
+      "start": "Each feature file has an H1,",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "markdown lint or verify.mjs self-test checking feature file structure"
+    },
+    {
+      "claim": "The four H2 sections are named Sub-features, How to get to it, Driving it with verify.mjs, Gotchas",
+      "start": "1. `Sub-features` 2. `How to get",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "markdown lint of H2 headings in features/*.md"
+    },
+    {
+      "claim": "Home feature covers EN/KO home pages, SITE_GROUPS group counts, and the header there",
+      "start": "[Home](./home.md) covers the English and",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/features/home.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Header feature covers brand, top links, language switcher, GitHub, narrow menu",
+      "start": "[Header](./header.md) covers the brand, the",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/features/header.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Button page feature covers a component page in both languages",
+      "start": "[Button page](./button.md) covers a component",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/features/button.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Playground feature covers the playground route in both languages, including the wide-screen menu button",
+      "start": "[Playground](./playground.md) covers the playground route",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/features/playground.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,519 @@
+{
+  "file": "CONTRIBUTING.md",
+  "heading": "Releases + Deploy the docs + Docs MCP server + Graft + License",
+  "bytes": 12865,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Merging a PR with changesets doesn't publish; release.yml creates a Version Packages PR bumping version and writing CHANGELOG",
+      "start": "Merging a pull request with changesets doesn't",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Merging the Version Packages PR publishes to npm via trusted publishing from npm environment once Checks passes",
+      "start": "Merging that pull request publishes the new",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "If Checks fails on merge commit, release fails at Wait for CI; fix main and re-run or merge fix",
+      "start": "If Checks fails there, the release run",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Markdown/docs-only commits don't publish; release run skips Wait for CI poll and Publish with notice",
+      "start": "A commit that only changes Markdown or docs",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Requires the repo setting 'Allow GitHub Actions to create and approve pull requests' turned on",
+      "start": "Actions › General › \"Allow GitHub Actions to create",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repository must be tounsoo/todae as package.json and changeset config name it",
+      "start": "The repository at `tounsoo/todae`, as `package.json`",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A GitHub App is needed to move docs-stable and trigger CI on the Version Packages PR, since GITHUB_TOKEN can't",
+      "start": "A GitHub App, which moves `docs-stable` (see",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Install app with contents, pull requests, workflows access; set RELEASE_APP_CLIENT_ID variable and RELEASE_APP_PRIVATE_KEY secret",
+      "start": "Install the app on this repository with read",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A trusted publisher on npm must be configured for this repo, release.yml and npm environment",
+      "start": "A trusted publisher on npm for this repository,",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The publish job released 0.4.0 this way, sets id-token: write, and 0.4.0 attestations include SLSA provenance",
+      "start": "The publish job already released `@tounsoo/todae@0.4.0` this",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "0.0.0-stage is a placeholder stub published 2026-10-16, not a dist-tag; latest is the only dist-tag",
+      "start": "`@tounsoo/todae@0.0.0-stage` is a stub version published",
+      "bytes": 380,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A maintainer runs npm deprecate by hand once; workflow doesn't; no npm token in repo or CI",
+      "start": "A maintainer with publish access to `@tounsoo/todae`",
+      "bytes": 240,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The npm deprecate command with message, and npm view shows the message afterwards",
+      "start": "npm deprecate @tounsoo/todae@0.0.0-stage \"Placeholder for",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "GitHub Actions builds docs, Vercel only hosts at todae.omsoo.design; docs-deploy.yml runs vercel pull/build/deploy --prebuilt --archive=tgz",
+      "start": "GitHub Actions builds the docs and Vercel only",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token never shares a job with repo code: pull job, tokenless build job, deploy job",
+      "start": "The token never shares a job with the",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repo is public so runner minutes are free; ADR 0012 records why",
+      "start": "The repository is public, so the runner",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0012-docs-build-in-github.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready PRs get a preview deployment and one edited comment; drafts, markdown-only, forks and bench-record branches get none",
+      "start": "**Pull requests** that are ready for review get",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "main gets a preview deployment on every push",
+      "start": "**`main`** gets a preview deployment on every push.",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "docs-stable deploys production; the Move docs-stable job moves it forward only, to main tip or latest npm version tag",
+      "start": "**`docs-stable`** deploys to production, so `todae.omsoo.design`",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "If job fails re-run it; if npm version's tag is missing, tag the merge commit manually and re-run",
+      "start": "If the job fails, re-run it; it fails",
+      "bytes": 520,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "To see unreleased docs, open the PR or main preview on Vercel or the Worker",
+      "start": "To see unreleased docs, open the preview of",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "By hand, run Docs deploy from Actions tab on a branch; on docs-stable it deploys production",
+      "start": "**By hand:** run Docs deploy from the Actions",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Vercel Root Directory is apps/docs; vercel.json installs from root, builds package then docs; deploymentEnabled false disables Git deployments",
+      "start": "The Vercel project's Root Directory is `apps/docs`.",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/vercel.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Workflow needs VERCEL_TOKEN secret scoped to team with short expiry; org/project IDs fall back to verify skill; skips without secret",
+      "start": "The workflow needs one repository secret, `VERCEL_TOKEN`:",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs also go to a Cloudflare Worker named todae, serving todae.omsoo.design since 2026-12-03",
+      "start": "The docs also go to a Cloudflare Worker named",
+      "bytes": 160,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "docs build ends with two steps skipped under VERCEL: cloudflare-assets.ts copies pages, static, public and writes _redirects/_headers",
+      "start": "`apps/docs/scripts/cloudflare-assets.ts` copies every prerendered page and",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/scripts/cloudflare-assets.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "cloudflare-worker.ts bundles worker/index.ts with Wrangler and copies MCP route files from mcpFiles.mjs",
+      "start": "`apps/docs/scripts/cloudflare-worker.ts` bundles `apps/docs/worker/index.ts` with",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/scripts/cloudflare-worker.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "wrangler.jsonc deploys prebuilt script with no_bundle, text modules and assets; script runs first only for /api/*",
+      "start": "`apps/docs/wrangler.jsonc` deploys that prebuilt script with",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/wrangler.jsonc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Workers Builds deploys the Worker from this repo; GitHub Actions deploys nothing to it; settings live in Cloudflare dashboard",
+      "start": "Workers Builds, Cloudflare's Git integration for the",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": "docs/decisions/0012-docs-build-in-github.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "docs-stable is the Worker's production branch at todae.tounsoo.workers.dev, deployed on each push",
+      "start": "**`docs-stable`** is the Worker's production branch,",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Other branches get Workers Builds Previews with sanitized branch-name rule, 57-char truncation with hash, check run name, deleted on close",
+      "start": "**Every other branch**, `main` included, gets a",
+      "bytes": 830,
+      "class": "judgment",
+      "kind": "process",
+      "source": ".github/scripts/workers-preview.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready same-repo PRs get one comment from cloudflare-preview-comment job waiting 20 minutes; fork branches get none",
+      "start": "**Pull requests** that are ready for review, from",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Legacy cleanup workflow deletes pr-<n> Previews on close, not branch-named ones, and can go once none remain",
+      "start": "**Legacy previews:** `.github/workflows/cloudflare-preview-cleanup.yml` deletes the",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/cloudflare-preview-cleanup.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Worker serves /api/mcp from same route code as Vercel; token build runs in-process; worker test runs in workerd",
+      "start": "The Worker serves the MCP endpoint, `/api/mcp`,",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/worker/index.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Client-side navigation falls back to full page loads because Worker answers RSC requests with HTML",
+      "start": "Client-side navigation falls back to full page",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Only cleanup workflow needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; warns and passes without token",
+      "start": "Only the cleanup workflow needs the repository",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/cloudflare-preview-cleanup.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Worker has no own gate; Cloudflare Access outside repo gates workers.dev URLs",
+      "start": "The Worker has no gate of its own:",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm --filter docs cf:dev builds site and Worker and serves with wrangler dev",
+      "start": "`pnpm --filter docs cf:dev` builds the site",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs site serves Streamable HTTP MCP server at todae.omsoo.design/api/mcp; route.ts served by Next on Vercel and worker on Cloudflare",
+      "start": "The docs site serves a Streamable HTTP MCP",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/route.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "MCP docs page shows how to connect each client",
+      "start": "The [MCP server](apps/docs/app/(en)/mcp/page.mdx) docs page shows",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/mcp/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "list_components, get_component, when_to_use read components.json and English pages; missing 'When to use' returns status missing",
+      "start": "`list_components`, `get_component` and `when_to_use` read",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "get_docs_page returns one English page by slug, docsUrl or name, inlining Example code via withExampleCode",
+      "start": "`get_docs_page` returns one English page by slug,",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "list_recipes and get_recipe read recipe pages so new recipes appear without server changes",
+      "start": "`list_recipes` and `get_recipe` read the English",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "list_tokens and get_token read the token catalog tokens.json",
+      "start": "`list_tokens` and `get_token` read the token",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "get_contrast_pairs, build_tokens, scaffold_design_system run token builder in temp folder, max two concurrent, limits differ on Vercel and Worker",
+      "start": "`get_contrast_pairs` runs `@tounsoo/todae/tokens-builder` on Todae's",
+      "bytes": 880,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "get_guide returns English source of pages in GUIDES",
+      "start": "`get_guide` returns the English source of the",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/docs-mcp/guides.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "get_changes reads CHANGELOG.md, traced by next.config.mjs and copied by Worker build, since npm package doesn't ship it",
+      "start": "`get_changes` reads `packages/design-system/CHANGELOG.md`, which",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/next.config.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Graft is a root dev tool, not a runtime dependency; Cursor wiring in .cursor with rule, MCP pin 0.18.0, hooks",
+      "start": "Graft is a dev tool at the repository",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Commands pnpm graft:build and pnpm graft:check",
+      "start": "pnpm graft:build pnpm graft:check",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "graft/ and .graft/ stay on the building machine; don't commit them",
+      "start": "`graft/` and `.graft/` stay on the machine",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": ".gitignore entries for graft/ and .graft/"
+    },
+    {
+      "claim": "Todae is MIT licensed",
+      "start": "Todae is [MIT](LICENSE) licensed.",
+      "bytes": 35,
+      "class": "restates",
+      "kind": "domain",
+      "source": "LICENSE",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

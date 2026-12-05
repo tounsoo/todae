@@ -1,0 +1,229 @@
+{
+  "file": "docs/decisions/0016-shared-agent-rules-live-in-home.md",
+  "heading": "(top) + Decision + Why + Amendment + Amendment",
+  "bytes": 2886,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "ADR title: shared agent rules live in the home repo",
+      "start": "0016. Shared agent rules live in the",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision date 2026-11-16",
+      "start": "Date: 2026-11-16",
+      "bytes": 25,
+      "class": "restates",
+      "kind": "process",
+      "source": "git log of this file",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Status: partly superseded by ADR 0018; pstack parts struck, shared rules still live in home",
+      "start": "Status: Partly superseded by 0018, 2026-11-26: the",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source: Ben's request to make agent setup thin and consistent with home, as pilot for other repos",
+      "start": "Source: Ben's request to make todae's agent",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "AGENTS.md is the source of repo-specific instructions: commands, architecture pointers, repo lines filling home's playbooks",
+      "start": "AGENTS.md is the source of instructions that",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Shared material is read from home, not copied: git standards, pull-request standards, pull-request playbook, memory split, learnings ladder",
+      "start": "Shared material is read from tounsoo/home, not",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Check that no copies of home's shared files exist in the repo"
+    },
+    {
+      "claim": "Struck: review-before-pr and waiting-on-ci playbooks and pstack tool description were shared reads",
+      "start": "playbooks/review-before-pr.md, playbooks/waiting-on-ci.md",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CLAUDE.md imports AGENTS.md",
+      "start": "CLAUDE.md imports AGENTS.md",
+      "bytes": 30,
+      "class": "restates",
+      "kind": "process",
+      "source": "CLAUDE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Struck: CLAUDE.md also imported .claude/pstack-models.md, the model sheet",
+      "start": "and .claude/pstack-models.md. The model sheet's",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": ".agents/playbooks/ keeps repo playbooks: changesets, docs-translation, tokens",
+      "start": ".agents/playbooks/ keeps the playbooks that are",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".agents/playbooks/",
+      "enforced_by": null,
+      "proposed_enforcer": "Test that .agents/playbooks/ contains only the listed files"
+    },
+    {
+      "claim": "Struck: check.sh anchor-checks playbooks; review and CI overlays are home's, unchecked",
+      "start": ".agents/pstack/check.sh anchor-checks the playbooks",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads apply home's pull request playbook with the repo lines in AGENTS.md",
+      "start": "Threads apply home's pull request playbook with",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Struck: pinned pstack copy stays; threads stay on commit in pin.json",
+      "start": "The pinned pstack copy in `.agents/pstack/` stays",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cursor's verify skill and Claude's verify skill stay where they are",
+      "start": "Cursor's verify skill and Claude's verify skill",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: repo copies of review, CI, git and PR rules drifted from other repos; one copy in home is the source",
+      "start": "The review, CI, git and pull request",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repo keeps facts home cannot know: its commands and CI job names (and, struck, pinned pstack)",
+      "start": "This repo keeps the facts home cannot",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Amendment 2026-11-26: Ben approved amendment, path check and rule-table row, via Mike, after legibility review",
+      "start": "Date: 2026-11-26 Source: Ben approved this amendment,",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "0018 replaced pstack with Matt Pocock's skills; model sheet, pinned copy, pin and anchor check are gone",
+      "start": "0018 replaced pstack with Matt Pocock's skills,",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "AGENTS.md remains source of repo instructions, shared rules read from home, .agents/playbooks holds three repo playbooks",
+      "start": "AGENTS.md is still the source of the",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Amendment 2026-11-27: Ben approved fixing two 404 home playbook links in AGENTS.md, following #523",
+      "start": "Date: 2026-11-27 Source: Ben approved fixing the",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Home commit 16bf1923 merged review and CI playbooks into playbooks/pull-request.md with Repo lines list",
+      "start": "Home's commit 16bf1923 replaced `playbooks/review-before-pr.md` and",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": "tounsoo/home playbooks/pull-request.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "AGENTS.md and this decision now name pull-request.md; home links should not 404",
+      "start": "`AGENTS.md` and this decision now name",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Link checker over AGENTS.md home URLs in CI"
+    }
+  ],
+  "error": null
+}

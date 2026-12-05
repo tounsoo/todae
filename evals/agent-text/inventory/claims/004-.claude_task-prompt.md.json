@@ -1,0 +1,329 @@
+{
+  "file": ".claude/task-prompt.md",
+  "heading": "(top) + Why + Task + Promised behaviors + Rules + Subagent rules + Report",
+  "bytes": 2565,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Use this template for every brief that starts a T3 Code thread or a subagent.",
+      "start": "Use this template for every brief that",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reader knows only the brief, so fill each part or write \"None\".",
+      "start": "The reader knows only what the brief",
+      "bytes": 75,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Delete the comments; keep every non-comment line.",
+      "start": "Delete the comments, and keep every line",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Script that lints a brief for leftover HTML comments and missing template headings"
+    },
+    {
+      "claim": "A subagent brief keeps Subagent rules word for word; a thread brief drops them.",
+      "start": "A subagent brief also keeps Subagent rules",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Brief linter comparing the Subagent rules section to the template text"
+    },
+    {
+      "claim": "Brief structure: Title, Why, Task, Promised behaviors, Rules, Subagent rules, Report headings.",
+      "start": "# <Title> ## Why",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Brief linter checking required headings"
+    },
+    {
+      "claim": "Why: Ben's quoted words for what he wants, plus one sentence on the problem it solves.",
+      "start": "Ben's words for what he wants, quoted,",
+      "bytes": 95,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Task: state the change as files, behaviors or a PR number.",
+      "start": "The change, as files, behaviors or a",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Say what to leave alone (e.g. .cursor/) and what earlier threads/PRs already settled.",
+      "start": "Say what to leave alone, such as",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repo is tounsoo/todae; read AGENTS.md first, then CLAUDE.md.",
+      "start": "Repo: tounsoo/todae. Read `AGENTS.md` first, then",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Base branch is main.",
+      "start": "Base: `main`",
+      "bytes": 15,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Branch name is t3/<slug>.",
+      "start": "Branch: `t3/<slug>`",
+      "bytes": 25,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check on PR head branch name pattern"
+    },
+    {
+      "claim": "For a subagent, give the absolute checkout/worktree path and base commit.",
+      "start": "For a subagent: the absolute path of",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Promised behaviors: numbered list of results Ben can check.",
+      "start": "A numbered list of results Ben can",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "For a code change, name the change type from the verify skill and say verify on final commit ends PASS or lists BLOCKED steps under Unverified checks.",
+      "start": "For a code change, name the change type",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Open exactly one ready-for-review PR into the base for the task.",
+      "start": "One pull request for this task, opened ready",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "PR body follows .github/pull_request_template.md; repo lines are in AGENTS.md.",
+      "start": "Its body follows `.github/pull_request_template.md`. The repo",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Git follows tounsoo/home standards/git.md, as AGENTS.md says.",
+      "start": "Git follows tounsoo/home `standards/git.md`, as `AGENTS.md`",
+      "bytes": 75,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Never merge, force-push or rebase pushed history.",
+      "start": "Never merge, force-push or rebase pushed history.",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Branch protection blocking force-push plus a git pre-push hook"
+    },
+    {
+      "claim": "To bring in the base, merge origin/main.",
+      "start": "To bring in the base, merge `origin/main`.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Mike merges only on Ben's word.",
+      "start": "Mike merges only on Ben's word.",
+      "bytes": 35,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Checks and rule-checker CI jobs must stay green.",
+      "start": "`Checks` and `rule-checker` stay green.",
+      "bytes": 45,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A Gemini 4 Neon review subagent reviews the PR, at most three rounds.",
+      "start": "A Gemini 4 Neon review subagent reviews",
+      "bytes": 85,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changes to .claude/, .agents/, AGENTS.md, CLAUDE.md and the eslint .claude/** entry need Ben's yes.",
+      "start": "Changes to `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`, and",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": "Forbidden paths job / CODEOWNERS requiring Ben's approval"
+    },
+    {
+      "claim": "Don't change a design token without Ben's approval.",
+      "start": "Don't change a design token without Ben's",
+      "bytes": 55,
+      "class": "judgment",
+      "kind": "domain",
+      "source": ".agents/playbooks/tokens.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Follow .agents/playbooks/tokens.md.",
+      "start": "Follow `.agents/playbooks/tokens.md`.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".agents/playbooks/tokens.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "gh and GitHub MCP tools are both fine to use.",
+      "start": "`gh` and the GitHub MCP tools are",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Subagent must not open, push to, comment on or mark a PR; the starting thread does all PR writes.",
+      "start": "Don't open, push to, comment on, or",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Subagent commits on its own worktree branch and returns.",
+      "start": "Commit on your own worktree branch and",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Subagent must not reset or rewrite any other branch.",
+      "start": "Don't reset or rewrite any other branch.",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Permission deny rules on git reset/rebase/push in subagent settings"
+    },
+    {
+      "claim": "Subagent reports its commit SHA, not a PR link.",
+      "start": "Report your commit SHA, not a pull",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Thread report is one line: PR link, CI state at head SHA, review verdict, with rounds and unfinished items above.",
+      "start": "A thread ends with one line: the",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Subagent report: commit SHA, commands run with results, and what it couldn't do with reason.",
+      "start": "A subagent reports its commit SHA, the",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

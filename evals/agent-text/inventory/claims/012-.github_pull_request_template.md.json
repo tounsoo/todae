@@ -1,0 +1,129 @@
+{
+  "file": ".github/pull_request_template.md",
+  "heading": "Why + What changed + Scope + Verification + Unverified checks + Remaining risks",
+  "bytes": 1101,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Why section: state the problem and approach in one to three sentences",
+      "start": "## Why <!-- The problem and the approach,",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "What changed: one to three bullets, naming a path only when it carries the change",
+      "start": "## What changed <!-- One to three bullets.",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scope: state what the PR covers and what it deliberately leaves out",
+      "start": "## Scope <!-- What this covers and",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Verification section should be filled with output of verify.mjs body, or by hand",
+      "start": "Replace the lines below with the output of",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tested commit is the full SHA the commands ran on",
+      "start": "The tested commit is the full SHA",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that the PR body's Tested commit is a 40-char SHA matching PR head"
+    },
+    {
+      "claim": "A push after the verification run requires a new run",
+      "start": "A push after the run needs a",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that the body's tested SHA equals current PR head SHA"
+    },
+    {
+      "claim": "List every command with its result: passed, failed, or blocked with reason",
+      "start": "List every command with its result: passed,",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Template fields: Tested commit, Base (merge base with main), Verdict PASS/FAIL/BLOCKED, command results list",
+      "start": "Tested commit: `<40-character SHA>` Base: `<merge base",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": "PR-body lint workflow validating required fields and verdict values"
+    },
+    {
+      "claim": "Unverified checks: list each check that didn't run or was BLOCKED with reason; None only if true",
+      "start": "Each check that didn't run or ended",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Remaining risks: what could still break and for whom; None only if true",
+      "start": "What could still break, and for whom.",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A user-facing change needs a changeset, or an empty changeset when it ships nothing",
+      "start": "A user-facing change has a changeset, or",
+      "bytes": 105,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI step running `changeset status` against main to require a changeset file on PRs"
+    },
+    {
+      "claim": "A changed decision or spec must edit its file in docs/decisions/",
+      "start": "A changed decision or spec edits its",
+      "bytes": 75,
+      "class": "judgment",
+      "kind": "process",
+      "source": "docs/decisions/README.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

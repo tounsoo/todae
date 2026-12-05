@@ -1,0 +1,459 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Component API (part 3)",
+  "bytes": 9461,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Every value a control holds reaches the form through one native, validated element",
+      "start": "Every value a control holds reaches the form",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.TextInput, Textarea, Select, Checkbox, Switch and RadioGroup are that native element",
+      "start": "`Field.TextInput`, `Field.Textarea`, `Field.Select`, Checkbox, Switch and",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field and Checkbox, Switch, RadioGroup sources",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "After an uncancelled form reset, Checkbox/Switch/RadioGroup store the reset value and fire change callback; NumberInput drops typed text",
+      "start": "A form reset puts that element back with",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "internal/formReset.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reset reads defaultChecked rather than checked, because renders in the reset task write old checked back first",
+      "start": "They read the inputs' `defaultChecked`, which React",
+      "bytes": 480,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Controls re-render after reset so a controlled owner that keeps its value shows it",
+      "start": "then they render again, so a controlled",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "internal/formReset.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A controlled owner setting a new value in its own reset handler is left alone",
+      "start": "A controlled owner that sets a new value",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "domain",
+      "source": "internal/formReset.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "RadioGroup reset to no pick reports null; onValueChange takes string | null like value",
+      "start": "A RadioGroup reset to no pick reports",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "RadioGroup types",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Controls whose value is not their text render a value input with getValueInputProps props: native-typed, hidden, aria-hidden, tabIndex -1, autoComplete off, data attribute",
+      "start": "A control whose value is not its text",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Value input is not readOnly, inert or type=hidden because those bar constraint validation",
+      "start": "It is not `readOnly`, `inert` or `type=\"hidden\"`,",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Never write type=\"hidden\" for a value a form should validate",
+      "start": "Never write `type=\"hidden\"` for a value a",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule banning type=\"hidden\" JSX in components, allowlisting non-validated uses"
+    },
+    {
+      "claim": "Value input is controlled with value and no-op onChange so product-set values fire no event",
+      "start": "It is **controlled** (`value` and a no-op",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A person's edit is announced via notifyValueChange, telling Form.Root (edited) and validation scope (touch), without DOM event",
+      "start": "**a person's edit is announced explicitly**: `useField().notifyValueChange()`, which",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts, Form.Root",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No product-driven set, form reset or mount may read as an edit",
+      "start": "No product-driven set, form reset or mount",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "unit tests asserting no edited/touch on programmatic set, reset and mount per typed control"
+    },
+    {
+      "claim": "The value-input feature lives in components/valueInput.ts (useValueInput), which useField joins",
+      "start": "The feature lives in `components/valueInput.ts` (`useValueInput`,",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The getter takes control's resolved props from getControlProps as a required branded type, reading disabled, form and name",
+      "start": "**The getter takes the control's resolved props",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts types",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Value input naming: none if control has name, else options.name, else field name unless taken (namedBy, useRegistryValue boolean via useSyncExternalStore)",
+      "start": "The input goes without a name when the",
+      "bytes": 640,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The getter's ref is stable across renders while bounds are unchanged",
+      "start": "The getter's `ref` is the same function",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Nothing overrides the naming decision at a call site",
+      "start": "Nothing overrides the decision at a call",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ownership is structural: the control's registered ref is what the value input speaks for",
+      "start": "**Ownership is structural:** the control's ref, as",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.Picker renders no value input, sends nothing, drops id/description beside a control, and doesn't take focus target",
+      "start": "`Field.Picker` renders no value input and sends",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field.Picker source, field registry",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "An input focused with no owner blurs",
+      "start": "An input focused with no owner blurs.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Value input registers in registry and validity.ts (registerValueInput WeakMap of owner and bound), used for focus targets, summary, describeValidity",
+      "start": "The ref registers the input with the",
+      "bytes": 780,
+      "class": "restates",
+      "kind": "domain",
+      "source": "validity.ts, htmlValue.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "customValidity goes on the control if a carrier (not read-only typed input), else the first value input in document order",
+      "start": "`Field.Root`'s `customValidity` goes on the field's",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field.Root, field registry firstValueInput",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Typed input's value input holds readable draft before commit so browser check before submit sees it",
+      "start": "A typed input's value input holds what a",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Date/time/datetime-local messages read \"or later\" and \"or earlier\"",
+      "start": "The messages for `date`, `time` and `datetime-local`",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "validity.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus on value input moves to owner via native focus listener (WebKit lacks focusin on date input)",
+      "start": "Focus on the input moves to its",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/valueInput.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focusable selector, tabbables.ts and shell focus ring exclude [data-todae-value-input]",
+      "start": "`FOCUSABLE_FIELD_CONTROL_SELECTOR`, `tabbables.ts` and the shell's focus",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "TypedInput takes required once, for aria-required and value input via FieldValueInput; valueBounds builds bounds options",
+      "start": "`TypedInput` takes `required` once, for `aria-required`",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "TypedInput source, htmlValue.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Date/Time/DateTimeInput use native types with min/max props, step=any on time types; overnight time range when min>max, timeOptions matches",
+      "start": "Choices per control: `Field.DateInput`, `Field.TimeInput` and",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field.DateInput, Field.TimeInput, timeSlots",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Native date input holds only years 1 to 275760; out-of-range reads as none; htmlDate/htmlDateTime warn once in development",
+      "start": "a native date input holds only the",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "htmlValue.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Typed input text input sets aria-required; required ChipInput uses required string via aria-describedby; custom controls set aria-required where role allows",
+      "start": "A typed input's text input says `aria-required` itself;",
+      "bytes": 320,
+      "class": "restates",
+      "kind": "domain",
+      "source": "TypedInput, Field.ChipInput source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "DateRangeInput uses text value input sending ISO interval via htmlDateText; out-of-bounds uses custom validity reported as rangeUnderflow/Overflow",
+      "start": "`Field.DateRangeInput` uses `text`, since no native",
+      "bytes": 700,
+      "class": "restates",
+      "kind": "domain",
+      "source": "validity.ts, htmlValue.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "TextInput beside Picker with swatch sends color as typed because color input lowercases and blacks out non-#rrggbb",
+      "start": "a color has no part that sends,",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field.Picker swatch source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "NumberInput uses number type with step (any default), min/max from boundsOf grid points, sendsName false, sends 1234.5 regardless of locale",
+      "start": "`Field.NumberInput` uses `number` with `step` from",
+      "bytes": 700,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field.NumberInput source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ChipInput value input sends nothing, carries 1 or nothing, empty exactly when no chips, which required checks",
+      "start": "`Field.ChipInput` has always sent only the",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field.ChipInput source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A value input is a carrier; carriersIn finds it inside Field.Group",
+      "start": "A value input is a carrier like any",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "validity.ts carriersIn",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: submitted value is validated by browser, which does the math including date ranges",
+      "start": "*Why:* a value that submits is then",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A part rendered outside its Root should throw",
+      "start": "**A part rendered outside its Root should",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test rendering each part without Root expecting throw"
+    },
+    {
+      "claim": "Misuse that can still render logs dev-only console.error/warn behind NODE_ENV !== 'production'",
+      "start": "Misuse that can still render (an icon-only",
+      "bytes": 240,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule requiring console.error/warn guarded by NODE_ENV check"
+    },
+    {
+      "claim": "Server-safe components (Card, Table, DataList) read no context, render anywhere, can't throw",
+      "start": "The exception is a server-safe component, such",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Card, Table, DataList sources",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "State reaches CSS through data-* attributes",
+      "start": "**State reaches CSS through `data-*` attributes.**",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint rule disallowing state class selectors; tests asserting data attributes"
+    },
+    {
+      "claim": "Boolean state is empty attribute omitted when false; enum state is its value",
+      "start": "Boolean state is an empty attribute, left",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "component tests asserting data-* presence/absence and values"
+    },
+    {
+      "claim": "Attributes that other Todae code looks up are named data-todae-*",
+      "start": "Name an attribute that other Todae code",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule on querySelector attribute selectors requiring data-todae- prefix"
+    },
+    {
+      "claim": "Menu items and listbox options use aria-disabled; menu items stay in arrow-key order so screen readers announce unavailable",
+      "start": "Menu items and listbox options take `aria-disabled`;",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu and Listbox sources",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Button-like items (tabs, toggle-group) and standalone native controls use native disabled",
+      "start": "Items that are buttons, such as tabs",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tabs, ToggleGroup sources",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}
