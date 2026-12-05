@@ -43,7 +43,7 @@ reference or prompt held a `$` pattern. `judge.mjs` now passes functions to `rep
 again, each in a fresh process under a fresh label, and their first scores are kept out of the results. t1-C1 went
 from 2/2/1 to 2/2/2 and t1-A3 stayed 2/2/2. The medians and the decision did not change.
 
-## 6. Rule 3 was extended after the results (listed for Ben)
+## 6. Rule 3 was extended after the results (listed for Ben; withdrawn, see §8)
 
 This is a deviation from the registered rule, which names only two exceptions (a file a user-facing page links, and a
 file a tool reads as data). Both sets failed, and two more things were kept:
@@ -61,6 +61,24 @@ file a tool reads as data). Both sets failed, and two more things were kept:
 Ben's request asked for an objective rubric plus stress tests. The pre-registration has the rubric and hidden probes
 but no separate stress test (for example a misleading instruction, or a task that tempts a token change), so the
 ablation measures ordinary work only. A follow-up ablation should add one.
+
+## 8. Ben's strict call withdrew §6 (Dec 5 2026)
+
+Ben, through Mike: "Go strict and follow the audit rule." Everything §6 kept went, at the branch head after 45d5bbbe:
+
+- `AGENTS.md`'s Shared rules, Approvals and Repo lines sections (the process set), with the weeds paragraph under
+  Repo lines. The intro and the rule table stay: condition C had them, and `pnpm check:self` reads the table.
+- The linked docs in the domain set that no user-facing page links: `GLOSSARY.md`, `.agents/playbooks/*.md` and
+  `docs/decisions/*.md`. Their links in `ARCHITECTURE.md`, `CONTRIBUTING.md` and `apps/bench/README.md`, and the
+  playbook path in two Stylelint messages, were dropped; a link whose decision gave the only reason became one
+  sentence of that reason.
+- The Cursor-only docs: `.cursor/rules/graft.mdc`, `.cursor/skills/verify/SKILL.md` and its `features/*.md`, and
+  `packages/design-system/.cursor/rules/graft.mdc`. Cursor's verify script, hooks and MCP pin are code and stay.
+
+Rule 3's own exception still holds: `ARCHITECTURE.md` and `CONTRIBUTING.md` (linked from `README.md`) and
+`apps/docs/TRANSLATING.md` (linked from the docs site's untranslated-page notice) stay, and no agent doc points at
+them. The checks that read text keep their code: `decision-paths` passes with no decisions, and `agent-docs.mjs`
+keeps its patterns so the path checks cover such a file if it returns.
 
 ## Notes that apply to every condition alike
 

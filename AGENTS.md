@@ -2,34 +2,6 @@
 
 todae is a pnpm workspace: `packages/design-system` is `@tounsoo/todae`, `apps/docs` is the docs site in English and Korean, and `examples/` holds apps built on it. Use Node 24 and pnpm through Corepack. Run `pnpm install` and `pnpm build:ds`, then `pnpm check` and `pnpm test`; a failing check names its fix. The [rule table](#rule-table) lists the checks.
 
-## Shared rules
-
-Git, pull request and review rules live in Ben's home repo, [tounsoo/home](https://github.com/tounsoo/home) (private): `AGENTS.md`, `standards/git.md`, `standards/pull-requests.md` and `playbooks/pull-request.md`. Read them before opening or driving a pull request. A todae fact here overrides home. Find home at `/agent/repos/home`, else `~/repos/home` (clone `https://github.com/tounsoo/home.git` there when missing), else read it with `gh` or the GitHub MCP tools (owner `tounsoo`, repo `home`, branch `main`).
-
-Matt Pocock's skills are home's `.claude/skills/<name>/SKILL.md`; load them from there and call them with the `mattpocock-skills:` prefix (`mattpocock-skills:code-review`, not the built-in `code-review`). The installed `mattpocock-skills` plugin is a fallback only where home can't be read. Ben or Mike types `grill-with-docs`, `to-spec`, `to-tickets`, `wayfinder`, `retro`, `implement`, `implement-spec`, `triage`, `setup-matt-pocock-skills` and `grill-me`; a thread does not run them.
-
-## Approvals
-
-- A design token changes only when Ben approves that change in his own message.
-- A change to `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`, or the `.claude/**` entry in the `ignores` list in `eslint.config.mjs`, needs Ben's yes.
-- Never push, reset or force-push `docs-stable`; it deploys production, and only `release.yml` moves it.
-
-## Repo lines
-
-These fill the **Repo lines** in home's `playbooks/pull-request.md`.
-
-- Base branch: `main`.
-- Checks: `node .claude/skills/verify/verify.mjs run` (Claude) runs the ones the change needs; put `node .claude/skills/verify/verify.mjs body` under Verification. Cursor uses `.cursor/skills/verify/SKILL.md`.
-- Required checks: `Checks` and `rule-checker`. Informational: `Token consumers`; when its failure is the only one, the pull request is clean, and say so in the report. A Vercel preview is a commit status; mention a pending or failed one.
-- Dependents to pass as context: importers of a changed export; CSS that uses a changed token, custom property or selector; tokens that alias a changed token; the English and Korean docs pages that describe the changed behavior; the tests that cover it.
-- Push builds a preview: yes, once the pull request is ready for review. Push only after a clean round.
-- Drafts: open the pull request ready for review. `Checks` fails on a draft on purpose, and a result from while it was a draft does not count.
-- After merging `origin/main`: run `pnpm schema` and commit `packages/design-system/schema/components.json` when it changed. Stamp a translation with `pnpm --filter docs i18n:stamp ko <slug>` only after the Korean matches the English.
-- A pull request another session already watches stays untouched: no push, comment, ready or resolve. Tell Ben.
-- Pull request body: [`.github/pull_request_template.md`](.github/pull_request_template.md).
-
-The weeds log and the suppression baseline follow home's [self-correcting standard](https://github.com/tounsoo/home/blob/main/standards/self-correcting.md). `pnpm check:self` checks them.
-
 ## Rule table
 
 Tier: T0
