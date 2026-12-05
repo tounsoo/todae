@@ -9,10 +9,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const out = path.resolve(args[args.indexOf('--out') + 1]);
 const concurrency = Number(args.includes('--concurrency') ? args[args.indexOf('--concurrency') + 1] : 2);
+// The repo needs Node 24 (AGENTS.md); a login shell would put the system Node first.
+const NODE24 = process.env.NODE24_BIN ?? '/opt/node24/bin';
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 
 function run(cmd, cwd, timeout = 20 * 60 * 1000) {
-  const result = spawnSync('bash', ['-lc', cmd], { cwd, encoding: 'utf8', timeout, maxBuffer: 1 << 28, env: { ...process.env, CI: '1' } });
+  const result = spawnSync('bash', ['-c', cmd], { cwd, encoding: 'utf8', timeout, maxBuffer: 1 << 28, env: { ...process.env, PATH: `${NODE24}:${process.env.PATH}`, CI: '1' } });
   const text = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   return { ok: result.status === 0, tail: text.slice(-1500) };
 }
