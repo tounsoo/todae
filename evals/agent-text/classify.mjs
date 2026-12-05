@@ -4,7 +4,8 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { agentFacingFiles, read } from './scope.mjs';
+import { agentDocFiles } from '../../scripts/agent-docs.mjs';
+import { read } from './scope.mjs';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'evals/agent-text/inventory/claims');
@@ -117,7 +118,7 @@ function run(c, outFile) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(OUT, { recursive: true });
   const chunks = [];
-  for (const file of agentFacingFiles(ROOT)) {
+  for (const file of agentDocFiles(ROOT)) {
     if (only && file !== only) continue;
     chunks.push(...chunk(file, read(ROOT, file)));
   }

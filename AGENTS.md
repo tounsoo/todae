@@ -85,8 +85,8 @@ Tier: T0
 | verify-free-port | Verify's docs server starts on a free port it picks | `.claude/skills/verify/verify.test.mjs` | #530 | enforced |
 | overlay-scrollbar-hit | A pointer that scrolls a scroller as it moves over a part goes through watchScrollerParts, which handles a native scrollbar over the part | `eslint:todae/scroller-pointer`, `packages/design-system/src/internal/scrollerParts.ts` | #534 | enforced |
 | readme-claim-drift | The docs name real token paths and `--todae-*` variables, the READMEs' and /platform's Temporal lists match the code, and every CSS feature a sheet uses is classed, with a /platform bullet in en and ko when it is PAGE | `scripts/docs-claims.mjs`, `stylelint/platform-feature.mjs`, `pnpm check:self` | 73f99ec7 | enforced |
-| agent-doc-paths | An agent doc names only repo paths that exist | `scripts/agent-doc-paths.mjs`, `pnpm check:self` | c8137bfa36a6f57746070fb39c76098f1aabb424 | enforced |
+| agent-doc-paths | An agent doc names only repo paths that exist | `scripts/agent-doc-paths.mjs`, `pnpm check:self` | f3e0601f | enforced |
 | agent-doc-dupes | No sentence is stated in two agent docs | `scripts/agent-doc-dupes.mjs`, `pnpm check:self` | 2329a1d7 | enforced |
-| home-paths | An agent doc names only tounsoo/home paths that exist on home's main, where a home checkout exists | `scripts/home-paths.mjs`, `pnpm check:self` | 6db0d132 | enforced |
+| home-paths | An agent doc names only tounsoo/home paths that exist on home's main, where a home checkout exists | `scripts/home-paths.mjs`, `pnpm check:self` | a6eac6dc | enforced |
 | self | Rule table, weeds log and suppressions | `pnpm check:self` | a48ac02cb1a90b5225fea99a8daeb618772c27e3 | seeded |
 

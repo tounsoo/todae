@@ -1,6 +1,6 @@
 # Inventory of agent-facing text
 
-Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 39 files, 332797 bytes (9% less).
+Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 332944 bytes (9% less).
 
 1907 claims, classed by a separate model (Sonnet, read-only tools) on 57ef6b6: restates code, types, CI or another doc 67%, mechanically enforceable 11% (of which 30% a check already enforced), irreducible judgment 22%, by estimated claim bytes. The per-claim records are in `claims/`.
 
@@ -19,7 +19,7 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 39 files, 332797 
 | `.cursor/skills/verify/features/home.md` | 2256 | 2256 | 22 | 88% | 10% | 2% |
 | `.cursor/skills/verify/features/playground.md` | 1733 | 1733 | 17 | 79% | 15% | 7% |
 | `.github/pull_request_template.md` | 1101 | 1101 | 12 | 18% | 35% | 47% |
-| `AGENTS.md` | 20031 | 10450 | 72 | 73% | 9% | 18% |
+| `AGENTS.md` | 20031 | 10418 | 72 | 73% | 9% | 18% |
 | `ARCHITECTURE.md` | 211924 | 210898 | 885 | 68% | 11% | 21% |
 | `CLAUDE.md` | 1142 | 11 | 10 | 89% | 0% | 11% |
 | `CONTRIBUTING.md` | 31512 | 31208 | 138 | 68% | 7% | 24% |
@@ -46,5 +46,5 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 39 files, 332797 
 | `docs/decisions/0019-label-in-name-for-day-content-and-option-details.md` | 2405 | 2405 | 18 | 25% | 28% | 48% |
 | `docs/decisions/README.md` | 2883 | 3015 | 29 | 89% | 6% | 5% |
 | `docs/decisions/template.md` | 253 | 253 | 7 | 0% | 75% | 25% |
-| `packages/design-system/.cursor/rules/graft.mdc` | 189 | deleted | 2 | 79% | 0% | 21% |
-| `docs/decisions/0020-agent-text-earns-its-place.md` | new | 1775 | | | | |
+| `packages/design-system/.cursor/rules/graft.mdc` | 189 | 189 | 2 | 79% | 0% | 21% |
+| `docs/decisions/0020-agent-text-earns-its-place.md` | new | 1765 | | | | |

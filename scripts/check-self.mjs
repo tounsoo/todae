@@ -6,42 +6,26 @@ import { checkNoMajorRelease } from './no-major-release.mjs';
 import { checkDocClaims } from './docs-claims.mjs';
 import { checkRepository, formatReport } from './self-correcting.mjs';
 
-const report = checkRepository(process.cwd());
-process.stdout.write(`${formatReport(report)}\n`);
-if (report.problems.length > 0) {
-  console.error('self: the rule table, weeds log or suppressions are not valid:');
-  for (const problem of report.problems) console.error(`- ${problem}`);
+const root = process.cwd();
+let failed = false;
+function report(header, problems) {
+  if (problems.length === 0) return;
+  failed = true;
+  console.error(header);
+  for (const problem of problems) console.error(`- ${problem}`);
 }
 
-const decisions = checkDecisions(process.cwd());
-if (decisions.length > 0) {
-  console.error('decision-paths: docs/decisions is not valid:');
-  for (const problem of decisions) console.error(`- ${problem}`);
-}
-
-const releases = checkNoMajorRelease(process.cwd());
-if (releases.length > 0) {
-  console.error('no-major-release: a change would release 1.0.0:');
-  for (const problem of releases) console.error(`- ${problem}`);
-}
-
+const self = checkRepository(root);
+process.stdout.write(`${formatReport(self)}\n`);
+report('self: the rule table, weeds log or suppressions are not valid:', self.problems);
+report('decision-paths: docs/decisions is not valid:', checkDecisions(root));
+report('no-major-release: a change would release 1.0.0:', checkNoMajorRelease(root));
+report('agent-doc-paths: an agent doc names a repo path that does not exist:', checkAgentDocPaths(root));
+report('agent-doc-dupes: two agent docs state the same sentence:', checkAgentDocDupes(root));
 // Home is private, so CI has no copy of it; the home-path check runs wherever a home checkout exists.
-const home = homeFiles(process.cwd());
+const home = homeFiles(root);
 if (home === null) console.log('home-paths: skipped, no tounsoo/home checkout (set TODAE_HOME to one).');
-const agentDocs = [
-  ...checkAgentDocPaths(process.cwd()),
-  ...checkAgentDocDupes(process.cwd()),
-  ...(home === null ? [] : checkHomePaths(process.cwd(), home.files)),
-];
-if (agentDocs.length > 0) {
-  console.error('agent-docs: an agent doc names a missing repo or home path, or repeats another doc:');
-  for (const problem of agentDocs) console.error(`- ${problem}`);
-}
+else report(`home-paths: an agent doc names a tounsoo/home file that home's ${home.ref} lacks:`, checkHomePaths(root, home.files));
+report('docs-claims: the docs say something the code does not:', await checkDocClaims(root));
 
-const claims = await checkDocClaims(process.cwd());
-if (claims.length > 0) {
-  console.error('docs-claims: the docs say something the code does not:');
-  for (const problem of claims) console.error(`- ${problem}`);
-}
-
-if (report.problems.length > 0 || decisions.length > 0 || releases.length > 0 || agentDocs.length > 0 || claims.length > 0) process.exit(1);
+if (failed) process.exit(1);

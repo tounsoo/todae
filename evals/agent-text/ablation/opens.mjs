@@ -2,7 +2,6 @@
 // event's skills and the auto-loaded CLAUDE.md/AGENTS.md), which agent docs it read, named or saw in a tool
 // result, which skills it called, and every tool input that reaches outside its checkout.
 import { readFileSync } from 'node:fs';
-import { AGENT_DOCS } from '../../../scripts/agent-docs.mjs';
 
 const DOC_PATTERN = new RegExp(
   `(${[
@@ -86,4 +85,3 @@ function normalize(name) {
   return name.replace(/\/$/, '');
 }
 
-export { AGENT_DOCS };

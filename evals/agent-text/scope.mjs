@@ -4,7 +4,6 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { agentDocFiles } from '../../scripts/agent-docs.mjs';
 
-export { agentDocFiles as agentFacingFiles };
 
 export function measure(root) {
   const rows = agentDocFiles(root).map((file) => ({ file, bytes: statSync(path.join(root, file)).size }));
