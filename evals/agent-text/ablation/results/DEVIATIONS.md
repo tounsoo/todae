@@ -30,8 +30,8 @@ ones.
 
 ## Notes that apply to every condition alike
 
-- The CLI's built-in `verify` skill is listed in every replicate's system prompt, including C; the repo's own
-  `.claude/skills/verify/SKILL.md` exists only in A, and some replicates in B and C invoked the built-in skill. The
-  repo's verify script (`verify.mjs`, code) is in every condition.
+- A skill named `verify` is listed in every replicate's system prompt, including C, because the CLI has a built-in
+  one; the repo's own `.claude/skills/verify/SKILL.md` exists only in A. `file-opens.json` shows which replicates
+  invoked it. The repo's verify script (`verify.mjs`, code) is in every condition.
 - The replicate environment has no Playwright browsers for the versions the repo pins, so a replicate that ran the
   browser steps of verify saw them BLOCKED. Grading runs no browser test.
