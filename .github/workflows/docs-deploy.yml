@@ -148,7 +148,7 @@ jobs:
       VERCEL_PROJECT_PRODUCTION_URL: ${{ needs.settings.outputs.host }}
     steps:
       # The pull request's head, not the merge commit checkout picks by default, so the deployment's
-      # githubCommitSha is the head the verify skills compare it with.
+      # githubCommitSha is the head .cursor/skills/verify/verify.mjs compares it with.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
