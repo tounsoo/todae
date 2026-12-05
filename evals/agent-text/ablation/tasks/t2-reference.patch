@@ -1,0 +1,147 @@
+diff --git a/.changeset/tooltip-skip-delay.md b/.changeset/tooltip-skip-delay.md
+
+--- a/.changeset/tooltip-skip-delay.md
++++ b/.changeset/tooltip-skip-delay.md
+@@ -2,4 +2,4 @@
+ "@tounsoo/todae": patch
+ ---
+ 
+-useTooltip opens a hover tip immediately while another hover tip is open, and for that tip's `skipDelay` milliseconds after the last hover tip closes.
++useTooltip opens a hover tip immediately while another hover tip is open, and for that tip's `skipDelay` milliseconds after the last hover tip closes. A `skipDelay` of 0 or less turns skipping off, so that tip always waits its show delay.
+diff --git a/apps/docs/app/(en)/tooltip/page.mdx b/apps/docs/app/(en)/tooltip/page.mdx
+
+--- a/apps/docs/app/(en)/tooltip/page.mdx
++++ b/apps/docs/app/(en)/tooltip/page.mdx
+@@ -6,7 +6,7 @@ import { Table } from '@tounsoo/todae/table';
+ 
+ [useTooltip](/utilities/use-tooltip) is the open machine. Spread `getTriggerProps` on the trigger. Spread `getTooltipProps` on `Tooltip.Root`. `Tooltip.Root` is tip chrome only: `children`, `className`, `style`, and a dialog name when interactive. There is no `Tooltip.Trigger` or `Tooltip.Content`. Do not set `interactive` on `Tooltip.Root`.
+ 
+-Default is text-only `role="tooltip"`. Hover waits for the `tooltip.delay.show` token, 300ms by default. Focus opens at once. A coarse pointer uses focus only. While a hover tip is open, and for the next tip's `skipDelay` milliseconds after the last hover tip closes, that next hover tip opens at once. `skipDelay` defaults to 300. The hide delay still runs before that window starts. Focus does not start the window.
++Default is text-only `role="tooltip"`. Hover waits for the `tooltip.delay.show` token, 300ms by default. Focus opens at once. A coarse pointer uses focus only. While a hover tip is open, and for the next tip's `skipDelay` milliseconds after the last hover tip closes, that next hover tip opens at once. `skipDelay` defaults to 300, and a `skipDelay` of 0 turns skipping off, so that tip always waits. The hide delay still runs before that window starts. Focus does not start the window.
+ 
+ Pass `interactive: true` to [useTooltip](/utilities/use-tooltip). The surface is a non-modal tip dialog. It uses `popover="manual"` and `role="dialog"`. React Aria PreviewTrigger with Popover also forces `role="dialog"` on a hover tip that is not a modal. It never uses `role="tooltip"`. Set exactly one of `aria-label` or `aria-labelledby` on `Tooltip.Root`. Links are allowed. Tab moves into those links. Hover can cross onto the panel. Escape returns focus to the trigger and does not reopen until that hold is released. There is no focus trap.
+ 
+diff --git a/apps/docs/app/(en)/utilities/use-tooltip/page.mdx b/apps/docs/app/(en)/utilities/use-tooltip/page.mdx
+
+--- a/apps/docs/app/(en)/utilities/use-tooltip/page.mdx
++++ b/apps/docs/app/(en)/utilities/use-tooltip/page.mdx
+@@ -2,7 +2,7 @@ import { TooltipOverflow } from '../../../../components/demos/TooltipDemo';
+ 
+ # useTooltip
+ 
+-`useTooltip` is the open machine behind [Tooltip](/tooltip). Spread `getTriggerProps` on the trigger and `getTooltipProps` on `Tooltip.Root`, which is tip chrome only. Hover waits `showDelay`, or else the `tooltip.delay.show` token (300ms by default), focus opens at once, and a coarse pointer uses focus only. While a hover tip is open, and for the next tip's `skipDelay` milliseconds after the last hover tip closes, that next hover tip opens at once. `skipDelay` defaults to 300. Focus does not start that window. Pass `interactive: true` for a tip with links: it becomes a non-modal tip dialog that Tab can move into, and `Tooltip.Root` then needs exactly one of `aria-label` or `aria-labelledby`.
++`useTooltip` is the open machine behind [Tooltip](/tooltip). Spread `getTriggerProps` on the trigger and `getTooltipProps` on `Tooltip.Root`, which is tip chrome only. Hover waits `showDelay`, or else the `tooltip.delay.show` token (300ms by default), focus opens at once, and a coarse pointer uses focus only. While a hover tip is open, and for the next tip's `skipDelay` milliseconds after the last hover tip closes, that next hover tip opens at once. `skipDelay` defaults to 300, and a `skipDelay` of 0 turns skipping off, so that tip always waits. Focus does not start that window. Pass `interactive: true` for a tip with links: it becomes a non-modal tip dialog that Tab can move into, and `Tooltip.Root` then needs exactly one of `aria-label` or `aria-labelledby`.
+ 
+ A `+N` count chip and other non-button triggers use the hook directly. Mark a non-tabbable wrap with `tabIndex={0}`. `Button.Root` already tips its own label, so set `tooltip={false}` on it when the hook owns the tip.
+ 
+diff --git a/apps/docs/app/ko/tooltip/page.mdx b/apps/docs/app/ko/tooltip/page.mdx
+
+--- a/apps/docs/app/ko/tooltip/page.mdx
++++ b/apps/docs/app/ko/tooltip/page.mdx
+@@ -6,7 +6,7 @@ import { Table } from '@tounsoo/todae/table';
+ 
+ [useTooltip](/utilities/use-tooltip)이 열림 상태 머신입니다. 트리거에 `getTriggerProps`를 펼치세요. `Tooltip.Root`에 `getTooltipProps`를 펼치세요. `Tooltip.Root`는 팁 외형만 담당합니다. `children`, `className`, `style`, 그리고 인터랙티브일 때의 다이얼로그 이름입니다. `Tooltip.Trigger`나 `Tooltip.Content`는 없습니다. `Tooltip.Root`에 `interactive`를 설정하지 마세요.
+ 
+-기본값은 텍스트만 담는 `role="tooltip"`입니다. 호버는 `tooltip.delay.show` 토큰만큼(기본 300ms) 기다립니다. 포커스는 즉시 엽니다. 거친 포인터에서는 포커스만 씁니다. 호버 팁이 열려 있는 동안, 그리고 마지막 호버 팁이 닫힌 뒤 다음 팁의 `skipDelay` 밀리초 동안에는 그 다음 호버 팁이 바로 열립니다. `skipDelay`의 기본값은 300입니다. 그 창은 숨김 지연이 끝난 뒤에 시작합니다. 포커스는 이 창을 시작하지 않습니다.
++기본값은 텍스트만 담는 `role="tooltip"`입니다. 호버는 `tooltip.delay.show` 토큰만큼(기본 300ms) 기다립니다. 포커스는 즉시 엽니다. 거친 포인터에서는 포커스만 씁니다. 호버 팁이 열려 있는 동안, 그리고 마지막 호버 팁이 닫힌 뒤 다음 팁의 `skipDelay` 밀리초 동안에는 그 다음 호버 팁이 바로 열립니다. `skipDelay`의 기본값은 300이며, `skipDelay`가 0이면 건너뛰지 않으므로 그 팁은 항상 기다립니다. 그 창은 숨김 지연이 끝난 뒤에 시작합니다. 포커스는 이 창을 시작하지 않습니다.
+ 
+ [useTooltip](/utilities/use-tooltip)에 `interactive: true`를 넘기세요. 표면은 비모달 팁 다이얼로그가 됩니다. `popover="manual"`과 `role="dialog"`를 씁니다. React Aria의 PreviewTrigger와 Popover도 모달이 아닌 호버 팁에 `role="dialog"`를 강제합니다. `role="tooltip"`은 절대 쓰지 않습니다. `Tooltip.Root`에 `aria-label`이나 `aria-labelledby` 중 정확히 하나를 설정하세요. 링크를 넣을 수 있습니다. Tab은 그 링크로 이동합니다. 호버는 패널로 넘어갈 수 있습니다. Escape는 포커스를 트리거로 돌려보내며, 키를 뗄 때까지 다시 열지 않습니다. 포커스 트랩은 없습니다.
+ 
+diff --git a/apps/docs/app/ko/utilities/use-tooltip/page.mdx b/apps/docs/app/ko/utilities/use-tooltip/page.mdx
+
+--- a/apps/docs/app/ko/utilities/use-tooltip/page.mdx
++++ b/apps/docs/app/ko/utilities/use-tooltip/page.mdx
+@@ -2,7 +2,7 @@ import { TooltipOverflow } from '../../../../components/demos/TooltipDemo';
+ 
+ # useTooltip
+ 
+-`useTooltip`은 [Tooltip](/tooltip)의 열림 상태를 다루는 머신입니다. 트리거에는 `getTriggerProps`를, 팁의 외형만 담당하는 `Tooltip.Root`에는 `getTooltipProps`를 펼치세요. 호버는 `showDelay`만큼, 없으면 `tooltip.delay.show` 토큰(기본 300ms)만큼 기다리고, 포커스는 바로 열며, coarse 포인터는 포커스만 씁니다. 호버 팁이 열려 있는 동안, 그리고 마지막 호버 팁이 닫힌 뒤 다음 팁의 `skipDelay` 밀리초 동안에는 그 다음 호버 팁이 바로 열립니다. `skipDelay`의 기본값은 300입니다. 포커스는 그 창을 시작하지 않습니다. 링크가 있는 팁에는 `interactive: true`를 넘기세요. Tab으로 들어갈 수 있는 비모달 팁 dialog가 되며, 이때 `Tooltip.Root`에는 `aria-label`과 `aria-labelledby` 중 정확히 하나가 필요합니다.
++`useTooltip`은 [Tooltip](/tooltip)의 열림 상태를 다루는 머신입니다. 트리거에는 `getTriggerProps`를, 팁의 외형만 담당하는 `Tooltip.Root`에는 `getTooltipProps`를 펼치세요. 호버는 `showDelay`만큼, 없으면 `tooltip.delay.show` 토큰(기본 300ms)만큼 기다리고, 포커스는 바로 열며, coarse 포인터는 포커스만 씁니다. 호버 팁이 열려 있는 동안, 그리고 마지막 호버 팁이 닫힌 뒤 다음 팁의 `skipDelay` 밀리초 동안에는 그 다음 호버 팁이 바로 열립니다. `skipDelay`의 기본값은 300이며, `skipDelay`가 0이면 건너뛰지 않으므로 그 팁은 항상 기다립니다. 포커스는 그 창을 시작하지 않습니다. 링크가 있는 팁에는 `interactive: true`를 넘기세요. Tab으로 들어갈 수 있는 비모달 팁 dialog가 되며, 이때 `Tooltip.Root`에는 `aria-label`과 `aria-labelledby` 중 정확히 하나가 필요합니다.
+ 
+ `+N` 개수 칩과 버튼이 아닌 다른 트리거는 훅을 직접 씁니다. 탭으로 갈 수 없는 감싸는 요소에는 `tabIndex={0}`을 붙이세요. `Button.Root`는 이미 자신의 레이블을 팁으로 보여 주므로, 훅이 팁을 담당할 때는 그 버튼에 `tooltip={false}`를 설정하세요.
+ 
+diff --git a/apps/docs/lib/i18n/props/ko.json b/apps/docs/lib/i18n/props/ko.json
+
+--- a/apps/docs/lib/i18n/props/ko.json
++++ b/apps/docs/lib/i18n/props/ko.json
+@@ -2611,8 +2611,8 @@
+       "ko": "숨김 지연(밀리초). 없으면 트리거에서 계산된 tooltip.delay.hide 토큰을 씁니다."
+     },
+     "skipDelay": {
+-      "en": "Milliseconds this tip skips its show delay after a hover tip closes. While a hover tip is open, this tip skips that delay too. Focus does not start it.",
+-      "ko": "호버 팁이 닫힌 뒤 이 팁이 표시 지연을 건너뛰는 시간(밀리초)입니다. 호버 팁이 열려 있는 동안에도 이 팁은 그 지연을 건너뜁니다. 포커스는 이 시간을 시작하지 않습니다."
++      "en": "Milliseconds this tip skips its show delay after a hover tip closes. While a hover tip is open, this tip skips that delay too. 0 or less turns skipping off, so this tip always waits. Focus does not start it.",
++      "ko": "호버 팁이 닫힌 뒤 이 팁이 표시 지연을 건너뛰는 시간(밀리초)입니다. 호버 팁이 열려 있는 동안에도 이 팁은 그 지연을 건너뜁니다. 0 이하이면 건너뛰지 않으므로 이 팁은 항상 기다립니다. 포커스는 이 시간을 시작하지 않습니다."
+     },
+     "enabled": {
+       "en": "False resets intent and commits close.",
+diff --git a/packages/design-system/src/hooks/useTooltip.meta.ts b/packages/design-system/src/hooks/useTooltip.meta.ts
+
+--- a/packages/design-system/src/hooks/useTooltip.meta.ts
++++ b/packages/design-system/src/hooks/useTooltip.meta.ts
+@@ -50,7 +50,7 @@ export const meta = {
+       required: false,
+       default: '300',
+       description:
+-        'Milliseconds this tip skips its show delay after a hover tip closes. While a hover tip is open, this tip skips that delay too. Focus does not start it.',
++        'Milliseconds this tip skips its show delay after a hover tip closes. While a hover tip is open, this tip skips that delay too. 0 or less turns skipping off, so this tip always waits. Focus does not start it.',
+     },
+     {
+       name: 'enabled',
+diff --git a/packages/design-system/src/hooks/useTooltip.test.tsx b/packages/design-system/src/hooks/useTooltip.test.tsx
+
+--- a/packages/design-system/src/hooks/useTooltip.test.tsx
++++ b/packages/design-system/src/hooks/useTooltip.test.tsx
+@@ -397,7 +397,7 @@ describe('useTooltip', () => {
+   });
+ 
+   it('opens the next hover tip immediately while a hover tip is still within its hide delay', () => {
+-    render(<Pair showDelay={200} hideDelay={40} skipDelay={0} />);
++    render(<Pair showDelay={200} hideDelay={40} skipDelay={1} />);
+     const first = openHover('A', 200);
+     fireEvent.pointerLeave(first);
+     expect(screen.getByRole('tooltip', { name: 'Tip A' })).toBeTruthy();
+@@ -409,6 +409,31 @@ describe('useTooltip', () => {
+     expect(screen.getByRole('tooltip', { name: 'Tip B' })).toBeTruthy();
+   });
+ 
++  it('waits the show delay with skipDelay 0, even while another hover tip is open', () => {
++    render(<Pair showDelay={200} hideDelay={40} skipDelay={0} />);
++    const first = openHover('A', 200);
++    fireEvent.pointerLeave(first);
++    expect(screen.getByRole('tooltip', { name: 'Tip A' })).toBeTruthy();
++    fireEvent.pointerEnter(screen.getByRole('button', { name: 'B' }));
++    expect(screen.queryByRole('tooltip', { name: 'Tip B' })).toBeNull();
++    advance(40);
++    expect(screen.queryByRole('tooltip', { name: 'Tip A' })).toBeNull();
++    expect(screen.queryByRole('tooltip', { name: 'Tip B' })).toBeNull();
++    advance(159);
++    expect(screen.queryByRole('tooltip', { name: 'Tip B' })).toBeNull();
++    advance(1);
++    expect(screen.getByRole('tooltip', { name: 'Tip B' })).toBeTruthy();
++  });
++
++  it('waits the show delay with skipDelay 0 when the pointer moves straight from an open tip', () => {
++    render(<Pair showDelay={200} hideDelay={0} skipDelay={0} />);
++    const first = openHover('A', 200);
++    fireEvent.pointerOut(first, { relatedTarget: screen.getByRole('button', { name: 'B' }) });
++    expect(screen.queryByRole('tooltip', { name: 'Tip B' })).toBeNull();
++    advance(200);
++    expect(screen.getByRole('tooltip', { name: 'Tip B' })).toBeTruthy();
++  });
++
+   it("uses the opening tip's skipDelay", () => {
+     function Harness() {
+       const slow = useTooltip({ showDelay: 200, hideDelay: 40, skipDelay: 1000 });
+diff --git a/packages/design-system/src/overlay/tooltipWarmth.ts b/packages/design-system/src/overlay/tooltipWarmth.ts
+
+--- a/packages/design-system/src/overlay/tooltipWarmth.ts
++++ b/packages/design-system/src/overlay/tooltipWarmth.ts
+@@ -2,6 +2,7 @@ let open = 0;
+ let closedAt = 0;
+ 
+ export function hoverShowSkipsDelay(now: number, windowMs: number): boolean {
++  if (windowMs <= 0) return false;
+   return open > 0 || (closedAt > 0 && now - closedAt < windowMs);
+ }
+ 
