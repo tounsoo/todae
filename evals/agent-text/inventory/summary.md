@@ -1,6 +1,6 @@
 # Inventory of agent-facing text
 
-Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 336220 bytes (8% less).
+Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 39 files, 332797 bytes (9% less).
 
 1907 claims, classed by a separate model (Sonnet, read-only tools) on 57ef6b6: restates code, types, CI or another doc 67%, mechanically enforceable 11% (of which 30% a check already enforced), irreducible judgment 22%, by estimated claim bytes. The per-claim records are in `claims/`.
 
@@ -9,8 +9,8 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 336220 
 | `.agents/playbooks/changesets.md` | 1037 | 396 | 10 | 56% | 5% | 39% |
 | `.agents/playbooks/docs-translation.md` | 1326 | 668 | 13 | 26% | 64% | 11% |
 | `.agents/playbooks/tokens.md` | 1486 | 591 | 11 | 58% | 19% | 23% |
-| `.claude/skills/verify/SKILL.md` | 16548 | 2224 | 79 | 76% | 13% | 11% |
-| `.claude/task-prompt.md` | 2565 | 2565 | 32 | 19% | 25% | 56% |
+| `.claude/skills/verify/SKILL.md` | 16548 | deleted | 79 | 76% | 13% | 11% |
+| `.claude/task-prompt.md` | 2565 | deleted | 32 | 19% | 25% | 56% |
 | `.cursor/rules/graft.mdc` | 2709 | 2709 | 19 | 44% | 13% | 44% |
 | `.cursor/skills/verify/SKILL.md` | 8094 | 8112 | 61 | 76% | 5% | 19% |
 | `.cursor/skills/verify/features/README.md` | 2285 | 2285 | 25 | 44% | 35% | 21% |
@@ -19,9 +19,9 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 336220 
 | `.cursor/skills/verify/features/home.md` | 2256 | 2256 | 22 | 88% | 10% | 2% |
 | `.cursor/skills/verify/features/playground.md` | 1733 | 1733 | 17 | 79% | 15% | 7% |
 | `.github/pull_request_template.md` | 1101 | 1101 | 12 | 18% | 35% | 47% |
-| `AGENTS.md` | 20031 | 10764 | 72 | 73% | 9% | 18% |
+| `AGENTS.md` | 20031 | 10450 | 72 | 73% | 9% | 18% |
 | `ARCHITECTURE.md` | 211924 | 210898 | 885 | 68% | 11% | 21% |
-| `CLAUDE.md` | 1142 | 330 | 10 | 89% | 0% | 11% |
+| `CLAUDE.md` | 1142 | 11 | 10 | 89% | 0% | 11% |
 | `CONTRIBUTING.md` | 31512 | 31208 | 138 | 68% | 7% | 24% |
 | `GLOSSARY.md` | 5989 | 5902 | 55 | 76% | 18% | 5% |
 | `apps/docs/TRANSLATING.md` | 6547 | 6547 | 42 | 66% | 20% | 14% |
@@ -31,7 +31,7 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 336220 
 | `docs/decisions/0004-size-budget-tripwire.md` | 707 | 707 | 11 | 40% | 0% | 60% |
 | `docs/decisions/0005-verify-procedure.md` | 3098 | 3098 | 25 | 68% | 10% | 22% |
 | `docs/decisions/0006-claude-threads-install-pstack.md` | 2111 | 2111 | 21 | 52% | 11% | 38% |
-| `docs/decisions/0007-claude-verify-and-pr-template.md` | 1824 | 1824 | 18 | 58% | 9% | 33% |
+| `docs/decisions/0007-claude-verify-and-pr-template.md` | 1824 | 2010 | 18 | 58% | 9% | 33% |
 | `docs/decisions/0008-bundle-size-check-removed.md` | 665 | 665 | 7 | 36% | 0% | 64% |
 | `docs/decisions/0009-docs-example-files.md` | 940 | 940 | 11 | 8% | 28% | 64% |
 | `docs/decisions/0010-pixel-baselines-removed.md` | 1371 | 1371 | 10 | 58% | 0% | 42% |
@@ -40,10 +40,11 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 336220 
 | `docs/decisions/0013-motion.md` | 3066 | 3066 | 24 | 78% | 14% | 9% |
 | `docs/decisions/0014-typed-inputs-and-field-picker.md` | 1393 | 1393 | 13 | 10% | 51% | 38% |
 | `docs/decisions/0015-pinned-pstack-copy.md` | 3147 | 3147 | 24 | 70% | 0% | 30% |
-| `docs/decisions/0016-shared-agent-rules-live-in-home.md` | 2886 | 2886 | 22 | 51% | 2% | 46% |
+| `docs/decisions/0016-shared-agent-rules-live-in-home.md` | 2886 | 2792 | 22 | 51% | 2% | 46% |
 | `docs/decisions/0017-critical-button-variant.md` | 1509 | 1509 | 15 | 63% | 0% | 37% |
 | `docs/decisions/0018-drop-pstack-for-matt-skills.md` | 3766 | 3766 | 33 | 41% | 7% | 52% |
 | `docs/decisions/0019-label-in-name-for-day-content-and-option-details.md` | 2405 | 2405 | 18 | 25% | 28% | 48% |
-| `docs/decisions/README.md` | 2883 | 2883 | 29 | 89% | 6% | 5% |
+| `docs/decisions/README.md` | 2883 | 3015 | 29 | 89% | 6% | 5% |
 | `docs/decisions/template.md` | 253 | 253 | 7 | 0% | 75% | 25% |
 | `packages/design-system/.cursor/rules/graft.mdc` | 189 | deleted | 2 | 79% | 0% | 21% |
+| `docs/decisions/0020-agent-text-earns-its-place.md` | new | 1775 | | | | |

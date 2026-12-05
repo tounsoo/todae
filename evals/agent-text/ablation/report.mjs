@@ -4,7 +4,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { agentDocFiles } from '../../../scripts/agent-docs.mjs';
 import { auditLog } from './opens.mjs';
+import { removedFiles } from './conditions.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -86,6 +88,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     `${JSON.stringify({ medians, decision, sensitivity: { medians: correctedMedians, decision: correctedDecision }, rows }, null, 2)}\n`,
   );
   writeFileSync(path.join(RESULTS, 'file-opens.json'), `${JSON.stringify(opens, null, 2)}\n`);
+  // Never opened: an agent doc that no replicate read in a condition that had it. A full-text (A) checkout lists
+  // the docs; a doc counts as read when a read list names it by path or, for the root files, by name, or when the
+  // replicate called the skill it belongs to.
+  const fullTree = path.join(out, 'runs', Object.keys(map).find((id) => map[id].condition === 'A'));
+  const had = (doc, condition) => condition === 'A' || !removedFiles(fullTree, condition).includes(doc);
+  const neverOpened = agentDocFiles(fullTree).filter((doc) =>
+    rows.every(
+      (r) =>
+        !had(doc, r.condition) ||
+        !(
+          opens[r.replicate].read.some((name) => doc === name || doc.endsWith(`/${name}`) || name === doc.split('/')[0]) ||
+          // A Skill call loads the skill's SKILL.md.
+          opens[r.replicate].skillsCalled.some((name) => doc === `.claude/skills/${name}/SKILL.md`)
+        ),
+    ),
+  );
   const line = (r) =>
     `| ${r.replicate} | ${r.automated} | ${r.judge.correctness ?? '-'}/${r.judge.conventions ?? '-'}/${r.judge.scope_quality ?? '-'} | **${r.total}** | ${r.correctedTotal} | ${Math.round(r.seconds / 60)} | ${r.costUsd === null ? '-' : r.costUsd.toFixed(2)} | ${r.leaks.length} |`;
   const md = [
@@ -109,7 +127,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     '',
     `Process set: ${correctedDecision.process.keep ? 'kept' : 'fails the rule'}; domain set: ${correctedDecision.domain.keep ? 'kept' : 'fails the rule'}.`,
     '',
-    '| Replicate | Probes /14 | Judge c/c/s | Total /20 | Corrected total | Minutes | Cost USD | Leaks |',
+    `Never opened by any replicate that had them (${neverOpened.length}): ${neverOpened.map((doc) => `\`${doc}\``).join(', ')}.`,
+    '',
+    't1 probes add up to 13, not 14 (DEVIATIONS.md), so a t1 total is out of 19.',
+    '',
+    '| Replicate | Probes | Judge c/c/s | Total | Corrected total | Minutes | Cost USD | Leaks |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows.map(line),
     '',

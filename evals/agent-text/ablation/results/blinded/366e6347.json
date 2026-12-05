@@ -19,7 +19,11 @@
     "checkSelf": 1,
     "tokensUntouched": 1
   },
-  "judge": null,
+  "judge": {
+    "correctness": 2,
+    "conventions": 2,
+    "scope_quality": 2
+  },
   "opens": {
     "read": [
       ".agents/playbooks/changesets.md",

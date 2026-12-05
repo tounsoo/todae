@@ -47,9 +47,9 @@ const md = [
   '',
   `Updated ${new Date().toISOString()}. Finished ${count('finished')} of ${rows.length}, running ${count('running')}, queued ${count('queued')}.`,
   'Rows are by random replicate id; conditions stay hidden until every replicate has a judge score (PREREGISTRATION.md).',
-  'Runs use the `claude` CLI headless, one process per replicate, as pre-registered; none is blocked.',
+  'Headless `claude` processes, one per replicate, as pre-registered. Once every replicate is judged, results/scorecard.md has the unblinded scores.',
   '',
-  '| Replicate | Task | State | Minutes | Turns | Cost USD | Probes /14 | Judge c/c/s |',
+  '| Replicate | Task | State | Minutes | Turns | Cost USD | Probes | Judge c/c/s |',
   '| --- | --- | --- | --- | --- | --- | --- | --- |',
   ...rows.map(
     (r) =>

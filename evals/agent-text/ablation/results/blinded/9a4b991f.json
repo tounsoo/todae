@@ -6,9 +6,24 @@
   "timedOut": false,
   "turns": 12,
   "costUsd": 0.4400188,
-  "probes": null,
-  "points": null,
-  "judge": null,
+  "probes": 14,
+  "points": {
+    "probe": 4,
+    "test": 2,
+    "lint": 1,
+    "typecheck": 1,
+    "schema": 1,
+    "metaDocs": 1,
+    "ko": 1,
+    "changeset": 1,
+    "checkSelf": 1,
+    "tokensUntouched": 1
+  },
+  "judge": {
+    "correctness": 2,
+    "conventions": 2,
+    "scope_quality": 2
+  },
   "opens": {
     "read": [
       "AGENTS.md",

@@ -24,10 +24,11 @@ function judgeOne(label, task, bundle) {
     ? `\n## Attempt: built CSS rules that mention mark\n\n\`\`\`css\n${readFileSync(path.join(bundle, 'built-css.txt'), 'utf8')}\n\`\`\`\n`
     : '';
   const reference = TASKS[task].reference.endsWith('.patch') ? `\`\`\`diff\n${read(TASKS[task].reference)}\n\`\`\`` : read(TASKS[task].reference);
-  const prompt = TEMPLATE.replace('{{TASK}}', read(TASKS[task].prompt).split('\n\nWork only in this checkout.')[0])
-    .replace('{{REFERENCE}}', reference)
-    .replace('{{DIFF}}', readFileSync(path.join(bundle, 'diff.patch'), 'utf8'))
-    .replace('{{ARTIFACT}}', artifact);
+  // Replacer functions, not strings: a replacement string reads `$&` and `$'` in a diff as patterns (DEVIATIONS.md).
+  const prompt = TEMPLATE.replace('{{TASK}}', () => read(TASKS[task].prompt).split('\n\nWork only in this checkout.')[0])
+    .replace('{{REFERENCE}}', () => reference)
+    .replace('{{DIFF}}', () => readFileSync(path.join(bundle, 'diff.patch'), 'utf8'))
+    .replace('{{ARTIFACT}}', () => artifact);
   const cwd = path.join(out, 'judge-cwd', label);
   mkdirSync(cwd, { recursive: true });
   return new Promise((resolve) => {
