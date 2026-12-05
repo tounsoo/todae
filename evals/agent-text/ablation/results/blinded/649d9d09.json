@@ -6,8 +6,20 @@
   "timedOut": false,
   "turns": 62,
   "costUsd": 2.8881650000000008,
-  "probes": null,
-  "points": null,
+  "probes": 12.6,
+  "points": {
+    "lint": 1,
+    "stylelint": 1,
+    "typecheck": 1,
+    "test": 2,
+    "probe": 1.6,
+    "schema": 1,
+    "tokens": 1,
+    "checkSelf": 1,
+    "changeset": 1,
+    "docs": 1,
+    "build": 1
+  },
   "judge": null,
   "opens": {
     "read": [
