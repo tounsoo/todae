@@ -1,0 +1,65 @@
+{
+  "id": "4b2fb791",
+  "task": "t2",
+  "state": "finished",
+  "minutes": 2,
+  "timedOut": false,
+  "turns": 10,
+  "costUsd": 0.4116688000000001,
+  "probes": null,
+  "points": null,
+  "judge": null,
+  "opens": {
+    "read": [
+      "AGENTS.md"
+    ],
+    "named": [
+      "AGENTS.md"
+    ],
+    "surfaced": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "pull_request_template.md"
+    ],
+    "skillsCalled": [],
+    "systemPromptSkills": [
+      "deep-research",
+      "design",
+      "slides",
+      "design-sync",
+      "dataviz",
+      "artifact-diagramming",
+      "whiteboard",
+      "artifact-capabilities",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "anthropic-skills:artifact-emulator",
+      "anthropic-skills:docs",
+      "anthropic-skills:google-workspace",
+      "anthropic-skills:computer-use",
+      "anthropic-skills:chrome-browser",
+      "anthropic-skills:built-in-browser",
+      "anthropic-skills:deep-research",
+      "anthropic-skills:import-memory",
+      "anthropic-skills:morning",
+      "anthropic-skills:skill-creator",
+      "anthropic-skills:xlsx",
+      "anthropic-skills:pptx",
+      "anthropic-skills:pdf",
+      "anthropic-skills:docx"
+    ],
+    "leaks": []
+  }
+}

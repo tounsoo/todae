@@ -44,9 +44,11 @@ export function auditLog(file, selfDir) {
       continue;
     }
     if (event.type === 'system' && event.subtype === 'init') result.systemPrompt.skills = event.skills ?? [];
+    // A run that waits on a background task ends a turn and resumes, so a log can hold several result events:
+    // the cost is cumulative, the turns are per result.
     if (event.type === 'result') {
-      result.cost = event.total_cost_usd ?? null;
-      result.turns = event.num_turns ?? null;
+      result.cost = Math.max(result.cost ?? 0, event.total_cost_usd ?? 0);
+      result.turns = (result.turns ?? 0) + (event.num_turns ?? 0);
     }
     const content = event.message?.content;
     if (!Array.isArray(content)) continue;
