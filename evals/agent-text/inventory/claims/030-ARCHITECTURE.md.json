@@ -1,0 +1,499 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Releases + Recording a decision",
+  "bytes": 9564,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "CI Forbidden paths job fails on added/edited .audit/ paths, *-body.md files, or any PNG",
+      "start": "An added or edited path under `.audit/`,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "New file under .claude/ fails unless extension is .md, .json or .mjs; edits and deletions pass",
+      "start": "A new file under `.claude/` fails unless",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Forbidden paths job runs on draft PRs and emits a one-line error naming the path",
+      "start": "The job runs on draft pull requests. The",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: scratch notes, screenshots and logs aren't product; failure should name file to drop",
+      "start": "*Why:* local notes, screenshots, and logs are",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every uses: in workflows/actions must be a full 40-char SHA with version comment; local ./ exempt; docker needs sha256",
+      "start": "A `uses:` in `.github/workflows` or `.github/actions`",
+      "bytes": 330,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".github/scripts/pinned-actions.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Static job fails on unpinned actions via pinned-actions.mjs, parsing YAML and naming file and line",
+      "start": "The Static job fails on anything else,",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/scripts/pinned-actions.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dependabot updates pins and comments in grouped monthly PRs, one for workflows and one for setup action",
+      "start": "Dependabot (`.github/dependabot.yml`) moves the pins",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/dependabot.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: tags can be moved after review; release jobs hold tokens so must run reviewed code; pins need updates",
+      "start": "*Why:* a tag can be moved to other",
+      "bytes": 290,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Checks job needs every blocking job and fails unless each passed or was intentionally skipped",
+      "start": "The `Checks` job in `ci.yml` needs",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI runs on every push and PR so Checks always reports, and fails on drafts rather than skipping",
+      "start": "CI runs on every push and pull",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "release.yml publishes only after Checks passed on the released commit",
+      "start": "`release.yml` publishes only after `Checks` passed",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: branch protection requires one name; skipped required checks count as passing; stale-base release must not publish",
+      "start": "*Why:* branch protection can then require one",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dependabot proposes npm updates monthly in at most two PRs: minor/patch together and major together",
+      "start": "Dependabot (`.github/dependabot.yml`) proposes npm version",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/dependabot.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Releases must be a week old before version updates propose them (cooldown)",
+      "start": "A release must be a week old",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/dependabot.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Security fixes come immediately in one PR if security updates are enabled; ranges use versioning-strategy increase",
+      "start": "Security fixes, when the repository turns on",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/dependabot.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Playwright is excluded from Dependabot and bumped by hand to match pinned Docker image in ci.yml",
+      "start": "Playwright is left out and bumped by",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": ".github/dependabot.yml",
+      "enforced_by": null,
+      "proposed_enforcer": "test asserting playwright version equals ci.yml Docker image tag"
+    },
+    {
+      "claim": "Rationale: CI per PR, no runtime dependencies so only dev tools move; grouping lowers count; week delay catches bad releases",
+      "start": "*Why:* every pull request runs CI, and",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changesets versions and publishes @tounsoo/todae; shipping changes need a changeset via pnpm changeset",
+      "start": "A pull request that changes what the",
+      "bytes": 180,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI fails PRs changing the package without a changeset; tests, fixtures, CHANGELOG, dotfiles and exempt test devDependencies don't count",
+      "start": "CI fails a pull request that changes",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/scripts/changeset-exempt.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changes shipping nothing use pnpm changeset --empty",
+      "start": "any other change that ships nothing gets",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: changelog is built from changesets, so missing one omits release notes",
+      "start": "*Why:* the changelog is built from these",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A changeset's first line is one sentence naming the component, hook or token for users",
+      "start": "Its first line says what changed for",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "changeset lint: single-line summary with backticked identifier"
+    },
+    {
+      "claim": "Changesets omit why, how and edge cases, which belong in PR and docs",
+      "start": "It leaves out why, how and edge",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Breaking changes add one bullet per break stating what to change in user code",
+      "start": "A breaking change adds one bullet per",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "changeset config prints each entry as line plus PR/commit link with no author",
+      "start": "`.changeset/config.json` prints each entry as",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "process",
+      "source": ".changeset/config.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: readers use changelog to know upgrade changes; get_changes MCP serves the same text to agents",
+      "start": "*Why:* people read the changelog to",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Relative imports in shipped src name the emitted .js file; nodenext build config makes typecheck fail otherwise",
+      "start": "**Relative imports in shipped `src` files",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tsconfig.build.json",
+      "enforced_by": "tsconfig.build.json",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: published .d.ts keep import paths; node16/nodenext consumers can't follow extensionless paths",
+      "start": "*Why:* the published `.d.ts` files keep",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every exports entry lists types then default, never import; package is ESM only; ./package.json exported",
+      "start": "**Every entry in `exports` lists `types`,",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": "test over package.json exports key order and no import condition"
+    },
+    {
+      "claim": "engines.node is ^20.19.0 || >=22.12.0, for require() of ESM and import.meta.dirname",
+      "start": "`engines.node` is `^20.19.0 || >=22.12.0`, the",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "files excludes repo-only token files; tsconfig.scripts.json compiles only bin and tokens-builder; test keeps lists in sync",
+      "start": "`files` leaves out the repo-only token",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "package.json",
+      "enforced_by": "scripts/package-files.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm ssr:smoke installs packed tarball, resolves every export, import()/require() each entry, renders server entries, no transpilePackages",
+      "start": "`pnpm ssr:smoke` installs the packed tarball into",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "examples/ssr-smoke",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: require() of ESM matches require/default not import; workspace smoke with transpilePackages hid failures",
+      "start": "*Why:* Node's `require()` of an ES module",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Top-level values from calls or new are marked /* @__PURE__ */; property reads or spreads built inside such function",
+      "start": "Top-level code in shipped `src` files has",
+      "bytes": 300,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "src/entries.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "package.json marks only CSS as side-effectful; entries.test.ts fails if bundling main entry leaves code",
+      "start": "`package.json` marks only CSS files as",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/entries.test.ts",
+      "enforced_by": "src/entries.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: bundlers drop unused components only without side effects; esbuild treats calls, reads, spreads as effects",
+      "start": "*Why:* bundlers drop an unused component only",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Before 1.0, breaking change is minor and everything else patch",
+      "start": "**Bumps before 1.0:** a breaking change",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: 0.x minor is the breaking release; major would publish 1.0",
+      "start": "*Why:* in semver, a `0.x` minor",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Merging to main doesn't publish; release.yml makes a Version Packages PR whose merge publishes via trusted publishing, no npm token",
+      "start": "**Merging to `main` doesn't publish.**",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "First version must be published by hand because trusted publisher needs existing package",
+      "start": "npm only takes a trusted publisher for",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "apps/docs is private, never published or versioned",
+      "start": "`apps/docs` is private and never published",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Vercel production branch is docs-stable; only release.yml moves it forward, to main tip, version tag, or latest-npm tag",
+      "start": "Vercel's production branch is `docs-stable`, and",
+      "bytes": 700,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision uses npm and changesets, so failed publish leaves docs on last release and re-run catches up; docs-only changes timing",
+      "start": "It decides from npm and the changesets,",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "GitHub Actions builds every deployment, Vercel only hosts; docs-deploy.yml deploys docs-stable to production",
+      "start": "GitHub Actions builds every deployment and Vercel",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0012-docs-build-in-github.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready PRs and main get preview deployments; drafts get none (Gate skips with notice); ready or push deploys",
+      "start": "Pull requests that are ready for review,",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cloudflare Worker todae deploys production from docs-stable via Workers Builds; ci.yml comments preview",
+      "start": "The Cloudflare Worker `todae` beside Vercel",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0012-docs-build-in-github.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: docs and MCP describe the installed package, so must match npm version; failed publish mustn't advance them",
+      "start": "*Why:* the docs and their MCP server",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When a question is settled, add the rule and why to the relevant section here",
+      "start": "When the project settles a question about",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Remove a rule that a later decision replaces instead of keeping both",
+      "start": "Remove a rule that a later decision",
+      "bytes": 75,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

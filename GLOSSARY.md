@@ -1,6 +1,6 @@
 # Todae glossary
 
-Todae is a low-level React design system that companies build their own design systems on. These are the words its docs, decisions and reviews use. [`ARCHITECTURE.md`](ARCHITECTURE.md) has the rules behind them, and [Where a change goes](CONTRIBUTING.md#where-a-change-goes) lists the files each change touches. Decisions (ADRs) live in [`docs/decisions/`](docs/decisions/README.md).
+These are the words Todae's docs, decisions and reviews use. [`ARCHITECTURE.md`](ARCHITECTURE.md) has the rules behind them, and [Where a change goes](CONTRIBUTING.md#where-a-change-goes) lists the files each change touches. Decisions (ADRs) live in [`docs/decisions/`](docs/decisions/README.md).
 
 ## What Todae ships
 

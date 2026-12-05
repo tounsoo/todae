@@ -1,0 +1,5 @@
+## b7564102faf3966209422fc2c08a8e09eab4f366
+.cursor/skills/verify/SKILL.md:82: names `apps/docs/visual/baselines`, which does not exist. Fix the path or drop the sentence; a doc that points at a missing file sends agents looking for it.
+CONTRIBUTING.md:86: names `scripts/meta-types.test.ts`, which does not exist. Fix the path or drop the sentence; a doc that points at a missing file sends agents looking for it.
+## 57ef6b6b8cfaa600ec99997882e8269d83c47c6c
+.cursor/skills/verify/SKILL.md:82: names `apps/docs/visual/baselines`, which does not exist. Fix the path or drop the sentence; a doc that points at a missing file sends agents looking for it.

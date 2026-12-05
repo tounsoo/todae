@@ -1,0 +1,869 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Tokens",
+  "bytes": 19092,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Follow DTCG 2025.10; aliases are JSON Pointer $refs, curly-brace aliases rejected by build",
+      "start": "**Follow DTCG 2025.10.** Aliases are JSON Pointer",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: companies should be able to use standard DTCG tools on tokens",
+      "start": "*Why:* companies should be able to use standard",
+      "bytes": 85,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Only two Todae $types: textTransform (letter case values) and linearEasing (points, 0 to 1, CSS linear())",
+      "start": "**Two Todae `$type`s: `textTransform` and `linearEasing`.**",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "linearEasing needs cubicBezier fallback in $extensions; build emits @supports fallback and reduced-motion enter curve",
+      "start": "A `linearEasing` needs a `cubicBezier` in",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/emit-css.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Springs set outside stylesheet (ThemeProvider override) use var(--_todae--spring-reduced, linear()) with stylesheet reduced-motion property",
+      "start": "A spring set outside the stylesheet, as a",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/ThemeProvider",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A spring may stand in for cubicBezier in one context and as $ref target; snapshot records cubicBezier",
+      "start": "A spring may stand in for a `cubicBezier`",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/rules.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add no other non-standard $type",
+      "start": "Add no other non-standard type.",
+      "bytes": 32,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "build check allowlisting $type values"
+    },
+    {
+      "claim": "Why: Ben approved springs on 2026-11-28 from Neon review",
+      "start": "*Why:* Ben approved springs on 2026-11-28 from",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Revisit when DTCG adds standard types for letter case or spring; migrate and retire Todae type",
+      "start": "*Revisit when DTCG adds a standard type",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Base theme is Graphite: cool ink grays, neutral ink accent, small radii, 600 bold",
+      "start": "**The base theme is Graphite:** cool ink grays,",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Themable-but-flat tokens (shadows, letter-spacing, text-transform, chip dismiss, togglegroup) still exist with neutral values",
+      "start": "Tokens that a theme may want to change",
+      "bytes": 1100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/components/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Containers restyling buttons set Button's --_button-* inputs from own tokens, read before variant's",
+      "start": "A container that restyles the buttons inside it,",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Button",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: company retheme overrides a token instead of writing CSS against a component",
+      "start": "*Why:* a company retheme overrides a token instead",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Five layers in order: core, appearance, density, motion, contract, with descriptions",
+      "start": "**Five layers, lowest first:** `core` (raw scales),",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "motion modifier sits after density and before contract sets in resolutionOrder because of $ref ordering",
+      "start": "The `motion` modifier sits after `density` and",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "motion-preset rule limits which motion tokens a context may set",
+      "start": "Its `motion-preset` rule lets a context set",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tokens may reference only lower layers, own set/context, or earlier entries; build checks this",
+      "start": "A token references a lower layer, a token",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/graph.ts",
+      "enforced_by": "scripts/tokens/graph.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tokens in a set before first scoped modifier (core) are only on :root, so literal, no references",
+      "start": "A token in a set before the first scoped",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "graph.ts check rejecting $ref in pre-modifier sets"
+    },
+    {
+      "claim": "New component contract tokens go in tokens/components/ file listed in resolver contract set sources; unlisted ignored",
+      "start": "**Give a new component contract tokens and have",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "tokens:check failing on unlisted files in tokens/components/"
+    },
+    {
+      "claim": "Component top group and new semantic tokens need $description; test fails on undescribed token",
+      "start": "Give the component's top group a `$description`",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "scripts/tokens/",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Color tokens point at semantic appearance tokens; ring.focus is exception",
+      "start": "Point color tokens at semantic `appearance` tokens;",
+      "bytes": 100,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "tokenConsistency test: contract colors must $ref appearance"
+    },
+    {
+      "claim": "Every contract token must be read by code or listed in tokenUsage.test.ts",
+      "start": "Every contract token is read by Todae's code,",
+      "bytes": 240,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "src/styles/tokenUsage.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: rebrand changes appearance layer and every component follows",
+      "start": "*Why:* a rebrand changes the appearance layer and",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component token name shape: component, up to three parts, property, optional state",
+      "start": "**Component token names** are `<component>`, then up",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "tokens/name-schema.json",
+      "enforced_by": "tokens/name-schema.json",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Stateful properties list and shared states live only in tokens/name-schema.json",
+      "start": "The properties that take a state are `bg`,",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/name-schema.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component-specific state words go in resolver slots; build holds group to that list, name check accepts only there",
+      "start": "A component that needs its own words after",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": "scripts/tokens/names.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A word after stateful property must be a value, state or role of matching $type, not a property; check fails otherwise",
+      "start": "A word after a stateful property names another",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/names.ts",
+      "enforced_by": "scripts/tokens/names.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sub-properties join with a hyphen; bare property holds own value",
+      "start": "A sub-property joins its property with a",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/names.ts",
+      "enforced_by": "scripts/tokens/names.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build fails token under another token and two tokens writing one CSS variable",
+      "start": "The build fails a token under another token,",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/rules.ts",
+      "enforced_by": "scripts/tokens/rules.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "tokens:check applies schema to contract/motion paths and fails unread tokens in any layer",
+      "start": "`tokens:check` applies that schema to contract",
+      "bytes": 320,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/package-tokens.ts",
+      "enforced_by": "scripts/package-tokens.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Core, appearance, density tokens are scale steps that stay while another step is read; apps/docs not a reader",
+      "start": "A core, appearance or density token is a",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/names.ts",
+      "enforced_by": "scripts/tokens/names.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Failing names are in name-grandfather.json; list only shrinks, fix deletes entry, check --base fails new entries",
+      "start": "Names that already fail are `tokens/name-grandfather.json`.",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": "tokens/name-grandfather.json",
+      "enforced_by": "scripts/package-tokens.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm tokens:grandfather rewrites list and refuses to add entries once file exists",
+      "start": "`pnpm tokens:grandfather` rewrites the list from",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: state words and unread tokens shipped unchecked; state words lived in three disagreeing places",
+      "start": "*Why:* a new state word, or a token",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus rings read focus.ring, ring-width, ring-offset; new component's ring.focus points at focus.ring",
+      "start": "**Focus rings read `focus.ring`, `focus.ring-width` and",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "tokenConsistency.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "focus set comes before button in resolutionOrder so variants can read it",
+      "start": "The `focus` set comes before `button` in",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: one token recolors focus rings; invalid rings keep own color; company UI has ring to reach for",
+      "start": "*Why:* one token recolors the focus rings (invalid",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Translucent colors take alpha from opacity scale via $ref, not literal; transparent bg keeps literal 0",
+      "start": "**Translucent colors take `alpha` from the `opacity`",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "tokens check: alpha must be $ref except color.bg.transparent"
+    },
+    {
+      "claim": "Shadow color is literal since build rejects $ref inside shadow layer",
+      "start": "A shadow's color is literal too, since the",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/rules.ts",
+      "enforced_by": "scripts/tokens/rules.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Contrast uses APCA Lc, not WCAG 2 ratios",
+      "start": "**Contrast is APCA (Lc), not WCAG 2 ratios.**",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/color/apca.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Text pairs and minimums live in resolver $extensions contrast; build fails short pairs",
+      "start": "Text pairs and their minimums live in",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": "scripts/tokens/contrast.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Which pairs sit on appearance modifier versus contract set, and the indicator pairs checked",
+      "start": "Semantic pairs sit on the appearance modifier;",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Graphic pair needs Lc 30; text pair needs Lc 60",
+      "start": "A graphic pair needs Lc 30 and",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every indicator color token needs a contrast pair; test fails otherwise unless it lists why",
+      "start": "Every indicator color, a token whose path",
+      "bytes": 330,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "scripts/tokens/indicator-pairs.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs playground measures pairs for every preset in light/dark plus PLAYGROUND_PAIRS with listed thresholds",
+      "start": "The docs playground measures those pairs for",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Translucent-background pairs list opaque surfaces in over; company pair with same fg/bg replaces Todae's",
+      "start": "A pair whose background may be translucent",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/contrast.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Company token build inherits pairs; resolver may change minimums or add pairs",
+      "start": "A company's token build inherits these pairs,",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/resolver.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ThemeProvider overrides measured only in development against CONTRAST_PAIRS, warning via console.warn",
+      "start": "`ThemeProvider` overrides are measured only in development,",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overrideContrast.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "OKLCH/APCA math has one copy in src/color/apca.ts imported by build, overrideContrast, playground",
+      "start": "The OKLCH to sRGB and APCA math has",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/color/apca.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Failing pair names nearest passing lightness in steps of 0.001, on the literal's token, with 'same as above' dedupe",
+      "start": "A pair that fails names the nearest lightness",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/contrast.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Accent is neutral ink; don't introduce blue accent; only color.category reads blue scale",
+      "start": "**The accent is neutral ink, not a hue.**",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "existing build test limiting blue scale readers to color.category"
+    },
+    {
+      "claim": "Status tones are info, success, warning, critical",
+      "start": "**Tones.** Status tones are `info`, `success`,",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Category tones numbered category-1..8, not hue-named, so companies can re-hue",
+      "start": "Category tones are numbered `category-1` to",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avatar takes neutral and category tones, not status tones",
+      "start": "Avatar takes neutral and category tones, not",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "src/components/Avatar",
+      "enforced_by": null,
+      "proposed_enforcer": "Avatar tone prop type excludes status tones"
+    },
+    {
+      "claim": "categoryTone(key) hashes string to tone; keep pinned test values since hash change recolors users",
+      "start": "`categoryTone(key)` hashes a string to a",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "pinned categoryTone unit test (already described)"
+    },
+    {
+      "claim": "Generated files committed; run pnpm tokens after editing; tokens:check fails on drift",
+      "start": "**Generated files are committed.** Run `pnpm tokens`",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": "scripts/package-tokens.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Public token API is tokens/api.json, one entry per path and $type; drift fails tokens:check",
+      "start": "**The public token API is `tokens/api.json`.**",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/api.json",
+      "enforced_by": "scripts/package-tokens.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI rejects removed, renamed or retyped public path; first-parent walk from base; changeset doesn't waive",
+      "start": "**CI rejects a removed, renamed, or retyped",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows",
+      "enforced_by": "scripts/package-tokens.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "api-approved-removals.json lists paths Ben approved; note format 'Ben, date, link'; empty note fails",
+      "start": "`tokens/api-approved-removals.json` lists paths Ben approved.",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "process",
+      "source": "tokens/api-approved-removals.json",
+      "enforced_by": "scripts/package-tokens.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "First PR with no api.json on base passes; Fernway excluded as consumer brand; gate doesn't publish 1.0.0",
+      "start": "The first pull request has no `api.json`",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": "scripts/package-tokens.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: deleted or retyped path breaks themes that override it; failure should name path",
+      "start": "*Why:* a deleted or retyped path breaks",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI lists components reading changed tokens via token-consumers.ts in step summary, non-failing, presets out of scope",
+      "start": "**CI names the components that read a",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "process",
+      "source": "scripts/token-consumers.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: reviewer can't see what a token touches from the diff alone",
+      "start": "*Why:* a reviewer changing one token cannot",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token build modules in scripts/tokens/, one concern each, with listed responsibilities",
+      "start": "**The token build lives in `scripts/tokens/`, one",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build imports flow one direction; no module imports one above it",
+      "start": "No module imports one above it.",
+      "bytes": 40,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "dependency-cruiser / eslint import/no-restricted-paths layering rule"
+    },
+    {
+      "claim": "consumers.ts, names.ts, package-tokens.ts, build-tokens.ts, build-own-tokens.ts, tokens-builder.ts roles and exports",
+      "start": "`consumers.ts` imports `consumeCssVar` and `cssVarName`",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tests import the module they test; script imports end in .ts, tsconfig.scripts.json rewrites to .js",
+      "start": "Tests import the module they test. Imports",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tsconfig.scripts.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: file grew past 2,000 lines; entry exporting internals made each public API",
+      "start": "*Why:* the file had grown past 2,000",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component token shape is resolver slots, not code; Button's shape is slot groups; company entries inherit",
+      "start": "**A component's token shape is resolver `slots`,",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Company entry may add slot groups but not change Todae's; tokens under closed group go in declaring entry; groups list every child",
+      "start": "A company entry may add slot groups but",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/rules.ts",
+      "enforced_by": "scripts/tokens/rules.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build has no per-component rule; alias-modifier checks (shared roots, base placement, consume var) apply to all",
+      "start": "The build has no rule for one component.",
+      "bytes": 800,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/rules.ts",
+      "enforced_by": "scripts/tokens/rules.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: component rules in build script were a second place to change; companies couldn't see them",
+      "start": "*Why:* a component's rules in the build",
+      "bytes": 160,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Extensibility first: companies add sets, contexts, variants, densities via own resolver; features shouldn't require editing Todae files",
+      "start": "**Extensibility comes first.** Companies add sets,",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Company overrides a token by declaring it in set/modifier named like Todae's entry; catalog entry field names it",
+      "start": "A company changes one of Todae's tokens",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/serialize.ts",
+      "enforced_by": "scripts/tokens/rules.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build errors name the fix where possible",
+      "start": "A build error names the fix where it",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: company author meets these rules first in an error message",
+      "start": "*Why:* a company author meets these rules",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "--scope writes Todae and company tokens inside @scope with :scope rules; nested scope wins by proximity",
+      "start": "**A scoped theme holds the whole graph.**",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/scope.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scoped element without data attributes takes nearest ancestor's context via @scope donut, or default",
+      "start": "A scoped element without `data-appearance`, `data-density`",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/scope.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scope element resets --_todae-* override inputs to initial so outer ThemeProvider overrides stop",
+      "start": "The scope element also sets the `--_todae-*`",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "scripts/tokens/scope.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sub-brand lists main brand's token files in own resolver; builds never layer on another company build",
+      "start": "A sub-brand lists its main brand's token",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: scope with only company tokens would show outer values; Todae tokens computed only on :root",
+      "start": "*Why:* a scope holding only the company's",
+      "bytes": 340,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "examples/fernway is second brand themed with tokens only; CI builds, typechecks and bundles it",
+      "start": "**`examples/fernway` is the second brand.**",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When a theming feature lands, show it in Fernway if a company would reach for it",
+      "start": "When a theming feature lands, show it",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: only a real app sees published entry points, generated files and ButtonVariants augmentation together",
+      "start": "*Why:* the token build tests run `buildCompanyTokens`",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Nested provider without a value inherits enclosing one's; only outermost defaults to system/comfortable/standard",
+      "start": "**A nested provider keeps the enclosing one's",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/ThemeProvider",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: a provider that only sets overrides shouldn't flip page to OS scheme or default density",
+      "start": "*Why:* a provider that only sets overrides",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

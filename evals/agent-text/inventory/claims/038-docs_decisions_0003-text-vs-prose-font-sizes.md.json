@@ -1,0 +1,79 @@
+{
+  "file": "docs/decisions/0003-text-vs-prose-font-sizes.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 387,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "ADR title: separate font-size tokens for text and prose",
+      "start": "# 0003. Separate font-size tokens for text and prose",
+      "bytes": 52,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/components/text.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision dated 2026-10-25",
+      "start": "- **Date:** 2026-10-25",
+      "bytes": 24,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Status is Active, no superseding note found",
+      "start": "- **Status:** Active (no superseding note found)",
+      "bytes": 49,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source is the Todae Notion row's 'Last decision' property, with link",
+      "start": "- **Source:** Todae row, \"Last decision\" property:",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Text uses text.font.size and text.h1…h6 via element selectors",
+      "start": "\"Text: text.font.size + text.h1…h6 via element selectors;",
+      "bytes": 62,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/components/text.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prose has its own prose.font.size and prose.h1…h6 tokens",
+      "start": "prose has own prose.font.size + prose.h1…h6.\"",
+      "bytes": 46,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/components/text.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale for the decision was not recorded",
+      "start": "Reason not recorded.",
+      "bytes": 20,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

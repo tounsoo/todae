@@ -1,0 +1,909 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Accessibility (part 1)",
+  "bytes": 19321,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Follow ARIA Authoring Practices pattern per interactive component; keep behavior in component or hook, not recipe",
+      "start": "**Follow the ARIA Authoring Practices pattern** for each",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "tabbables.ts is the single owner of what counts as a tab stop",
+      "start": "**What counts as a tab stop is",
+      "bytes": 120,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule banning focusable selectors outside src/overlay/tabbables.ts"
+    },
+    {
+      "claim": "firstTabbable/getTabbables definition: candidates in document order minus disabled, hidden, inert, aria-hidden, and radio duplicates",
+      "start": "`firstTabbable` and `getTabbables` for what Todae",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "getTabOrder, getCandidates, isReachable, canFocusNow purposes and usage by Toolbar, ScrollArea, Tooltip, roving items",
+      "start": "`getTabOrder` for what content holds whatever",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Code asking whether Tab stops on an element uses this module; finding a component's marked part is a different question",
+      "start": "Code that asks whether Tab stops on",
+      "bytes": 210,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't write new focusable selector or visibility check; extend this module",
+      "start": "Don't write a new focusable selector or",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint no-restricted-syntax on focusable selector strings outside tabbables.ts"
+    },
+    {
+      "claim": "hidden/aria-hidden subtrees inside the root are removed content on purpose; on the root itself they are not",
+      "start": "`hidden` and `aria-hidden=\"true\"` subtrees strictly inside",
+      "bytes": 270,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Content behind an open modal is not ruled out since inertness is passing page state",
+      "start": "Content behind an open modal is not",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field's FOCUSABLE_FIELD_CONTROL_SELECTOR and checkVisibility calls in OptionList/useModalDialog/Drilldown stay separate; they answer other questions",
+      "start": "Two kinds of check stay apart because",
+      "bytes": 400,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: three hand-written selectors had drifted",
+      "start": "*Why:* three hand-written selectors had drifted, so",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A named radio group is one tab stop, chosen as Chromium's forward Tab does",
+      "start": "**A named radio group is one tab",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "tabbables.ts lists only the group's checked radio, else the root's first focusable radio",
+      "start": "`tabbables.ts` lists only the group's checked radio,",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Which radios claim a group: negative tabindex, disabled, hidden, inert, hidden style rule out; aria-hidden does not",
+      "start": "Whether a radio claims its group follows",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Checked radio outside root takes group out, except modal case; aria-hidden claiming radio takes group with it",
+      "start": "So a checked radio of the group",
+      "bytes": 350,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Shift+Tab into group with none checked lands on last radio, which the list doesn't show",
+      "start": "Shift+Tab into a group with none",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Firefox/WebKit differ on radio claim, so browser tests compare to native Tab only where no radio must claim; list checked in all three",
+      "start": "Firefox and WebKit decide the claim differently",
+      "bytes": 350,
+      "class": "restates",
+      "kind": "domain",
+      "source": "browser tests for tabbables",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: default initial focus must land where Tab would, radio group is one stop",
+      "start": "*Why:* default initial focus must land where",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Listed scroll containers run revealRing on focus and set scroll-padding to ring width plus offset",
+      "start": "**Scroll containers that hold controls keep",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/revealRing.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dialog and Drawer run revealRing from the dialog's composed onFocus with the panel as area",
+      "start": "(Dialog and Drawer from the `<dialog>`'s composed",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Dialog/Drawer component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A new part that scrolls controls with outset rings must do the same",
+      "start": "A new part that scrolls controls with",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint/test requiring revealRing in scroll-container parts"
+    },
+    {
+      "claim": "Parts drawing ring on child/sibling mark element data-todae-focus-ring; tokenConsistency.test.ts lists those rules",
+      "start": "A part that draws a control's ring",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokenConsistency.test.ts",
+      "enforced_by": "tokenConsistency.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use focusWithoutScroll(el), not el.focus({preventScroll:true}), so revealRing leaves it alone",
+      "start": "Code that moves focus where it must",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint no-restricted-syntax on focus({ preventScroll: true })"
+    },
+    {
+      "claim": "Why: browser scrolls focus by element's own box so ring on another element can stay cut",
+      "start": "*Why:* the browser scrolls a focused control",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scroller edge arrows are one internal part ScrollEdges, rendered as scroller's first child",
+      "start": "**Arrows at a scroller's cut-off edges",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ScrollEdges component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rail layout: sticky zero-size box with absolute bands sized by ResizeObserver; negative margin takes back flex gap; grid scroller shows none",
+      "start": "a sticky box of no size at",
+      "bytes": 720,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ScrollEdges component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "WebKit RTL sticky workaround: rail rechecks place after scroll and corrects",
+      "start": "WebKit does not hold a sticky box",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ScrollEdges component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Arrow shows while room to scroll; mouse/pen hover scrolls per frame with accumulating speed, reduced-motion even speed, stops at end",
+      "start": "An arrow shows while there is room",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ScrollEdges/scrollerParts source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Overlay scrollbars and WebKit move routing: moves targeting scroller count by arrow under pointer; leaving arrow for band doesn't stop",
+      "start": "A scrollbar that takes no room, as",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/scrollerParts.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Press targeting scroller is on scrollbar: stops resting arrow, thumb drags natively; move with button held never starts arrow",
+      "start": "A press whose target is the scroller",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/scrollerParts.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pointer routing lives in scrollerParts.ts watchScrollerParts; ScrollEdges adds no pointer listener",
+      "start": "That routing lives in one place, `src/internal/scrollerParts.ts`",
+      "bytes": 280,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "todae/scroller-pointer",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "todae/scroller-pointer lint fails hover listeners reaching scroll writes; window/document listeners pass",
+      "start": "`todae/scroller-pointer` fails a hover listener",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "todae/scroller-pointer lint rule",
+      "enforced_by": "todae/scroller-pointer",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Strip's browser tests use real mouse (src/test/mouse.ts), run in WebKit on Mac, skip on CI Linux",
+      "start": "The strip's browser tests drive the real",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/test/mouse.ts and test skip conditions",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Arrows are aria-hidden, never focusable, ignore touch, cancel pointerdown/mousedown",
+      "start": "They are `aria-hidden`, never focusable, ignore touch,",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ScrollEdges component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "While arrow shows, scroll-padding on that edge grows by scroll.arrow.size",
+      "start": "While one shows, the scroller's `scroll-padding` on",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ScrollEdges CSS / tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Band paints --_scroll-surface when set by container, else scroll.arrow.bg; --_scroll-rule sets rule thickness",
+      "start": "The band paints `--_scroll-surface` when a Popover,",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ScrollEdges CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Which components show arrows and defaults: ScrollArea arrows prop; Popover, Menu, horizontal Tabs.List on by default",
+      "start": "`ScrollArea` shows them with `arrows`; Popover",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component sources",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Shared ResizeObserver and MutationObserver via sharedObservers.ts, one observation per target",
+      "start": "One page shares their watching and measuring:",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/sharedObservers.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "sharedMutations.ts is the page's only MutationObserver for roving focus and highlight; widest options, per-listener filtering, timing",
+      "start": "That `MutationObserver` is the page's only one",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/sharedMutations.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Bench record showed each roving group/highlight built own MutationObserver, 1,000 carried 1,000",
+      "start": "*Why:* the 2026-11-06 Bench record showed every",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Measuring runs in one microtask before paint via layoutBatch.ts: reads, writes, arrows, tab scroll; no-op writes nothing",
+      "start": "What they measure, in a commit or",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/layoutBatch.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Page's own layout effect sees tab list before scroll to selected tab; browser paints it scrolled",
+      "start": "So a layout effect of the page's",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/layoutBatch.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: first Bench record showed 1,000 Tabs 2.8 s mount, six observers each, double layout",
+      "start": "*Why:* the first Bench record (2026-11-06) showed",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "In overlays, observers run only while open via `active`; rail mounts on first open, keeps arrows through exit fade",
+      "start": "In an overlay they run only while",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Popover/Menu component sources",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A popover reads its anchor's box to aim growth only as it opens or closes",
+      "start": "A popover likewise reads its anchor's box",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Popover source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: performance audit found closed Menus/Popovers ran observers; 200 row menus did work 200 times",
+      "start": "*Why:* the 2026-11-06 performance audit found every",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Horizontal tab list scrolls sideways, negative inline margin on rail from first layout, drops min-content width",
+      "start": "A horizontal tab list scrolls sideways in",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tabs stylesheet",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tab line drawn as background at padding-box foot; forced colors use border below indicator",
+      "start": "It draws the line under its tabs",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tabs stylesheet",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tab list scrolls selected tab into view on first render, change, show, late arrival; layout offsets; list only",
+      "start": "and it scrolls a selected tab past",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tabs.List source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "RTL overflow list sets data-flat-indicator due to Chromium anchor positioning bug; per-tab indicator",
+      "start": "Chromium places an anchor-positioned box in",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tabs.List source/CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Other controls in tab list draw focus ring inside themselves since list clips",
+      "start": "Another control in the list, such as",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben asked for hover-scroll arrows built once, band size matches menu row; Tabs default on, Toolbar/ToggleGroup wrap",
+      "start": "*Why:* Ben asked (2026-11-05) for arrows that",
+      "bytes": 480,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Conversation.Viewport is a labelled section with no live region around messages",
+      "start": "**A conversation is a labelled region,",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Conversation component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Conversation announces via useAnnouncer on article aria-busy changes, silent at end when role=alert present",
+      "start": "Conversation announces through `useAnnouncer` when an",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Conversation component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Stick-to-bottom following stays inside Conversation, no exported useStickToBottom",
+      "start": "Following the end of a growing conversation",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "public export snapshot test"
+    },
+    {
+      "claim": "Messages don't take content-visibility: auto since containment clips action focus rings",
+      "start": "Messages don't take `content-visibility: auto`: its",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint/CSS test forbidding content-visibility in Message styles"
+    },
+    {
+      "claim": "Why: Ben chose more accessible option; role=log is live region reading every streamed word",
+      "start": "*Why:* Ben chose the more accessible option",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Message.Time renders time from Temporal.ZonedDateTime, Gregorian, dateTime UTC, no relative time, children replace text",
+      "start": "`Message.Time` renders a `<time>` from",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Message.Time component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "formatRelativeTime writes relative text, see Component API",
+      "start": "`formatRelativeTime` writes that text (see Component",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Component API doc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Message.Actions reveal=hover hides via opacity only when unhovered/unfocused and under (hover: hover)",
+      "start": "`Message.Actions reveal=\"hover\"` hides the row",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Message.Actions CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Message actions are a recipe over Button, Toolbar, ToggleGroup, useClipboard; no Message.Copy part",
+      "start": "Copy, regenerate, rating and edit are the",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/message-actions page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: action behavior is product's data and flow; parts already exist",
+      "start": "*Why:* what each action does is the",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Suggested prompts are Buttons in labelled list filling field and moving focus; version switcher is two icon Buttons in Toolbar with aria-disabled",
+      "start": "Starter and follow-up prompts are `Button.Root`s",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/suggestions page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Button.Root draws aria-disabled as disabled and ignores clicks",
+      "start": "(`Button.Root` draws `aria-disabled=\"true\"` as disabled, and",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Button component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Suggestions use Button not Chip; no Suggestions.* or Message.Branch part",
+      "start": "Both are the [Suggestions]",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "public export snapshot test"
+    },
+    {
+      "claim": "Why: prompts and branching are product data; suggestion is an action, not a Chip value",
+      "start": "*Why:* which prompts to offer and how",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reasoning recipe sets Disclosure.Root open from streaming state; summary says state in words, hides Loader dots",
+      "start": "The [Reasoning](apps/docs/app/(en)/recipes/reasoning/page.mdx) recipe sets",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/reasoning page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No Reasoning or Message.Reasoning part",
+      "start": "There is no `Reasoning` or `Message.Reasoning` part.",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "public export snapshot test"
+    },
+    {
+      "claim": "Why: details gives keyboard and expanded state; reasoning timing is product stream state",
+      "start": "*Why:* `<details>` already gives the keyboard",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When open is removed with content focused, main-entry Disclosure.Summary takes focus without scrolling via MutationObserver on open",
+      "start": "When `open` goes away while the",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Disclosure component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Observer microtask precedes browser dropping focus; verified by hand in Playwright 1.56 browsers; browser tests cover all three",
+      "start": "The observer's microtask runs before the browser",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Disclosure browser tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Server entry's summary has no observer",
+      "start": "The server entry's summary has no observer.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Disclosure server entry source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: self-closing block would drop focus to page; moving focus is behavior a recipe may not carry",
+      "start": "*Why:* a block that closes itself, such",
+      "bytes": 210,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Citation is Link.Root bracketed number with interactive Tooltip.Root, one useTooltip per marker; recipe, no Citation part",
+      "start": "A citation is a bracketed number in",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/citations page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Inline marker covered by WCAG 2.5.8 inline exception; outside a sentence needs 24px target or spacing",
+      "start": "The marker sits in a sentence, so",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: sources are product data; parts exist; text-size number keeps sentence flow",
+      "start": "*Why:* the sources are the product's data,",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tool call recipe: Disclosure.Root with name and status Badge, DataList of CodeBlocks, Approve/Deny Buttons while waiting",
+      "start": "The [Tool call](apps/docs/app/(en)/recipes/tool-call/page.mdx) recipe draws",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/tool-call page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Message streaming follows agent's turn: on while writing/running, off while any call waits",
+      "start": "The message's `streaming` follows the agent's turn:",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/tool-call page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No ToolCall part or status-to-tone map; statuses are agent's",
+      "start": "Todae has no `ToolCall` part and no",
+      "bytes": 250,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "public export snapshot test"
+    },
+    {
+      "claim": "useFocusHandoff on Approve/Deny group moves focus to summary when group unmounts holding focus",
+      "start": "`useFocusHandoff` on the Approve and Deny",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tool-call recipe and useFocusHandoff source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: each agent SDK shapes calls differently; Todae knows no SDK message shape",
+      "start": "*Why:* each agent SDK shapes calls differently,",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Message parts recipe maps product parts onto Message.Root using Reasoning, Tool call, Attachment recipes",
+      "start": "The [Message parts](apps/docs/app/(en)/recipes/message-parts/page.mdx) recipe maps",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/message-parts page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No MessageParts export and no mapper",
+      "start": "There is no `MessageParts` export and no mapper.",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "public export snapshot test"
+    },
+    {
+      "claim": "Why: Todae knows no SDK message shape; part names and order stay in product",
+      "start": "*Why:* Todae knows no agent SDK's message",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avatar has no size prop; Avatar.Root draws at avatar.size 2rem; no size scale shipped",
+      "start": "`Avatar.Root` draws at `avatar.size`, 2rem. Todae",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Avatar component source/tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Product sets --todae-avatar-size on avatar or ancestor lacking appearance/density/motion/theme-root elements between",
+      "start": "A product sets `--todae-avatar-size` on an avatar,",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Avatar CSS and token definitions",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Providers carry attributes that redeclare the token and drop ancestor's value",
+      "start": "A ThemeProvider, a DensityProvider or a MotionProvider",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "provider sources and token CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avatar group recipe: div role=group, Avatar.Roots, copied CSS for overlap, ring, focus lift, forced-colors border",
+      "start": "The [Avatar group](apps/docs/app/(en)/recipes/avatar-group/page.mdx) recipe stacks",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs recipes/avatar-group page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Recipe reads public tokens, ring from --avatar-group-ring, overlap 0.25 inline; avatar.group.* tokens removed; no Avatar.Group",
+      "start": "It reads public tokens, takes its ring",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "token-list and public export snapshot tests"
+    },
+    {
+      "claim": "A docs demo may set the size variable, as that is how products size Avatar",
+      "start": "A docs demo may set the size",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: consuming design system owns avatar size like type size; stack is layout needing no script",
+      "start": "*Why:* the design system that consumes Todae",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

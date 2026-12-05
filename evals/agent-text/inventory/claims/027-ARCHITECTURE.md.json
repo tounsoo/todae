@@ -1,0 +1,799 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Accessibility (part 3)",
+  "bytes": 18838,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Drilldown Escape/close goes back one view when stack deeper than one, closes overlay only at first view",
+      "start": "In `Drilldown`, Escape and a close request",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/todae/src/drilldown (Drilldown component and its tests)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Unrendered Drilldown passes Escape/close on to outer layer",
+      "start": "a Drilldown that isn't rendered passes them on",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drilldown component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus returns to the pushing trigger, only within its view; refused pushes leave no trigger",
+      "start": "Focus returns to the trigger that pushed the view,",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drilldown focus code and tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "With no focusable trigger, view takes initialFocusRef else first tab stop",
+      "start": "With no trigger that can take focus, whatever the",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drilldown focus code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus moves only when it was in views, on Back, surface or nowhere",
+      "start": "Focus moves only when it was in the",
+      "bytes": 75,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drilldown focus code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A view regains scroll offset and trigger only if it showed when a change covered it",
+      "start": "A view gets back its scroll offset and",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drilldown code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Uncontrolled stack resets with reason reset after surface finishes closing via useSurfaceClosed, never from unmount",
+      "start": "An uncontrolled stack starts over with reason `reset`",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "useSurfaceClosed / useOverlayPresence code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Views slide via inset-inline-start transitions; each view settles on its own transitionend",
+      "start": "Views slide by transitions on `inset-inline-start`, so",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drilldown CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Viewport height animation starts from on-screen height, holds until settled, stops for unreachable offset pop",
+      "start": "The viewport's height animation starts from the",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drilldown viewport code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben approved Drilldown design; matches platform stacks and APG Escape-closes-innermost",
+      "start": "*Why:* Ben approved the design (2026-10-21) so",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Alert dialog is Dialog.Root role=alertdialog, not its own component",
+      "start": "**An alert dialog is `Dialog.Root role=\"alertdialog\"`, not",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "alertdialog role disables backdrop dismiss by default, keeps Escape",
+      "start": "The role turns off backdrop dismiss by default",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Dialog component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Initial focus goes to first tabbable close part via data-todae-close in initialFocusTarget; initialFocusRef wins",
+      "start": "and sends initial focus to the first tabbable",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Dialog component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Missing Dialog.Description or aria-describedby logs a development-only error",
+      "start": "Without `Dialog.Description` or `aria-describedby` it logs",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Dialog component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drawer and BottomSheet take no role",
+      "start": "Drawer and BottomSheet take no `role`.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Drawer/BottomSheet prop types",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Base theme ships Button variant critical, colored from danger and status critical scales",
+      "start": "The base theme ships Button `variant=\"critical\"` for",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Button theme CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Promise-based confirm() and which action is critical stay the product's",
+      "start": "A promise-based `confirm()` and which action is",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: same native dialog with another role; APG asks description and focus on least destructive action",
+      "start": "*Why:* it is the same native `<dialog>` with",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Steps.Root is an ol; Steps.Item hides marker and starts with visually hidden status word from strings; statusLabel replaces",
+      "start": "`Steps.Root` is an `ol`, and each `Steps.Item`",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Steps component code and strings",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Running step takes aria-current=step and its marker is a Loader.Root",
+      "start": "The running step takes `aria-current=\"step\"`, and its",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Steps component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben chose step list for agent plan; glyph/color-only status lost to screen readers",
+      "start": "*Why:* Ben chose a step list component for",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Site/app navigation is Nav with links in lists, not Tree",
+      "start": "**Site and app navigation is `Nav`, links in",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each Nav link and branch toggle is own Tab stop, no arrow keys; Nav.Branch is native details; docs sidebar uses it",
+      "start": "Each link and branch toggle is its own",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Nav component code and docs sidebar",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben chose shipping docs sidebar as component; role=tree arrow keys don't fit page lists",
+      "start": "*Why:* Ben chose (2026-10-14) to ship the",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Contents is the On-this-page list with hand-given links; Links register fragments",
+      "start": "**A page's \"On this page\" list is `Contents`,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Contents component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Contents.Root marks last passed heading with aria-current=location using scroll-padding/margin line matching fragment scroll",
+      "start": "and `Contents.Root` marks the last section whose",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Contents component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tracking uses one IntersectionObserver per line; scroller is nearest actually overflowing ancestor",
+      "start": "It follows the headings with one `IntersectionObserver` per",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Contents component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Click or hash picks a section, held until wheel/touch/key, leaving view, or hash change",
+      "start": "A click, or a hash that names a",
+      "bytes": 720,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Contents component code and tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "MutationObserver and ResizeObserver re-follow headings and re-measure lines",
+      "start": "A `MutationObserver` starts following again when a",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Contents component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Folding the list on a phone is the product's, with a Disclosure",
+      "start": "Folding the list on a phone is the",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben chose hand-given links for server rendering, and aria-current=location so not color alone",
+      "start": "*Why:* Ben chose (2026-10-22) hand-given links like",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Key handlers on editable elements return early on isImeKeyEvent from src/internal/ime.ts",
+      "start": "In the package, key handlers on an editable",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint rule: onKeyDown handlers on input/textarea/contenteditable must call isImeKeyEvent first, or a test per handler"
+    },
+    {
+      "claim": "isImeKeyEvent checks isComposing and Process always, keyCode 229 only for commit keys; Safari case",
+      "start": "It checks `isComposing` and `key === 'Process'` for",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/ime.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Arrows, Escape and Backspace never check 229; helper not exported",
+      "start": "Arrows, Escape and Backspace never check 229.",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/ime.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Escape stack in useEscapeKey returns early on IME events so composition Escape closes nothing",
+      "start": "The Escape stack in `overlay/useEscapeKey.ts` returns early",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "overlay/useEscapeKey.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Document-level hotkeys check only isComposing since they skip editable targets; roving widgets don't need it",
+      "start": "Document-level hotkeys (`useHotkey`, the Toast region's key)",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "useHotkey code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Korean/Japanese commit with Enter; Safari marks composition-ending Enter only with keyCode 229",
+      "start": "*Why:* Korean and Japanese typing commits words with",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sortable column is Table.HeaderCell sort plus Table.SortButton; selection is useSelection plus Checkbox.Root",
+      "start": "**A sortable column is `Table.HeaderCell sort` plus",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Table component code and docs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "sort puts aria-sort on sorted column only; 'none' marks sortable via data-sort",
+      "start": "`sort` puts `aria-sort` on the sorted column",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Table component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "SortButton is a real button drawing glyph from data-sort; unsorted hides glyph keeping box; dimmed on focus/hover",
+      "start": "`Table.SortButton` is a real `<button>` that draws",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Table CSS and component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "SortButton announces via useAnnouncer on next sort change after click unless user does something else",
+      "start": "The button announces through `useAnnouncer` when that cell's",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Table.client.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "SortButton lives in Table.client.tsx, not server Table, because it needs hooks",
+      "start": "It lives in `Table.client.tsx`, since it needs hooks,",
+      "bytes": 85,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint: files using hooks need 'use client' / .client.tsx suffix"
+    },
+    {
+      "claim": "Table.Row selected only styles; no aria-selected; checkbox carries state; indeterminate header checkbox",
+      "start": "`Table.Row selected` only styles the row (`data-selected`);",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Table component code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A data grid stays out of scope",
+      "start": "A data grid stays out of scope.",
+      "bytes": 35,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: sortable/selectable table is still a table; native controls carry semantics",
+      "start": "*Why:* a table that can sort and select",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben chose no arrow at rest on unsorted column and no other sortable mark",
+      "start": "Ben chose (2026-11-10) no arrow at rest",
+      "bytes": 380,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Splitter.Root holds exactly Panel, Handle, Panel; more panes nest roots",
+      "start": "**A splitter has two panels, sizes in pixels,",
+      "bytes": 380,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "existing dev-time shape check/type test of Splitter children order"
+    },
+    {
+      "claim": "Size is primary panel CSS pixels via value/defaultValue/onValueChange/min/max/step, passed as --_size",
+      "start": "The size is the primary panel's CSS pixels",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter prop types and code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sheet clamps size to container; held size unchanged; room beats min; aria-value* describe drawn size",
+      "start": "and the sheet clamps it so the layout",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter CSS and code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Collapsible panel collapses to 0, Enter restores last open size recorded in one effect; drag below half min snaps to 0",
+      "start": "A `collapsible` panel goes to 0 and",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Empty panel hidden via data-empty from emptySide, CSS structure selectors, visibility; controls leave tab order; focus moves to handle",
+      "start": "A panel drawn at no size is hidden",
+      "bytes": 1100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter model emptySide, CSS and tabbables.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keys and drag follow physical direction via one growSign; RTL read for horizontal",
+      "start": "Keys and drag follow physical direction through one",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter model growSign",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drag uses pointer distance from start size; release handlers always run; unmount or show-hide ends drag via endDrag",
+      "start": "A drag changes the size by the distance",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Unchanged-size key/move reports nothing, judged against ref of last requested size reset after render",
+      "start": "A key or move that would not change",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Handle finds primary panel by sibling, aria-controls after mount; hit area is the grid track of splitter.handle.target with centered line",
+      "start": "The handle finds its primary panel as its",
+      "bytes": 600,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter code and tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Clamp and measured room subtract track; ResizeObserver watches handle and root; room floored; narrowing token shrinks target",
+      "start": "The sheet's clamp and the root's measured room",
+      "bytes": 780,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter code and CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus ring goes around track, inset, so clipping panels can't cut it",
+      "start": "The focus ring goes around the track, inset",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Panels scroll own overflow; overflowing panel with nothing focusable needs ScrollArea",
+      "start": "A panel scrolls its own overflow and keeps",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Saving sizes is the product's onValueChange",
+      "start": "Saving sizes is the product's `onValueChange`.",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "show=start/end shows one panel, hides other and handle with display none; both stay mounted; product moves focus and provides way back",
+      "start": "`show=\"start\"` or `\"end\"` shows one panel across",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Splitter code and CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: pixel sizes keep sidebar width and lay out on server; two panels keep ARIA model; show keeps panel mounted; proportional/double-click out of scope",
+      "start": "*Why:* a sidebar, a file tree and a",
+      "bytes": 780,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "App shell is a recipe: header with skip link, Splitter with Nav and main, narrow show=end and Drawer; no AppShell part",
+      "start": "**An app shell is a recipe.** The [App",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/app-shell/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Header button toggles sidebar or opens drawer; nav renders once and hands focus via useFocusHandoff; layout effect moves focus off handle; drawer closes on page change with restoreFocusRef",
+      "start": "The header's one button toggles the sidebar while",
+      "bytes": 720,
+      "class": "restates",
+      "kind": "domain",
+      "source": "app-shell recipe page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Overlay focus restore records opener once at open so a changed restoreFocusRef still wins; server sends narrow layout",
+      "start": "An overlay's focus restore records the opener once,",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "overlay focus-restore code and recipe",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: layout switches without remounting page; nav never in page twice",
+      "start": "*Why:* the layout must switch without remounting",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Filter bar is a recipe: Menu.Root per field with CheckboxItems in Toolbar, removable ChipList, Clear all, useFocusHandoff",
+      "start": "**A filter bar is a recipe.** The [Filter",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/filter-bar/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Match count announced 500ms after last change, not while a filter menu is open",
+      "start": "It announces the number of matches half a",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "filter-bar recipe page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae has no FilterBar part or filter state; fields, values, matching are product's",
+      "start": "Todae has no `FilterBar` part or filter state,",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: products filter different data; hard focus/keyboard behavior already in parts",
+      "start": "*Why:* each product filters different data, and",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Context menu is Menu.ContextTrigger region inside Menu.Root, not its own menu",
+      "start": "**A context menu is `Menu.ContextTrigger`, a region",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Listens for contextmenu, Shift+F10 and ContextMenu key, handling keys itself for macOS; stops Chromium's event",
+      "start": "It listens for the browser's `contextmenu` event",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu.ContextTrigger code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keyboard-originated requests open below the element; other requests open at the point",
+      "start": "A key opens the menu below the element",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu.ContextTrigger code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Menu anchors to viewport-coordinate box on popover=manual span shown before the menu; stays put on scroll or removal",
+      "start": "Either way the menu anchors to a box",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu.Content code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A request lasts one open and is dropped on close, next press/key, or other open path",
+      "start": "A request lasts one open: it is dropped",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu.ContextTrigger code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Request while open re-shows menu in front and held popovers; screen reader request keeps first opener",
+      "start": "A request that comes while the menu is",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu.Content code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Escape, Tab and outside press return focus to prior element, else Menu.Trigger",
+      "start": "Escape, Tab and a press outside give focus",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Text field keeps browser menu; inner region first; open menu cancels contextmenu inside",
+      "start": "A text field in the region keeps the",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Menu.ContextTrigger code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No long-press timer; docs ask for visible Menu.Trigger beside every context region",
+      "start": "There is no long-press timer: iOS Safari fires",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: native-only rule excludes JS gesture; hidden context menu needs visible way in",
+      "start": "*Why:* the native-only rule rules out a",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

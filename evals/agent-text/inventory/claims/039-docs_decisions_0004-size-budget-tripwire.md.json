@@ -1,0 +1,119 @@
+{
+  "file": "docs/decisions/0004-size-budget-tripwire.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 707,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "ADR title: bundle size budget is a tripwire, not a hard cap",
+      "start": "# 0004. The bundle size budget is",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ADR date 2026-11-01",
+      "start": "**Date:** 2026-11-01",
+      "bytes": 24,
+      "class": "restates",
+      "kind": "process",
+      "source": "git history (commit date of the ADR file)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Status: superseded by 0008 on 2026-11-02",
+      "start": "**Status:** Superseded by [0008](0008-bundle-size-check-removed.md), 2026-11-02",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0008-bundle-size-check-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source: Ben approved the decision 2026-11-01",
+      "start": "**Source:** Ben, approved 2026-11-01.",
+      "bytes": 38,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The size budget is a tripwire, not a hard cap",
+      "start": "The bundle size budget is a tripwire,",
+      "bytes": 52,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A PR may raise the budget if its body states the reason and new number",
+      "start": "A pull request may raise the budget",
+      "bytes": 93,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A budget increase with no stated reason fails review",
+      "start": "An increase with no stated reason fails",
+      "bytes": 52,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Budget numbers live in packages/design-system/size-budget.json (file no longer exists)",
+      "start": "The numbers are in `packages/design-system/size-budget.json`.",
+      "bytes": 62,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0008-bundle-size-check-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "scripts/size-check.mjs reads budget file and exits 1 when gzip size exceeds limit (script removed)",
+      "start": "`scripts/size-check.mjs` reads that file and",
+      "bytes": 112,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0008-bundle-size-check-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A hard byte cap pushes agents toward cramped or degraded code to save bytes",
+      "start": "A hard byte cap pushes agents toward",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The limit flags growth and the PR has to explain it",
+      "start": "so the limit flags growth and the",
+      "bytes": 52,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

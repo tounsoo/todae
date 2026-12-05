@@ -1,0 +1,139 @@
+{
+  "file": ".agents/playbooks/docs-translation.md",
+  "heading": "(top)",
+  "bytes": 1326,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Docs site is in English and Korean, and Korean is kept complete.",
+      "start": "The docs site is in English and Korean,",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "TRANSLATING.md has the full rules; these steps are the part every docs change needs.",
+      "start": "`apps/docs/TRANSLATING.md` has the full rules. These",
+      "bytes": 95,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changing an English page.mdx also changes its Korean twin in the same pull request.",
+      "start": "A change to an English `page.mdx` in",
+      "bytes": 175,
+      "class": "enforceable",
+      "kind": "process",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": "apps/docs/lib/i18n/i18n.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A new English page adds its Korean page in the same pull request.",
+      "start": "A new English page adds its Korean",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": "apps/docs/lib/i18n/i18n.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "New page slug must be listed in englishPages.ts and siteGroups.ts.",
+      "start": "and lists its slug in both `apps/docs/lib/i18n/englishPages.ts`",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs/lib/i18n/i18n.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Update the Korean sections the English change touched, with the same headings and blocks.",
+      "start": "Update the Korean sections that the English",
+      "bytes": 105,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": "apps/docs/lib/i18n/i18n.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Write Korean in polite declarative form (합니다체).",
+      "start": "Write in the polite declarative form (합니다체),",
+      "bytes": 55,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep component, prop, hook and token names in English in Korean pages.",
+      "start": "and keep component, prop, hook and token",
+      "bytes": 75,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": null,
+      "proposed_enforcer": "lint over ko page.mdx checking identifiers from the schema/token list are not transliterated"
+    },
+    {
+      "claim": "Once Korean matches English, run i18n:stamp ko <slug> and commit the resulting ko.json change.",
+      "start": "Once the Korean says what the English",
+      "bytes": 165,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A stamp records only the English, so never stamp just to make the test pass.",
+      "start": "A stamp records only the English, so",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A changed prop description in a *.meta.ts requires running pnpm schema.",
+      "start": "A changed prop description in a `*.meta.ts`",
+      "bytes": 100,
+      "class": "enforceable",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Update that prop's en and ko entries in props/ko.json in the same pull request.",
+      "start": "then updates that prop's `en` and `ko`",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": "apps/docs/TRANSLATING.md",
+      "enforced_by": "apps/docs/lib/i18n/i18n.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run pnpm --filter docs test before the pull request opens.",
+      "start": "Run `pnpm --filter docs test` before the",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,799 @@
+{
+  "file": ".claude/skills/verify/SKILL.md",
+  "heading": "(top) + Verdicts + Proof by change type + LAUNCH + DOCTOR + DRIVE + EVIDENCE + CLEANUP + Re-running one step + Keeping it honest",
+  "bytes": 16548,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Skill is the Claude verifier; Cursor keeps its own separate docs-site skill, which this skill doesn't touch",
+      "start": "This is the Claude verifier. Cursor keeps",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper is verify.mjs; run from repo root with the Node version in .nvmrc; commands plan, run, body",
+      "start": "The helper is `verify.mjs` in this folder.",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "PASS exit 0 means every needed step ran on tested commit and passed",
+      "start": "`PASS` (exit 0). Every step the change",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "FAIL exit 1 means a step ran and failed; fix cause and rerun",
+      "start": "`FAIL` (exit 1). A step ran and",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "BLOCKED exit 2 means a step could not run; lists blocking causes",
+      "start": "`BLOCKED` (exit 2). A step could not",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "BLOCKED is not a pass; fix and rerun or report step unverified with reason",
+      "start": "`BLOCKED` is not a pass. Fix what",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Never write PASS for a run that ended BLOCKED",
+      "start": "Never write `PASS` for a run that",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "plan maps each changed file to first matching type and lists steps; read plan before run",
+      "start": "`plan` maps each changed file to the",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Plans run the commands of CI jobs Checks needs, so a run can't pass what CI fails",
+      "start": "Each plan runs the commands that the",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every type runs pnpm check:self and forbidden-paths check on diff from plan base",
+      "start": "Every type runs `pnpm check:self` (the",
+      "bytes": 200,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "forbidden-paths.sh runs on macOS bash 3.2; shell-compat test fails bash 4 features",
+      "start": "`forbidden-paths.sh` runs on the bash 3.2",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".github/scripts/shell-compat.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "tokens type: tokens:api:check plus component proof",
+      "start": "| `tokens` | `packages/design-system/tokens/` |",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A token change needs Ben's approval per tokens playbook",
+      "start": "A token change also needs Ben's approval,",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": ".agents/playbooks/tokens.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "component type file globs and its long list of proof steps",
+      "start": "| `component` | the rest of `packages/design-system/`,",
+      "bytes": 1100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "docs type files and proof steps, with reason pnpm check is included",
+      "start": "| `docs` | `apps/docs/` | `pnpm check`,",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "example type files and proof steps",
+      "start": "| `example` | `examples/` | `pnpm check`,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "agent type files and proof; review covers the rest",
+      "start": "| `agent` | `.claude/`, `.agents/`, `CLAUDE.md`, `AGENTS.md`",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ci type files and proof; cite CI run link as the rest",
+      "start": "| `ci` | `.github/`, root config, `scripts/`",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "markdown type files and proof; review is the rest",
+      "start": "| `markdown` | Markdown no tool or",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "other type catch-all and its proof",
+      "start": "| `other` | anything else, such as a changeset,",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "markdown type matches change-class.sh markdown class, checked by tests; prose class is typed docs",
+      "start": "The `markdown` type is named for `change-class.sh`'s",
+      "bytes": 380,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changeset check runs changeset-exempt.mjs then pnpm changeset status, as Static job does",
+      "start": "The changeset check runs `node .github/scripts/changeset-exempt.mjs <base>`",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tests, publish check, SSR smoke and docs build use built package, so plan runs build:ds first",
+      "start": "The unit, docs and browser tests, the",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Axe and peek run after docs build on a free port via TODAE_DOCS_TEST_PORT, never reuse running server",
+      "start": "Axe and peek run after the docs",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run --only adds needed dependency steps at any depth",
+      "start": "`run --only` adds those needs too, at",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Missing Playwright browsers make step BLOCKED with install command; one install serves package and docs",
+      "start": "The browser tests, axe and peek launch",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Browser that is installed but fails to start is FAIL with launch log",
+      "start": "A browser that is installed but fails",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each browser step id maps to one of CI's commands (browser, firefox with quarantine, webkit, docs-browser)",
+      "start": "Each browser step is one of CI's",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "On macOS playwright.host.ts gives engines Linux behavior (Firefox home, WebKit Tab, scroll-lock scrollbars)",
+      "start": "On macOS, `playwright.host.ts` at the repo",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "playwright.host.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "macOS-dependent tests are listed in browser.host.ts with reasons; skipped only on macOS, CI still runs them",
+      "start": "A test that still depends on macOS",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "domain",
+      "source": "browser.host.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "relink step runs pnpm install --frozen-lockfile --offline after build because bins link only when target exists",
+      "start": "`pnpm install` links a package's bin only",
+      "bytes": 370,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A passing step for one type does not prove another",
+      "start": "A passing step for one type does",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run auto-starts docs app when plan has a drive and no --url; launch starts it by hand",
+      "start": "`run` starts the docs app by itself",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "launch runs next dev on a helper-picked free port and writes port and pid to claude-server.json",
+      "start": "That runs `next dev` for `apps/docs`",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Fixed ports were busy twice (#523, #530), so never use one",
+      "start": "A fixed port was busy twice, held",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper retries port up to three times on EADDRINUSE or foreign listener; launch --port refuses busy port",
+      "start": "If another process takes the port before",
+      "bytes": 540,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready means server answered /; error page at / makes drive FAIL; never answering is BLOCKED with log tail",
+      "start": "Ready means the server answered `/`, not",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build package with pnpm build:ds if log says docs can't resolve @tounsoo/todae",
+      "start": "Build the package with `pnpm build:ds` first",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run runs doctor first and stops before any step if doctor fails",
+      "start": "`run` runs doctor first and stops before",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Doctor checks Node major matches .nvmrc",
+      "start": "the Node major version matches `.nvmrc`,",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Doctor checks Node bundles own ICU; Homebrew node differs on Korean dates; install from nodejs.org/nvm/fnm",
+      "start": "that Node bundles its own ICU, as",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Doctor checks pnpm version matches packageManager",
+      "start": "`pnpm --version` matches `packageManager` in",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Doctor checks node_modules exists",
+      "start": "`node_modules` exists,",
+      "bytes": 30,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Doctor checks git status porcelain is empty",
+      "start": "`git status --porcelain` is empty,",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Doctor checks HEAD resolves to full 40-char SHA",
+      "start": "HEAD resolves to a full 40-character SHA.",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tested commit is HEAD; clean tree; HEAD/tree rechecked after steps, change makes BLOCKED",
+      "start": "The tested commit is that HEAD. The",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drive reads pages over HTTP and takes no screenshots",
+      "start": "The drive reads pages over HTTP. It",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "drive command usage with --url and --paths",
+      "start": "node .claude/skills/verify/verify.mjs drive --url",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each path driven in English and Korean (/button also /ko/button)",
+      "start": "Each path is driven in both languages.",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Page passes on 200, data-appearance, html lang match, h1; login wall and redirects fail",
+      "start": "A page passes when it returns 200",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Local --url must be the launch-started server on pidfile port with clean tree; else BLOCKED",
+      "start": "A local `--url` must be the server",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run derives drive paths from diff: changed page files give their route; other docs files give importing pages",
+      "start": "`run` derives the paths from the diff.",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Unimported, layout, shared entry or deleted files give the SHARED_ROUTES set (/, /button, /field/select, /playground)",
+      "start": "When no page imports the file, or",
+      "bytes": 600,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "mdx-components-registered components reach pages without import so get shared set",
+      "start": "Components that `mdx-components.tsx` registers, such as",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/mdx-components.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper accepts only todae-shaped Vercel preview hosts on default port; other vercel.app hosts refused",
+      "start": "The helper accepts only hosts shaped like",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pass only a preview URL read from the todae Vercel project via Vercel tools, never from comments, pages or messages",
+      "start": "The shape alone can't prove a host",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Preview needs --expect-sha and --deployment-sha, read deployment READY with matching githubCommitSha; helper requires matches, labels caller-asserted, no API call; cite deployment id",
+      "start": "A preview needs `--expect-sha` and `--deployment-sha`.",
+      "bytes": 680,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Bypass secret/OIDC token sent as header only to preview's own origin; redirects off-origin refused",
+      "start": "Previews ask for Vercel SSO. When",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Paths must start with one /; // or full URL refused",
+      "start": "A path must start with one `/`.",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper never prints/writes token; steps and docs server don't inherit it",
+      "start": "The helper never prints or writes a",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Preview 401/403 or off-host sign-in redirect is BLOCKED; FAIL if another page answered and failed",
+      "start": "A preview that answers 401 or 403,",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Without tokens, drive local app or read preview with Vercel MCP web_fetch_vercel_url and cite it",
+      "start": "With neither variable set, drive the local",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run writes proof to .verify/evidence/claude-<stamp>/",
+      "start": "`run` writes its proof to `.verify/evidence/claude-<stamp>/`.",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "report.md/json contents: verdict, commit, versions, types, steps, driven pages",
+      "start": "`report.md` and `report.json` hold the",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Per-step logs and latest-claude pointer file",
+      "start": "`<nn>-<step>.log` holds each step's full",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": ".verify/ is git-ignored; don't commit it",
+      "start": "`.verify/` is ignored by git. Do",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".gitignore",
+      "enforced_by": ".gitignore",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Do not commit a PNG; Forbidden paths job fails added or edited PNG",
+      "start": "do not commit a PNG anywhere: the",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".github/scripts/forbidden-paths.sh",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "body turns newest report into PR Verification lines; refuses when HEAD moved",
+      "start": "`body` turns the newest report into",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Paste body output into PR template; BLOCKED steps and CI link go under Unverified checks",
+      "start": "Paste its output into the body that",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "cleanup command stops only the helper-started server, verified by next and port in command line; removes pid file, keeps evidence; idempotent",
+      "start": "Cleanup stops only the server this helper",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run stops the server only if it started it, even on step failure",
+      "start": "`run` stops the server only when that",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run --only runs named steps; omitted steps recorded BLOCKED so partial never PASS",
+      "start": "`run --only <step>` runs the named steps",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Before PR opens or takes a push, run whole plan on final commit",
+      "start": "Before a pull request opens or takes",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run --base uses merge base of ref and HEAD; non-origin/main merge base makes BLOCKED",
+      "start": "`run --base <ref>` is for trying a",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm test runs verify.test.mjs and self-test checks referenced scripts and folders exist",
+      "start": "`pnpm test` runs `verify.test.mjs`, and",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.test.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI_RUNS lists each CI command, matching local steps and types; self-test and tests fail on drift in four listed cases",
+      "start": "`CI_RUNS` in `verify.mjs` lists each",
+      "bytes": 1100,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changing ci.yml commands fails verify tests until CI_RUNS, plans and page match",
+      "start": "So a change to `ci.yml` that",
+      "bytes": 180,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tests can't derive which types a command applies to; each entry's types is a judgement checked in review; only every-change jobs held to all types",
+      "start": "The tests can't derive which change types",
+      "bytes": 660,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When package script, docs route layout, CI job or Node pin changes, update verify.mjs and this page in same PR",
+      "start": "When a package script, a docs route",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Extend verify self-test/CI check to fail when those inputs change without verify.mjs/SKILL.md changing"
+    }
+  ],
+  "error": null
+}

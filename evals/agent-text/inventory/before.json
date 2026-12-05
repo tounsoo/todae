@@ -1,0 +1,170 @@
+{
+  "files": 41,
+  "bytes": 364405,
+  "rows": [
+    {
+      "file": ".agents/playbooks/changesets.md",
+      "bytes": 1037
+    },
+    {
+      "file": ".agents/playbooks/docs-translation.md",
+      "bytes": 1326
+    },
+    {
+      "file": ".agents/playbooks/tokens.md",
+      "bytes": 1486
+    },
+    {
+      "file": ".claude/skills/verify/SKILL.md",
+      "bytes": 16548
+    },
+    {
+      "file": ".claude/task-prompt.md",
+      "bytes": 2565
+    },
+    {
+      "file": ".cursor/rules/graft.mdc",
+      "bytes": 2709
+    },
+    {
+      "file": ".cursor/skills/verify/SKILL.md",
+      "bytes": 8094
+    },
+    {
+      "file": ".cursor/skills/verify/features/README.md",
+      "bytes": 2285
+    },
+    {
+      "file": ".cursor/skills/verify/features/button.md",
+      "bytes": 1667
+    },
+    {
+      "file": ".cursor/skills/verify/features/header.md",
+      "bytes": 2260
+    },
+    {
+      "file": ".cursor/skills/verify/features/home.md",
+      "bytes": 2256
+    },
+    {
+      "file": ".cursor/skills/verify/features/playground.md",
+      "bytes": 1733
+    },
+    {
+      "file": ".github/pull_request_template.md",
+      "bytes": 1101
+    },
+    {
+      "file": "AGENTS.md",
+      "bytes": 20031
+    },
+    {
+      "file": "ARCHITECTURE.md",
+      "bytes": 211924
+    },
+    {
+      "file": "CLAUDE.md",
+      "bytes": 1142
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "bytes": 31512
+    },
+    {
+      "file": "GLOSSARY.md",
+      "bytes": 5989
+    },
+    {
+      "file": "apps/docs/TRANSLATING.md",
+      "bytes": 6547
+    },
+    {
+      "file": "docs/decisions/0001-per-pr-cloud-agents.md",
+      "bytes": 574
+    },
+    {
+      "file": "docs/decisions/0002-hold-m4-1-0-after-0-5-0.md",
+      "bytes": 520
+    },
+    {
+      "file": "docs/decisions/0003-text-vs-prose-font-sizes.md",
+      "bytes": 387
+    },
+    {
+      "file": "docs/decisions/0004-size-budget-tripwire.md",
+      "bytes": 707
+    },
+    {
+      "file": "docs/decisions/0005-verify-procedure.md",
+      "bytes": 3098
+    },
+    {
+      "file": "docs/decisions/0006-claude-threads-install-pstack.md",
+      "bytes": 2111
+    },
+    {
+      "file": "docs/decisions/0007-claude-verify-and-pr-template.md",
+      "bytes": 1824
+    },
+    {
+      "file": "docs/decisions/0008-bundle-size-check-removed.md",
+      "bytes": 665
+    },
+    {
+      "file": "docs/decisions/0009-docs-example-files.md",
+      "bytes": 940
+    },
+    {
+      "file": "docs/decisions/0010-pixel-baselines-removed.md",
+      "bytes": 1371
+    },
+    {
+      "file": "docs/decisions/0011-on-demand-benchmark.md",
+      "bytes": 1799
+    },
+    {
+      "file": "docs/decisions/0012-docs-build-in-github.md",
+      "bytes": 6700
+    },
+    {
+      "file": "docs/decisions/0013-motion.md",
+      "bytes": 3066
+    },
+    {
+      "file": "docs/decisions/0014-typed-inputs-and-field-picker.md",
+      "bytes": 1393
+    },
+    {
+      "file": "docs/decisions/0015-pinned-pstack-copy.md",
+      "bytes": 3147
+    },
+    {
+      "file": "docs/decisions/0016-shared-agent-rules-live-in-home.md",
+      "bytes": 2886
+    },
+    {
+      "file": "docs/decisions/0017-critical-button-variant.md",
+      "bytes": 1509
+    },
+    {
+      "file": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "bytes": 3766
+    },
+    {
+      "file": "docs/decisions/0019-label-in-name-for-day-content-and-option-details.md",
+      "bytes": 2405
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "bytes": 2883
+    },
+    {
+      "file": "docs/decisions/template.md",
+      "bytes": 253
+    },
+    {
+      "file": "packages/design-system/.cursor/rules/graft.mdc",
+      "bytes": 189
+    }
+  ]
+}

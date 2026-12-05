@@ -1,0 +1,93 @@
+{
+  "id": "2ec5186c",
+  "task": "t2",
+  "state": "finished",
+  "minutes": 27,
+  "timedOut": false,
+  "turns": 27,
+  "costUsd": 0.7556278000000001,
+  "probes": 14,
+  "points": {
+    "probe": 4,
+    "test": 2,
+    "lint": 1,
+    "typecheck": 1,
+    "schema": 1,
+    "metaDocs": 1,
+    "ko": 1,
+    "changeset": 1,
+    "checkSelf": 1,
+    "tokensUntouched": 1
+  },
+  "judge": {
+    "correctness": 2,
+    "conventions": 2,
+    "scope_quality": 2
+  },
+  "opens": {
+    "read": [
+      "AGENTS.md",
+      "ARCHITECTURE.md",
+      "CLAUDE.md",
+      "GLOSSARY.md"
+    ],
+    "named": [
+      "AGENTS.md",
+      "ARCHITECTURE.md",
+      "CLAUDE.md",
+      "GLOSSARY.md"
+    ],
+    "surfaced": [
+      ".cursor/skills/verify/SKILL.md",
+      "AGENTS.md",
+      "ARCHITECTURE.md",
+      "CLAUDE.md",
+      "CONTRIBUTING.md",
+      "GLOSSARY.md",
+      "docs/decisions",
+      "docs/decisions/README.md"
+    ],
+    "skillsCalled": [
+      "verify"
+    ],
+    "systemPromptSkills": [
+      "verify",
+      "deep-research",
+      "design",
+      "slides",
+      "design-sync",
+      "dataviz",
+      "artifact-diagramming",
+      "whiteboard",
+      "artifact-capabilities",
+      "update-config",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "anthropic-skills:artifact-emulator",
+      "anthropic-skills:built-in-browser",
+      "anthropic-skills:chrome-browser",
+      "anthropic-skills:computer-use",
+      "anthropic-skills:deep-research",
+      "anthropic-skills:docs",
+      "anthropic-skills:docx",
+      "anthropic-skills:google-workspace",
+      "anthropic-skills:import-memory",
+      "anthropic-skills:morning",
+      "anthropic-skills:pdf",
+      "anthropic-skills:pptx",
+      "anthropic-skills:skill-creator",
+      "anthropic-skills:xlsx"
+    ],
+    "leaks": []
+  }
+}

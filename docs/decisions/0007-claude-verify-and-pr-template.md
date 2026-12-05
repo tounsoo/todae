@@ -1,7 +1,7 @@
 # 0007. Claude verifies with its own skill, and pull requests use a template
 
 - **Date:** 2026-11-02
-- **Status:** Active
+- **Status:** Partly superseded by [0020](0020-agent-text-earns-its-place.md), 2026-12-05: the Claude skill's `SKILL.md` and the brief template are gone; `verify.mjs` and the pull request template stay.
 - **Source:** Ben's "Yes, fix both" on the audit of todae's `.claude` after PR 314, and his request to start the follow-up pull request.
 
 ## Decision
@@ -10,7 +10,7 @@ Claude has a verifier at `.claude/skills/verify/`. Its helper, `verify.mjs`, map
 
 Every pull request body follows `.github/pull_request_template.md`. Its Verification section starts with a tested-commit line, the full SHA the checks ran on, and lists each command with its result. The Unverified checks and Remaining risks sections stay, as `AGENTS.md` requires.
 
-Briefs that start a thread, and briefs a thread gives a subagent, follow `.claude/task-prompt.md`.
+~~Briefs that start a thread, and briefs a thread gives a subagent, follow `.claude/task-prompt.md`.~~
 
 Cursor is unchanged. `.cursor/skills/verify/` and 0005 still cover Cursor's docs-site checks.
 

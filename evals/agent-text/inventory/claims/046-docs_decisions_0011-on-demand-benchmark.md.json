@@ -1,0 +1,169 @@
+{
+  "file": "docs/decisions/0011-on-demand-benchmark.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 1799,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Decision title: performance is measured by an on-demand benchmark",
+      "start": "0011. Performance is measured by an on-demand benchmark",
+      "bytes": 58,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision dated 2026-11-06 with status Active",
+      "start": "Date: 2026-11-06 Status: Active",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "process",
+      "source": "git history of docs/decisions/0011-on-demand-benchmark.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben's quoted requests: no per-PR run, run on demand for decisions, save records to compare with older ones",
+      "start": "Source: Ben, 2026-11-06: \"I dont need something",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "apps/bench measures todae in Chromium, run via pnpm bench or the manual Bench workflow",
+      "start": "`apps/bench` measures todae in Chromium when someone",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json bench script and .github/workflows/bench.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The benchmark never runs on push, pull request or schedule",
+      "start": "The benchmark never runs on a push,",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/bench.yml (workflow_dispatch trigger only)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No check depends on benchmark numbers",
+      "start": "and no check depends on its numbers.",
+      "bytes": 38,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI only type-checks the benchmark and runs its unit tests",
+      "start": "CI only type-checks it and runs its",
+      "bytes": 58,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every public component, hook and Field control has a case or names the rendering case; typecheck fails otherwise",
+      "start": "Every public component, hook and Field control",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/bench typecheck (tsc)",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each run writes a JSON record",
+      "start": "Each run writes a JSON record, and",
+      "bytes": 32,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/bench runner code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Records worth keeping, one per release from the GitHub runner, are committed in apps/bench/records",
+      "start": "the records worth keeping, one per release",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Exact counts compare across any record; timings only same machine type; engine counts only same browser major",
+      "start": "Exact counts (DOM nodes, listeners, observers, components",
+      "bytes": 300,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "compare script refuses or warns on timing/engine comparisons across mismatched machine type or browser major, using record metadata"
+    },
+    {
+      "claim": "--against <ref> builds an older ref beside current code for close calls",
+      "start": "`--against <ref>` builds an older ref beside",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/bench CLI option handling/README",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Parts are used many at a time so costs add up; Ben wants numbers to decide with, not a gate",
+      "start": "A design system's parts are used many",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "0008 removed the size check because a CI budget forced bumps and trims without showing app cost",
+      "start": "[0008](0008-bundle-size-check-removed.md) removed the size check because",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0008-bundle-size-check-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Benchmark reports per-import bundle bytes and runtime costs and leaves the call to a person",
+      "start": "The benchmark reports per-import bundle bytes and",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Records live in the repo to outlast artifact retention and sit beside measured code",
+      "start": "Records live in the repo so they",
+      "bytes": 135,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

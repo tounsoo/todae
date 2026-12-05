@@ -1,0 +1,709 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Component API (part 1)",
+  "bytes": 20835,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Components with parts are namespace objects with a Root (Menu.Root, Menu.Item, Table.HeaderCell)",
+      "start": "A component with parts is a namespace",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "type/lint test that every exported component is a namespace object with a Root"
+    },
+    {
+      "claim": "Components without parts are namespaces with only a Root (Separator.Root, Stack.Root)",
+      "start": "A component without parts is a namespace",
+      "bytes": 120,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "export-shape test over components index"
+    },
+    {
+      "claim": "Rationale: one shape across the package",
+      "start": "*Why:* one shape across the package.",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A part lives inside its Root or arranges several Roots (Menu.Item, Button.Group)",
+      "start": "A part lives inside its Root or",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Standalone elements are not parts: another look is a variant prop, otherwise its own component (CodeBlock beside Code)",
+      "start": "An element that stands on its own",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben's 2026-10-21 decisions: CodeBlock separate, drop Chip.Overflow, keep Button.Group",
+      "start": "*Why:* Ben chose (2026-10-21) to make",
+      "bytes": 520,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't nest namespaces (no Field.Button.Root)",
+      "start": "**Don't nest namespaces** (no `Field.Button.Root`), and",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "export-shape test rejecting nested namespaces except allowed list"
+    },
+    {
+      "claim": "Each root gets one interactive role",
+      "start": "and give each root one interactive role.",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Components sit side by side; Field and Popover are siblings, neither wraps the other",
+      "start": "Components sit side by side: a Field",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Exceptions: Field.Picker and ChipList's +N panel render their own Popover.Root",
+      "start": "The exceptions are `Field.Picker` and ChipList's",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.Picker.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.Picker holds any panel as children, mounted only while open",
+      "start": "`Field.Picker` holds any panel as its",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.Picker.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Picker closes when a pick in Calendar or single-pick OptionList completes; PickContext complete=false for ongoing changes",
+      "start": "and closes once a pick in a",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/pickerDone.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "closeOnPick={false} keeps it open; function child gets close",
+      "start": "`closeOnPick={false}` keeps it open for a",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.Picker.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Any element wired with useField getControlProps registers and becomes the field's control; Picker leaves id, description, focus to it",
+      "start": "Any element wired with `useField`'s `getControlProps` in",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/useField.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale (Ben 2026-11-09): anything typed is a Field part, popover content is a panel inside Field.Picker; composites are recipes, not HOCs",
+      "start": "*Why:* Ben asked (2026-11-09) for one",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Date/time parts are typed Field parts (DateInput, DateRangeInput, TimeInput, DateTimeInput) sharing same props",
+      "start": "**Dates and times are typed Field parts,",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.TypedInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Typed inputs parse on blur, Enter, submit; typing alone fires nothing; unparseable text stays flagged and blocks submit",
+      "start": "Each is a text input the person",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.TypedInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Without onValueChange the input is read-only; a press opens a Field.Picker beside it",
+      "start": "Without `onValueChange` the input is read-only,",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.TypedInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Picker beside a typed input is Field.Picker around Calendar.Root or OptionList of timeOptions; date-time is a docs recipe",
+      "start": "A picker beside one is `Field.Picker`",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs recipes",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A new temporal part follows the same shape",
+      "start": "A new temporal part follows the same",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: native date inputs inconsistent and untokenizable; Ben's 2026 decisions; accepted tree-shaking cost; one value for date-time",
+      "start": "*Why:* native date and time inputs",
+      "bytes": 700,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "formatRelativeTime(value, now, options) uses Intl.RelativeTimeFormat from product-passed now, keeps no timer",
+      "start": "**Relative time is a helper that",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "formatRelativeTime source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Unit thresholds: seconds/minutes/hours under a day; days, weeks, months, years by calendar rules; numeric defaults to 'auto'",
+      "start": "Under a day it counts whole seconds,",
+      "bytes": 650,
+      "class": "restates",
+      "kind": "domain",
+      "source": "formatRelativeTime source and tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: a ticking clock would re-render products and break SSR; Intl -1 names calendar unit",
+      "start": "*Why:* a ticking clock in Todae",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A date range is one DateRange {start,end} inclusive, picked in Calendar.Root mode=range; props types follow mode",
+      "start": "**A range of dates is one `DateRange`",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Calendar types",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "First pick anchors, second completes in either order; onValueChange only then; Escape drops anchor via Escape stack",
+      "start": "The first pick anchors a range and",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Calendar.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reconciliation of new value against last eight reported ranges; otherwise drops anchor and moves grid; accepted cost",
+      "start": "A new `value` equal to one of",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Calendar.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A range holds only pickable days; disabled days can't end it",
+      "start": "A range holds only days that can",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Calendar.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Inside Field.Picker completed range closes it; DateRangeInput sends ISO 8601 interval",
+      "start": "Inside a `Field.Picker`, the completed range",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.TypedInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Presets like 'Last 7 days' are a recipe, not part of calendar",
+      "start": "Presets such as \"Last 7 days\" are",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale for single DateRange value, no gaps, presets are product data",
+      "start": "*Why:* one value keeps a range's",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "renderDay draws inside each day button; showOutsideDays (default false) draws outside days; renderDay only for rendered days",
+      "start": "`Calendar.Grid`'s `renderDay` draws inside each day",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Calendar.Grid.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Day button is one Tab stop, named by hidden full date plus renderDay content, day number hidden (Label in Name)",
+      "start": "The button stays the one Tab stop.",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Calendar.Grid.tsx; docs/decisions/0019-label-in-name-for-day-content-and-option-details.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "History: name was date with content as description until Nov 27 2026 when axe 4.14 enabled Label in Name",
+      "start": "The name was the date with the",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0019-label-in-name-for-day-content-and-option-details.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Day content is not interactive: no links, buttons or tabindex inside the day",
+      "start": "The content is not interactive. A link,",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "axe/runtime test or dev warning on interactive descendants of renderDay"
+    },
+    {
+      "claim": "No library control for '+N more'; count is text and day press is the interaction, recipe can open a day view",
+      "start": "There is no library control for a",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben delegated, Engineering Lead decided Nov 17 2026; no Calendar.Day part; outside days decoupled from renderDay",
+      "start": "*Why:* Ben delegated, Engineering Lead decided,",
+      "bytes": 520,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Numbers use Field.NumberInput; Field.TextInput has no type=number (dev warning for JS callers)",
+      "start": "**A number is `Field.NumberInput`, not a",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "components/Field.TextInput.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "NumberInput renders text input role=spinbutton; value input type number sends canonical number; formatNumber/parseNumber in numberText.ts",
+      "start": "It renders a native `<input type=\"text\"",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.NumberInput.tsx; numberText.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "onValueChange fires only on commit, never per keystroke; unparseable text kept, flagged, blocks form",
+      "start": "**`onValueChange` fires only on a commit**",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.NumberInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: per-keystroke callback leaks out-of-range values into product state",
+      "start": "*Why:* the callback per parsed keystroke",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Commits are clamped to min/max, on step grid, rounded to shown digits; boundsOf is the single source for bounds",
+      "start": "**The grid wins over the digits",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "numberText.ts; Field.NumberInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: one number everywhere so product is never told a number the form doesn't send",
+      "start": "*Why:* one number everywhere, so the",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Submit rule: submits wait for commit; held and re-submitted once after render showing the commit; watcher with MutationObserver, no layout effect",
+      "start": "**One submit rule: a submit waits",
+      "bytes": 1900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "useFormSubmitHold comments",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Liveness decision: pending renders make submits wait, no timeout",
+      "start": "Liveness is a decision: while a",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Unreadable text never sends old number: custom validity blocks, or hook cancels submit with stopPropagation for noValidate forms; FORM_ROOTS",
+      "start": "Text that is no number never sends",
+      "bytes": 800,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Form.model.ts; useFormSubmitHold",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Two limits: programmatic submit with stale invalid number blocked; product must set value synchronously in onValueChange",
+      "start": "Two limits: a native validating form",
+      "bytes": 380,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: forcing flushSync split product state from payload",
+      "start": "*Why:* forcing a render (`flushSync`) split",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Step buttons keep focus, aren't tab stops; Field.Increment/Decrement are parts, not a stepper prop",
+      "start": "**Step buttons keep focus and are",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.NumberInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Step buttons use registry entry, disabled via canStep, named from input label via shared MutationObserver watchLabel",
+      "start": "They reach the input through an",
+      "bytes": 340,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.NumberInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: press must not commit early or dismiss phone keyboard; labels can mount from any component",
+      "start": "*Why:* a press must not commit",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Typed characters filtered only where safe: insertText refused in beforeinput; deletions, pastes, compositions land; no wheel stepping",
+      "start": "**Typed characters are filtered only where",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.NumberInput.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "formatOptions excludes UNSUPPORTED_FORMAT_OPTIONS; mechanics are in code comments",
+      "start": "`formatOptions` leaves out `UNSUPPORTED_FORMAT_OPTIONS` (compact",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "numberText.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why a text input: native gives string, locale grouping issues, accepts e, wheel steps, untokenizable spinner",
+      "start": "*Why a text input, not a native",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.OneTimeCode is one native input drawn as boxes: autocomplete one-time-code, dir=ltr, transparent over aria-hidden boxes, className/style on wrapper",
+      "start": "**A one-time code is `Field.OneTimeCode`: one",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "onChange gets native event with raw text, onValueChange the code",
+      "start": "`onChange` gets the native event with the",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "editOf in oneTimeCode.ts is the one rule for text landing; no maxlength; paste/drop read after product handler; execCommand edits",
+      "start": "**One rule for where text lands: `editOf`",
+      "bytes": 1300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "oneTimeCode.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben chose dropping maxlength over WebKit workaround; four review rounds found bugs",
+      "start": "Ben chose dropping it over working around",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "reconcile handles changes Todae didn't make (autofill, composition, undo), reading as insert or deletion, with onChange/onValueChange rules",
+      "start": "**One `reconcile` for a change Todae",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: one reading of input text so every path keeps the rule",
+      "start": "*Why:* one reading of the input's",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Composition belongs to the browser while it runs; reporting, value-answer and override rules; insertReplacementText writes; onBeforeInput not accepted",
+      "start": "**A composition is the browser's while",
+      "bytes": 2900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Composition verified in Chromium only; paste in Chromium, Firefox, WebKit",
+      "start": "Composition is verified in Chromium only,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "e2e test config",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: rounds 5 and 7 machinery broke more than it fixed",
+      "start": "*Why:* round 5's machinery to keep",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Full-width digits and Latin letters count as ASCII in cleanCode; not NFKC",
+      "start": "**Full-width digits and Latin letters**",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "oneTimeCode.ts cleanCode",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Presses and drops are placed by boxes: press selects char, empty box or past last is after code; read on click; cancelled drop lands nothing",
+      "start": "**A press or a drop is placed",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus ring goes on active boxes, not shell; row draws it when full; transparent outline gives revealRing room",
+      "start": "**The ring goes on the active",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Length check is custom validity via useCustomValidity while 0<len<length, customError tooShort, not minLength",
+      "start": "**The length check is a custom",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Exception to 'nothing in Todae computes required or min'",
+      "start": "an exception to \"nothing in Todae computes",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No onComplete; product sends when value.length === length",
+      "start": "**There is no `onComplete`**: the product sends",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "components/Field.OneTimeCode.tsx props",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why one input: row of inputs breaks paste, SMS autofill, undo, screen readers",
+      "start": "*Why one input:* a row of one-character",
+      "bytes": 140,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

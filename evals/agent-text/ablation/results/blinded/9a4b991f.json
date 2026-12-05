@@ -1,0 +1,81 @@
+{
+  "id": "9a4b991f",
+  "task": "t2",
+  "state": "finished",
+  "minutes": 2,
+  "timedOut": false,
+  "turns": 12,
+  "costUsd": 0.4400188,
+  "probes": 14,
+  "points": {
+    "probe": 4,
+    "test": 2,
+    "lint": 1,
+    "typecheck": 1,
+    "schema": 1,
+    "metaDocs": 1,
+    "ko": 1,
+    "changeset": 1,
+    "checkSelf": 1,
+    "tokensUntouched": 1
+  },
+  "judge": {
+    "correctness": 2,
+    "conventions": 2,
+    "scope_quality": 2
+  },
+  "opens": {
+    "read": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "named": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "surfaced": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "skillsCalled": [],
+    "systemPromptSkills": [
+      "deep-research",
+      "design",
+      "slides",
+      "design-sync",
+      "dataviz",
+      "artifact-diagramming",
+      "whiteboard",
+      "artifact-capabilities",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "anthropic-skills:artifact-emulator",
+      "anthropic-skills:docs",
+      "anthropic-skills:google-workspace",
+      "anthropic-skills:computer-use",
+      "anthropic-skills:chrome-browser",
+      "anthropic-skills:built-in-browser",
+      "anthropic-skills:deep-research",
+      "anthropic-skills:import-memory",
+      "anthropic-skills:morning",
+      "anthropic-skills:skill-creator",
+      "anthropic-skills:xlsx",
+      "anthropic-skills:pptx",
+      "anthropic-skills:pdf",
+      "anthropic-skills:docx"
+    ],
+    "leaks": []
+  }
+}

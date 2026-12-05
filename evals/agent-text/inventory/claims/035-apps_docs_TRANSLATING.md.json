@@ -1,0 +1,429 @@
+{
+  "file": "apps/docs/TRANSLATING.md",
+  "heading": "(top) + How the site is laid out + Translate a page + Change an English page + Translate the site's own words + Translate prop descriptions + Add a language + Add an English page",
+  "bytes": 6547,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Docs are written in English and translated into Korean",
+      "start": "The docs are written in English and translated",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/config.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Translations are welcome, one page at a time",
+      "start": "Translations are welcome, one page at a",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English pages live in app/(en)/ with no URL prefix",
+      "start": "English is the default. Its pages live",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Other languages have a locale-named folder, e.g. app/ko under /ko",
+      "start": "Every other language has a folder named after",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/config.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Untranslated pages show the English page with lang=en and a notice, via the [...slug] route",
+      "start": "A page with no translation still has",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/ko/[...slug]/page.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Site strings live in dictionaries.ts; prop descriptions live in lib/i18n/props/",
+      "start": "The site's own words (sidebar sections, link",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/dictionaries.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component and hook names stay as in code",
+      "start": "Component and hook names, such as `Button`",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "i18n shape test compares inline code/identifiers between en and ko pages"
+    },
+    {
+      "claim": "Copy the English page to the same path under the locale folder; relative imports stay the same",
+      "start": "Copy the English page to the same",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep code blocks and inline code unchanged",
+      "start": "Code blocks and inline code.",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "i18n shape test compares code blocks between en and ko pages"
+    },
+    {
+      "claim": "Live examples import the shared examples/ file; keep the import line",
+      "start": "Live examples, written `<Example of={Name} />`, show",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/examples/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep component, prop, hook and token names",
+      "start": "Component, prop, hook and token names.",
+      "bytes": 45,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "i18n shape test compares identifiers between en and ko pages"
+    },
+    {
+      "claim": "Keep JSX as is; translate only text passed to it",
+      "start": "JSX such as `<Example>` and `<PropsTable name=\"…\"",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "i18n shape test compares JSX element props between en and ko pages"
+    },
+    {
+      "claim": "Docs links keep English paths; Korean pages rewrite them to /ko automatically",
+      "start": "Links to other docs pages, such as",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep same headings, levels and block counts as English; a test compares shapes",
+      "start": "Keep the page's shape: the same top-level",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs i18n shape test",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run i18n:stamp to record a fingerprint of each English section in sources/ko.json",
+      "start": "Record which English you translated from: `pnpm",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run pnpm dev:docs and check the page under /ko has no notice",
+      "start": "Run `pnpm dev:docs` and open the page",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run docs tests and open a PR; one page per PR is easiest to review",
+      "start": "Run `pnpm --filter docs test` and open",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English page.mdx changes require the Korean page updated in the same PR; tests fail otherwise",
+      "start": "Korean is kept complete, so a change",
+      "bytes": 300,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": "apps/docs i18n shape and stamp tests",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "New headings, blocks, code, demos, props tables or link targets change the shape the Korean must match",
+      "start": "A new top-level heading or block, or",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs i18n shape test",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Example code changes go in examples/ files and need nothing on the Korean page",
+      "start": "A change to a live example's code",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/examples/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Other English text changes alter section fingerprints; the test names changed sections; update and re-stamp",
+      "start": "Other changes to the English text change",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs i18n stamp test",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Stamp only after the translation matches the English; nothing checks the Korean wording",
+      "start": "Stamp only after the translation says what",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Write Korean in polite declarative form (합니다체)",
+      "start": "Write in the polite declarative form (합니다체), as",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep component and pattern names in English, including titles",
+      "start": "Keep component and pattern names in English,",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep searchable terms in English or give the English in parentheses first",
+      "start": "Keep other terms readers search for in",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keep sentences short and direct",
+      "start": "Keep sentences short and direct, as the",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dictionary strings are required except groups and links, which fall back to siteGroups.ts; TypeScript reports missing ones",
+      "start": "Edit the locale's entry in `lib/i18n/dictionaries.ts`. Every",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/dictionaries.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Props tables come from each part's *.meta.ts via pnpm schema",
+      "start": "Props tables come from each part's `*.meta.ts`",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prop translations live in props/<locale>.json, keeping the English each was translated from",
+      "start": "Their translations live in `lib/i18n/props/<locale>.json`, by",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/props/ko.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A test fails when a shown prop is untranslated or its English changed since translation",
+      "start": "A test fails when a prop a",
+      "bytes": 180,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs i18n props test",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When changing a prop description, run pnpm schema and update each locale's entry in the same PR",
+      "start": "When you change a prop's description in",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": "apps/docs i18n props test",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A stale entry shows the current English, never an outdated translation",
+      "start": "(An entry that is somehow out of date",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/propDescriptions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add the locale to LOCALES and its native name to LOCALE_NAMES in config.ts",
+      "start": "Add the locale to `LOCALES` and its",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/config.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add the dictionary to DICTIONARIES and props to PROP_TRANSLATIONS",
+      "start": "Add its dictionary to `DICTIONARIES` in `lib/i18n/dictionaries.ts`,",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/dictionaries.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Translate all props in the same PR, since tests require it; copy ko.json and replace ko",
+      "start": "The tests require every prop a page",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs i18n props test",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Copy app/ko layout, page and [...slug] page into app/<locale>/ and change ko",
+      "start": "Copy `app/ko/layout.tsx`, `app/ko/page.tsx` and `app/ko/[...slug]/page.tsx` into",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/ko/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add /<locale> to LOCALE_PREFIXES in next.config.mjs so old URLs redirect",
+      "start": "Add `/<locale>` to `LOCALE_PREFIXES` in `next.config.mjs`,",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/next.config.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run docs tests and pnpm build",
+      "start": "Run `pnpm --filter docs test` and `pnpm",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Add locale to COMPLETE_LOCALES once every page is translated; until then pages fall back to English",
+      "start": "Once every page is translated, add the",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "List a new English page's slug in englishPages.ts and siteGroups.ts; a test enforces both",
+      "start": "List its slug in `lib/i18n/englishPages.ts` as",
+      "bytes": 250,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs i18n englishPages test",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Since Korean is complete, a new English page's PR also adds and stamps the Korean page",
+      "start": "Korean is in `COMPLETE_LOCALES`, so the same",
+      "bytes": 180,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Test that every COMPLETE_LOCALES locale has a stamped page for each English page"
+    },
+    {
+      "claim": "An in-progress locale falls back to the English page",
+      "start": "A locale that is still being translated",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n/config.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

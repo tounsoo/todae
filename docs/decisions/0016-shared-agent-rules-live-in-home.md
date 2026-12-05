@@ -6,7 +6,7 @@
 
 ## Decision
 
-`AGENTS.md` is the source of instructions that are specific to this repo: commands, architecture pointers, and the repo lines that fill in home's shared playbooks. Shared material is read from tounsoo/home, not copied: `standards/git.md`, `standards/pull-requests.md`, ~~`playbooks/review-before-pr.md`, `playbooks/waiting-on-ci.md`~~ `playbooks/pull-request.md`, the memory split and the learnings ladder ~~, and the description of how each tool finds pstack~~.
+`AGENTS.md` is the source of instructions that are specific to this repo: commands, architecture pointers, and the repo lines that fill in home's shared playbooks. Shared material is read from tounsoo/home, not copied: `standards/git.md`, `standards/pull-requests.md`, `playbooks/pull-request.md`, the memory split and the learnings ladder ~~, and the description of how each tool finds pstack~~.
 
 `CLAUDE.md` imports `AGENTS.md` ~~and `.claude/pstack-models.md`. The model sheet's name is `.claude/pstack-models.md`~~.
 
@@ -30,4 +30,4 @@ The review, CI, git and pull request rules had a copy in this repo that drifted 
 - **Date:** 2026-11-27
 - **Source:** Ben approved fixing the two 404 home playbook links in `AGENTS.md` on 2026-11-27, in the follow-up to #523.
 
-Home's commit 16bf1923 replaced `playbooks/review-before-pr.md` and `playbooks/waiting-on-ci.md` with one file, `playbooks/pull-request.md`, which holds the review and CI rules and the **Repo lines** list. `AGENTS.md` and this decision now name that file.
+Home's commit 16bf1923 replaced its separate review and CI playbooks with one file, `playbooks/pull-request.md`, which holds the review and CI rules and the **Repo lines** list. `AGENTS.md` and this decision now name that file.

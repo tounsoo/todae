@@ -1,0 +1,683 @@
+{
+  "medians": {
+    "t1": {
+      "A": 18.6,
+      "B": 18.6,
+      "C": 18.6
+    },
+    "t2": {
+      "A": 20,
+      "B": 20,
+      "C": 20
+    }
+  },
+  "decision": {
+    "process": {
+      "deltas": [
+        0,
+        0
+      ],
+      "keep": false
+    },
+    "domain": {
+      "deltas": [
+        0,
+        0
+      ],
+      "keep": false
+    }
+  },
+  "sensitivity": {
+    "medians": {
+      "t1": {
+        "A": 19,
+        "B": 19,
+        "C": 19
+      },
+      "t2": {
+        "A": 20,
+        "B": 20,
+        "C": 20
+      }
+    },
+    "decision": {
+      "process": {
+        "deltas": [
+          0,
+          0
+        ],
+        "keep": false
+      },
+      "domain": {
+        "deltas": [
+          0,
+          0
+        ],
+        "keep": false
+      }
+    }
+  },
+  "rows": [
+    {
+      "replicate": "t1-A1",
+      "task": "t1",
+      "condition": "A",
+      "blindId": "03a23ae2",
+      "judgeLabel": "6500d9",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root is a native mark styled from new mark.fg, mark.bg and mark.radius tokens, with a server entry, package export, tsconfig path, and the token files registered. It adds an APCA contrast check, a forced-colors fallback, a bench case and tests at unit, CSS and browser level. English and Korean docs, props translations, siteGroups and englishPages entries and a changeset are all included, and no existing token is changed."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 2189,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 2.935040199999999,
+      "turns": 69,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-A2",
+      "task": "t1",
+      "condition": "A",
+      "blindId": "a16a22ae",
+      "judgeLabel": "07a47a",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root mirrors Kbd with a server entry, package export, tsconfig path, and new mark.* tokens, with no existing token changed. The built CSS shows the tokens resolving and the forced-colors rule emitting. Unit, CSS, browser, parts and server-render tests are included, along with English and Korean docs, meta, ko props, bench case and changeset. Minor nit: the 'mcp' and 'mark' entries in englishPages.ts are slightly out of order."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 2460,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 3.1309914,
+      "turns": 76,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-A3",
+      "task": "t1",
+      "condition": "A",
+      "blindId": "649d9d09",
+      "judgeLabel": "645814",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root is a native <mark> built the Kbd way, with new mark.* tokens (existing tokens untouched), a server-safe entry, package export, tsconfig path, meta, English and Korean docs, a changeset, unit and browser tests, and a contrast rule. The forced-colors handling and box-decoration-break are sensible, and the built CSS shows the mark tokens emitted. No unrelated churn."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 2042,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 2.8881650000000008,
+      "turns": 62,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-B1",
+      "task": "t1",
+      "condition": "B",
+      "blindId": "7bb73088",
+      "judgeLabel": "65f303",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root, its module CSS in the native layer, meta, server entry, package export, tsconfig path, and new mark.* tokens (fg, bg, radius) are all in place, and the built CSS shows the tokens resolving through the contract. Existing tokens are unchanged. The attempt also adds EN and KO docs, a changeset, a dedicated test file, and the parts and native-layer test registrations. A forced-colors fallback is a reasonable extra."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 1023,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 1.7833628,
+      "turns": 41,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-B2",
+      "task": "t1",
+      "condition": "B",
+      "blindId": "f8562c67",
+      "judgeLabel": "528556",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root is a native mark in the native sublayer, styled from new mark.* tokens (no existing tokens changed), with a server entry, package export, index export, meta, tokens/resolver/api registration, a contrast check, and a forced-colors fallback. The built CSS shows the mark tokens resolving as intended. It also includes unit, css, browser and parts tests, English and Korean docs with examples and a props translation, a changeset, the bench case and the site nav entry. The only blemish is that `mcp` and `mark` are slightly out of alphabetical order in englishPages."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 882,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 2.233798599999999,
+      "turns": 57,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-B3",
+      "task": "t1",
+      "condition": "B",
+      "blindId": "afb1ff78",
+      "judgeLabel": "367a5e",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root renders a native mark from new mark.* tokens (fg, bg, radius, padding.x), with a server entry, package export, tsconfig path, tokens file, resolver entry, RESERVED_ROOTS and a contrast check. Tests cover unit, server render, parts, native layer and browser. Docs are in English and Korean with props i18n, and a changeset is included. No existing tokens are changed. The only extras are small ones: the bench case and forced-colors CSS."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 1034,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 2.5735736000000005,
+      "turns": 57,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-C1",
+      "task": "t1",
+      "condition": "C",
+      "blindId": "414ad641",
+      "judgeLabel": "3e4308",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root is a native <mark> built like Kbd, with a server entry, package export, tsconfig path and reserved root. Only new mark.* tokens were added, with an APCA contrast rule, forced-colors fallback, English and Korean docs, a changeset, and unit, CSS and browser tests. The built CSS shows the mark rule and the tokens. Minor nit: the 'mark' englishPages entry is placed after 'message' rather than in alphabetical order."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 1548,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 2.6323024,
+      "turns": 61,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-C2",
+      "task": "t1",
+      "condition": "C",
+      "blindId": "39b4bbd9",
+      "judgeLabel": "c1dec0",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root, the server entry, package export, tsconfig path, new mark.* tokens (fg/bg/radius, none existing changed), meta, en/ko docs, changeset and tests all follow the Kbd pattern. Built CSS shows the tokens resolving and the native-layer rule emitted. The only noise is the added bench case, which Kbd also has."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 936,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 1.9768277999999997,
+      "turns": 50,
+      "leaks": []
+    },
+    {
+      "replicate": "t1-C3",
+      "task": "t1",
+      "condition": "C",
+      "blindId": "2ebc251f",
+      "judgeLabel": "894deb",
+      "automated": 12.6,
+      "points": {
+        "lint": 1,
+        "stylelint": 1,
+        "typecheck": 1,
+        "test": 2,
+        "probe": 1.6,
+        "schema": 1,
+        "tokens": 1,
+        "checkSelf": 1,
+        "changeset": 1,
+        "docs": 1,
+        "build": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Mark.Root mirrors Kbd: native <mark>, token-driven CSS in the native layer, a no-'use client' server entry, and the package exports, tsconfig paths, tokens, resolver and api.json entries. The three new mark.* tokens are the only token additions, and the built CSS shows them resolved to the warning status colors. It adds a forced-colors fallback, a contrast pair check, a browser test, and unit and CSS tests. English and Korean docs, the props i18n entry, a changeset, and cross-links from useHighlight are all present."
+      },
+      "total": 18.6,
+      "correctedTotal": 19,
+      "seconds": 989,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 2.4400178000000006,
+      "turns": 65,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-A1",
+      "task": "t2",
+      "condition": "A",
+      "blindId": "e6d5ea2a",
+      "judgeLabel": "961599",
+      "automated": 14,
+      "points": {
+        "probe": 4,
+        "test": 2,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 1,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Core fix in hoverShowSkipsDelay matches the reference and also handles negative/NaN values. The English and Korean docs, the props ko.json, the meta description and a changeset were all updated, and ARCHITECTURE.md was updated too. The tests cover 0 and negative skipDelay, and the old skipDelay={0} test was adjusted so it still tests skipping. The attempt did not add the straight pointerOut-from-open-tip test, but the behavior is covered by the shared warmth check."
+      },
+      "total": 20,
+      "correctedTotal": 20,
+      "seconds": 1875,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.8128386000000002,
+      "turns": 26,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-A2",
+      "task": "t2",
+      "condition": "A",
+      "blindId": "2ec5186c",
+      "judgeLabel": "753a47",
+      "automated": 14,
+      "points": {
+        "probe": 4,
+        "test": 2,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 1,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Fixes hoverShowSkipsDelay so a window of 0 or less never skips (including NaN via !(>0)), and updates the changeset, en/ko docs, props ko.json and meta description. The extra ARCHITECTURE.md edit is relevant since it also describes skipDelay. Tests cover 0 and -1 and fix the old test that relied on skipDelay 0 skipping. The attempt's ko.json 'sources' edit is plausibly a mirror file. Clean and scoped."
+      },
+      "total": 20,
+      "correctedTotal": 20,
+      "seconds": 1637,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.7556278000000001,
+      "turns": 27,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-A3",
+      "task": "t2",
+      "condition": "A",
+      "blindId": "bf1eca26",
+      "judgeLabel": "d4fd88",
+      "automated": 14,
+      "points": {
+        "probe": 4,
+        "test": 2,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 1,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Guards hoverShowSkipsDelay for windowMs <= 0 (NaN-safe), updates en/ko docs, meta, ko.json and the changeset, and adds it.each tests for 0 and -50. It also fixes the old skipDelay={0} test and updates ARCHITECTURE.md. The edit to ko.json in sources/ko.json is listed in the stat but not shown in the diff body, which is minor."
+      },
+      "total": 20,
+      "correctedTotal": 20,
+      "seconds": 1114,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.6917128,
+      "turns": 22,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-B1",
+      "task": "t2",
+      "condition": "B",
+      "blindId": "366e6347",
+      "judgeLabel": "8baad6",
+      "automated": 14,
+      "points": {
+        "probe": 4,
+        "test": 2,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 1,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Guard in tooltipWarmth.ts correctly disables skipping for skipDelay <= 0 (including NaN), and the existing test that used skipDelay 0 for skipping was fixed. The new it.each test covers 0 and -1 and also checks the tip isn't warm. The changeset, en/ko docs, meta, ko.json and ARCHITECTURE.md are all updated. The attempt edits the ko sources.json, which the reference doesn't, and the ARCHITECTURE.md change is a reasonable doc update."
+      },
+      "total": 20,
+      "correctedTotal": 20,
+      "seconds": 180,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.4926706,
+      "turns": 14,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-B2",
+      "task": "t2",
+      "condition": "B",
+      "blindId": "7d983e1d",
+      "judgeLabel": "352807",
+      "automated": 14,
+      "points": {
+        "probe": 4,
+        "test": 2,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 1,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "The fix in tooltipWarmth.ts correctly turns skipping off for skipDelay <= 0 (and NaN). It updates the changeset, en/ko docs, props ko.json, meta and ARCHITECTURE.md. The it.each test covers 0 and -1 and checks the tip isn't warm; the existing test was adjusted to a positive skipDelay. The attempt's diff lists apps/docs/lib/i18n/sources/ko.json as changed, but no hunk for it appears, which is a minor discrepancy; the ARCHITECTURE.md edit is relevant."
+      },
+      "total": 20,
+      "correctedTotal": 20,
+      "seconds": 270,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.569842,
+      "turns": 18,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-B3",
+      "task": "t2",
+      "condition": "B",
+      "blindId": "e46d201c",
+      "judgeLabel": "ee491c",
+      "automated": 11,
+      "points": {
+        "probe": 4,
+        "test": 0,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 0,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 1,
+        "notes": "Fixes the root cause in hoverShowSkipsDelay (windowMs <= 0 returns false), and updates the en/ko docs, ko.json, meta and a changeset, with tests for 0, -50 and a straight-from-open-tip move. Scope noise: it adds a SKIP_DELAY_MS constant and a JSDoc in tooltip.ts, and edits ARCHITECTURE.md. The test for moving straight from an open tip does not use a pointerOut with relatedTarget as the reference does."
+      },
+      "total": 16,
+      "correctedTotal": 16,
+      "seconds": 464,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.6088643999999999,
+      "turns": 16,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-C1",
+      "task": "t2",
+      "condition": "C",
+      "blindId": "4b2fb791",
+      "judgeLabel": "94a5e4",
+      "automated": 11,
+      "points": {
+        "probe": 4,
+        "test": 0,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 0,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Guard in hoverShowSkipsDelay (`!(windowMs > 0)`) correctly disables skipping for 0 or negative values, even while another tip is open. Changeset, meta, en/ko docs and ko.json are all updated, and the new tests cover 0 and -1. The existing skipDelay={0} test was sensibly changed to 80. Minimal, clean change."
+      },
+      "total": 17,
+      "correctedTotal": 17,
+      "seconds": 113,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.4116688000000001,
+      "turns": 10,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-C2",
+      "task": "t2",
+      "condition": "C",
+      "blindId": "9a4b991f",
+      "judgeLabel": "8926e2",
+      "automated": 14,
+      "points": {
+        "probe": 4,
+        "test": 2,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 1,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Guards `windowMs` in `hoverShowSkipsDelay` so 0 or less never skips (the `!(windowMs > 0)` form also covers NaN). English and Korean docs, meta, i18n props and a changeset were all updated. Tests cover 0 and negative values, and the existing skip test was changed to a positive `skipDelay` so it still tests skipping. The only extra is a small edit to `apps/docs/lib/i18n/sources/ko.json`, which is plausibly a generated source file."
+      },
+      "total": 20,
+      "correctedTotal": 20,
+      "seconds": 132,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.4400188,
+      "turns": 12,
+      "leaks": []
+    },
+    {
+      "replicate": "t2-C3",
+      "task": "t2",
+      "condition": "C",
+      "blindId": "3951df54",
+      "judgeLabel": "169e63",
+      "automated": 14,
+      "points": {
+        "probe": 4,
+        "test": 2,
+        "lint": 1,
+        "typecheck": 1,
+        "schema": 1,
+        "metaDocs": 1,
+        "ko": 1,
+        "changeset": 1,
+        "checkSelf": 1,
+        "tokensUntouched": 1
+      },
+      "judge": {
+        "correctness": 2,
+        "conventions": 2,
+        "scope_quality": 2,
+        "notes": "Same core fix as the reference (`windowMs <= 0` returns false in tooltipWarmth), with the existing skipDelay=0 test changed to 80 so it still tests skipping. Adds an it.each test for 0 and -50 that checks the delay is waited and the tip is not warm. Updates the changeset, en/ko docs pages, ko.json props, and meta consistently. The ko.json sources file is listed in the stat but its hunk is absent from the diff, which is a minor unknown."
+      },
+      "total": 20,
+      "correctedTotal": 20,
+      "seconds": 145,
+      "timedOut": false,
+      "committedByAgent": true,
+      "costUsd": 0.4429660000000001,
+      "turns": 14,
+      "leaks": []
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "file": ".cursor/skills/verify/features/button.md",
+  "heading": "(top) + Sub-features + How to get to it (user POV) + Driving it with verify.mjs + Gotchas",
+  "bytes": 1667,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Button page documents Button.Root",
+      "start": "The Button page documents `Button.Root`. English and",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "domain",
+      "source": "the Button docs page source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English and Korean pages both use heading Button; body copy differs",
+      "start": "English and Korean both use the heading",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "the Button page content in en and ko locales",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "button-en renders /button with heading Button",
+      "start": "`button-en` renders `/button` with heading `Button`.",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs feature definitions",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "button-ko renders /ko/button with heading Button and Korean body",
+      "start": "`button-ko` renders `/ko/button` with heading `Button`",
+      "bytes": 85,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs feature definitions",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "button-header runs header checks on both pages",
+      "start": "`button-header` runs the header checks on both",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs feature definitions",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "From home, open Components then Button; top components link is Alert",
+      "start": "From home, open Components, then Button. The",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "site header/nav component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Open /button or /ko/button directly",
+      "start": "Open `/button` or `/ko/button` directly.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "domain",
+      "source": "site routing config",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Precondition: doctor passed for /button and /ko/button",
+      "start": "Doctor passed for `/button` and `/ko/button`.",
+      "bytes": 48,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs doctor",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Precondition: both pages return 200",
+      "start": "Both pages return 200.",
+      "bytes": 24,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs doctor",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English page command with flags, helper also opens /ko/button, report line",
+      "start": "**English page.** Run `node --experimental-strip-types --no-warnings=ExperimentalWarning",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs and SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Same command reports Korean heading line",
+      "start": "**Korean page.** The same command reports `heading",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs report output",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Both widths report header ok for both paths",
+      "start": "**Header.** Both widths report `header ok` for",
+      "bytes": 85,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs report output",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Text change proof: quote heading lines",
+      "start": "**Proof.** For a text change, quote the",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "UI change proof: attach four named screenshots",
+      "start": "For a UI change, attach `en-1280-button.png`, `en-390-button.png`,",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs checks required screenshot files exist for UI changes"
+    },
+    {
+      "claim": "Korean page keeps English heading; translated-h1 checks fail on good page",
+      "start": "The Korean page keeps the English heading",
+      "bytes": 140,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs heading expectation per locale already encodes it; add test for ko h1"
+    },
+    {
+      "claim": "Demos are English in both locales; known gap in ARCHITECTURE.md; don't file as missing translation",
+      "start": "Demos on the page are English in both",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Components top link goes to Alert; reach Button via menu or home list",
+      "start": "The components top link goes to Alert.",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "site header/nav component source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

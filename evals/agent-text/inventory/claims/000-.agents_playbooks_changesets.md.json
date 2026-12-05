@@ -1,0 +1,109 @@
+{
+  "file": ".agents/playbooks/changesets.md",
+  "heading": "(top)",
+  "bytes": 1037,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "A PR changing what @tounsoo/todae ships (code, types, CSS, tokens, schema, CLI) adds a changeset",
+      "start": "A pull request that changes what `@tounsoo/todae` ships",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tests, fixtures, snapshots, CHANGELOG.md and dotfiles don't count as shipped changes",
+      "start": "Tests, fixtures, snapshots, `CHANGELOG.md` and dotfiles don't",
+      "bytes": 85,
+      "class": "restates",
+      "kind": "process",
+      "source": ".changeset/config.json",
+      "enforced_by": ".github/scripts/changeset-exempt.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Create changesets non-interactively with pnpm changeset --patch @tounsoo/todae -m, since bare command prompts",
+      "start": "Write it with `pnpm changeset --patch @tounsoo/todae",
+      "bytes": 140,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use --minor for a breaking change",
+      "start": "or `--minor` for a breaking change, since",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Never use --major, which would release 1.0.0",
+      "start": "Never use `--major`, which would release 1.0.0.",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check failing on changesets in .changeset/*.md that declare a major bump for @tounsoo/todae"
+    },
+    {
+      "claim": "Changeset text is one sentence saying what changed for users and naming the component, hook or token",
+      "start": "Keep the text to one sentence that says",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A breaking change adds one bullet per break saying what to change, per CONTRIBUTING.md Changesets section",
+      "start": "A breaking change adds one bullet per break",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A change that ships nothing but trips the check gets pnpm changeset --empty",
+      "start": "A change that ships nothing but still trips",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Commit the new .changeset file together with the change",
+      "start": "Commit the new file in `.changeset/` with the",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI runs changeset status, failing when the package changed without a changeset",
+      "start": "CI runs `changeset status`, which fails when the",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

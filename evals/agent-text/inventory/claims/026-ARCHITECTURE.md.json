@@ -1,0 +1,829 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Accessibility (part 2)",
+  "bytes": 18361,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Reorder recipe: ol rows each with named Menu.Trigger, four moves, unavailable moves disabled, aria-hidden grip using useReorder",
+      "start": "The [Reorder](apps/docs/app/(en)/recipes/reorder/page.mdx) recipe gives each row",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/reorder/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Menu and drag paths share one move function that announces new position via useAnnouncer",
+      "start": "Both paths call one move function, which",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/reorder/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rows keyed by id so Menu focus return lands on moved row's trigger, covered by a browser test",
+      "start": "Rows are keyed by id, so Menu's",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "browser test of Menu focus return on keyed reorder rows"
+    },
+    {
+      "claim": "useReorder mouse drag: handle press arms only that item draggable via pointerdown/mousedown, mouseup disarms",
+      "start": "`useReorder` uses the browser's drag and drop",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drop side is computed from pointer versus item midpoint, by text direction in horizontal lists",
+      "start": "the drop side comes from the pointer",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drags from outside the group are ignored via group-specific data type",
+      "start": "drags from outside its group are ignored",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Armed and dragged items tracked by element not index; removed item ends drag; window pointermove ends orphaned drag",
+      "start": "the armed and dragged items are followed",
+      "bytes": 270,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Getters compose the caller's handlers",
+      "start": "the getters compose the caller's handlers.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Getter handlers keep stable identity across renders so memoized rows re-render only on own attribute changes",
+      "start": "The getters' own handlers keep their identity",
+      "bytes": 560,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "jsdom render-count test on memoized rows using getItemProps"
+    },
+    {
+      "claim": "Hook reads pointer rather than relatedTarget on dragleave because of WebKit",
+      "start": "The hook reads the pointer, not `relatedTarget`,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Touch/pen drag uses pointer events: 4px threshold, elementFromPoint, data attributes, capture window listeners, single-finger, touch-action none",
+      "start": "A finger or a pen drags with pointer events",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Caniuse support data for native drag and drop on touch browsers",
+      "start": "(caniuse lists Chrome for Android from 144,",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Escape cancels drag: native via dragend, touch via useEscapeKey layer so dialog stays open",
+      "start": "Escape cancels a drag: the browser takes",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useReorder has no keyboard path and draws nothing; product draws drop line from state or data attributes",
+      "start": "It has no keyboard path and draws",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useReorderGroup shares drag type and drag record across lists, cross-list onMove with product keys, only target list shows drop",
+      "start": "`useReorderGroup` lets lists take each other's",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorderGroup.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "getListProps goes on the items' container; drops in gaps land by midpoint; data-drop-target marks it",
+      "start": "`getListProps` goes on the element around",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useReorder.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keyboard moves between lists stay a menu item naming the list, with useFocusHandoff",
+      "start": "Moving between lists from the keyboard stays",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Manual checks in Chromium, Firefox, WebKit of Playwright 1.56 for keyboard moves, drag, outside drop, Escape",
+      "start": "The demo's keyboard moves (before drag was",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Browser tests run in three browsers in CI, except drag cancel and touch via CDP in Chromium only",
+      "start": "The browser tests run in Chromium, Firefox and",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Touch on a phone is unchecked",
+      "start": "Touch on a phone is unchecked.",
+      "bytes": 30,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: DnD behavior lives in a hook, no keyboard in HTML DnD (WCAG 2.1.1, 2.5.7), product owns list, line, persistence",
+      "start": "*Why:* drag and drop's events, the midpoint",
+      "bytes": 560,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben's dated requests for drag, board columns, and render-only-changed-rows after jsdom test",
+      "start": "Ben asked for drag on 2026-10-22, for",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Kanban recipe structure: section per column named by heading, ol cards, ScrollArea inline; no Kanban part",
+      "start": "The [Kanban](apps/docs/app/(en)/recipes/kanban/page.mdx) recipe draws each column",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/kanban/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Board calls useReorderGroup once; columns call useReorder with group and index, spreading getListProps",
+      "start": "The board calls `useReorderGroup` once and",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/kanban/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Card menu offers Move up, down, Move to per column; disabled impossible moves; shared move function",
+      "start": "Each card's `Menu.Trigger` opens Move up,",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/kanban/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cross-column move remounts card; useFocusHandoff focuses moved card's trigger through ref; moves announced",
+      "start": "A move to another column remounts the",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/kanban/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: drag has no keyboard path so cross-column move is a menu item; Ben's dated requests",
+      "start": "*Why:* drag has no keyboard path, so",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scheduler recipe over listed hooks and parts; helpers and conflict rule live in the recipe",
+      "start": "**A scheduler is a recipe over `useLaneDrag`,",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/scheduler/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Recipe counts open-hours minutes as one numeric axis; helpers convert to ZonedDateTime; edge disambiguates day boundary",
+      "start": "The [Scheduler](apps/docs/app/(en)/recipes/scheduler/page.mdx) recipe, whose example",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/scheduler/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "findConflicts is the single conflict rule: shared keys overlap, closed windows, buffer changeover",
+      "start": "`findConflicts()` is the one conflict rule:",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/scheduler/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drag check, menu and dialog all read one verdictFor so they agree",
+      "start": "The drag's `check`, the menu and",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/scheduler/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scheduler layout: section per stage, ol of talks, rows full width so sticky name stays; talk menu button; dialog covers all drag moves",
+      "start": "Each stage is a `section` with its",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/scheduler/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben's scheduler decisions and helpers move into Todae only when a second recipe needs them",
+      "start": "*Why:* Ben asked for a scheduler recipe",
+      "bytes": 450,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Overlapping events sit side by side; packing stays in the recipe",
+      "start": "**Overlapping events on a day lane sit",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "placeOverlaps gives each span fractional left and width; nothing measured; half-open overlap test",
+      "start": "`placeOverlaps()` gives each visible span a",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/recipes/scheduler/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: busy day must stay readable; packing is copied layout, not Todae behavior",
+      "start": "*Why:* a busy day has to stay",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useFocusHandoff returns ref callback whose cleanup checks focus; microtask focuses target if element gone and focus lost",
+      "start": "It returns a ref callback whose cleanup,",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useFocusHandoff.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Capture click listener focuses innermost clicked control for Safari/Firefox; skips untrusted detail-0 clicks",
+      "start": "A capture-phase click listener on the",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useFocusHandoff.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Attachment has own handoff but shares activeIn and focusLost from activeElement.ts, as Disclosure does",
+      "start": "Attachment keeps its own hand-off, since it",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/internal/activeElement.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useFocusHandoff returns the ref callback itself, not a result object",
+      "start": "It returns the ref callback itself, not",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useFocusHandoff.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: removed buttons drop focus; recipes can't catch it without hard focus code",
+      "start": "*Why:* buttons that a stream or another",
+      "bytes": 160,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useInlineEdit owns keys and focus; recipe draws over Text, Field.TextInput, Button; no InlineEdit part",
+      "start": "**Inline edit is a hook and a recipe.**",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "start opens edit, no-op while open; layout effect focuses and selects input",
+      "start": "`start` opens the edit (and does nothing",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Enter commits unless IME composition end, and cancels default to avoid form submit",
+      "start": "Enter commits unless `isImeKeyEvent` says it",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Escape and modal close cancel via useEscapeKey layer that defers to handledInside, so dialog stays open",
+      "start": "Escape and a modal's close requests cancel",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus leaving group commits; blur from window losing focus keeps the edit",
+      "start": "Focus leaving the group commits; a blur",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "mousedown in group off text fields is cancelled because Safari/Firefox don't focus clicked buttons",
+      "start": "A `mousedown` in the group anywhere but",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "onCommit false keeps edit except on blur which cancels; draft equal to value closes without onCommit",
+      "start": "`onCommit` returning `false` keeps the edit,",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "After commit/cancel with focus inside, trigger focused in microtask if focus lost; doesn't use useFocusHandoff because React keeps element",
+      "start": "A commit or cancel that closes the",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "There is no controlled editing",
+      "start": "There is no controlled `editing`.",
+      "bytes": 35,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useInlineEdit.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Browser test drives real IME composition in Chromium via CDP; Safari order tested in jsdom; CI runs other browsers too",
+      "start": "A browser test drives a real composition",
+      "bytes": 470,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "existing browser and jsdom IME tests; CI workflow"
+    },
+    {
+      "claim": "Why: recipes may not carry keys and focus; IME check and Escape stack are internals",
+      "start": "*Why:* the keys and focus are what",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Attachment.Root unmount records place and microtask moves focus to neighbouring remove button if focus is lost",
+      "start": "When an `Attachment.Root` that holds focus",
+      "bytes": 680,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Attachment",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Focus moves outside commit so onFocus handlers like revealRing run; StrictMode/Suspense leave root so nothing moves",
+      "start": "Focus then moves outside React's commit, so",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Attachment",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Attachment.Remove focuses itself before product onClick, an exception to consumer-handler-first rule",
+      "start": "`Attachment.Remove` focuses itself before calling the",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Attachment",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Handoff looks only within the list; after last file the product places focus",
+      "start": "It looks no further than that list,",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Attachment",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Attachment.Remove is named from Attachment.Name text via removeAttachment string, so name stays a string",
+      "start": "`Attachment.Remove` is named from `Attachment.Name`'s",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "TypeScript type: Attachment.Name children typed as string"
+    },
+    {
+      "claim": "Why: removing focused element drops focus; only Todae's parts know next file",
+      "start": "*Why:* removing a focused element drops",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useOptionList.ts is unexported shared engine for both hooks; queries trimmed",
+      "start": "`src/hooks/optionList/useOptionList.ts` is not exported; it",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/optionList/useOptionList.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sync options pass through filterOptions (also called with '' for opening); loadOptions rows shown as returned; dev warns on both; useCombobox reads options only for labels",
+      "start": "Sync `options` go through `filterOptions(options, query)`,",
+      "bytes": 640,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/optionList/useOptionList.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "One record of last settled load keyed by scope, query, loadKey, retries; list current only when it matches and no newer load pending",
+      "start": "One record holds the last settled load",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/optionList/useOptionList.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "While loading, previous same-scope rows stay with no active row unless highlighted; Enter picks nothing",
+      "start": "While the next query loads, the last",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/optionList/useOptionList.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ArrowDown/Up with no active row go to first/last per ARIA pattern; otherwise highlight stops at ends",
+      "start": "With no active row, ArrowDown goes to",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/optionList/useOptionList.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Highlight belongs to its query text, resets on new text, forgotten when row leaves",
+      "start": "A highlight belongs to the text it",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/optionList/useOptionList.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each hook adds only its own policy: combobox create row/selection; mentions triggers, tokens, caret",
+      "start": "Each hook adds only its own policy:",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useCombobox.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: hooks had divergent copies and arrow keys drifted; filterOptions replaced filter predicate at Ben's call (2026-11-04) to allow ranking",
+      "start": "*Why:* each hook carried its own copy",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useMentions leaves IME-ending Enter/Tab to the textarea",
+      "start": "`useMentions` leaves an Enter or Tab",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "While list open, plain Enter/Tab on active option selects and cancels key; Enter while loading selects and sends nothing",
+      "start": "While the list is open, a plain",
+      "bytes": 310,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sending on Enter belongs to the recipe in Kinds of exports",
+      "start": "Sending on Enter belongs to the recipe",
+      "bytes": 160,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: suggestion list stays a component; picking a mention differs from sending",
+      "start": "*Why:* the suggestion list stays a",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useMentions finds trigger word at caret with start rules and position 'start' option",
+      "start": "`useMentions` finds the trigger word at",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Textarea keeps textbox role with aria-autocomplete etc., no aria-expanded; count announced via useAnnouncer; IME keys left alone",
+      "start": "keeps the textarea a textbox with `aria-autocomplete`,",
+      "bytes": 350,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pick uses execCommand insertText for undo stack, falling back to setting text",
+      "start": "A pick replaces the word with `document.execCommand('insertText')`,",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Read-only or disabled textarea opens no list",
+      "start": "A read-only or disabled textarea opens",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tokens are ranges mapped through edits by changed span and validated against text, not re-found by pattern",
+      "start": "Committed tokens are ranges carried through",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "value holds text and tokens as one draft; onValueChange returns both from the edit event",
+      "start": "The text and its tokens are one",
+      "bytes": 370,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "While a pick awaits commit no list opens; wait ends on text arrival, replacement, edit, caret move, or primary press",
+      "start": "While a pick waits for the product",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben chose one draft over separate tokens props to prevent drift",
+      "start": "Ben chose one draft over separate `tokens`",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token not matching its text is dropped; hook remembers tokens per recent text for undo/redo",
+      "start": "A token in `value` that does not",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useMentions.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.Textarea highlights drawn on aria-hidden sibling with anchor positioning, behind text, forced-colors outline, copying type metrics and scroll, background-only spans",
+      "start": "`Field.Textarea`'s `highlights` draws them on",
+      "bytes": 600,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field/Textarea.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Caret word span carries the popover's anchor",
+      "start": "The caret word's span carries the",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field/Textarea.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: native textarea kept over contenteditable to preserve IME, undo, spellcheck, screen readers",
+      "start": "*Why:* Ben kept the native textarea, not",
+      "bytes": 140,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

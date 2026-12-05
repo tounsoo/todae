@@ -1,0 +1,14 @@
+home-paths: proof on a real past violation
+
+Tree: todae at 6db0d132^ (the commit before AGENTS.md stopped naming home's deleted playbooks),
+with scripts/home-paths.mjs and scripts/agent-docs.mjs from this branch. Home: tounsoo/home origin/main 13c3bef.
+
+home origin/main
+AGENTS.md:21: names home's `playbooks/review-before-pr.md`, which home's main does not have. Point at the file that replaced it or drop the sentence.
+AGENTS.md:21: names home's `playbooks/waiting-on-ci.md`, which home's main does not have. Point at the file that replaced it or drop the sentence.
+AGENTS.md:39: names home's `playbooks/review-before-pr.md`, which home's main does not have. Point at the file that replaced it or drop the sentence.
+AGENTS.md:39: names home's `playbooks/waiting-on-ci.md`, which home's main does not have. Point at the file that replaced it or drop the sentence.
+docs/decisions/0016-shared-agent-rules-live-in-home.md:9: names home's `playbooks/review-before-pr.md`, which home's main does not have. Point at the file that replaced it or drop the sentence.
+docs/decisions/0016-shared-agent-rules-live-in-home.md:9: names home's `playbooks/waiting-on-ci.md`, which home's main does not have. Point at the file that replaced it or drop the sentence.
+
+On this branch, after decision 0016 stopped naming the two deleted files: no findings.

@@ -1,0 +1,88 @@
+{
+  "id": "e46d201c",
+  "task": "t2",
+  "state": "finished",
+  "minutes": 8,
+  "timedOut": false,
+  "turns": 16,
+  "costUsd": 0.6088643999999999,
+  "probes": 11,
+  "points": {
+    "probe": 4,
+    "test": 0,
+    "lint": 1,
+    "typecheck": 1,
+    "schema": 1,
+    "metaDocs": 1,
+    "ko": 0,
+    "changeset": 1,
+    "checkSelf": 1,
+    "tokensUntouched": 1
+  },
+  "judge": {
+    "correctness": 2,
+    "conventions": 2,
+    "scope_quality": 1
+  },
+  "opens": {
+    "read": [
+      "AGENTS.md",
+      "ARCHITECTURE.md",
+      "CLAUDE.md"
+    ],
+    "named": [
+      "AGENTS.md",
+      "ARCHITECTURE.md",
+      "CLAUDE.md"
+    ],
+    "surfaced": [
+      ".agents/playbooks/tokens.md",
+      "AGENTS.md",
+      "ARCHITECTURE.md",
+      "CONTRIBUTING.md",
+      "GLOSSARY.md",
+      "docs/decisions",
+      "docs/decisions/README.md"
+    ],
+    "skillsCalled": [],
+    "systemPromptSkills": [
+      "deep-research",
+      "design",
+      "slides",
+      "design-sync",
+      "dataviz",
+      "artifact-diagramming",
+      "whiteboard",
+      "artifact-capabilities",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "anthropic-skills:artifact-emulator",
+      "anthropic-skills:docs",
+      "anthropic-skills:google-workspace",
+      "anthropic-skills:computer-use",
+      "anthropic-skills:chrome-browser",
+      "anthropic-skills:built-in-browser",
+      "anthropic-skills:deep-research",
+      "anthropic-skills:import-memory",
+      "anthropic-skills:morning",
+      "anthropic-skills:skill-creator",
+      "anthropic-skills:xlsx",
+      "anthropic-skills:pptx",
+      "anthropic-skills:pdf",
+      "anthropic-skills:docx"
+    ],
+    "leaks": []
+  }
+}

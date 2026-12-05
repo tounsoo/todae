@@ -1,0 +1,169 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Platform (part 3)",
+  "bytes": 2735,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "New value glides Progress/Meter fill over progress.motion.fill duration and easing tokens (moderate, enter curve)",
+      "start": "A bar's fill glides, and inline feedback",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "progress component CSS and motion tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "WebKit fill transition lays out nothing outside the fixed bar and nothing runs while value holds",
+      "start": "The browser sets the fill's width inside",
+      "bytes": 210,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Firefox fill jumps; indeterminate bar keeps its sweep",
+      "start": "Firefox, which draws the fill with no",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "progress component CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Under reduced motion the fill jumps because a growing bar is a slide",
+      "start": "Under reduced motion the fill jumps, since",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "progress component CSS (prefers-reduced-motion)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Alert.Root and ErrorMessage.Root fade in via @starting-style, enter pair only, no exit",
+      "start": "Alert.Root and ErrorMessage.Root fade in as",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "alert and field error CSS and motion tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Fade duration uses the motion.reveal role",
+      "start": "with the duration on the `motion.reveal` role.",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "motion tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Fade is opacity only so nothing moves, a11y semantics present from first frame, and it persists under reduced motion",
+      "start": "The fade is opacity alone, so a",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "An alert whose text changes in place doesn't fade again",
+      "start": "An alert whose text changes in place,",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "alert component CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben requested all motion review batches; this makes uploads/steps read as progress and softens validation",
+      "start": "*Why:* Ben asked (2026-11-07) for all",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each component keeps its own enter pair rather than a shared pair, since the role retimes them together",
+      "start": "Each component keeps its own pair, as",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tooltip by default fades by opacity alone; brand tooltip.motion.offset adds a layout slide",
+      "start": "By default it moves by opacity alone",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tooltip CSS and tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tooltip uses usePopoverSync data-entered path and tooltip enter duration/easing tokens, with no exit pair",
+      "start": "through `usePopoverSync`'s `data-entered` path and settled",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "usePopoverSync hook and tooltip motion tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tip opened within skipDelay window carries data-todae-warm and shows without fade; delay or focus opens fade",
+      "start": "A tip that opens at once because",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tooltip component code and CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Under reduced motion the tooltip fade stays since it moves nothing",
+      "start": "Under reduced motion the fade stays, since",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tooltip CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: review found tips popping in; fading warm tips would slow toolbars; instant close avoids overlap",
+      "start": "*Why:* the 2026-11-07 motion review found",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reuses Popover's attribute path instead of @starting-style to avoid Safari double fade; revisit when Safari supports overlay",
+      "start": "It reuses Popover's attribute path rather than",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

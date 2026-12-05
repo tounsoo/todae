@@ -1,0 +1,339 @@
+{
+  "file": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+  "heading": "(top) + Decision + Why + Amendment",
+  "bytes": 3766,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Decision doc title: threads use Matt Pocock's skills in T3 Code instead of pstack",
+      "start": "# 0018. Threads use Matt Pocock's skills in",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision date 2026-11-25 and status Active",
+      "start": "- **Date:** 2026-11-25 - **Status:** Active",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source: Ben's quote and approval of the cleanup removing pstack",
+      "start": "- **Source:** Ben, 2026-11-25: \"Review repos to",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Coding happens in T3 Code threads (Claude Code) on Ben's machine",
+      "start": "Coding on todae happens in T3 Code",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each thread works on a branch named t3/<slug>",
+      "start": "each on a branch named `t3/<slug>`.",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check on PR head branch name matching ^t3/"
+    },
+    {
+      "claim": "Thread opens a PR into main, ready for review",
+      "start": "A thread opens a pull request into",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "PR must have Checks and rule-checker green",
+      "start": "gets `Checks` and `rule-checker` green, and",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Gemini 4 Neon review subagent reviews, at most three rounds",
+      "start": "has a Gemini 4 Neon review subagent",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Mike merges only on Ben's word",
+      "start": "Mike, Ben's engineering lead bot, merges only",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads never merge or force-push",
+      "start": "Threads never merge or force-push.",
+      "bytes": 35,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Branch protection on main plus non-fast-forward restriction / token permissions"
+    },
+    {
+      "claim": "Threads may use gh and GitHub MCP tools",
+      "start": "Threads may use `gh` and the",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Matt Pocock's skills v1.3.2 replace pstack",
+      "start": "Matt Pocock's skills (mattpocock-skills v1.3.2) replace",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads call a listed set of mattpocock-skills (tdd, diagnosing-bugs, code-review, pr, etc.)",
+      "start": "A thread calls `mattpocock-skills:tdd`, `mattpocock-skills:diagnosing-bugs`,",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use mattpocock code-review, not Claude Code's built-in code-review",
+      "start": "(not Claude Code's built-in `code-review`)",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben or Mike types listed slash-commands (grill-with-docs, to-spec, wayfinder, triage, etc.)",
+      "start": "Ben or Mike types `/mattpocock-skills:<name>` for",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pstack copy, weekly workflow, CI check, thread-start.md and pstack-models.md are removed",
+      "start": "The pinned pstack copy in `.agents/pstack/`, its",
+      "bytes": 200,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that those paths do not exist"
+    },
+    {
+      "claim": "Claude's verify skill in .claude/skills/verify stays",
+      "start": "Claude's verify skill in `.claude/skills/verify/` stays.",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every session loads skills from home first, plugin as fallback, per amendment",
+      "start": "Every session loads the skills from home",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cursor cloud agent is a fallback only",
+      "start": "A Cursor cloud agent is a fallback",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cursor agent still reads home at /agent/repos/home; .cursor/ stays",
+      "start": "It still reads home at `/agent/repos/home`, and",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Supersedes decisions 0001, 0006 and 0015",
+      "start": "This supersedes [0001](0001-per-pr-cloud-agents.md) (one cloud",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0001-per-pr-cloud-agents.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: work moved to T3 threads and Matt's skills need less machinery than pstack",
+      "start": "The work moved to T3 Code threads,",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: pinned copy, pin, weekly update and CI check existed only for pstack so go with it",
+      "start": "The pinned copy, its pin, its weekly",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Amendment date 2026-11-30",
+      "start": "- **Date:** 2026-11-30",
+      "bytes": 25,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Amendment sources: Ben's approvals and quotes in briefs for #544 and #545",
+      "start": "- **Source:** Ben, 2026-11-30: - his approval,",
+      "bytes": 520,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every session loads skills from vendored copy on home main at .claude/skills/<name>/SKILL.md, pinned v1.3.2 commit, MIT",
+      "start": "Every session, cloud or local and T3",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Home PR #10 added that copy (merge commit 914edb02...)",
+      "start": "Home's pull request #10 added that copy",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "tounsoo/home git history",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "AGENTS.md says how a thread finds home",
+      "start": "`AGENTS.md` says how a thread finds home.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Installed plugin on Ben's Air is fallback only when no AGENTS.md method can read home",
+      "start": "The installed `mattpocock-skills` plugin on Ben's Air",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "#544 had the order reversed, plugin first and home only if plugin missing",
+      "start": "#544 had the order the other way",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Home is reachable in Main environment; sessions there load from home, never plugin",
+      "start": "Home is reachable in the Main environment,",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Thread creates PR and writes body with mattpocock-skills:pr",
+      "start": "The pull request flow follows those skills.",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each review round uses mattpocock-skills:code-review to review and check the PR",
+      "start": "and each review round reviews and checks",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

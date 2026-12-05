@@ -1,0 +1,119 @@
+{
+  "file": ".agents/playbooks/tokens.md",
+  "heading": "(top)",
+  "bytes": 1486,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Don't change a design token without Ben's approval in his own message; add/remove/rename/retype/value changes all count.",
+      "start": "Do not change a design token unless Ben",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ask before editing anything under packages/design-system/tokens/.",
+      "start": "Ask before you edit anything under `packages/design-system/tokens/`.",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CODEOWNERS on packages/design-system/tokens/ requiring Ben's review"
+    },
+    {
+      "claim": "After an approved change, run pnpm tokens and commit the generated files.",
+      "start": "After an approved change, run `pnpm tokens` and",
+      "bytes": 75,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run pnpm tokens:check, which fails when generated files are out of date; Static job runs it for class all.",
+      "start": "Then run `pnpm tokens:check`, which fails when",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run pnpm tokens:api:check; defaults to origin/main vs HEAD and fails on removed or retyped public token paths, including re-added ones.",
+      "start": "Run `pnpm tokens:api:check`. It defaults to comparing",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "package.json (tokens:api:check script in packages/design-system)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A rename drops the old path, so it fails the same way.",
+      "start": "A rename drops the old path, so",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system tokens:api:check script",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token API job runs the script with PR base and head, on drafts and every change class but markdown.",
+      "start": "The Token API job runs that script with",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Job also runs tokens:check --base <PR base>, ratcheting token names against the base's grandfather list.",
+      "start": "The same job also runs `pnpm --filter @tounsoo/todae",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Read the Token consumers job summary on the PR; it lists components reading a changed token.",
+      "start": "Read the Token consumers job's summary on the",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token consumers has continue-on-error, so its failure doesn't fail the build; check those components yourself.",
+      "start": "The job sets `continue-on-error`, so a failure there",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A token value change ships, so it needs a changeset naming the token, per changesets.md.",
+      "start": "A token value change ships, so it gets",
+      "bytes": 140,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".agents/playbooks/changesets.md",
+      "enforced_by": null,
+      "proposed_enforcer": "CI check requiring a changeset when token source files change"
+    }
+  ],
+  "error": null
+}
