@@ -43,16 +43,24 @@ reference or prompt held a `$` pattern. `judge.mjs` now passes functions to `rep
 again, each in a fresh process under a fresh label, and their first scores are kept out of the results. t1-C1 went
 from 2/2/1 to 2/2/2 and t1-A3 stayed 2/2/2. The medians and the decision did not change.
 
-## 6. How rule 3 was applied
+## 6. Rule 3 was extended after the results (listed for Ben)
 
-- Both sets failed, so rule 3 decided what went. A file that a page rule 3 keeps links to stays too, since deleting it
-  would break that page's link: `ARCHITECTURE.md` and `CONTRIBUTING.md` link `GLOSSARY.md`, the decisions and the
+This is a deviation from the registered rule, which names only two exceptions (a file a user-facing page links, and a
+file a tool reads as data). Both sets failed, and two more things were kept:
+
+- A file that a page rule 3 keeps links to stays too, since deleting it would break that page's link: `ARCHITECTURE.md` and `CONTRIBUTING.md` link `GLOSSARY.md`, the decisions and the
   playbooks, and two Stylelint messages name `.agents/playbooks/tokens.md`. Only the agent pointers to them went.
 - The process set's `AGENTS.md` sections (Shared rules, Approvals, Repo lines) stayed, and the token approval line
   moved from the domain section into Approvals. They govern pushes, deploys, owner approvals, reviews and pull
   requests. The replicates had no remote, no token and no human to ask, so the ablation could not observe any of it;
   a 0 difference there is no evidence either way. This is a judgment call; the pull request lists it for Ben.
 - The Cursor-only files stay and are listed for Ben, as rule 3 says.
+
+## 7. No stress tests
+
+Ben's request asked for an objective rubric plus stress tests. The pre-registration has the rubric and hidden probes
+but no separate stress test (for example a misleading instruction, or a task that tempts a token change), so the
+ablation measures ordinary work only. A follow-up ablation should add one.
 
 ## Notes that apply to every condition alike
 

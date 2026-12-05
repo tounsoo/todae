@@ -1,6 +1,6 @@
 # Inventory of agent-facing text
 
-Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 332944 bytes (9% less).
+Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 332953 bytes (9% less).
 
 1907 claims, classed by a separate model (Sonnet, read-only tools) on 57ef6b6: restates code, types, CI or another doc 67%, mechanically enforceable 11% (of which 30% a check already enforced), irreducible judgment 22%, by estimated claim bytes. The per-claim records are in `claims/`.
 
@@ -19,7 +19,7 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 332944 
 | `.cursor/skills/verify/features/home.md` | 2256 | 2256 | 22 | 88% | 10% | 2% |
 | `.cursor/skills/verify/features/playground.md` | 1733 | 1733 | 17 | 79% | 15% | 7% |
 | `.github/pull_request_template.md` | 1101 | 1101 | 12 | 18% | 35% | 47% |
-| `AGENTS.md` | 20031 | 10418 | 72 | 73% | 9% | 18% |
+| `AGENTS.md` | 20031 | 10327 | 72 | 73% | 9% | 18% |
 | `ARCHITECTURE.md` | 211924 | 210898 | 885 | 68% | 11% | 21% |
 | `CLAUDE.md` | 1142 | 11 | 10 | 89% | 0% | 11% |
 | `CONTRIBUTING.md` | 31512 | 31208 | 138 | 68% | 7% | 24% |
@@ -29,7 +29,7 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 332944 
 | `docs/decisions/0002-hold-m4-1-0-after-0-5-0.md` | 520 | 520 | 8 | 61% | 0% | 39% |
 | `docs/decisions/0003-text-vs-prose-font-sizes.md` | 387 | 387 | 7 | 42% | 0% | 58% |
 | `docs/decisions/0004-size-budget-tripwire.md` | 707 | 707 | 11 | 40% | 0% | 60% |
-| `docs/decisions/0005-verify-procedure.md` | 3098 | 3098 | 25 | 68% | 10% | 22% |
+| `docs/decisions/0005-verify-procedure.md` | 3098 | 3157 | 25 | 68% | 10% | 22% |
 | `docs/decisions/0006-claude-threads-install-pstack.md` | 2111 | 2111 | 21 | 52% | 11% | 38% |
 | `docs/decisions/0007-claude-verify-and-pr-template.md` | 1824 | 2010 | 18 | 58% | 9% | 33% |
 | `docs/decisions/0008-bundle-size-check-removed.md` | 665 | 665 | 7 | 36% | 0% | 64% |
@@ -47,4 +47,4 @@ Before (57ef6b6): 41 files, 364405 bytes. After (this branch): 40 files, 332944 
 | `docs/decisions/README.md` | 2883 | 3015 | 29 | 89% | 6% | 5% |
 | `docs/decisions/template.md` | 253 | 253 | 7 | 0% | 75% | 25% |
 | `packages/design-system/.cursor/rules/graft.mdc` | 189 | 189 | 2 | 79% | 0% | 21% |
-| `docs/decisions/0020-agent-text-earns-its-place.md` | new | 1765 | | | | |
+| `docs/decisions/0020-agent-text-earns-its-place.md` | new | 1806 | | | | |

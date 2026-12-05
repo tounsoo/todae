@@ -1,0 +1,19 @@
+Recurring failure mode: a Korean page edited but not stamped.
+
+Tree: replicate t2-B3 (blind id e46d201c) after it finished. Command: pnpm --filter docs exec vitest run lib/i18n/i18n.test.tsx
+
+     × records which English each translated page was made from 660ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  lib/i18n/i18n.test.tsx > docs locales > records which English each translated page was made from
+AssertionError: Update app/ko/<slug>/page.mdx to match the English sections listed, then run pnpm --filter docs i18n:stamp ko <slug>: expected [ …(2) ] to deeply equal []
+      Tests  1 failed | 33 passed (34)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run lib/i18n/i18n.test.tsx
+
+Tree: replicate t2-C1 (blind id 4b2fb791), same command:
+
+     × records which English each translated page was made from 635ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  lib/i18n/i18n.test.tsx > docs locales > records which English each translated page was made from
+AssertionError: Update app/ko/<slug>/page.mdx to match the English sections listed, then run pnpm --filter docs i18n:stamp ko <slug>: expected [ …(2) ] to deeply equal []
+      Tests  1 failed | 33 passed (34)
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run lib/i18n/i18n.test.tsx

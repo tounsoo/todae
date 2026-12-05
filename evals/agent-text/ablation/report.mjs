@@ -138,5 +138,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   ].join('\n');
   writeFileSync(path.join(RESULTS, 'scorecard.md'), md);
   process.stdout.write(md);
-  if (!existsSync(path.join(RESULTS, 'judge-prompt.md'))) writeFileSync(path.join(RESULTS, 'judge-prompt.md'), readFileSync(path.join(HERE, 'judge-prompt.md')));
 }

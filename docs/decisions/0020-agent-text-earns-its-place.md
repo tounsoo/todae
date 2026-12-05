@@ -8,7 +8,7 @@
 
 A rule that a lint, test or type can check lives in that check, and its prose goes. `pnpm check:self` fails an agent doc that names a missing repo path (`agent-doc-paths`), a tounsoo/home file home's main lacks (`home-paths`), or a sentence another agent doc already states (`agent-doc-dupes`).
 
-The ablation in `evals/agent-text/ablation/` (pre-registered in 6493889c) scored three text conditions on two real tasks, three replicates each. The process text and the domain docs both failed its prune rule: every median difference was 0. So `CLAUDE.md` is only `@AGENTS.md`, the Claude verify skill's `SKILL.md` and the brief template are gone, and `AGENTS.md` no longer points agents at the design-system docs. `verify.mjs` stays: it is code.
+The ablation in `evals/agent-text/ablation/` (pre-registered in its `PREREGISTRATION.md` before any replicate ran) scored three text conditions on two real tasks, three replicates each. The process text and the domain docs both failed its prune rule: every median difference was 0. So `CLAUDE.md` is only `@AGENTS.md`, the Claude verify skill's `SKILL.md` and the brief template are gone, and `AGENTS.md` no longer points agents at the design-system docs. `verify.mjs` stays: it is code.
 
 `ARCHITECTURE.md`, `CONTRIBUTING.md`, `GLOSSARY.md`, `apps/docs/TRANSLATING.md`, `.agents/playbooks/` and the decisions stay, because the README, the docs site, the lint messages and each other link them. `AGENTS.md` keeps its approval rules, the home pointers and the repo lines: they govern pushes, deploys, owner approvals and pull requests, which the replicates could not do, so the ablation says nothing about them.
 

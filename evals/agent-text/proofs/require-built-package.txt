@@ -1,0 +1,8 @@
+requireBuiltPackage: the docs unit tests name pnpm build:ds when the package is not built.
+
+No logged past violation exists: the old prose ("run pnpm build:ds before the docs tests") was a rule, not a recorded mistake.
+Run on this branch with packages/design-system/dist moved aside, then put back:
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: The docs unit tests import the built @tounsoo/todae. Run `pnpm build:ds` first, then run the tests again.
+      8|     throw new Error('The docs unit tests import the built @tounsoo/tod…

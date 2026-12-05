@@ -12,7 +12,7 @@ Matt Pocock's skills are home's `.claude/skills/<name>/SKILL.md`; load them from
 
 - A design token changes only when Ben approves that change in his own message.
 - A change to `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`, or the `.claude/**` entry in the `ignores` list in `eslint.config.mjs`, needs Ben's yes.
-- Never push, reset or force-push `docs-stable`; it deploys production, and only `release.yml` moves it. Read [Deploy the docs](CONTRIBUTING.md#deploy-the-docs) before you say what a merge, release or push deploys.
+- Never push, reset or force-push `docs-stable`; it deploys production, and only `release.yml` moves it.
 
 ## Repo lines
 
@@ -87,6 +87,6 @@ Tier: T0
 | readme-claim-drift | The docs name real token paths and `--todae-*` variables, the READMEs' and /platform's Temporal lists match the code, and every CSS feature a sheet uses is classed, with a /platform bullet in en and ko when it is PAGE | `scripts/docs-claims.mjs`, `stylelint/platform-feature.mjs`, `pnpm check:self` | 73f99ec7 | enforced |
 | agent-doc-paths | An agent doc names only repo paths that exist | `scripts/agent-doc-paths.mjs`, `pnpm check:self` | f3e0601f | enforced |
 | agent-doc-dupes | No sentence is stated in two agent docs | `scripts/agent-doc-dupes.mjs`, `pnpm check:self` | 2329a1d7 | enforced |
-| home-paths | An agent doc names only tounsoo/home paths that exist on home's main, where a home checkout exists | `scripts/home-paths.mjs`, `pnpm check:self` | a6eac6dc | enforced |
+| home-paths | An agent doc names only tounsoo/home paths that exist on home's main (runs where a home checkout exists; CI has none) | `scripts/home-paths.mjs`, `pnpm check:self` | a6eac6dc | enforced |
 | self | Rule table, weeds log and suppressions | `pnpm check:self` | a48ac02cb1a90b5225fea99a8daeb618772c27e3 | seeded |
 
