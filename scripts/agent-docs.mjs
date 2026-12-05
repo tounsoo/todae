@@ -1,7 +1,8 @@
-// The agent-facing docs: instructions, skills, rules, playbooks and the architecture, contributing and decision
-// docs that tell an agent how to change todae. agent-doc-paths, agent-doc-dupes and the eval inventory read this list.
-// Some patterns match nothing since the strict prune; they stay so the checks cover such a file if it comes back, and
-// so the inventory still counts older trees.
+// The agent-facing docs: the files that tell an agent how to change todae. agent-doc-paths, agent-doc-dupes and the
+// eval inventory read this list. Since the strict prune only AGENTS.md, CLAUDE.md, ARCHITECTURE.md, CONTRIBUTING.md,
+// apps/docs/TRANSLATING.md and the pull request template exist; the patterns for skills, rules, playbooks, the glossary
+// and decisions match nothing, and stay so the checks cover such a file if it comes back and the inventory still
+// counts older trees.
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
