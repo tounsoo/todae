@@ -79,7 +79,7 @@ Cite the proof that matches the change.
 - A logic change needs the test command and its output.
 - A CI or config change needs the run link.
 
-A passing screenshot does not stand in for a failing test, and a test log does not stand in for a page the reader sees. Do not commit `.verify/`. Do not commit a PNG outside `apps/docs/visual/baselines`.
+A passing screenshot does not stand in for a failing test, and a test log does not stand in for a page the reader sees. Do not commit `.verify/`. Do not commit a PNG: the Forbidden paths job fails any added or edited PNG.
 
 ## CLEANUP
 

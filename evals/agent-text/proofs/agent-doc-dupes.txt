@@ -1,0 +1,12 @@
+## agent-doc-dupes at 57ef6b6b8cfaa600ec99997882e8269d83c47c6c
+.agents/playbooks/changesets.md:7 and ARCHITECTURE.md:255 state the same sentence. Keep it in one file and link to it from the other.
+.agents/playbooks/changesets.md:11 and CONTRIBUTING.md:192 state the same sentence. Keep it in one file and link to it from the other.
+AGENTS.md:61 and ARCHITECTURE.md:262 state the same sentence. Keep it in one file and link to it from the other.
+AGENTS.md:36 and CONTRIBUTING.md:157 state the same sentence. Keep it in one file and link to it from the other.
+AGENTS.md:44 and CONTRIBUTING.md:247 state the same sentence. Keep it in one file and link to it from the other.
+AGENTS.md:46 and CONTRIBUTING.md:248 state the same sentence. Keep it in one file and link to it from the other.
+AGENTS.md:61 and CONTRIBUTING.md:228 state the same sentence. Keep it in one file and link to it from the other.
+ARCHITECTURE.md:208 and CONTRIBUTING.md:157 state the same sentence. Keep it in one file and link to it from the other.
+ARCHITECTURE.md:256 and CONTRIBUTING.md:179 state the same sentence. Keep it in one file and link to it from the other.
+ARCHITECTURE.md:262 and CONTRIBUTING.md:228 state the same sentence. Keep it in one file and link to it from the other.
+ARCHITECTURE.md:11 and GLOSSARY.md:3 state the same sentence. Keep it in one file and link to it from the other.

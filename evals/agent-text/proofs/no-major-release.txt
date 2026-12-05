@@ -1,0 +1,2 @@
+## no-major-release
+No past major changeset or 1.0.0 version exists in this repo's history (git log -S"': major" -- .changeset finds none), so the check has no real past violation to fail on; its tests use a synthetic one.

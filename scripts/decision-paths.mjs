@@ -11,7 +11,7 @@ const DECISION_FILE = /^\d{4}-[\w-]+\.md$/;
 const STATUS_LINE = /^- \*\*Status:\*\* (.*)$/;
 // A clause that ends by saying its paths are gone ("... `x.mjs` and `y.json` are removed.") records history, so its
 // paths are not checked. Only that ending counts, so a removal word elsewhere does not hide a live path.
-const REMOVAL = /\b(?:is|are|was|were)\s+(?:now\s+)?(?:removed|deleted|gone)\s*[.!?]?\s*$/i;
+export const REMOVAL = /\b(?:is|are|was|were)\s+(?:now\s+)?(?:removed|deleted|gone)\s*[.!?]?\s*$/i;
 const FIX =
   'Amend the decision: mark it "Partly superseded by [NNNN](NNNN-slug.md)" and rewrite or strike (~~path~~) the dead path, or restore the file if it should still exist.';
 
@@ -92,7 +92,7 @@ function checkIndex(root, statuses) {
 
 // Splits a line into sentences and then into clauses at ; and :, ignoring those marks inside code spans and link
 // targets. Struck-through text is dropped, because it is history too.
-function clauses(raw) {
+export function clauses(raw) {
   const line = raw.replace(/~~.*?~~/g, '');
   const masked = line
     .replace(/`[^`]*`/g, (code) => code.replace(/[.!?;:]/g, '\u0000'))
@@ -109,7 +109,7 @@ function clauses(raw) {
   return parts;
 }
 
-function namedPaths(sentence, roots) {
+export function namedPaths(sentence, roots) {
   const found = [];
   for (const match of sentence.matchAll(/`([^`]+)`/g)) {
     const shown = match[1] ?? '';
@@ -117,7 +117,8 @@ function namedPaths(sentence, roots) {
     if (candidate !== null) found.push({ shown, path: candidate, link: false });
   }
   const withoutCode = sentence.replace(/`[^`]*`/g, '');
-  for (const match of withoutCode.matchAll(/\]\(([^)\s]+)\)/g)) {
+  // A link target may hold one level of parentheses, as in `apps/docs/app/(en)/x/page.mdx`.
+  for (const match of withoutCode.matchAll(/\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g)) {
     const target = match[1] ?? '';
     if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) continue;
     const file = target.split('#')[0] ?? '';
@@ -150,7 +151,7 @@ function repoPath(code, roots) {
   return null;
 }
 
-function rootEntries(root) {
+export function rootEntries(root) {
   const ignored = new Set(['.git', 'node_modules']);
   const gitignore = path.join(root, '.gitignore');
   if (existsSync(gitignore)) {
