@@ -1,6 +1,12 @@
 # Agent notes
 
-Rules for changing todae that no check enforces. The [rule table](#rule-table) lists the ones that are checked; a failing check names its fix. [CONTRIBUTING.md](CONTRIBUTING.md) has setup, commands and the file map for each kind of change. [ARCHITECTURE.md](ARCHITECTURE.md) has the design-system rules and why; read it before adding or changing a component, hook, recipe, token or docs page. Decisions are in [docs/decisions](docs/decisions/README.md) (not `docs/adr/`), and terms in [GLOSSARY.md](GLOSSARY.md).
+todae is a pnpm workspace: `packages/design-system` is `@tounsoo/todae`, `apps/docs` is the docs site in English and Korean, and `examples/` holds apps built on it. Use Node 24 and pnpm through Corepack. Run `pnpm install` and `pnpm build:ds`, then `pnpm check` and `pnpm test`; a failing check names its fix. The [rule table](#rule-table) lists the checks.
+
+## Design system docs
+
+[ARCHITECTURE.md](ARCHITECTURE.md) has the design-system rules and why; read it before adding or changing a component, hook, recipe, token or docs page. [CONTRIBUTING.md](CONTRIBUTING.md) has the commands and the file map for each kind of change. Decisions are in [docs/decisions](docs/decisions/README.md) (not `docs/adr/`), and terms in [GLOSSARY.md](GLOSSARY.md). Open each playbook in `.agents/playbooks/` whose `when` line fits the task.
+
+A design token changes only when Ben approves that change in his own message (`.agents/playbooks/tokens.md`).
 
 ## Shared rules
 
@@ -10,7 +16,6 @@ Matt Pocock's skills are home's `.claude/skills/<name>/SKILL.md`; load them from
 
 ## Approvals
 
-- A design token changes only when Ben approves that change in his own message. Follow `.agents/playbooks/tokens.md`.
 - A change to `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`, or the `.claude/**` entry in the `ignores` list in `eslint.config.mjs`, needs Ben's yes.
 - Never push, reset or force-push `docs-stable`; it deploys production, and only `release.yml` moves it. Read [Deploy the docs](CONTRIBUTING.md#deploy-the-docs) before you say what a merge, release or push deploys.
 
