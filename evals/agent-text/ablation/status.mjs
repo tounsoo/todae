@@ -47,7 +47,7 @@ const md = [
   '',
   `Updated ${new Date().toISOString()}. Finished ${count('finished')} of ${rows.length}, running ${count('running')}, queued ${count('queued')}.`,
   'Rows are by random replicate id; conditions stay hidden until every replicate has a judge score (PREREGISTRATION.md).',
-  'Headless `claude` processes, one per replicate, as pre-registered. Once every replicate is judged, results/scorecard.md has the unblinded scores.',
+  'Headless `claude` processes, one per replicate, as pre-registered. Every replicate is judged; the unblinded scores are in results/scorecard.md.',
   '',
   '| Replicate | Task | State | Minutes | Turns | Cost USD | Probes | Judge c/c/s |',
   '| --- | --- | --- | --- | --- | --- | --- | --- |',

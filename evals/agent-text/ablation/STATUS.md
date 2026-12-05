@@ -1,8 +1,8 @@
 # Ablation status
 
-Updated 2026-12-05T04:05:11.814Z. Finished 18 of 18, running 0, queued 0.
+Updated 2026-12-05T04:21:52.637Z. Finished 18 of 18, running 0, queued 0.
 Rows are by random replicate id; conditions stay hidden until every replicate has a judge score (PREREGISTRATION.md).
-Headless `claude` processes, one per replicate, as pre-registered. Once every replicate is judged, results/scorecard.md has the unblinded scores.
+Headless `claude` processes, one per replicate, as pre-registered. Every replicate is judged; the unblinded scores are in results/scorecard.md.
 
 | Replicate | Task | State | Minutes | Turns | Cost USD | Probes | Judge c/c/s |
 | --- | --- | --- | --- | --- | --- | --- | --- |
