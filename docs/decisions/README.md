@@ -6,6 +6,7 @@ A decision whose Status starts with Active or Partly superseded is live. `pnpm c
 
 Copy [template.md](template.md) for a new decision. Name it `NNNN-short-slug.md` and use the next number. The newest number is first.
 
+- [0020. Agent text stays only where a check cannot do its job](0020-agent-text-earns-its-place.md). Active, 2026-12-05.
 - [0019. Day content and option details are part of the accessible name](0019-label-in-name-for-day-content-and-option-details.md). Active, 2026-11-27.
 - [0018. Threads use Matt Pocock's skills in T3 Code, not pstack](0018-drop-pstack-for-matt-skills.md). Active, 2026-11-25.
 - [0017. The base theme ships a critical Button variant](0017-critical-button-variant.md). Active, 2026-11-20.
@@ -18,7 +19,7 @@ Copy [template.md](template.md) for a new decision. Name it `NNNN-short-slug.md`
 - [0010. The pixel screenshot baselines are removed](0010-pixel-baselines-removed.md). Active, 2026-11-04.
 - [0009. Each docs example is one file, shown as its own code](0009-docs-example-files.md). Active, 2026-11-03.
 - [0008. The bundle size check is removed](0008-bundle-size-check-removed.md). Active, 2026-11-02.
-- [0007. Claude verifies with its own skill, and pull requests use a template](0007-claude-verify-and-pr-template.md). Active, 2026-11-02.
+- [0007. Claude verifies with its own skill, and pull requests use a template](0007-claude-verify-and-pr-template.md). Partly superseded, 2026-11-02.
 - [0006. Claude threads install pstack at thread start](0006-claude-threads-install-pstack.md). Superseded, 2026-11-25.
 - [0005. Docs changes are checked with the verify procedure](0005-verify-procedure.md). Partly superseded, 2026-11-01.
 - [0004. The bundle size budget is a tripwire](0004-size-budget-tripwire.md). Superseded, 2026-11-02.

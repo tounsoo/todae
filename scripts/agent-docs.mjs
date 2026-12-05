@@ -11,7 +11,6 @@ export const AGENT_DOCS = [
   'GLOSSARY.md',
   'apps/docs/TRANSLATING.md',
   '.github/pull_request_template.md',
-  '.claude/task-prompt.md',
   '.claude/skills/**/*.md',
   '.agents/playbooks/*.md',
   '.cursor/rules/*.mdc',
