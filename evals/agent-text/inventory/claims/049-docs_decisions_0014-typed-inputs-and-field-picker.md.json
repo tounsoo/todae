@@ -1,0 +1,139 @@
+{
+  "file": "docs/decisions/0014-typed-inputs-and-field-picker.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 1393,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Anything a person types into is a Field part; the Date, Time, DateTime and DateRange inputs join TextInput and NumberInput",
+      "start": "Anything a person types into is a",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Type/export test asserting Field exposes DateInput, TimeInput, DateTimeInput, DateRangeInput, TextInput and NumberInput parts"
+    },
+    {
+      "claim": "Field.Picker is the single part that opens a popover: a button in the field around any panel",
+      "start": "What opens a popover is one part,",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "API export test that Field exposes Picker and no other popover-opening part"
+    },
+    {
+      "claim": "Examples of Field.Picker panels: Calendar.Root, an OptionList.Root of timeOptions, ColorPicker.Root with swatch",
+      "start": "such as `Calendar.Root`, an `OptionList.Root` of",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field.Picker component code, stories and docs examples",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field.DatePicker, TimePicker, DateTimePicker, DateRangePicker and ColorPicker are removed, with no aliases",
+      "start": "`Field.DatePicker`, `Field.TimePicker`, `Field.DateTimePicker`, `Field.DateRangePicker` and",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Export test asserting the removed Field part names are absent"
+    },
+    {
+      "claim": "Aliases are not kept because Todae is 0.x",
+      "start": "since Todae is 0.x.",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No TimeList component: a list of times is an OptionList of timeOptions",
+      "start": "No `TimeList`: a list of times is",
+      "bytes": 75,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Export test asserting TimeList does not exist"
+    },
+    {
+      "claim": "No DateTimeCalendar component; date-time picker is a docs recipe of Calendar plus time list in one Field.Picker",
+      "start": "No `DateTimeCalendar`: a date and time",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Export test asserting DateTimeCalendar does not exist"
+    },
+    {
+      "claim": "The date-time recipe uses closeOnPick={false}",
+      "start": "in one `Field.Picker` with `closeOnPick={false}`.",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs recipe for date-time picker",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The two field.date-time tokens are removed",
+      "start": "Its two `field.date-time` tokens are removed.",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Token lint/test that no field.date-time tokens exist in the token source"
+    },
+    {
+      "claim": "Todae builds design systems, so it is more flexible than a component library and needs a clear rule",
+      "start": "Todae is a system to build design",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben chose the clearer rule over the smaller bundle (\"Clearer rule wins\")",
+      "start": "Ben chose the clearer rule over the",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben asked to compose rather than wrap parts (\"Stop making HOC when it can be composited\")",
+      "start": "and asked to compose rather than wrap",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ADR metadata: date 2026-11-09, status Active, source is Ben's Duet thread answers and ARCHITECTURE.md",
+      "start": "**Date:** 2026-11-09 **Status:** Active **Source:** Ben's",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

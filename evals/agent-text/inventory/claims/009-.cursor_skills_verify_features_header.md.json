@@ -1,0 +1,219 @@
+{
+  "file": ".cursor/skills/verify/features/header.md",
+  "heading": "(top) + Sub-features + How to get to it (user POV) + Driving it with verify.mjs + Gotchas",
+  "bytes": 2260,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Top bar carries brand, three section links, language switcher, GitHub",
+      "start": "The top bar carries the brand, three section",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/SiteShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "On narrow screens section links hide and menu button opens a drawer",
+      "start": "On a narrow screen the three section links",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/globals.css",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "header-brand links Todae to the locale home",
+      "start": "`header-brand` links `Todae` to the locale",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/SiteShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "header-top shows Get started, Components, Playground at 1280",
+      "start": "`header-top` shows Get started, Components, and",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "header-narrow hides links at 390 and opens drawer from menu button",
+      "start": "`header-narrow` hides those three links at 390",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "header-language links English and 한국어 to same page in other language",
+      "start": "`header-language` links `English` and `한국어` to",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/SiteShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "header-github links to the repository",
+      "start": "`header-github` links to the repository.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/SiteShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The bar appears on every page including home, component, playground",
+      "start": "The bar is on every page, including home,",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/site.browser.test.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "At phone width choose Open navigation or 탐색 메뉴 열기",
+      "start": "At a phone width, choose `Open navigation` or",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/lib/i18n",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Precondition: doctor passed",
+      "start": "Doctor passed.",
+      "bytes": 15,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs runs doctor and aborts if it fails"
+    },
+    {
+      "claim": "Precondition: page under test must be one of --paths",
+      "start": "The page under test is one of `--paths`.",
+      "bytes": 45,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "verify.mjs validates path against --paths"
+    },
+    {
+      "claim": "Wide bar at 1280: Main nav has three links with specific hrefs, menu button hidden except playground",
+      "start": "**Wide bar.** At 1280 the navigation named `Main`",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Narrow bar at 390: links hidden, menu button visible, helper opens and closes drawer",
+      "start": "**Narrow bar.** At 390 those three links are",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Language links point to unprefixed and /ko paths, both visible at 390",
+      "start": "**Language.** `English` points at the unprefixed path.",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "GitHub link accessible name and href",
+      "start": "**GitHub.** The link's accessible name is `Todae",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Report contains 'header ok <path> <width>' per pair; PNG shows closed drawer",
+      "start": "**Proof.** The report contains `header ok <path>",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "max-width 48rem hides .top-links; 390 under, 1280 not",
+      "start": "`max-width: 48rem` hides `.top-links`. 390 is",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/globals.css",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A check requiring links visible at 390 is wrong",
+      "start": "A check that requires the three links to",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drawer has no single Components link; Alert listed under components group",
+      "start": "The drawer does not contain a single link",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/SiteShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Theme switch hidden below 480px, remains in drawer footer, not a header link",
+      "start": "The theme switch is hidden below 480px and",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/globals.css",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Playground keeps menu button at 1280 because it has no sidebar",
+      "start": "The playground keeps the menu button at 1280",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/SiteShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

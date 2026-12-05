@@ -1,0 +1,89 @@
+{
+  "file": "docs/decisions/0002-hold-m4-1-0-after-0-5-0.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 520,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Title: 0.5.0 shipped; hold M4 / 1.0 path until feedback",
+      "start": "# 0002. 0.5.0 shipped; hold the M4",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision dated 2026-10-25",
+      "start": "- **Date:** 2026-10-25",
+      "bytes": 25,
+      "class": "restates",
+      "kind": "process",
+      "source": "git log of this file / Notion row",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Status: partly superseded by M4–M8 merges (#285, #286, #287, #289, #292)",
+      "start": "- **Status:** Partly superseded: M4–M8 merged (#285,",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "git history / merged PRs #285-#292",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "1.0.0 is still not planned",
+      "start": "1.0.0 is still not planned.",
+      "bytes": 30,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source of record is the Todae Notion row and page body at given URL",
+      "start": "- **Source:** Todae row, \"Last decision\" property and",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "Notion page 405a49024aae81f0bdc4e3197cbf363f",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision text: 0.5.0 shipped; hold M4 / 1.0 path until feedback",
+      "start": "\"0.5.0 shipped; hold M4 / 1.0 path",
+      "bytes": 62,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: wait for 0.5.0 feedback before going further toward 1.0",
+      "start": "Wait for feedback on 0.5.0 before going",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Recorded text says 'until feedback' and gives no further reason",
+      "start": "The recorded text says \"until feedback\" and",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": "Notion page 405a49024aae81f0bdc4e3197cbf363f",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

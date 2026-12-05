@@ -1,0 +1,79 @@
+{
+  "file": "docs/decisions/template.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 253,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Decision record title is a heading with a four-digit number and a sentence-case title",
+      "start": "# NNNN. Title in sentence case",
+      "bytes": 30,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Markdown lint script checking the H1 matches ^# \\d{4}\\. and the title is sentence case"
+    },
+    {
+      "claim": "Record has a Date field in YYYY-MM-DD format",
+      "start": "- **Date:** YYYY-MM-DD",
+      "bytes": 24,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Front-matter lint requiring an ISO date in docs/decisions/*.md"
+    },
+    {
+      "claim": "Record has a Status field, with Active as the default value",
+      "start": "- **Status:** Active",
+      "bytes": 21,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint restricting Status to an allowed enum"
+    },
+    {
+      "claim": "Record has a Source field linking to or naming the record it came from",
+      "start": "- **Source:** Link or name of the",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint requiring a non-empty Source field"
+    },
+    {
+      "claim": "The Decision section states what was decided",
+      "start": "## Decision State what was decided.",
+      "bytes": 35,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The Why section states the reason for the decision",
+      "start": "## Why State the reason. If",
+      "bytes": 30,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "If the record gives no reason, write the literal \"Reason not recorded.\"",
+      "start": "If the record gives none, write",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint requiring a non-empty Why section, with the fallback text when the source gives no reason"
+    }
+  ],
+  "error": null
+}

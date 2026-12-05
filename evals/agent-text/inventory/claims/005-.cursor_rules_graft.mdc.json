@@ -1,0 +1,199 @@
+{
+  "file": ".cursor/rules/graft.mdc",
+  "heading": "(top) + Graft — repo context graph + Cloud / ephemeral agents",
+  "bytes": 2709,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Rule file is always applied and directs agents to use the Graft graph before exploring source",
+      "start": "description: Use the Graft context graph in graft/",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repo is indexed in graft/ as small linked markdown nodes with file:line spans, synced via git",
+      "start": "This repo is indexed in `graft/`: small linked",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": "graft/INDEX.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "For any task, get context from the graph before grepping or opening source files",
+      "start": "For ANY task here — understanding how something works,",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Re-ask freely and reuse literal identifiers as query terms",
+      "start": "Re-ask freely (it's cheap) and reuse literal identifiers",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "New to repo: run `graft map` for token-budgeted orientation, no LLM or key",
+      "start": "New to this repo? Run `graft map` first",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "graft CLI help (graft map --help)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "`graft ask --source` returns ranked nodes with inlined code spans; --full for whole definitions",
+      "start": "Run `graft ask \"<your question>\" --source` → ranked nodes",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "process",
+      "source": "graft CLI help (graft ask --help)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "For understanding/editing, top node is the answer: cite covers spans and edit from --source",
+      "start": "for understanding or editing, the top node IS",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "For exhaustive tasks use `graft grep` not ranked ask; raw grep only for unindexed files",
+      "start": "exhaustive tasks (\"every occurrence / every caller of",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "`graft skeleton <file>` lists signatures and spans, ~10x cheaper than reading the file",
+      "start": "`graft skeleton <file>` → every definition's signature + span,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "graft CLI help (graft skeleton --help)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "`graft callers <symbol>` gives exact caller edges; --direction out and --depth N options",
+      "start": "`graft callers <symbol>` gives precomputed, exact edges —",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": "graft CLI help (graft callers --help)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Browse graft/INDEX.md which lists every node and follow links",
+      "start": "Or browse: `graft/INDEX.md` lists every node; follow",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": "graft/INDEX.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Monorepo hits carry [scope/] labels; narrow with --in <scope>/",
+      "start": "Monorepos and folders of multiple repos rank fairly",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "process",
+      "source": "graft CLI help (graft ask --in)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "If a returned span is truncated, open the file at that exact range before finalizing",
+      "start": "If a returned span is truncated (\"+N more lines\"),",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Open source files only when a node lacks detail, at the exact line, never re-read whole files",
+      "start": "Only open source files when a node genuinely lacks",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "After big code changes refresh the graph with `graft build` (deterministic, no key)",
+      "start": "After big code changes, refresh the graph with",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI/pre-commit job running `graft check` to fail on stale graph"
+    },
+    {
+      "claim": "Before Graft MCP or multi-file explore run pinned `graft check`; if non-zero run `build` once",
+      "start": "Before Graft MCP or multi-file explore, run",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Cloud-agent SessionStart hook running pinned graft check then build"
+    },
+    {
+      "claim": "Skip the check for one-file typo, docs-only work, or when task says skip",
+      "start": "Skip for a one-file typo, docs-only work,",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Never run `build --deep`",
+      "start": "Never `build --deep`.",
+      "bytes": 22,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Permission deny rule in .claude/settings.json for `graft build --deep`"
+    },
+    {
+      "claim": "Never put API keys in prompts",
+      "start": "Never put API keys in prompts.",
+      "bytes": 30,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Secret-scanning hook (gitleaks) on prompts/commits"
+    }
+  ],
+  "error": null
+}

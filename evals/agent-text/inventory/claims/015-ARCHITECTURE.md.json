@@ -1,0 +1,249 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "(top) + What Todae is + Kinds of exports",
+  "bytes": 13221,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Read this document before adding a component, hook, recipe, token or docs page",
+      "start": "Read this before adding a component, hook,",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rules apply to new and changed code; older code may violate; don't copy exceptions, fix when touching",
+      "start": "These are rules for new and changed",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs site explains same ideas to users, with links to specific pages",
+      "start": "The docs site explains the same ideas",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/(en)/composition/page.mdx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Paths like src/ and tokens/ are relative to packages/design-system",
+      "start": "Paths such as `src/…`, `tokens/…` and `vite.config.ts`",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When a decision here changes, update this file in the same PR",
+      "start": "When a decision here changes, update this",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae is a low-level base companies build design systems on without forking",
+      "start": "Todae is a low-level base that companies",
+      "bytes": 280,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Choices favor extensibility: tokens, parts, native elements, no product knowledge in package",
+      "start": "So choices favor what a company can",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Exports are component, hook or recipe; providers and helpers sit outside the split",
+      "start": "What Todae ships is a component, a",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Definition of component: fixed markup, props, behavior without product knowledge",
+      "start": "**Component.** Todae can fix its markup,",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Definition of hook: behavior with no markup, exported when needed",
+      "start": "**Hook.** Behavior with no markup, exported",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Definition of recipe: copyable docs code, not a package export",
+      "start": "**Recipe.** Copyable code in the docs",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Anything carrying Todae tokens or styles must be an exported component; don't style bare elements in todae.base",
+      "start": "**Anything that carries Todae tokens or",
+      "bytes": 520,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Stylelint rule banning bare element selectors in todae.base layer"
+    },
+    {
+      "claim": "Components/hooks own behavior and accessibility; recipes own layout, built from primitives; hard behavior moves into Todae",
+      "start": "**A component owns behavior and accessibility,",
+      "bytes": 850,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Composer is a recipe; mention pieces stay components; Composer export removed in 0.6.0",
+      "start": "**Composer is a recipe, and the",
+      "bytes": 900,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Container giving context or keyboard handling to arbitrary children is a component; wiring specific exports is a recipe",
+      "start": "**A container that gives context or",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't ship a wrapper with no behavior, styles or tokens; write a recipe instead",
+      "start": "**Don't ship a wrapper with no",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't add headless hook mirroring a component; useTabs/useMenu dropped; Tree keys are a useRovingFocus mode",
+      "start": "**Don't add a headless hook that",
+      "bytes": 340,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A look redrawing an existing component is a variant; typing indicator is Loader variant dots; Spinner renamed Loader",
+      "start": "**A look that only redraws an",
+      "bytes": 720,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Body text and headings draw from text.font.size and text.h1–h6 tokens with specified refs; no size prop or scale",
+      "start": "**Body text draws at `text.font.size`, and",
+      "bytes": 1500,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Token tests asserting text.hN.font.size refs and Text.Root has no size prop"
+    },
+    {
+      "claim": "Type role is a Text.Root variant; label variant reads text.label.* tokens, tone/weight win, test checks order",
+      "start": "**A type role is a `Text.Root`",
+      "bytes": 1250,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/text (Text sheet and tests)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cut text is Text.Root lines with line-clamp, tooltip on hover/focus, aria-hidden, Escape dismiss, no remount",
+      "start": "**Cut text is `Text.Root lines`,",
+      "bytes": 2300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/text/Text.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cut label/text is measured on reach, not watched; no observers; detailed Button/Text tooltip mechanics and audit rationale",
+      "start": "**A cut label or cut text",
+      "bytes": 4300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/button and src/text implementation and tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repeating parts share observers and page-wide listeners via shared internal registries; layout reads batched",
+      "start": "**A part that repeats shares its",
+      "bytes": 2300,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint no-restricted-syntax banning new MutationObserver/ResizeObserver and document/window addEventListener outside src/internal"
+    },
+    {
+      "claim": "No icon component or icon set; icons as children/slots; GlyphsProvider swaps glyphs; new icon slot gets icon.size token",
+      "start": "**No icon component and no icon",
+      "bytes": 620,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

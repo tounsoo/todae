@@ -116,8 +116,8 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           TARGET: ${{ needs.gate.outputs.target }}
-          # The ids aren't secret (.cursor/skills/verify/SKILL.md names both), so they work as secrets or as
-          # repository variables of these names, and fall back to the ids that file names.
+          # The ids aren't secret, so they work as secrets or as
+          # repository variables of these names, and fall back to the ids written below.
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID || 'team_8iiNJ83cVoixqY1F3xzd566X' }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID || 'prj_EUJCIhRJSkC2BYTOnw5Blfu153Zm' }}
         run: |
@@ -148,7 +148,7 @@ jobs:
       VERCEL_PROJECT_PRODUCTION_URL: ${{ needs.settings.outputs.host }}
     steps:
       # The pull request's head, not the merge commit checkout picks by default, so the deployment's
-      # githubCommitSha is the head the verify skills compare it with.
+      # githubCommitSha is the head .cursor/skills/verify/verify.mjs compares it with.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -227,8 +227,8 @@ jobs:
     outputs:
       url: ${{ steps.deploy.outputs.url }}
     env:
-      # The ids aren't secret (.cursor/skills/verify/SKILL.md names both), so they work as secrets or as
-      # repository variables of these names, and fall back to the ids that file names.
+      # The ids aren't secret, so they work as secrets or as
+      # repository variables of these names, and fall back to the ids written below.
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID || 'team_8iiNJ83cVoixqY1F3xzd566X' }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID || 'prj_EUJCIhRJSkC2BYTOnw5Blfu153Zm' }}
       TARGET: ${{ needs.gate.outputs.target }}

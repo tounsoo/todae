@@ -1,0 +1,229 @@
+{
+  "file": ".cursor/skills/verify/features/home.md",
+  "heading": "(top) + Sub-features + How to get to it (user POV) + Driving it with verify.mjs + Gotchas",
+  "bytes": 2256,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Home page lists every docs group with localized name and link count",
+      "start": "The home page lists every docs group.",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "SITE_GROUPS and home page component",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Count is number of entries in SITE_GROUPS, not child pages",
+      "start": "The count is how many entries that group",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "SITE_GROUPS (group.links.length) in home page code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "home-en renders / with English hero title and five group counts",
+      "start": "`home-en` renders `/` with the English hero",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "E2E test of / hero title and group count"
+    },
+    {
+      "claim": "home-ko renders /ko with Korean hero title and same five counts",
+      "start": "`home-ko` renders `/ko` with the Korean hero",
+      "bytes": 85,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "E2E test of /ko hero title and group counts"
+    },
+    {
+      "claim": "home-counts uses N pages/1 page in English and N개 페이지 in Korean",
+      "start": "`home-counts` shows `N pages` or `1 page`",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "domain",
+      "source": "DICTIONARIES strings in site code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "home-header shows locale header links at 1280 and 390",
+      "start": "`home-header` shows the header links for the",
+      "bytes": 75,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Viewport E2E test for header links"
+    },
+    {
+      "claim": "Open the site root to reach home",
+      "start": "Open the site root.",
+      "bytes": 20,
+      "class": "restates",
+      "kind": "domain",
+      "source": "site routing",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "한국어 language nav link goes to /ko",
+      "start": "Choose `한국어` in the language navigation, which goes",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": "header component and locale routing",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae mark returns to the locale's home",
+      "start": "Choose the `Todae` mark, which returns to",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": "header component",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Precondition: doctor passed for the origin under test",
+      "start": "Doctor passed for the origin under test.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Precondition: self-test printed group list including tools:2",
+      "start": "`self-test` printed a group list, including `tools:2`.",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs self-test",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English home: open / at 1280 and 390 with the verify.mjs run command; helper also opens /ko",
+      "start": "**English home.** Open `/` at 1280 and",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Report contains English home h1 line and a home en line per group",
+      "start": "The report contains `home en 1280 h1 The",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Same command opens /ko; report has Korean h1 and Korean group labels",
+      "start": "**Korean home.** The same command opens `/ko`.",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each home line ends with count text for group's links.length; helper imports SITE_GROUPS",
+      "start": "**Counts.** Each `home` line ends with the",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A home page with no .home-group sections fails",
+      "start": "A home page with no `.home-group` sections fails.",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Proof: report.txt home lines and four named screenshots in stamp directory",
+      "start": "**Proof.** `report.txt` has the `home` lines.",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Child pages under Field are not part of the components count",
+      "start": "Child pages under Field are not part of",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "SITE_GROUPS and home page component",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Sidebar is hidden on home at every width; header checks still apply",
+      "start": "The sidebar is hidden on the home page",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "site layout CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Count of 1 uses singular string; no current group has one link",
+      "start": "A count of 1 uses the singular string.",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "DICTIONARIES strings and SITE_GROUPS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Do not change the helper to accept only the plural",
+      "start": "Do not change the helper to accept only",
+      "bytes": 55,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Korean group names come from DICTIONARIES.ko.groups, falling back to English SITE_GROUPS label",
+      "start": "Korean group names come from `DICTIONARIES.ko.groups`. A",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "DICTIONARIES and SITE_GROUPS in site code",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

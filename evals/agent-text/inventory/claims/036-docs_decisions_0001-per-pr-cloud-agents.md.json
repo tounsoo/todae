@@ -1,0 +1,89 @@
+{
+  "file": "docs/decisions/0001-per-pr-cloud-agents.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 574,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "New coding goes to one plain cloud agent per PR (decision title)",
+      "start": "# 0001. New coding goes to one plain",
+      "bytes": 62,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision dated 2026-11-01",
+      "start": "- **Date:** 2026-11-01",
+      "bytes": 24,
+      "class": "restates",
+      "kind": "process",
+      "source": "git history of docs/decisions/0001-per-pr-cloud-agents.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision is superseded by ADR 0018 (drop pstack for matt skills) on 2026-11-25",
+      "start": "- **Status:** Superseded by [0018](0018-drop-pstack-for-matt-skills.md), 2026-11-25",
+      "bytes": 82,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source is the Todae Notion row's 'Last decision' property at the given URL",
+      "start": "- **Source:** Todae row, \"Last decision\" property:",
+      "bytes": 115,
+      "class": "restates",
+      "kind": "process",
+      "source": "https://app.notion.com/p/405a49024aae81f0bdc4e3197cbf363f",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Finish current work only; new coding goes to plain per-PR agents, experiment from 2026-11-01",
+      "start": "\"Finishing current work only. New coding goes to plain",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cursor Projects are paused for coding",
+      "start": "Cursor Projects are paused for coding.",
+      "bytes": 38,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The Projects index description records the pause at a Notion URL",
+      "start": "The Projects index description records that pause",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "process",
+      "source": "https://app.notion.com/p/e5d1c9612943436aa69a4ff5e965fc5b",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Reason for the decision was not recorded",
+      "start": "Reason not recorded.",
+      "bytes": 20,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

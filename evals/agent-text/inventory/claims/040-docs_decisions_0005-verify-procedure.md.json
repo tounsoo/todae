@@ -1,0 +1,259 @@
+{
+  "file": "docs/decisions/0005-verify-procedure.md",
+  "heading": "(top) + Decision + Why + Amendment",
+  "bytes": 3098,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Cursor checks a docs change with its verify skill at .cursor/skills/verify/SKILL.md",
+      "start": "Cursor checks a docs change with its",
+      "bytes": 95,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The verify procedure has five steps",
+      "start": "The procedure has five steps.",
+      "bytes": 30,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "LAUNCH starts docs app on port 3321 or opens the Vercel preview for the PR head",
+      "start": "LAUNCH starts the docs app on port",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "DOCTOR requires a READY deployment whose meta.githubCommitSha is the PR head",
+      "start": "DOCTOR requires a READY deployment whose `meta.githubCommitSha`",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper compares operator-read SHA with head, labels it caller-asserted, checks routes return 200, no Vercel API call",
+      "start": "The helper compares the SHA the operator",
+      "bytes": 215,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/ (helper script)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "DRIVE opens touched pages in English and Korean at 1280 and 390 CSS pixels",
+      "start": "DRIVE opens the touched pages in English",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "DRIVE checks header links and home group counts from SITE_GROUPS",
+      "start": "and checks the header links and the",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "EVIDENCE depends on change type: UI screenshots both widths/languages, docs rendered text, logic test output, CI/config run link",
+      "start": "EVIDENCE matches the change. A UI change",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CLEANUP stops the server it started and leaves evidence in .verify/evidence",
+      "start": "CLEANUP stops the server the run started",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The skill lives under .cursor/skills because it is Cursor's",
+      "start": "The skill lives under `.cursor/skills/` because it",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Claude verifies with its own skill at .claude/skills/verify/",
+      "start": "Claude verifies with its own skill at",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": ".claude/ and .agents/ change only with Ben's yes",
+      "start": "and `.claude/` and `.agents/` change only",
+      "bytes": 55,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Struck: pstack isn't in .claude/skills; threads read pinned copy in .agents/pstack",
+      "start": "pstack isn't in `.claude/skills/`: threads read the",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every PR body has Verification, Unverified checks and Remaining risks sections",
+      "start": "Every pull request body has a Verification section,",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check on PR body headings (and pull_request_template.md)"
+    },
+    {
+      "claim": "Verification starts with tested commit, the full SHA the checks ran on",
+      "start": "Verification starts with the tested commit, the",
+      "bytes": 85,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI PR-body check: full 40-char SHA matches head"
+    },
+    {
+      "claim": "None is allowed only when it is true",
+      "start": "`None` is allowed only when that is true.",
+      "bytes": 42,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A PR missing any section or tested commit is not ready for review",
+      "start": "A pull request missing any of the three,",
+      "bytes": 75,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Required CI status check failing PRs lacking sections"
+    },
+    {
+      "claim": "Struck: run a short reflect after bug fix, review finding or correction",
+      "start": "After a fix for a bug, a review",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Struck: run correct on second repeat; enforce in order architecture, types, lint/CI, test, rule last",
+      "start": "Run correct only when the same kind",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs site is the reader-facing check; unit tests don't show header, locale or preview SHA",
+      "start": "The docs site is the reader-facing check for",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "One procedure keeps the check the same across pull requests",
+      "start": "One procedure keeps that check the same",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben approved the amendment via Mike on 2026-11-26 after agent-legibility review",
+      "start": "Ben approved this amendment, the path check",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "0018 replaced pstack with Matt Pocock's skills so struck text no longer applies",
+      "start": "[0018](0018-drop-pstack-for-matt-skills.md) replaced pstack with Matt Pocock's skills,",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads read no pinned pstack copy; reflect and correct were pstack's",
+      "start": "threads read no pinned pstack copy, and",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Verify procedure, Claude's verify skill and the three PR sections still stand",
+      "start": "The verify procedure, Claude's own verify skill",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

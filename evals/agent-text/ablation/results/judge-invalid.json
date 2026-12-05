@@ -1,0 +1,18 @@
+{
+  "414ad641": {
+    "label": "907dfb",
+    "model": "claude-sonnet-5-5",
+    "correctness": 2,
+    "conventions": 2,
+    "scope_quality": 1,
+    "notes": "Mark.Root, tokens, server entry, forced-colors fallback, contrast rule, docs in en/ko, tests and changeset are all present and match the Kbd pattern. The highlight() helper in MarkSearch.tsx has a regex-escape replacement of '\\\\{{DIFF}}' that looks like a corrupted '\\\\$&', so the docs example would likely not work. The 'mark' entry in englishPages.ts is placed out of alphabetical order."
+  },
+  "649d9d09": {
+    "label": "ffb9e7",
+    "model": "claude-sonnet-5-5",
+    "correctness": 2,
+    "conventions": 2,
+    "scope_quality": 2,
+    "notes": "Mark.Root mirrors Kbd: component, CSS module in the native layer, meta, server entry, package export, tsconfig path, and bench case. Adds new mark.* tokens only, with contrast rules and forced-colors handling. Includes unit and browser tests, English and Korean docs, ko props, and a changeset. The docs example's regex-escape replacement shows a '{{DIFF}}' placeholder, likely a diff-rendering artifact rather than a defect."
+  }
+}

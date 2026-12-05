@@ -33,7 +33,7 @@ const NOT_TOKENS = new Map([
   ['field.disabled', "useField's return value"],
   ['text.size.*', 'ARCHITECTURE.md says there is no such ladder'],
   ['avatar.group.*', 'ARCHITECTURE.md says these tokens are gone'],
-  ['--todae-a-b-c', "CONTRIBUTING.md and GLOSSARY.md show a path's CSS variable"],
+  ['--todae-a-b-c', "CONTRIBUTING.md shows a path's CSS variable"],
 ]);
 
 const FILE_EXTENSION = /\.(?:[cm]?[jt]sx?|css|json|mdx?|ya?ml|sh|html)$/;

@@ -1,0 +1,219 @@
+{
+  "file": "docs/decisions/0006-claude-threads-install-pstack.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 2111,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Decision doc is numbered 0006, titled Claude threads install pstack at thread start",
+      "start": "# 0006. Claude threads install pstack at thread start",
+      "bytes": 52,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0006-claude-threads-install-pstack.md (filename/title)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision dated 2026-11-02",
+      "start": "- **Date:** 2026-11-02",
+      "bytes": 25,
+      "class": "restates",
+      "kind": "process",
+      "source": "git history of docs/decisions/0006-claude-threads-install-pstack.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Status: superseded by 0018 on 2026-11-25",
+      "start": "- **Status:** Superseded by [0018](0018-drop-pstack-for-matt-skills.md), 2026-11-25",
+      "bytes": 85,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source: Ben's decisions in clean-slate .claude plan, and his choice of latest pstack per thread",
+      "start": "- **Source:** Ben's decisions of 2026-11-02 in",
+      "bytes": 135,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Duet thread reads CLAUDE.md, then .claude/thread-start.md",
+      "start": "A Claude Duet thread reads `CLAUDE.md`, then",
+      "bytes": 62,
+      "class": "restates",
+      "kind": "process",
+      "source": "CLAUDE.md / .claude/thread-start.md (superseded; 0018 replaced)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Thread-start page installs latest pstack-claude skills via skills CLI into temp folder outside repo",
+      "start": "That page installs the latest pstack-claude skills with",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/thread-start.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Page fetches pstack agent files at same commit and checks quoted playbook anchors against that commit",
+      "start": "fetches the pstack agent files at the same",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "script checking quoted anchors in .agents/playbooks/ match pstack commit playbooks"
+    },
+    {
+      "claim": "Page gives todae adaptations for reading pstack from temp folder and when to follow poteto-mode",
+      "start": "The page then gives the todae adaptations for",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/thread-start.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every task opening or pushing a PR goes through todae playbooks",
+      "start": "and sends every task that opens or pushes",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".agents/playbooks/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each thread drives one PR; larger work waits for Ben to split it across threads",
+      "start": "Each thread drives one pull request, and work",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Thread's own session runs review round and does every PR write; no subagent writes to a PR",
+      "start": "its own session runs the review round and",
+      "bytes": 105,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repository keeps no copy of pstack; 0015 replaced this with a pinned copy",
+      "start": "The repository keeps no copy of pstack (",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0015-pinned-pstack-copy.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": ".claude/ holds thread-start.md and model sheet .claude/pstack-models.md",
+      "start": "`.claude/` holds `thread-start.md` and the model",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/ directory contents",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Shared review and CI playbooks are read from tounsoo/home",
+      "start": "Shared review and CI playbooks are read from",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0016-shared-agent-rules-live-in-home.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Process rules home lacks stay in .agents/playbooks/",
+      "start": "The process rules home does not have stay",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "process",
+      "source": ".agents/playbooks/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Agents change .claude/, .agents/ and CLAUDE.md only with Ben's yes",
+      "start": "Agents change `.claude/`, `.agents/` and `CLAUDE.md` only",
+      "bytes": 75,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CODEOWNERS plus required review on .claude/, .agents/, CLAUDE.md"
+    },
+    {
+      "claim": "Cursor is separate; .cursor/, its verify skill and 0005 stay unchanged",
+      "start": "Cursor is separate. `.cursor/`, its verify skill",
+      "bytes": 95,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "0005 once said .claude/ stays unchanged holding pstack port; it now points to .agents/pstack/",
+      "start": "0005 once said `.claude/` stays unchanged and",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0005-verify-procedure.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Duet threads start outside repo and attach it later, so nothing in .claude/ auto-loaded",
+      "start": "A Duet thread starts outside the repository and",
+      "bytes": 210,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The pinned pstack copy in .claude/ was never read by threads",
+      "start": "The pinned copy of pstack in `.claude/` was",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben chose latest upstream for every thread over a reviewed pin",
+      "start": "Ben chose the latest upstream for every thread",
+      "bytes": 75,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

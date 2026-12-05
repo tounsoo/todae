@@ -1,0 +1,189 @@
+{
+  "file": "docs/decisions/0007-claude-verify-and-pr-template.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 1824,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Claude has a verifier at .claude/skills/verify/",
+      "start": "Claude has a verifier at `.claude/skills/verify/`.",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "verify.mjs maps each changed file to a change type and runs the proof that type needs on the tested commit",
+      "start": "Its helper, `verify.mjs`, maps each changed file to",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Verify ends with one verdict: PASS, FAIL or BLOCKED",
+      "start": "and ends with one verdict: `PASS`, `FAIL` or `BLOCKED`.",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "BLOCKED means a step could not run and is never reported as a pass",
+      "start": "`BLOCKED` means a step could not run, and",
+      "bytes": 75,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Procedure has the same five steps as 0005: LAUNCH, DOCTOR, DRIVE, EVIDENCE, CLEANUP",
+      "start": "The procedure has the same five steps as [0005](0005-verify-procedure.md):",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0005-verify-procedure.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs drive reads pages over HTTP in English and Korean and takes no screenshots",
+      "start": "Its docs drive reads pages over HTTP in",
+      "bytes": 85,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drive only targets a local server it launched from the checkout, or todae's own Vercel previews",
+      "start": "It drives only a local server it launched",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Vercel bypass token goes only to the preview's origin; redirects or paths leaving it are refused",
+      "start": "It sends a Vercel bypass token only to",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/verify.mjs",
+      "enforced_by": ".claude/skills/verify/verify.test.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every pull request body follows .github/pull_request_template.md",
+      "start": "Every pull request body follows `.github/pull_request_template.md`.",
+      "bytes": 68,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that PR body contains the template's required headings"
+    },
+    {
+      "claim": "Verification section starts with a tested-commit line holding the full SHA the checks ran on",
+      "start": "Its Verification section starts with a tested-commit",
+      "bytes": 95,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": "CI PR-body lint requiring 'Tested commit: `<40-hex>`' matching the head SHA"
+    },
+    {
+      "claim": "Verification lists each command with its result",
+      "start": "and lists each command with its result.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Unverified checks and Remaining risks sections stay, as AGENTS.md requires",
+      "start": "The Unverified checks and Remaining risks sections",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Briefs for threads and subagents follow .claude/task-prompt.md",
+      "start": "Briefs that start a thread, and briefs a",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cursor is unchanged; .cursor/skills/verify/ and 0005 still cover Cursor's docs-site checks",
+      "start": "Cursor is unchanged. `.cursor/skills/verify/` and 0005",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: the only verifier was Cursor's and covered the docs site alone",
+      "start": "The only verifier was Cursor's, and it",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Claude threads couldn't say which proof a change needed, the tested commit, or an outcome for an unrunnable check",
+      "start": "A Claude thread had no way to say",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cursor helper could send the bypass token to another host; Ben chose to fix Claude side only and leave Cursor",
+      "start": "The Cursor helper could also send the bypass",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Date, Active status, and source: Ben's 'Yes, fix both' on the audit after PR 314 and his follow-up PR request",
+      "start": "- **Date:** 2026-11-02",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

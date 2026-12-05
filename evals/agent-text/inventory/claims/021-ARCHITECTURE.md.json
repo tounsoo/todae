@@ -1,0 +1,399 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "CSS",
+  "bytes": 6867,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Todae CSS sits in one cascade layer `todae`, declared in layers.css imported first by every build entry",
+      "start": "Todae's CSS sits in one cascade layer,",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/styles/layers.css",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A company's token build adds todae.theme after the layers",
+      "start": "A company's token build adds `todae.theme` after",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/styles/layers.css",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: one layer name lets companies place Todae; their CSS wins by layer order, not specificity",
+      "start": "*Why:* a company places Todae with one",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Scroll lock sets overflow hidden and scrollbar-gutter stable on :root unless data-todae-no-page-scrollbar is set",
+      "start": "While a `dialog:modal` is open, `:root` gets",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/styles/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "useModalDialog and useModalLayer set the no-page-scrollbar attribute before showModal and clear it after last modal closes",
+      "start": "`useModalDialog` sets that attribute before its own",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useModalDialog and useModalLayer",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Chromium reserves ~15px gutter without scrollbar, narrowing short pages and off-centering dialog; classic scrollbar needs gutter",
+      "start": "*Why:* on Chromium, `scrollbar-gutter: stable` reserves about",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A dialog opened with useModalLayer shares that lock",
+      "start": "A dialog opened with `useModalLayer` shares that",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/hooks/useModalLayer",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component styles are CSS Modules in @layer todae.components",
+      "start": "Component styles are CSS Modules** in `@layer",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint rule requiring component module CSS be wrapped in @layer todae.components"
+    },
+    {
+      "claim": "Single-native-element components use todae.components.native sublayer so container components beat them",
+      "start": "Components that style a single native element (Link,",
+      "bytes": 220,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint rule/test checking native-element components use the native sublayer"
+    },
+    {
+      "claim": "Take colors, spacing, radii and sizes from --todae-* tokens rather than literals",
+      "start": "**Take colors, spacing, radii and sizes from",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "stylelint/no-raw-literal.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Restyling goes through tokens first; a class works for layout",
+      "start": "Restyling goes through tokens first; a class",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Classes are camelCase and a part's main class is usually .root",
+      "start": "**Classes are camelCase**, and a part's main",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint selector-class-pattern camelCase"
+    },
+    {
+      "claim": "Name sheet-local custom properties --_<name> so they don't look like tokens",
+      "start": "Name a custom property a sheet sets",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "stylelint/local-custom-property.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Inline custom properties passing props to sheets are named --_<name> (Grid, DataList examples); only tokens start with --todae-",
+      "start": "A component that passes a prop to",
+      "bytes": 330,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "stylelint/local-custom-property.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Space label/caption from control with Field.Group, a column placing label field.label.gap above control",
+      "start": "**Space a label or caption from its",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Field",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Label has no margin; Description and ErrorMessage keep own top margin outside a group, group gives same distances inside",
+      "start": "Label carries no margin. Description and ErrorMessage",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Field component CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben chose one wrapper covering captions like Text.Root over RadioGroup, which Label margin can't reach",
+      "start": "*Why:* Ben chose one wrapper that also",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Stack.Root gap takes named steps none/condensed/normal/spacious; non-none steps are contract tokens reading density tokens",
+      "start": "**Space layout with named gap steps, not",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Stack",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A gap that is not a step is the product's own CSS; Grid.Root has one grid.gap and no steps",
+      "start": "A gap that is not a step",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Grid",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben chose named steps over a free value to keep spacing on density scale",
+      "start": "*Why:* Ben chose named steps over a",
+      "bytes": 95,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prose type uses prose.font.size and prose.h1–h6.font.size tokens referencing specific font.size steps; h4 and h5 separate",
+      "start": "**Prose type draws at `prose.font.size` and",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "token definitions and src/styles/tokenConsistency.test.ts",
+      "enforced_by": "src/styles/tokenConsistency.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prose sheet reads --todae-prose-* vars on .root and heading elements within element scope; no class ladder",
+      "start": "The sheet reads `--todae-prose-font-size` on `.root`",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Prose CSS module",
+      "enforced_by": "src/styles/tokenConsistency.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Prose hardcoded font-size tokens after type-scale strip so themes couldn't override rendered markdown",
+      "start": "*Why:* after the type-scale strip, Prose still",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prose.Root styles markdown bare elements via @scope with any other element as lower bound; zeroes margins, spaces with :nth-child(n+2)",
+      "start": "**Style markdown's bare elements through `Prose.Root`.**",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Prose CSS module",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Lists with a role keep own indent and item spacing since markdown renderers leave lists without one",
+      "start": "A list with a `role`, such as",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Prose CSS module",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs build compiles CSS with Lightning CSS because Next's default CSS Modules compiler leaves class inside @scope unrenamed",
+      "start": "The docs build compiles CSS with Lightning",
+      "bytes": 160,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs next config",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Inline code, code blocks, links, tables are mapped onto components in the product's markdown renderer, a recipe on Prose page",
+      "start": "Inline code, code blocks, links and tables",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Prose docs page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: one restylable export sets rendered text for docs and chat; Todae styles no bare element in todae.base",
+      "start": "*Why:* one export a company can restyle",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Streaming belongs to Message.Root; sets aria-busy and data-streaming, draws nothing; products use Loader dots",
+      "start": "**Streaming belongs to `Message.Root`, not `Prose.Root`.**",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/Message",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "No JS token smoothing, and Message knows nothing about any agent SDK message shape",
+      "start": "Todae does no token smoothing in JS,",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: Ben chose this so Prose stays plain; caret dropped after four review rounds since selectors can't see text nodes",
+      "start": "*Why:* Ben chose this for the chat",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use logical properties (inline, block) for layout and :dir(rtl) for anything that must flip",
+      "start": "**Use logical properties** (`inline`, `block`) for",
+      "bytes": 95,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint-use-logical rule"
+    },
+    {
+      "claim": "tokenConsistency.test.ts checks pressed-button hover order, Prose tokens, focus rings, ring colors, overlay shadows, aliases, tones",
+      "start": "**Some CSS rules are tested, and Stylelint",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/styles/tokenConsistency.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Stylelint half lists six custom rules in stylelint/*.mjs",
+      "start": "Stylelint's half is [`token-root-scope`](AGENTS.md#rule-table)",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "stylelint/ and AGENTS.md#rule-table",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "noScrollbarStyling.test.ts bans scrollbar styling",
+      "start": "`src/components/noScrollbarStyling.test.ts` bans scrollbar styling, and",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/components/noScrollbarStyling.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "no-container-transforms.test.ts bans transform on elements that may contain tooltip trigger, with popover scale and Button scale exceptions",
+      "start": "`src/styles/no-container-transforms.test.ts` bans a `transform` on",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/styles/no-container-transforms.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Forced colors: state shown only through fill needs @media (forced-colors: active) rule mapping to system colors",
+      "start": "**Forced colors.** Where a state shows only",
+      "bytes": 210,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "test scanning component CSS for fill-only state selectors lacking a forced-colors block"
+    },
+    {
+      "claim": "Use !important only for rules that must hold, like VisuallyHidden.Root and hidden tab panels",
+      "start": "**Use `!important` only for rules that",
+      "bytes": 105,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint declaration-no-important with allowlist for specific files"
+    },
+    {
+      "claim": "Wrap hand-written selectors in todae.base in :where() so company classes win",
+      "start": "**Wrap hand-written selectors in `todae.base` in",
+      "bytes": 115,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint rule requiring :where() around selectors in base layer files"
+    }
+  ],
+  "error": null
+}

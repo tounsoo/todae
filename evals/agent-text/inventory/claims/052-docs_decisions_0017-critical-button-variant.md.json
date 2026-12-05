@@ -1,0 +1,159 @@
+{
+  "file": "docs/decisions/0017-critical-button-variant.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 1509,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Button.Root ships variant=\"critical\" in base theme alongside primary, secondary, ghost",
+      "start": "`Button.Root` ships `variant=\"critical\"` in the base theme,",
+      "bytes": 95,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/components/Button.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The critical variant is a buttonVariant context",
+      "start": "The variant is a `buttonVariant` context.",
+      "bytes": 42,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/resolver.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Critical colors are new button.critical.* tokens referencing danger, status critical, on-accent and focus ring tokens",
+      "start": "Its colors are new `button.critical.*` tokens that",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/tokens.generated.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Companies add a variant by augmenting ButtonVariants and declaring a buttonVariant context",
+      "start": "Companies still add a variant by augmenting `ButtonVariants`",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "domain",
+      "source": "examples/fernway/src/todae.d.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use critical for the irreversible action in a confirm dialog",
+      "start": "Use `critical` for the irreversible action in a",
+      "bytes": 62,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Promise-based confirm() and which action is critical stay with the product",
+      "start": "A promise-based `confirm()` and which action is critical",
+      "bytes": 78,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Base theme had no shared irreversible-confirm look, so each product invented one",
+      "start": "The base theme had no shared look for an",
+      "bytes": 84,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Danger and status critical scales already existed in the theme",
+      "start": "The danger and status critical scales were already in",
+      "bytes": 64,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/tokens.generated.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pointing button at those tokens lets companies retint danger/critical and the button follows",
+      "start": "Pointing the button at those tokens lets a company",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "on-accent text meets 4.5:1 on danger.default and status.critical.fg in light and dark",
+      "start": "`on-accent` text meets WCAG AA, 4.5 to 1,",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/scripts/tokens/critical-contrast.test.ts",
+      "enforced_by": "packages/design-system/scripts/tokens/critical-contrast.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Those two fills are the resting and hover colors",
+      "start": "Those two fills are the resting and hover colors.",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/tokens/tokens.generated.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Press keeps hover fill and switches text to status.critical.bg, meeting 4.5:1 in both schemes",
+      "start": "The press keeps the hover fill and switches the",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/scripts/tokens/critical-contrast.test.ts",
+      "enforced_by": "packages/design-system/scripts/tokens/critical-contrast.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Status scale has no third fill keeping on-accent text at 4.5:1 in both schemes",
+      "start": "The status scale has no third fill that",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Disabled uses status critical text on critical background meeting 4.5:1; placeholder gray does not",
+      "start": "Disabled uses the status critical text on the",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/scripts/tokens/critical-contrast.test.ts",
+      "enforced_by": "packages/design-system/scripts/tokens/critical-contrast.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision record metadata: date 2026-11-20, status Active, source Ben",
+      "start": "# 0017. The base theme ships a critical",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

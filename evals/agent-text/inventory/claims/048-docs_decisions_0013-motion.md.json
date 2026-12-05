@@ -1,0 +1,249 @@
+{
+  "file": "docs/decisions/0013-motion.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 3066,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Record title: motion comes from role and component tokens",
+      "start": "# 0013. Motion comes from role and component tokens",
+      "bytes": 52,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Date 2026-11-07, Status Active",
+      "start": "- **Date:** 2026-11-07 - **Status:** Active",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": "git history of docs/decisions/0013-motion.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Source is ARCHITECTURE.md Motion entry and the named pull requests",
+      "start": "- **Source:** [ARCHITECTURE.md, Motion](../../ARCHITECTURE.md#platform), and the pull requests",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every animation reads its timing and curve from tokens",
+      "start": "Every animation reads its timing and curve from tokens.",
+      "bytes": 56,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint rule banning literal duration/easing in transition and animation declarations; require var(--*motion*)"
+    },
+    {
+      "claim": "Motion rules and rationale live in ARCHITECTURE.md Motion entry; this record only lists dated decisions",
+      "start": "The rules, and the reason for each choice, are",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "process",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-03: core enter/exit curves, scale-and-rise for Dialog/Popover/Menu, selection and tabs motion tokens",
+      "start": "**2026-11-03:** the core enter and exit curves;",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/ and git history",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-04: slower Popover/Menu/Dialog timings, five motion roles, Popover moving by attributes",
+      "start": "**2026-11-04:** slower Popover, Menu and Dialog timings;",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/ and git history",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-05: Mention popups fade out; Coachmark move pair",
+      "start": "**2026-11-05:** the Mention popups fade out; Coachmark's",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component CSS and git history",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-07: motion review changes listed by PR numbers 401, 404, 399, 402, 400, 403",
+      "start": "**2026-11-07:** the motion review's changes, in pull requests 401",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": "git log / pull request history",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-07: overlay curves folded into core, toast.motion.offset, Coachmark popup timing (410), caret/conversation duration tokens, Skeleton keeps own pulse curve",
+      "start": "the overlay curves folded into the core curves,",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/ motion token files and git history",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-27: opt-in motion tokens starting at 0, Skeleton shimmer variant, steps and check motion, so Graphite moves as before",
+      "start": "**2026-11-27:** opt-in motion that starts at 0",
+      "bytes": 380,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/ motion token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Opt-in motion tokens must default to 0 so Graphite theme behavior is unchanged",
+      "start": "every one starting at 0 so Graphite moves as before.",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "token test asserting new opt-in motion tokens default to 0 in the Graphite theme"
+    },
+    {
+      "claim": "2026-11-28: opt-in hover fades on listed components using control.motion.extended.duration (0ms) and control.motion.easing",
+      "start": "**2026-11-28:** opt-in hover fades on Calendar, Contents, Field,",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/ and component CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-28: Button press scale token defaults to 1 (off), timed by control.motion",
+      "start": "**2026-11-28:** Button's press scale, `button.base.motion.press.scale`",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/ button tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben approved the Button press scale at 11:31am PT",
+      "start": "(Ben approved it at 11:31am PT)",
+      "bytes": 32,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "2026-11-28: motion presets via data-motion modifier, MotionProvider, useMotion (standard, snappy, expressive, calm), between density and contract",
+      "start": "**2026-11-28:** motion presets, the `motion` modifier on `data-motion`",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/ preset files and MotionProvider source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Roles, enter/exit curves, popover scale and dialog offset moved into preset files under tokens/motion/",
+      "start": "the roles, the enter and exit curves of what appears",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "linearEasing type for springs requires cubicBezier fallback and plain enter curve under reduced motion",
+      "start": "the `linearEasing` type for springs, with a required",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "TypeScript type requiring cubicBezier fallback on linearEasing tokens plus reduced-motion CSS test"
+    },
+    {
+      "claim": "2026-11-30: motion is CSS alone, Chrome first, Safari/Firefox matched where CSS allows, no script measuring or driving motion",
+      "start": "**2026-11-30:** motion is CSS alone, Chrome first,",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint banning requestAnimationFrame/Web Animations/getBoundingClientRect-driven motion in component code"
+    },
+    {
+      "claim": "Ben decided the CSS-only motion policy (7:18pm PT)",
+      "start": "(Ben, 7:18pm PT), which the presets keep to,",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "MotionProvider only sets data-motion and a spring is CSS linear()",
+      "start": "since `MotionProvider` only sets `data-motion` and a spring",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "domain",
+      "source": "MotionProvider source and tokens/motion/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tree groups open/close by grid row on tree.motion.* in every engine, replacing earlier instant choice",
+      "start": "Tree's groups open and close by a grid row",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tree component CSS and tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: 1.0 gap review asked for one enter/exit shape and real exit curve",
+      "start": "The 1.0 gap review asked for one enter and exit",
+      "bytes": 85,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: tokens let a theme retime every component of a role, or one component, in one place",
+      "start": "and tokens let a theme retime every component of one role,",
+      "bytes": 95,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

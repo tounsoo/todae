@@ -1,6 +1,6 @@
 # todae bench
 
-The on-demand performance benchmark. It renders todae's parts many at a time in Chromium, the way an app's pages use them, and writes what that costs to a JSON record. It runs only when someone asks. CI never runs the benchmark itself, though it type-checks the bench and runs its unit tests like any other workspace package. [0011](../../docs/decisions/0011-on-demand-benchmark.md) says why.
+The on-demand performance benchmark. It renders todae's parts many at a time in Chromium, the way an app's pages use them, and writes what that costs to a JSON record. It runs only when someone asks. CI never runs the benchmark itself, though it type-checks the bench and runs its unit tests like any other workspace package. [ARCHITECTURE.md](../../ARCHITECTURE.md) says why.
 
 ## Run it
 

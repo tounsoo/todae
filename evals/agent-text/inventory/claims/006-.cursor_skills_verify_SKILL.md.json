@@ -1,0 +1,619 @@
+{
+  "file": ".cursor/skills/verify/SKILL.md",
+  "heading": "(top) + LAUNCH + DOCTOR + DRIVE + EVIDENCE + CLEANUP + Helpers",
+  "bytes": 8094,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Drive the Next.js docs app in apps/docs as a reader would",
+      "start": "Drive the Next.js docs app in `apps/docs`",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English URLs have no prefix; Korean URLs start with /ko",
+      "start": "English URLs have no prefix. Korean URLs start",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/siteGroups.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Home group counts come from SITE_GROUPS in siteGroups.ts",
+      "start": "Home group counts come from `SITE_GROUPS` in",
+      "bytes": 85,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/siteGroups.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "HomeContent prints one count per group using the group's own links, not child pages",
+      "start": "`HomeContent` prints one count per group, using",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/HomeContent.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The top bar is SiteShell",
+      "start": "The top bar is `SiteShell`.",
+      "bytes": 28,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/SiteShell.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Read features/README.md before a run",
+      "start": "Read `features/README.md` before a run.",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drive the pages the PR edits; drive / and /ko when no docs route is edited",
+      "start": "Drive the pages the pull request edits.",
+      "bytes": 115,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper is verify.mjs in this directory, run from repo root with Node 24",
+      "start": "The helper is `verify.mjs` in this directory.",
+      "bytes": 75,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pass --experimental-strip-types so the helper can import SITE_GROUPS and localizePath",
+      "start": "Pass `--experimental-strip-types` so the helper can",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Example commands for self-test and run with URL and SHA flags",
+      "start": "node --experimental-strip-types --no-warnings=ExperimentalWarning .cursor/skills/verify/verify.mjs self-test",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Proof is kept in .verify/evidence/<stamp>/",
+      "start": "Proof stays in `.verify/evidence/<stamp>/`.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cleanup does not delete the evidence directory",
+      "start": "Cleanup does not delete that directory.",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Use a Vercel preview when the PR has one; otherwise run locally",
+      "start": "Use a Vercel preview when the pull request",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Project id and team id for the Vercel project todae",
+      "start": "Preview. The project is `todae` (`prj_EUJCIhRJSkC2BYTOnw5Blfu153Zm`) on",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".vercel/project.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "List deployments by head branch and full SHA; use READY deployment whose githubCommitSha matches",
+      "start": "List deployments for the pull request's head",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Open https:// plus the deployment's url",
+      "start": "Open `https://` plus that deployment's `url`.",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't use todae.omsoo.design for PRs or main; it tracks docs-stable",
+      "start": "Do not use `https://todae.omsoo.design` for a",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".cursor/skills/verify/verify.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "*.vercel.app requires Vercel SSO; custom domains do not",
+      "start": "`*.vercel.app` asks for Vercel SSO. Custom domains",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "For previews, run helper with VERCEL_OIDC_TOKEN set and never print the token",
+      "start": "For a preview, run the helper with `VERCEL_OIDC_TOKEN`",
+      "bytes": 85,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Example command using vc env run to launch helper run",
+      "start": "vc env run -- node --experimental-strip-types --no-warnings=ExperimentalWarning",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper adds x-vercel-trusted-oidc-idp-token header on requests to the deployment origin",
+      "start": "The helper adds `x-vercel-trusted-oidc-idp-token` on requests whose",
+      "bytes": 95,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Redirects started by that request can carry the header; docs redirects stay same-origin",
+      "start": "A redirect that request starts can carry",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A share URL in VERIFY_URL is a fallback for cookie-storing browsers",
+      "start": "A share URL in `VERIFY_URL` is the",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pass plain deployment URL as --url; never write the share query into report, PR or log",
+      "start": "Pass the plain deployment URL as `--url`.",
+      "bytes": 125,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "helper strips query strings from URLs before logging; CI secret scan on reports"
+    },
+    {
+      "claim": "One verification server owns port 3321; helper refuses a port it did not open",
+      "start": "Local. One verification server owns port 3321.",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "launch command example",
+      "start": "node --experimental-strip-types --no-warnings=ExperimentalWarning .cursor/skills/verify/verify.mjs launch",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Launch runs pnpm next dev on port 3321 and waits for 200 with data-appearance",
+      "start": "That runs `pnpm --filter docs exec next",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready means home page answered, not only that a process exists",
+      "start": "Ready means the home page answered, not",
+      "bytes": 65,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run doctor before trusting a page; run does this first and stops before a passing report",
+      "start": "Run doctor before trusting a page. `run`",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Read the preview deployment yourself: READY and githubCommitSha equals full 40-char PR head",
+      "start": "Read the preview deployment yourself. Its state",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Pass SHA as --deployment-sha and head as --expect-sha; helper compares flags, labels source=caller-asserted, no Vercel API call",
+      "start": "Pass that SHA as `--deployment-sha` and",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A caller-asserted line is proof only together with the deployment id you read",
+      "start": "A caller-asserted line is proof only together",
+      "bytes": 85,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper accepts only local port 3321 or https *.vercel.app; rejects other hosts",
+      "start": "The helper accepts a local URL on port",
+      "bytes": 135,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Local checks: pid file, process command, git HEAD equals expect-sha, apps/docs and design-system clean",
+      "start": "A local URL is `http://127.0.0.1:3321` or `http://localhost:3321`.",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each --paths path returns 200 with data-appearance; login wall fails",
+      "start": "Each path in `--paths` returns 200 and",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm check runs self-test, which checks imports and dictionaries but does not open the site",
+      "start": "`pnpm check` runs `self-test`. That command checks",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drive each path in English and Korean at 1280 and 390 CSS px; helper adds other locale",
+      "start": "Drive each selected path in English and",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Banner link named Todae points at / or /ko",
+      "start": "The banner link named `Todae` points at",
+      "bytes": 55,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "GitHub link points at repo URL with dictionary-based accessible name",
+      "start": "The GitHub link points at `https://github.com/tounsoo/todae`.",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Language nav shows English and 한국어 with unprefixed and /ko hrefs",
+      "start": "The language navigation (`Main` is a different",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "At 1280 top nav shows localized Get started, Components, Playground; Components links first SITE_GROUPS link",
+      "start": "At 1280 the top navigation shows Get",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "At 390 top links hidden; helper reads nav.top-links hrefs; menu button opens dialog and close dismisses",
+      "start": "At 390 those three links are not",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Below 768px top links are display none; menu button hidden from 1024px except playground",
+      "start": "Below 768px the top links are `display:",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/app/globals.css",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "On / and /ko, check each home-group heading, count text format, and count equals links.length",
+      "start": "On `/` and `/ko` the helper also",
+      "bytes": 340,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prefer roles over coordinates; feature files name extra checks",
+      "start": "Prefer these roles over coordinates. The feature",
+      "bytes": 95,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "report.txt is the log; latest names newest stamp; screenshots are full-page PNGs named locale-width-slug",
+      "start": "Save proof under `.verify/evidence/<stamp>/`. `report.txt` is",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "UI change needs screenshots at both widths, both locales, per touched page",
+      "start": "A UI change needs the screenshots at",
+      "bytes": 140,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs or text change needs rendered text in report.txt (h1, counts, headings)",
+      "start": "A docs or text change needs the",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Logic change needs test command and its output",
+      "start": "A logic change needs the test command",
+      "bytes": 55,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI or config change needs the run link",
+      "start": "A CI or config change needs the",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A passing screenshot doesn't replace a failing test, nor a test log a visual page check",
+      "start": "A passing screenshot does not stand in",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Do not commit .verify/",
+      "start": "Do not commit `.verify/`.",
+      "bytes": 26,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": ".gitignore entry for .verify/ plus CI check for tracked .verify files"
+    },
+    {
+      "claim": "Do not commit PNGs outside apps/docs/visual/baselines",
+      "start": "Do not commit a PNG outside `apps/docs/visual/baselines`.",
+      "bytes": 60,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI/pre-commit check that tracked *.png live only under apps/docs/visual/baselines"
+    },
+    {
+      "claim": "Cleanup stops only the server this helper started",
+      "start": "Stop only the server this helper started.",
+      "bytes": 45,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "cleanup command example",
+      "start": "node --experimental-strip-types --no-warnings=ExperimentalWarning .cursor/skills/verify/verify.mjs cleanup",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cleanup reads pid file, signals pid only if ps shows next and 3321, removes pid file, keeps evidence, second run no-op",
+      "start": "Cleanup reads `.verify/scratch/server.json` and signals",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "run --launch stops server only if it started it, even on failure; reused server stays up",
+      "start": "`run --launch` stops the server only when",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "verify.mjs is the only helper; describes self-test, launch, cleanup, run; doctor and drive alias run",
+      "start": "`verify.mjs` is the only helper. `self-test`",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Helper command examples block (self-test, launch, run --launch, cleanup)",
+      "start": "node --experimental-strip-types --no-warnings=ExperimentalWarning .cursor/skills/verify/verify.mjs run --launch",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/verify.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When a route, header label or home count changes, update features/ in the same PR",
+      "start": "When a route, a header label, or",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that changes to routes/siteGroups/dictionaries also touch features/"
+    },
+    {
+      "claim": "maintain-verification-skill is the pass that keeps this map honest",
+      "start": "The pass that keeps this map honest",
+      "bytes": 75,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

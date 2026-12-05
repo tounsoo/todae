@@ -1,0 +1,629 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Platform (part 2)",
+  "bytes": 23102,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Motion takes durations and easings from contract and motion tokens",
+      "start": "- **Motion** takes its durations and easings from",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint rule: transition/animation timing must reference motion token vars"
+    },
+    {
+      "claim": "Motion respects prefers-reduced-motion",
+      "start": "respects `prefers-reduced-motion`, and is CSS alone",
+      "bytes": 50,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "reduced-motion-fades.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Motion is CSS alone; scripts never measure sizes or drive animations; MotionProvider only sets data-motion",
+      "start": "a script never measures a size or drives",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "lint banning getBoundingClientRect/animate/rAF in component motion code"
+    },
+    {
+      "claim": "Chrome is the target engine; Safari/Firefox get the same motion where CSS allows, else a fade alone",
+      "start": "Chrome is the engine it has to work",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tests hold motion to Chrome, and to other engines only where claimed or for anchored overlays (Chromium, Firefox, WebKit)",
+      "start": "Tests hold motion to Chrome, and to",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "domain",
+      "source": "browser test config / anchored overlay tests",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Anchored-overlay lint rules fail browser tests skipping an engine, and anchored sheets that transition custom properties or set margins in named position-try",
+      "start": "`todae/anchored-overlay-engines` fails a browser test of one",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "todae/anchored-overlay-engines and todae/anchored-motion lint rules",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Animating components have own motion tokens enter/exit duration and easing; fade-only ones have only enter pair",
+      "start": "A component that animates as it opens and closes",
+      "bytes": 400,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "token-build check requiring enter/exit token pairs per component"
+    },
+    {
+      "claim": "Stylesheet times from its own tokens only, never another component's or a shared layer; borrowed parts use the host component's tokens",
+      "start": "Its stylesheet times it from those tokens alone",
+      "bytes": 330,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint: component CSS may reference only its own motion tokens or declared host's"
+    },
+    {
+      "claim": "Opening transition reads enter pair; closed/exiting state rule sets the exit pair",
+      "start": "The opening transition reads the enter pair, and",
+      "bytes": 120,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "stylelint ordering rule on enter/exit transition tokens"
+    },
+    {
+      "claim": "Component durations point at a motion role pair, which points at the core scale; five roles listed",
+      "start": "Those durations point at a motion role, a",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/ token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Which components a role times and durations is token data; Tokens page shows pointers",
+      "start": "Which components a role times, and how long",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens data and Tokens page",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A new entering/exiting component points at its role; a new role needs Ben's approval",
+      "start": "A new component that enters and exits points at",
+      "bytes": 200,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Roles hold durations only, since curves live in one place each",
+      "start": "Roles hold durations only, since the two",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/ role files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "State changes, Drilldown slide, BottomSheet resize point at core scale directly; loops keep own cycle",
+      "start": "A state change, Drilldown's slide and BottomSheet's resize",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A test holds every component's duration enter/exit to a role",
+      "start": "A test holds every component's `motion.duration.enter` and",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "motion role token test",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "In standard preset, component easings point at core enter/exit curves, raw curves with given values",
+      "start": "In the `standard` motion preset, every component's",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/ standard preset",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "An exit is as long as its enter or shorter",
+      "start": "An exit is as long as its enter",
+      "bytes": 45,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "token test comparing resolved exit <= enter durations"
+    },
+    {
+      "claim": "Drilldown keeps one duration; loops keep one duration per cycle; loops may keep own curve (Skeleton pulse etc.)",
+      "start": "Drilldown keeps one `motion.duration`, since a push",
+      "bytes": 640,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Two-state changes have one duration and easing at core enter curve; selection and tabs token details",
+      "start": "A change between two states that both stay",
+      "bytes": 470,
+      "class": "restates",
+      "kind": "domain",
+      "source": "selection/tabs token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Button, Chip, Link, Pagination fade hover colors via control.motion on paint properties; press/focus/pressed/disabled transition none; focus ring never transitioned",
+      "start": "Button, Chip, Link and Pagination fade between their",
+      "bytes": 720,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component stylesheets and control tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "control.motion.extended.duration (0ms default) fades hover colors of many components, paint only, instant for focus/press/etc., keeps running under reduced motion",
+      "start": "`control.motion.extended.duration` (0ms by default, so Graphite",
+      "bytes": 800,
+      "class": "restates",
+      "kind": "domain",
+      "source": "control tokens and component stylesheets",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "OptionList and Menu have no hover fade; ChipList's +N is a Chip",
+      "start": "OptionList and Menu have no hover fade, since",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "OptionList/Menu stylesheets",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Coachmark hole and popup slide with move tokens by anchored edges while data-todae-moving; popup times fades with coachmark.motion, retiming moves both",
+      "start": "Coachmark's hole and popup slide to a tour's",
+      "bytes": 960,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Coachmark stylesheet and tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tabs indicator is one ::after anchored to selected tab; per-tab anchor names and list names selected one; fallback draws per tab",
+      "start": "The Tabs indicator is one `::after` on the",
+      "bytes": 740,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tabs stylesheet",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Slider has no motion; ToggleGroup and Toolbar only have Button's hover fade",
+      "start": "Slider has no motion, since the browser draws",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Slider/ToggleGroup/Toolbar stylesheets",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Disclosure, Nav branch and listed toast animate height via calc-size() in Chrome only, clipping only while moving, using own pairs, no added token",
+      "start": "Content that opens in place, and a listed",
+      "bytes": 700,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Disclosure/Nav/Toast stylesheets",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "::details-content keeps content-visibility transition only for closing, since a transition on opening holds content hidden",
+      "start": "Their `::details-content` keeps a `content-visibility` transition only",
+      "bytes": 380,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tree branch opens by grid row 0fr to 1fr on tree.motion; closed group visibility hidden, aria-hidden, inert; not content-visibility; reduced-motion behavior",
+      "start": "A Tree branch opens and closes by its",
+      "bytes": 1500,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tree stylesheet and component",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Review history: Tree was instant over perf fear; 2026-11-30 two 1,000-row groups held 60fps",
+      "start": "The 2026-11-07 review had kept Tree instant",
+      "bytes": 180,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Movement distances are tokens under component's motion, added with the animation reading them since the build rejects unread tokens",
+      "start": "How far something moves, such as the size",
+      "bytes": 330,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "token build (rejects unread tokens)",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Motions added 2026-11-27 are opt-in tokens starting at 0 (popover/tooltip offset, tabs panel fade, steps, menu/option check)",
+      "start": "Every motion added on 2026-11-27 is a",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Button press scale token (default 1) shrinks pressed button at once, grows back over control motion, held in style query so at 1 no scale is set",
+      "start": "Button's `button.base.motion.press.scale` (1, added 2026-11-28)",
+      "bytes": 1100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Button stylesheet and tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Press scale query reads parent, so overrides set around buttons; hit area preserved by ::after; disabled, grouped, reduced-motion buttons keep size",
+      "start": "The query reads the button's parent, so a",
+      "bytes": 700,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Button stylesheet",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Popover and Tooltip slide by layout with registered slide length subtracted from anchor-side margin; two block margins transition, not the length (WebKit); submenus don't slide",
+      "start": "Popover and Tooltip slide by layout: a registered",
+      "bytes": 1050,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Popover/Tooltip stylesheets",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A flip is the flip-block tactic, not a named @position-try setting margins (Firefox)",
+      "start": "A flip is the `flip-block` tactic, which mirrors",
+      "bytes": 330,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "todae/anchored-motion",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Slide length is set only before entering (and while Popover exits), only under no-preference, never on a warm tip",
+      "start": "The length is set only before the surface",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Popover/Tooltip stylesheets",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Steps status colors fade on steps.motion; Menu/OptionList checks grow on own pairs, not selection.motion, so they can start at 0; keyboard highlight never transitions",
+      "start": "A change between two states that both stay on screen also covers",
+      "bytes": 650,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Steps/Menu/OptionList stylesheets and tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Under reduced motion brand opacity and color fades keep running since they move nothing",
+      "start": "Under reduced motion a brand's opacity and color",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "reduced-motion-fades.test.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Skeleton shimmer variant sweeps band by background position on pulse cycle; holds still under reduced motion",
+      "start": "Skeleton's `variant=\"shimmer\"` sweeps a `skeleton.shimmer.color` band",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Skeleton stylesheet",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Containers that may hold tooltip triggers move by layout (Drawer slides, Dialog rises) since tooltips place against untransformed trigger box",
+      "start": "A container that may hold a tooltip trigger",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "New Conversation message grows by block size from 0 clipped, not rising, since offset extends scroll range",
+      "start": "A message added at the end of a",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Conversation stylesheet",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ScrollButton glide is script-stepped scroll: 18% of remaining per 60th, min 4px, frame-scaled, lands after glide duration; jumps under reduced motion",
+      "start": "Conversation.ScrollButton's glide to the end is",
+      "bytes": 500,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Conversation.ScrollButton source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Content marks only newly added messages, max two at once, via shared MutationObserver, so history and moved messages stay still",
+      "start": "Content marks only messages (its `article` children)",
+      "bytes": 370,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Conversation Content source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Popover is the exception to container moves: grows from popover.motion.scale only before entering and while exiting; tooltip waits for a transforming trigger to settle",
+      "start": "Popover, which Menu and the field pickers",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Popover stylesheet and Tooltip source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Button's press scale isn't a container move; its tip follows the drawn box and keeps its gap",
+      "start": "Button's press scale is not a container",
+      "bytes": 340,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Popover moves by attributes: usePopoverSync sets data-entered after two frames and data-todae-exiting until fade ends; reopen inside fade takes it back",
+      "start": "Popover moves in and out by attributes, as",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "domain",
+      "source": "usePopoverSync source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "After fade-in Popover takes data-todae-settled turning transition off until close (Safari reruns transition)",
+      "start": "Once its fade in ends it takes `data-todae-settled`",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "usePopoverSync source and Popover stylesheet",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Popover keeps anchor name while closing; useMentions keeps closed rows and word place so suggestion list and caret peek fade out; vanished anchors go at once",
+      "start": "A popover keeps the anchor name it sat",
+      "bytes": 800,
+      "class": "restates",
+      "kind": "domain",
+      "source": "usePopoverSync and useMentions source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A nested popover ends its fade when its parent hides so a submenu never outlasts its menu",
+      "start": "A popover still fading inside another, in",
+      "bytes": 340,
+      "class": "restates",
+      "kind": "domain",
+      "source": "usePopoverSync source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Motion presets are the motion modifier on data-motion set by MotionProvider: standard, snappy, expressive, calm; an inputs modifier with nearest preset winning",
+      "start": "Motion presets are the `motion` modifier on",
+      "bytes": 820,
+      "class": "restates",
+      "kind": "domain",
+      "source": "MotionProvider source and tokens/motion/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Roles and enter/exit curves live in preset files; popover scale and dialog offset move with them; toast offset stays in contract because one scoped modifier may not alias another",
+      "start": "The roles and the enter and exit curves",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens/motion/ and contract tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Presets never set core scale/curves, state-change curves, hover fades, loops, or start-at-0 motion; only expressive uses springs, never on toasts",
+      "start": "A preset never sets the core scale or",
+      "bytes": 300,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "token test asserting preset files only define allowed token keys"
+    },
+    {
+      "claim": "Contract tokens are re-declared on [data-motion]; core overrides inside a MotionProvider don't reach preset tokens, set outside",
+      "start": "Every contract token is re-declared on `[data-motion]` too",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "domain",
+      "source": "tokens build / MotionProvider CSS",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Under reduced motion nothing slides/scales/rises/turns, loops hold still, opacity and color fades keep tokens; per-component reduced behavior listed",
+      "start": "Under `prefers-reduced-motion: reduce` nothing slides, scales,",
+      "bytes": 900,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component stylesheets",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "reduced-motion-fades.test.ts fails sheets whose reduced-motion rule drops a fade or runs fades only under no-preference",
+      "start": "`reduced-motion-fades.test.ts` fails a sheet whose reduced-motion",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "reduced-motion-fades.test.ts",
+      "enforced_by": "reduced-motion-fades.test.ts",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't add Safari motion workarounds except same-motion CSS, Popover's attribute path and settled state; revert to @starting-style once Safari supports overlay",
+      "start": "Don't add workarounds for Safari motion gaps,",
+      "bytes": 480,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: 1.0 gap review and Ben's 2026-11-03/04 decisions on exit curve, Dialog rise, durations, role set, window role naming",
+      "start": "*Why:* the 1.0 gap review asked for",
+      "bytes": 1500,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben moved Popover to Drawer-style attribute path after Safari iOS lacked overlay, and asked to fix WebKit dip",
+      "start": "The same day he saw no Popover or",
+      "bytes": 600,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: 2026-11-05 Mention popups fade out and Coachmark move pair approved",
+      "start": "On 2026-11-05 he asked whether the Mention",
+      "bytes": 480,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: 2026-11-07 hover fades requested, presses/focus stay instant; docs cut to rule; renames and glide token approved",
+      "start": "On 2026-11-07 he asked for Button, Chip,",
+      "bytes": 1100,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: 2026-11-27/28 approvals of opt-in additions at 0, press scale conditions, extended hover fades, presets and linearEasing springs",
+      "start": "On 2026-11-27, after the Neon review of",
+      "bytes": 1500,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: 2026-11-30 Ben asked for Conversation, Disclosure, Tree motion, CSS only, Chrome first, no JS forcing",
+      "start": "On 2026-11-30 (7:18pm PT) he found Conversation,",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

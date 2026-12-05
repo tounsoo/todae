@@ -1,0 +1,109 @@
+{
+  "file": "CLAUDE.md",
+  "heading": "(top) + Claude only",
+  "bytes": 1142,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Import AGENTS.md into CLAUDE.md",
+      "start": "@AGENTS.md",
+      "bytes": 10,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Work happens in T3 Code threads on t3/<slug> branches, one PR per thread",
+      "start": "Work happens in T3 Code threads (Claude Code)",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Thread opens a ready PR into main, gets Checks and rule-checker green, then at most three Gemini review rounds",
+      "start": "A thread opens a ready pull request",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Mike merges only on Ben's word; threads never merge or force-push",
+      "start": "Mike merges only on Ben's word. Threads",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads do not edit AGENTS.md or CLAUDE.md outside a PR Ben approves",
+      "start": "and do not edit `AGENTS.md` or `CLAUDE.md`",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads may use gh and the GitHub MCP tools",
+      "start": "Threads may use `gh` and the GitHub",
+      "bytes": 50,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Call Matt Pocock's skills with the mattpocock-skills prefix, not the built-in code-review",
+      "start": "Call Matt Pocock's skills with the prefix, such",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prove a change with the verify skill before opening a PR and before each push",
+      "start": "Prove a change with `.claude/skills/verify/SKILL.md` before",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Agent tool has no readonly parameter; tell subagents in the prompt not to edit, commit or push",
+      "start": "`Agent` has no `readonly` parameter. When a",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Thread and subagent briefs use .claude/task-prompt.md",
+      "start": "Thread and subagent briefs use `.claude/task-prompt.md`.",
+      "bytes": 58,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

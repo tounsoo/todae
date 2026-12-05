@@ -1,0 +1,139 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Hooks",
+  "bytes": 2021,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Prefer one options object in, one result object out, typed Use<Name>Options/Result, for markup-driving hooks",
+      "start": "**Prefer one options object in and",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint rule checking exported use* hooks' parameter/return type names"
+    },
+    {
+      "claim": "Prop getters are named get<Element>Props",
+      "start": "**Prop getters** are named `get<Element>Props` (`getTriggerProps`,",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint naming rule on returned getter keys in src/hooks"
+    },
+    {
+      "claim": "A getter taking caller props merges them and keeps the caller's ref",
+      "start": "A getter that takes the caller's props",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Unit test per getter that passes props and ref and asserts merge and ref composition"
+    },
+    {
+      "claim": "Hooks creating ids accept optional id and return them as ids",
+      "start": "**A hook that creates ids** accepts an",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Type test on hooks using useDomId requiring id option and ids result"
+    },
+    {
+      "claim": "Ids used in CSS selectors or idents go through useDomId()",
+      "start": "Ids that end up in a CSS",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint ban on useId in src outside useDomId"
+    },
+    {
+      "claim": "Package source has four layers (components, hooks, overlay, internal) and imports run one way",
+      "start": "**The package source has four layers,",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "eslint/todae.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Directory contents: what lives in components, hooks, overlay, and internal",
+      "start": "`src/components/` holds the parts. `src/hooks/`",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/ directory structure",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Public hooks whose engine is an overlay are thin files in hooks/ over overlay/",
+      "start": "A public hook whose engine is",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint or size check that hooks/usePopover/useTooltip/useModalLayer only re-wrap overlay/ exports"
+    },
+    {
+      "claim": "hooks/, overlay/, mentions/ import only types from components/; overlay may use useControlledState; internal imports nothing else",
+      "start": "`hooks/`, `overlay/` and `src/mentions/` take",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "eslint/todae.mjs",
+      "enforced_by": "eslint/todae.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "todae/layer-imports resolves paths so all import spellings, re-exports, inline type imports and import() are checked",
+      "start": "the `todae/layer-imports` rule in `eslint/todae.mjs`",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "eslint/todae.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Field/Form glue hooks like useField live in components/ beside the context they read",
+      "start": "A hook that is Field's or",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint that hooks reading Field/Form context are located in src/components"
+    },
+    {
+      "claim": "Overlays anchored away from trigger use anchoredContentStyle from overlay/anchorName.ts; usePopover takes anchorName",
+      "start": "An overlay anchored somewhere other than",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "domain",
+      "source": "src/overlay/anchorName.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rationale: behavior was split across three folders with mutual imports and no rule holding direction",
+      "start": "*Why:* popover, tooltip and modal behavior",
+      "bytes": 190,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

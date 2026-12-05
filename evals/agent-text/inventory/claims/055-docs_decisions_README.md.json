@@ -1,0 +1,299 @@
+{
+  "file": "docs/decisions/README.md",
+  "heading": "(top)",
+  "bytes": 2883,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Decision files record dated decisions.",
+      "start": "These files record dated decisions.",
+      "bytes": 36,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Design-system rules live in ARCHITECTURE.md, not in decision files.",
+      "start": "Design-system rules stay in [ARCHITECTURE.md](../../ARCHITECTURE.md).",
+      "bytes": 68,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A pull request that changes a decision or spec edits the decision file in the same PR.",
+      "start": "A pull request that changes a decision or",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that fails when a PR touches decision-governed code or specs without touching docs/decisions"
+    },
+    {
+      "claim": "Decisions with Status starting Active or Partly superseded are live.",
+      "start": "A decision whose Status starts with Active",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "scripts/decision-paths.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm check:self fails when a live decision names a nonexistent repo path.",
+      "start": "`pnpm check:self` fails when a live decision",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "scripts/decision-paths.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm check:self fails when this index lists a different status than the decision file.",
+      "start": "or when this index lists a different status",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "scripts/decision-paths.mjs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Strike dead paths with ~~...~~ or rewrite them when a later decision removes them.",
+      "start": "Strike a dead path (`~~...~~`) or rewrite",
+      "bytes": 95,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Copy template.md to start a new decision.",
+      "start": "Copy [template.md](template.md) for a new decision.",
+      "bytes": 52,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Name decision files NNNN-short-slug.md using the next number.",
+      "start": "Name it `NNNN-short-slug.md` and use the",
+      "bytes": 65,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Extend scripts/decision-paths.mjs to validate filename pattern and sequential numbering"
+    },
+    {
+      "claim": "The index lists the newest decision number first.",
+      "start": "The newest number is first.",
+      "bytes": 28,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Extend scripts/decision-paths.mjs to check index ordering is descending"
+    },
+    {
+      "claim": "Index entry: 0019 day content and option details are part of the accessible name (Active, 2026-11-27).",
+      "start": "- [0019. Day content and option details are",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0019-label-in-name-for-day-content-and-option-details.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0018 threads use Matt Pocock's skills in T3 Code, not pstack (Active).",
+      "start": "- [0018. Threads use Matt Pocock's skills in",
+      "bytes": 160,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0017 base theme ships a critical Button variant (Active).",
+      "start": "- [0017. The base theme ships a critical",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0017-critical-button-variant.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0016 shared agent rules live in the home repo (Partly superseded).",
+      "start": "- [0016. Shared agent rules live in the",
+      "bytes": 145,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0016-shared-agent-rules-live-in-home.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0015 threads read a pinned pstack copy updated weekly (Superseded).",
+      "start": "- [0015. Threads read a pinned pstack copy",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0015-pinned-pstack-copy.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0014 typed inputs are Field parts and pickers are composed (Active).",
+      "start": "- [0014. Typed inputs are Field parts, and",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0014-typed-inputs-and-field-picker.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0013 motion comes from role and component tokens (Active).",
+      "start": "- [0013. Motion comes from role and component",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0013-motion.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0012 docs build in GitHub Actions and deploy prebuilt to Vercel (Active).",
+      "start": "- [0012. The docs build in GitHub Actions",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0012-docs-build-in-github.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0011 performance is measured by an on-demand benchmark (Active).",
+      "start": "- [0011. Performance is measured by an on-demand",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0011-on-demand-benchmark.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0010 pixel screenshot baselines are removed (Active).",
+      "start": "- [0010. The pixel screenshot baselines are removed](0010-pixel-baselines-removed.md).",
+      "bytes": 115,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0010-pixel-baselines-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0009 each docs example is one file shown as its own code (Active).",
+      "start": "- [0009. Each docs example is one file,",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0009-docs-example-files.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0008 bundle size check is removed (Active).",
+      "start": "- [0008. The bundle size check is removed](0008-bundle-size-check-removed.md).",
+      "bytes": 105,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0008-bundle-size-check-removed.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0007 Claude verifies with its own skill and PRs use a template (Active).",
+      "start": "- [0007. Claude verifies with its own skill,",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0007-claude-verify-and-pr-template.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0006 Claude threads install pstack at thread start (Superseded).",
+      "start": "- [0006. Claude threads install pstack at thread",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0006-claude-threads-install-pstack.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0005 docs changes are checked with the verify procedure (Partly superseded).",
+      "start": "- [0005. Docs changes are checked with the",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0005-verify-procedure.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0004 bundle size budget is a tripwire (Superseded).",
+      "start": "- [0004. The bundle size budget is a tripwire](0004-size-budget-tripwire.md).",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0004-size-budget-tripwire.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0003 separate font-size tokens for text and prose (Active).",
+      "start": "- [0003. Separate font-size tokens for text",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0003-text-vs-prose-font-sizes.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0002 0.5.0 shipped; hold M4/1.0 path until feedback (Partly superseded).",
+      "start": "- [0002. 0.5.0 shipped; hold the M4 /",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0002-hold-m4-1-0-after-0-5-0.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Index entry: 0001 new coding goes to one plain cloud agent per PR (Superseded).",
+      "start": "- [0001. New coding goes to one plain",
+      "bytes": 125,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0001-per-pr-cloud-agents.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

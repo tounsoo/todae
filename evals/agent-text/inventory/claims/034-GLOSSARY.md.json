@@ -1,0 +1,559 @@
+{
+  "file": "GLOSSARY.md",
+  "heading": "(top) + What Todae ships + Entries + Tokens + Docs + Process",
+  "bytes": 5989,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Todae is a low-level React design system companies build their own design systems on",
+      "start": "Todae is a low-level React design system",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "README.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ARCHITECTURE.md has the rules; CONTRIBUTING lists files each change touches; ADRs live in docs/decisions",
+      "start": "[`ARCHITECTURE.md`](ARCHITECTURE.md) has the rules behind",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component is an export whose markup, props and behavior Todae fixes without product data, routing or layout",
+      "start": "An export whose markup, props and behavior",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Anything carrying Todae tokens or styles is a Component",
+      "start": "Anything that carries Todae tokens or styles",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint that files using --todae- tokens/styles are exported as Components"
+    },
+    {
+      "claim": "Avoid the word 'primitive' for Component",
+      "start": "_Avoid_: primitive",
+      "bytes": 20,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Vocabulary lint banning 'primitive' in docs"
+    },
+    {
+      "claim": "Hook is exported behavior with no markup, used by Recipes or product markup",
+      "start": "Exported behavior with no markup, for a",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avoid 'headless component' for Hook",
+      "start": "_Avoid_: headless component",
+      "bytes": 30,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Vocabulary lint banning 'headless component'"
+    },
+    {
+      "claim": "Recipe is copyable docs-site code combining Components and Hooks around product data; not a package export",
+      "start": "Copyable code on the docs site that puts",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avoid pattern, template, composite component for Recipe",
+      "start": "_Avoid_: pattern, template, composite component",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Vocabulary lint banning these terms"
+    },
+    {
+      "claim": "Namespace is the object a Component is exported as, holding Parts; single-part is Namespace with only Root",
+      "start": "The object a **Component** is exported as,",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/todae/src (component index exports)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Part is one member of a Namespace; every Component has a Root part",
+      "start": "One member of a **Namespace**, such as",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Type/test asserting every Namespace exports Root"
+    },
+    {
+      "claim": "Variant is a different look of same Component chosen by prop",
+      "start": "A different look of the same **Component**,",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component prop types",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A look that only redraws an existing component is a Variant, not a new Component",
+      "start": "A look that only redraws an existing component",
+      "bytes": 95,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prop getter is a Hook-returned function named get<Element>Props giving props for one element",
+      "start": "A function a **Hook** returns that gives",
+      "bytes": 130,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "ESLint naming rule for hook-returned getters get<Element>Props"
+    },
+    {
+      "claim": "Provider sets a value for everything inside it; sits outside Component/Hook/Recipe split",
+      "start": "A component that sets a value for",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "ARCHITECTURE.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Main entry is @tounsoo/todae package root, a client module",
+      "start": "`@tounsoo/todae`, the package root. It is",
+      "bytes": 65,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/todae/package.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Server entry @tounsoo/todae/<slug> is importable by Server Components",
+      "start": "A server-safe entry, `@tounsoo/todae/<slug>`, that a",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/todae/package.json exports",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Server entry has no 'use client', hooks or context",
+      "start": "It has no `'use client'`, no hooks",
+      "bytes": 55,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Lint banning 'use client', hooks and context in server entry files"
+    },
+    {
+      "claim": "Client wrapper is the *.client version exported by Main entry when a Server entry exists",
+      "start": "The `*.client` version of a **Component**",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/todae/src (*.client files)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Meta is hand-written description of an exported Part, Hook, Provider or helper; Component schema built from Metas",
+      "start": "The hand-written description of one exported",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "component schema build script",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Component schema is the committed JSON of every Meta, read by docs props tables and MCP server",
+      "start": "The committed JSON list of every **Meta**,",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "committed component schema JSON",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token is a DTCG value; path a.b.c becomes --todae-a-b-c",
+      "start": "A DTCG design value. Each token path",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "token build script",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A token changes only with Ben's yes",
+      "start": "A token changes only with Ben's yes.",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token layers: core, appearance, density, motion, contract, lowest first",
+      "start": "One of the five groups a **Token**",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "token source directory structure",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Core token is a raw scale value",
+      "start": "A raw scale value, such as a gray",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "domain",
+      "source": "core token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Appearance is light or dark with semantic colors",
+      "start": "Light or dark. Appearance tokens hold the",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "domain",
+      "source": "appearance token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avoid 'theme' for Appearance",
+      "start": "_Avoid_: theme (a **Theme** is",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Vocabulary lint on 'theme' meaning light/dark"
+    },
+    {
+      "claim": "Density is compact, comfortable or spacious spacing setting",
+      "start": "The spacing setting: compact, comfortable or spacious.",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "density token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Motion preset is standard, snappy, expressive or calm with role durations and curves",
+      "start": "The motion setting: standard, snappy, expressive or",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "motion token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Contract token is a Token a Component reads, named for that component",
+      "start": "A **Token** a **Component** reads, named for",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "contract token files",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token root is first name segment of a Contract token, identifying owning Component",
+      "start": "The first segment of a **Contract token**'s",
+      "bytes": 120,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Token build check that root matches an existing component name"
+    },
+    {
+      "claim": "Slot is a named group in token resolver fixing a Component's token shape; icon slot is a Part",
+      "start": "A named group in the token resolver",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "token resolver source",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Tone is a named color role; status tones info/success/warning/critical",
+      "start": "A named color role a **Component** takes.",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tone type in component props",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Category tones are category-1 to category-8, numbered not hue-named",
+      "start": "Category tones are `category-1` to `category-8`,",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "Tone type / contract tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avoid 'color' and 'intent' for Tone",
+      "start": "_Avoid_: color, intent",
+      "bytes": 25,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Prop-name lint banning color/intent for tone props"
+    },
+    {
+      "claim": "Theme is a full set of Token values; Graphite is base; companies build with todae-tokens",
+      "start": "A full set of **Token** values. Graphite",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/tokens",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Public token API is committed list of token paths and types",
+      "start": "The committed list of every public token",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "committed public token API file",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CI fails when a token path is removed, renamed or retyped without Ben's approval",
+      "start": "CI fails when a path is removed,",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": ".github/workflows (token API check)",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Second brand is Fernway example app in examples/fernway theming with Tokens only",
+      "start": "Fernway, the example app in `examples/fernway`",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "examples/fernway",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs page is one page.mdx; English no prefix, Korean under /ko",
+      "start": "One `page.mdx` on the docs site. English",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs site app directory routing",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Korean twin is Korean page at same slug as English",
+      "start": "The Korean **Docs page** at the same",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Docs test that every English page has a ko twin"
+    },
+    {
+      "claim": "Korean twin changes in the same pull request as its English page",
+      "start": "It changes in the same pull request as",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that en/ko page.mdx changes co-occur"
+    },
+    {
+      "claim": "Stamp fingerprints each English section a Korean twin was translated from",
+      "start": "A fingerprint of each English section that",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs stamp tooling",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs tests fail when an English section changed after its stamp",
+      "start": "The docs tests fail when an English",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "docs tests (stamp test)",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs example is one file a Docs page renders live and shows as code",
+      "start": "One file that a **Docs page** renders",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs examples directory",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Avoid 'demo' and 'story' for Docs example",
+      "start": "_Avoid_: demo, story",
+      "bytes": 25,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Vocabulary lint on demo/story in docs"
+    },
+    {
+      "claim": "Docs MCP server is served by docs site and answers questions about components, recipes, tokens, pages",
+      "start": "The MCP server the docs site serves,",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs site MCP route",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changeset is a Markdown file naming version bump and changelog line",
+      "start": "A Markdown file that names the version",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".changeset/config.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision is a dated record in docs/decisions of a choice and why",
+      "start": "A dated record of a choice and",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/README.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A design-system rule decision also goes in ARCHITECTURE.md",
+      "start": "A design-system rule also goes in `ARCHITECTURE.md`.",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Don't use docs/adr/; decisions live only in docs/decisions/",
+      "start": "_Avoid_: `docs/adr/` (decisions live only",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that docs/adr does not exist"
+    },
+    {
+      "claim": "Change class sorts a PR diff in CI as all, prose or markdown, deciding which jobs run",
+      "start": "How CI sorts a pull request's diff:",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows (change classification)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rule table is the AGENTS.md list of rules, enforcing check and status",
+      "start": "The list in `AGENTS.md` of each rule,",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": "AGENTS.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Weeds log records caught mistakes to spot repeats",
+      "start": "The log of mistakes that were caught,",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Verify is the repo's procedure proving a change on tested commit, ending PASS, FAIL or BLOCKED",
+      "start": "The repo's own procedure that proves a",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

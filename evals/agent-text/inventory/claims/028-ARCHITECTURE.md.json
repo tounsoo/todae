@@ -1,0 +1,229 @@
+{
+  "file": "ARCHITECTURE.md",
+  "heading": "Accessibility (part 4)",
+  "bytes": 3328,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Submenu is Menu.Submenu with SubmenuTrigger and SubmenuContent parts of Menu family, not nested Menu.Root",
+      "start": "A submenu is `Menu.Submenu`, with `Menu.SubmenuTrigger` and",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/components/Menu.SubmenuTrigger.meta.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Trigger is a menuitem with aria-haspopup=menu; content is a role=menu popover",
+      "start": "The trigger is a `menuitem` with `aria-haspopup=\"menu\"`, and",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/components/Menu.SubmenuTrigger.meta.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Submenu content renders inside the opening menu so outer focus-leave, outside-press and Escape stack treat it as inside",
+      "start": "rendered beside it inside the menu it opens from,",
+      "bytes": 210,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/components/Menu.SubmenuContent.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Each list has its own useRovingFocus so keys and typeahead stay in the focused list",
+      "start": "Each list has its own `useRovingFocus`, so keys",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/components/Menu.SubmenuContent.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Key behavior: end-arrow/Enter/Space opens on first item; start-arrow/Escape closes only submenu; item choice or Tab closes whole menu",
+      "start": "The arrow toward the line's end, Enter or",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Browser keyboard test of submenu open/close keys"
+    },
+    {
+      "claim": "Pointer resting on trigger for menu.submenu.delay.show opens without moving focus; focus moving to other outer item closes it",
+      "start": "The pointer resting on the trigger for",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/components/Menu.SubmenuTrigger.meta.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Safe triangle on pointer leave lasts menu.submenu.delay.hide; items crossed inside it don't take focus",
+      "start": "A pointer leaving the trigger sets a safe",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/components/Menu.SubmenuTrigger.meta.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: Ben chose three parts over nested Menu.Root, asked for safe triangle, approved two delay tokens",
+      "start": "*Why:* Ben chose the three parts on 2026-11-04",
+      "bytes": 250,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Toolbar keeps no-tabindex design: Tab steered to run edge rather than managed tabindex",
+      "start": "**Toolbar keeps its no-tabindex design:** Tab is steered",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Toolbar design chosen knowing its limits; don't switch back",
+      "start": "This was chosen knowing its limits (an ancestor",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A control's name holds every visible word in order (WCAG 2.5.3 Label in Name)",
+      "start": "**A control's name holds every word it shows,",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Longer names start with visible text, or where leading differently (calendar day date) name by content",
+      "start": "A name that is longer than the visible",
+      "bytes": 260,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Second line under a title in OptionList.OptionDetail is part of the name, not a description",
+      "start": "A second line under a title, as in",
+      "bytes": 110,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Lines stacked as blocks need a space between them in the DOM since axe and copy join without one",
+      "start": "Lines that stack as blocks have a space",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "labelInName test checks Calendar and OptionList names in English, Korean, own-digit locales against axe and Chromium",
+      "start": "`src/browser/labelInName.browser.test.tsx` checks the Calendar and",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Why: axe 4.14 enabled label-content-name-mismatch; Ben chose to make components pass rather than disable rule",
+      "start": "*Why:* axe-core 4.14 turned `label-content-name-mismatch` on",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Decision 0019 records the label-in-name choice",
+      "start": "[0019](docs/decisions/0019-label-in-name-for-day-content-and-option-details.md) records it.",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/0019-label-in-name-for-day-content-and-option-details.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "axe runs over docs demos in real browser with color contrast off since contrast is APCA in token build",
+      "start": "**axe runs over the docs demos in a",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/test/axe.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "site.browser.test runs axe on English chrome; apps/docs/axe runs over built Korean pages light/dark desktop/phone",
+      "start": "`site.browser.test.tsx` runs it over the English",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/components/site.browser.test.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "runAxe in apps/docs/test/axe.ts serves browser tests and, injected into the page, apps/docs/axe",
+      "start": "`runAxe` in `apps/docs/test/axe.ts` runs it",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/test/axe.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "runAxe rechecks open tree item flagged by label-content-name-mismatch with child group hidden due to axe 4.14 bug",
+      "start": "It rechecks an open tree item that `label-content-name-mismatch`",
+      "bytes": 240,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/test/axe.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "axeRun.browser.test fails once axe fixes the bug, so the recheck is deleted then",
+      "start": "`apps/docs/test/axeRun.browser.test.tsx` fails once axe no",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/test/axeRun.browser.test.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

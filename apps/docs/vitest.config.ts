@@ -7,6 +7,7 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   test: {
     env: testLocaleEnv,
+    globalSetup: ['./test/requireBuiltPackage.ts'],
     setupFiles: ['./test/setup.ts'],
     // A hang guard, not a speed check: no test here asserts how fast anything runs. Several tests read and
     // compile every docs page, which takes 1.4 to 4.5 seconds on CI's 4-core runner, close to Vitest's 5-second

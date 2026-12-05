@@ -1,0 +1,109 @@
+{
+  "file": "docs/decisions/0010-pixel-baselines-removed.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 1371,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "ADR 0010 is dated 2026-11-04 with status Active",
+      "start": "# 0010. The pixel screenshot baselines are removed",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben decided on 2026-11-02 to remove all 444 baselines once checks were green, then gave go-ahead on 2026-11-04 (PR 348)",
+      "start": "**Source:** Ben's plan decision of 2026-11-02 to",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Todae has no pixel screenshot tests",
+      "start": "Todae has no pixel screenshot tests.",
+      "bytes": 37,
+      "class": "restates",
+      "kind": "domain",
+      "source": ".github/workflows (Forbidden paths job) and absence of visual tests in apps/docs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The 444 baselines, example and page shots, test:visual:docker script, CI screenshot artifact and ShotNudge spacer are gone",
+      "start": "The 444 baselines in `apps/docs/visual/baselines`, the example",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "domain",
+      "source": "git history and the current tree (apps/docs/package.json, CI workflow)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Computed-style checks, axe and painted-color APCA checks guard component appearance in light and dark",
+      "start": "The browser tests' computed-style checks, axe and the",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs browser tests (style matrix, axe, APCA specs)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "pnpm --filter docs test:axe runs axe on built Korean home, Button and playground pages, light/dark, desktop/phone, in Docs build and pages job",
+      "start": "The Korean pages keep their axe run: `pnpm --filter",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/package.json test:axe script and the Docs build and pages CI workflow",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The same run loads every built English example page and fails one that doesn't hydrate or never stops changing",
+      "start": "The same run still loads every built English page",
+      "bytes": 160,
+      "class": "restates",
+      "kind": "domain",
+      "source": "the axe/hydration test script run by test:axe",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Any PNG added or edited now fails the Forbidden paths job",
+      "start": "Any PNG added or edited now fails the",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows Forbidden paths job",
+      "enforced_by": ".github/workflows (Forbidden paths job)",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben chose axe and contrast checks over pixel diffs, with no pixel backstop, once they covered every overlay and picker in both themes",
+      "start": "Once axe and the contrast checks covered every overlay",
+      "bytes": 210,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "The record gives no other reason for the decision",
+      "start": "The record gives no other reason.",
+      "bytes": 35,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

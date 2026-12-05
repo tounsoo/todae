@@ -35,5 +35,4 @@ Verdict: <PASS, FAIL or BLOCKED>
 <!--
 Also, when it applies:
 - A user-facing change has a changeset, or `pnpm changeset --empty` when it ships nothing.
-- A changed decision or spec edits its file in docs/decisions/.
 -->

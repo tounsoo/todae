@@ -1,0 +1,379 @@
+{
+  "file": "docs/decisions/0012-docs-build-in-github.md",
+  "heading": "(top) + Decision + Why + Amendment + Amendment: a Cloudflare Worker beside Vercel + Amendment: the Worker's production follows docs-stable + Amendment: the Worker serves the MCP server + Amendment: Workers Builds deploys the Worker",
+  "bytes": 6700,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "ADR title: docs build in GitHub Actions, deploy prebuilt to Vercel",
+      "start": "# 0012. The docs build in GitHub",
+      "bytes": 70,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Date 2026-11-07 and status Active metadata",
+      "start": "- **Date:** 2026-11-07 - **Status:** Active",
+      "bytes": 45,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben's quoted request to build in GitHub to save Vercel build minutes, since Todae is public",
+      "start": "- **Source:** Ben, 2026-11-07: \"Since Todae is",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "docs-deploy.yml runs vercel build on GitHub runners and uploads via vercel deploy --prebuilt",
+      "start": "`.github/workflows/docs-deploy.yml` builds the docs site with",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready same-repo PRs and main get previews; docs-stable deploys to production",
+      "start": "Pull requests from this repository that are ready",
+      "bytes": 160,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Drafts get no preview until marked ready",
+      "start": "A draft gets no preview until it is",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Vercel hosts everything including MCP server and link preview routes needing a server",
+      "start": "Vercel still hosts everything, including the docs MCP",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/vercel.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Fork PRs get no preview because building with deploy token would expose the token",
+      "start": "Pull requests from forks get no preview, since",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Step 1: workflow ships while Vercel Git builds run; skips with notice without VERCEL_TOKEN",
+      "start": "This workflow ships while Vercel's own Git builds",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Step 2: follow-up PR disables Vercel git deployment and drops ignoreCommand once workflow deployed all three kinds",
+      "start": "Once the secret is set and the workflow",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/vercel.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben requested the follow-up on 2026-11-07 once PR and main deployments came from workflow",
+      "start": "Ben asked for it on 2026-11-07 (\"Do",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Public repo makes GitHub Actions minutes free while Vercel builds count against plan",
+      "start": "The repository is public, so GitHub Actions minutes",
+      "bytes": 170,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Keeping Vercel as host avoids porting MCP and preview routes and keeps previews, protection, verify checks",
+      "start": "Keeping Vercel as the host, rather than moving",
+      "bytes": 280,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Amendment 2026-11-25 approved by Ben after #508",
+      "start": "- **Date:** 2026-11-25 - **Source:** Ben approved",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Draft PRs: Gate skips deploy with notice, job passes; marking ready or pushing deploys a preview",
+      "start": "A draft gets no preview. Gate skips the",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready PRs and main still get preview deployments",
+      "start": "Pull requests that are ready for review, and",
+      "bytes": 90,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben's brief for #552: mirror p-2026 PR #123 Cloudflare deploys, keep Vercel working for custom domain",
+      "start": "- **Date:** 2026-12-03 - **Source:** Ben's brief for #552",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Assets-only Cloudflare Worker `todae` (wrangler.jsonc) serves the prerendered site from CI-tested build",
+      "start": "Vercel no longer hosts every copy of the",
+      "bytes": 250,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/wrangler.jsonc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ci.yml previews each ready same-repo PR as pr-<n>; cleanup workflow deletes preview on close",
+      "start": "`ci.yml` deployed it on every push to",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Vercel keeps todae.omsoom.design, docs-stable production, and MCP server the Worker doesn't serve",
+      "start": "Vercel keeps `todae.omsoo.design`, production from `docs-stable`,",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/vercel.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Cloudflare Access gates workers.dev URLs so public docs follow npm releases",
+      "start": "Cloudflare Access gates the Worker's workers.dev URLs, so",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CONTRIBUTING.md (Cloudflare Worker) explains how it works",
+      "start": "CONTRIBUTING.md (Cloudflare Worker) says how it works.",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben's correction: main isn't deploy branch; production deploys from docs-stable; no wrangler deploy on main push",
+      "start": "- **Date:** 2026-12-03 - **Source:** Ben, after #552 merged:",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Worker deploys like Vercel: wrangler deploy on docs-stable push so production follows npm releases",
+      "start": "The Worker now deploys the way Vercel does.",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "release.yml moves docs-stable with release app token, whose pushes start workflows",
+      "start": "`release.yml` moves `docs-stable` with the release",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Push to main gets Worker preview `main`; PRs keep pr-<n>",
+      "start": "A push to `main` gets the Worker preview",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben: Worker serves docs MCP at /api/mcp with no Vercel runtime dependency; keep Vercel route until decommissioned",
+      "start": "- **Date:** 2026-12-03 - **Source:** Ben, after `todae.omsoo.design` moved",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Worker has a prebuilt no_bundle script handling /api/* MCP route from shared route.ts code",
+      "start": "The Worker is no longer assets-only. A script,",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/wrangler.jsonc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Docs the MCP reads ship as text modules; other paths served from assets",
+      "start": "The docs it reads ship beside it as",
+      "bytes": 120,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/wrangler.jsonc",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "build_tokens and scaffold_design_system build in-process in Worker; Worker CPU/memory limits replace CLI's 10s/256MB",
+      "start": "`build_tokens` and `scaffold_design_system` build in the Worker's",
+      "bytes": 260,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Vercel keeps its own route copy until decommissioned",
+      "start": "Vercel keeps its own copy of the route",
+      "bytes": 70,
+      "class": "restates",
+      "kind": "process",
+      "source": "apps/docs/vercel.json",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben's brief: Workers Builds now deploys production from docs-stable and branch previews; remove duplication, keep PR comment",
+      "start": "- **Date:** 2026-12-03 - **Source:** Ben's brief after #559",
+      "bytes": 400,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "GitHub Actions no longer deploys the Worker; Workers Builds deploys production and branch Previews, deleting them on close",
+      "start": "GitHub Actions no longer deploys the Worker. Workers",
+      "bytes": 300,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "cloudflare-deploy.yml, ci.yml deploy-cloudflare job and docs-cloudflare artifact removed",
+      "start": "`cloudflare-deploy.yml` and the `deploy-cloudflare` job in",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Worker now deploys a Cloudflare-made build, not the one CI's docs job tested",
+      "start": "The Worker now deploys a build Cloudflare made,",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ci.yml's cloudflare-preview-comment waits for check run 'Workers Builds: todae' and links Preview or reports failure/late",
+      "start": "Workers Builds posts no pull request comment, so",
+      "bytes": 320,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "cloudflare-preview-cleanup.yml deletes only legacy pr-<n> Previews until none remain",
+      "start": "`cloudflare-preview-cleanup.yml` deletes only the legacy `pr-<n>`",
+      "bytes": 110,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/cloudflare-preview-cleanup.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}

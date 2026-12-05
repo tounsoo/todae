@@ -1,0 +1,679 @@
+{
+  "file": "AGENTS.md",
+  "heading": "(top) + How work happens + Shared rules + Set up + Build, test, and check + Deploys + Repo lines + Rule table + CI jobs + Conventions",
+  "bytes": 19758,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "This file holds rules specific to this repo for anyone changing todae",
+      "start": "This file is for anyone changing todae,",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Coding happens in T3 Code threads on Ben's machine, one t3/<slug> branch and one PR per thread",
+      "start": "Coding happens in T3 Code threads (Claude",
+      "bytes": 170,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that PR head branch matches ^t3/ for thread PRs"
+    },
+    {
+      "claim": "Thread opens PR into main ready for review, gets required checks green, then Gemini review subagent reviews, max three rounds",
+      "start": "A thread opens its pull request into",
+      "bytes": 230,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Mike merges only on Ben's word",
+      "start": "Mike, Ben's engineering lead bot, merges only",
+      "bytes": 80,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads never merge, force-push or rebase pushed history",
+      "start": "Threads never merge, force-push or rebase",
+      "bytes": 70,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "branch ruleset blocking force-push and merge by thread tokens"
+    },
+    {
+      "claim": "Threads don't edit AGENTS.md or CLAUDE.md outside a PR Ben approves",
+      "start": "they do not edit `AGENTS.md` or",
+      "bytes": 90,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CODEOWNERS requiring Ben's review on AGENTS.md and CLAUDE.md"
+    },
+    {
+      "claim": "Threads may use gh and GitHub MCP tools",
+      "start": "Threads may use `gh` and the",
+      "bytes": 50,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Threads use Matt Pocock's skills with the mattpocock-skills: prefix; list of nine skills",
+      "start": "Threads use Matt Pocock's skills (mattpocock-skills v1.3.2),",
+      "bytes": 520,
+      "class": "restates",
+      "kind": "process",
+      "source": "home repo .claude/skills/*/SKILL.md (skill listings)",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Verify skill is this repo's own .claude/skills/verify/; ADR 0018 records the switch",
+      "start": "The verify skill is this repo's own",
+      "bytes": 130,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/skills/verify/SKILL.md, docs/decisions/0018-drop-pstack-for-matt-skills.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben or Mike types the remaining Matt skills; threads don't invoke them or claim to",
+      "start": "Ben or Mike types the rest of",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Every session loads Matt's skills from home first, treating prefixed names as home's SKILL.md on main",
+      "start": "Every session, cloud or local and T3",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Plugin is fallback only; missing plugin is no reason to skip a skill or the work",
+      "start": "The installed `mattpocock-skills` plugin (Ben's Air,",
+      "bytes": 220,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "In the Main cloud environment, session clones/reads tounsoo/home, doesn't fall back to plugin or skip skills",
+      "start": "Home is reachable in the Main environment,",
+      "bytes": 350,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "PR flow follows skills: create PR and write body with pr skill keeping template sections; review rounds use code-review",
+      "start": "The pull request flow follows those skills.",
+      "bytes": 300,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that PR body contains the template's required headings"
+    },
+    {
+      "claim": "A Cursor cloud agent is a fallback only",
+      "start": "A Cursor cloud agent is a fallback",
+      "bytes": 40,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Shared rules live in private tounsoo/home repo",
+      "start": "Shared rules live in Ben's home repo,",
+      "bytes": 100,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Location fallback order for home: /agent/repos/home, ~/repos/home (clone if missing), else gh/MCP",
+      "start": "Use `/agent/repos/home` when that directory exists",
+      "bytes": 380,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Read home's AGENTS.md, standards/git.md, standards/pull-requests.md, playbooks/pull-request.md before driving a PR; todae facts override home",
+      "start": "Read them before opening or driving a",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "CONTRIBUTING.md covers setup, commands and PRs; ARCHITECTURE.md records design; read before changing components",
+      "start": "[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, commands, and pull",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dated decisions are in docs/decisions; ADRs are docs/decisions, not docs/adr; glossary location",
+      "start": "Dated decisions are in [docs/decisions](docs/decisions/README.md).",
+      "bytes": 280,
+      "class": "restates",
+      "kind": "domain",
+      "source": "docs/decisions/README.md, GLOSSARY.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A PR changing a decision or spec also edits that decision's file; design-system rules go in ARCHITECTURE.md same PR",
+      "start": "A pull request that changes a decision",
+      "bytes": 230,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CI check requiring decision/ARCHITECTURE.md edit when spec paths change"
+    },
+    {
+      "claim": "Use Node 24; .nvmrc names major only; CI reads it",
+      "start": "Use Node 24. `.nvmrc` names only",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".nvmrc, .github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Install pnpm via Corepack matching packageManager, then pnpm install",
+      "start": "Install pnpm with Corepack so the",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "package.json packageManager, CONTRIBUTING.md#set-up",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Build the package with pnpm build:ds; links to CONTRIBUTING for what it writes and every command",
+      "start": "Build the package with `pnpm build:ds`.",
+      "bytes": 330,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md#check-your-change, package.json scripts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Run pnpm build:ds before pnpm test in a fresh checkout because docs tests import the built package",
+      "start": "Run `pnpm build:ds` before `pnpm test`",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "pnpm test pretest script that builds or fails clearly when dist is missing"
+    },
+    {
+      "claim": "Required checks are Checks and rule-checker",
+      "start": "The required checks are `Checks` and",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": "repo ruleset, .github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Token consumers is informational (continue-on-error) and lists components reading a changed token",
+      "start": "`Token consumers` is informational (`continue-on-error: true`)",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changesets version and publish the package; Releases in ARCHITECTURE records same rules",
+      "start": "[Changesets](CONTRIBUTING.md#changesets) version and publish `@tounsoo/todae`.",
+      "bytes": 150,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md#changesets, ARCHITECTURE.md#releases",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Production deploys only from docs-stable; push to main never deploys; release.yml moves docs-stable",
+      "start": "Production deploys only from the `docs-stable`",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml, docs-deploy.yml, CONTRIBUTING.md#deploy-the-docs",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Read Deploy the docs before saying what a merge, release or push deploys",
+      "start": "Read [Deploy the docs](CONTRIBUTING.md#deploy-the-docs) before you say",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Workers Builds deploys the Worker; every non-docs-stable branch gets a preview URL derived from slugged branch name",
+      "start": "Workers Builds, Cloudflare's Git integration, deploys the",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md#cloudflare-worker, wrangler config",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A push to main gets a Vercel preview",
+      "start": "A push to `main` gets a",
+      "bytes": 40,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml, Vercel config",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ready same-repo PRs get Vercel preview and one edited cloudflare-preview-comment; Markdown-only and fork PRs get none",
+      "start": "A ready pull request from this repository",
+      "bytes": 480,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "cloudflare-preview-cleanup.yml deletes only legacy pr-<n> previews; can go once none left",
+      "start": "`cloudflare-preview-cleanup.yml` deletes only a legacy",
+      "bytes": 270,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/cloudflare-preview-cleanup.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A push to docs-stable deploys production via docs-deploy.yml and Workers Builds",
+      "start": "A push to `docs-stable` deploys production:",
+      "bytes": 100,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Move docs-stable job's conditions for moving docs-stable to main tip or release tag",
+      "start": "The Move docs-stable job in `release.yml`",
+      "bytes": 620,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/release.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Only that job moves docs-stable; never push, reset or force-push it by hand",
+      "start": "Only that job moves `docs-stable`. Never",
+      "bytes": 80,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "branch ruleset restricting pushes to docs-stable to the release app"
+    },
+    {
+      "claim": "How to redeploy production: gh workflow run docs-deploy.yml for Vercel; Worker via Cloudflare dashboard",
+      "start": "To redeploy production, run `gh workflow",
+      "bytes": 290,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md#deploy-the-docs, .github/workflows/docs-deploy.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "When docs-stable lags a release, re-run Move docs-stable",
+      "start": "When `docs-stable` lags a release, re-run",
+      "bytes": 60,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Repo lines fill home's pull-request playbook; ADR 0016 records why copies aren't here",
+      "start": "These fill the **Repo lines** in home's",
+      "bytes": 170,
+      "class": "restates",
+      "kind": "process",
+      "source": "docs/decisions/0016-shared-agent-rules-live-in-home.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Base branch is main",
+      "start": "Base branch: `main`.",
+      "bytes": 25,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml, repo default branch",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Checks follow CONTRIBUTING order; Claude proves with verify.mjs run and body under Verification; Cursor uses its verify skill",
+      "start": "Checks, in the order [Check your",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "process",
+      "source": "CONTRIBUTING.md#check-your-change, .claude/skills/verify/SKILL.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Dependents to pass as context: importers, CSS users, aliasing tokens, en/ko docs pages, tests",
+      "start": "Dependents to pass as context: importers",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Push builds preview once PR ready; drafts get none; Workers Builds previews all branches; push only after clean round",
+      "start": "Push builds a preview: yes, once",
+      "bytes": 560,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Push only after a clean round",
+      "start": "Push only after a clean round.",
+      "bytes": 30,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "T3 thread opens PR ready, not draft, because Checks fails on a draft; draft Checks conclusion doesn't count",
+      "start": "Drafts: a T3 thread opens its",
+      "bytes": 430,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Required checks per ruleset are Checks and rule-checker; Token consumers informational",
+      "start": "Required checks, from the ruleset: `Checks`",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": "repo ruleset, .github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Treat PR as clean when only Token consumers fails; mention pending/failed Vercel preview; unstable from preview alone is clean",
+      "start": "When its failure is the only one,",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "After merging origin/main run pnpm schema and commit components.json if changed",
+      "start": "After merging `origin/main`: run `pnpm schema`",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": ".github/workflows/ci.yml",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Stamp a translation with i18n:stamp only after Korean matches English; script needs locale and slug",
+      "start": "Stamp a translation with `pnpm --filter",
+      "bytes": 260,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs i18n:stamp script, .agents/playbooks/docs-translation.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "After conflict-free merge of origin/main, run checks from review round step 1 and push",
+      "start": "After a conflict-free merge of `origin/main`,",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A PR another session watches stays untouched; tell Ben; status-check requests leave PR unchanged",
+      "start": "A pull request another session already watches",
+      "bytes": 330,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "PR body follows template with Why, What changed, Scope; Unverified/Remaining risks say None only when true; Verification starts with full SHA",
+      "start": "Pull request body: [`.github/pull_request_template.md`](.github/pull_request_template.md). It",
+      "bytes": 420,
+      "class": "enforceable",
+      "kind": "process",
+      "source": ".github/pull_request_template.md",
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that PR body has template sections and a 40-hex SHA under Verification"
+    },
+    {
+      "claim": "Columns, weeds log and suppression baseline follow home's self-correcting standard; pnpm check:self checks them",
+      "start": "The columns, the weeds log and the",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": "scripts check:self",
+      "enforced_by": "pnpm check:self",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Rule table: each lint/stylelint/test/build/CI row maps a rule to its enforcer and evidence",
+      "start": "| ID | Rule | Enforcer | Evidence",
+      "bytes": 9500,
+      "class": "restates",
+      "kind": "domain",
+      "source": "eslint config, stylelint/*.mjs, package.json scripts, .github/scripts/*, ci.yml",
+      "enforced_by": "pnpm check:self",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "ci.yml runs on every push to main and on PR open, push, reopen, ready; no paths filter",
+      "start": "`.github/workflows/ci.yml` runs on every push",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "On a non-markdown draft, listed jobs run and Checks fails",
+      "start": "On a draft whose change class is",
+      "bytes": 230,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Markdown-class change runs Changes, Forbidden paths, rule-checker, Checks; rule-checker runs because the rule table lives here",
+      "start": "A change classed `markdown` runs Changes,",
+      "bytes": 420,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml, .github/scripts/classify-diff.sh",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Prose-class change still runs listed jobs; Fernway and Engines skip browser tests",
+      "start": "A change classed `prose` still runs Build",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "process",
+      "source": ".github/workflows/ci.yml",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "User-facing change carries a changeset; follow changesets playbook; do not release 1.0.0",
+      "start": "A user-facing change carries a changeset.",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": ".agents/playbooks/changesets.md",
+      "enforced_by": ".github/scripts/changeset-exempt.mjs",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "A design token changes only when Ben approves in his own message; follow tokens playbook",
+      "start": "A design token changes only when",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "English docs page and Korean twin change together; follow docs-translation playbook",
+      "start": "An English docs page and its Korean",
+      "bytes": 140,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": ".agents/playbooks/docs-translation.md",
+      "enforced_by": null,
+      "proposed_enforcer": "CI check that en/ko docs page pairs are both touched or stamped"
+    },
+    {
+      "claim": "Cursor and Claude verify skill locations and outcomes; run the one for the tool before each round, PR open, push",
+      "start": "Cursor's verify skill is `.cursor/skills/verify/SKILL.md`",
+      "bytes": 400,
+      "class": "restates",
+      "kind": "process",
+      "source": ".cursor/skills/verify/SKILL.md, .claude/skills/verify/SKILL.md, docs/decisions/0005, 0007",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Thread and subagent briefs use .claude/task-prompt.md",
+      "start": "Thread and subagent briefs use `.claude/task-prompt.md`.",
+      "bytes": 60,
+      "class": "restates",
+      "kind": "process",
+      "source": ".claude/task-prompt.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": ".agents/playbooks/ holds repo playbooks; open each whose when line fits",
+      "start": "`.agents/playbooks/` holds the playbooks that",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "process",
+      "source": ".agents/playbooks/*.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Git follows home's standards/git.md; base branch is main",
+      "start": "Git follows home's `standards/git.md`. This",
+      "bytes": 80,
+      "class": "restates",
+      "kind": "process",
+      "source": "home standards/git.md",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Changes to .claude/, .agents/, AGENTS.md, CLAUDE.md or eslint ignores entry need Ben's yes",
+      "start": "A change to `.claude/`, `.agents/`, `AGENTS.md`,",
+      "bytes": 250,
+      "class": "enforceable",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "CODEOWNERS requiring Ben on those paths"
+    }
+  ],
+  "error": null
+}

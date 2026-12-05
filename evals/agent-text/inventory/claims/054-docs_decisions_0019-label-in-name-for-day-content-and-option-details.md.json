@@ -1,0 +1,189 @@
+{
+  "file": "docs/decisions/0019-label-in-name-for-day-content-and-option-details.md",
+  "heading": "(top) + Decision + Why",
+  "bytes": 2405,
+  "model": "claude-sonnet-5-5",
+  "claims": [
+    {
+      "claim": "Decision date, status and source: Ben's answers on PR #526, replacing the Nov 17 ARCHITECTURE.md Calendar decision",
+      "start": "# 0019. Day content and option details are",
+      "bytes": 420,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Calendar.Grid day button is named by full date then renderDay content",
+      "start": "A `Calendar.Grid` day button is named by",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Full date is visually hidden; on-screen day number is hidden from the name and uses locale digits",
+      "start": "The date is visually hidden, and the day",
+      "bytes": 150,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Day content is not exposed as a description",
+      "start": "The content is not a description.",
+      "bytes": 35,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "Extend labelInName browser test to assert no aria-describedby on day buttons"
+    },
+    {
+      "claim": "OptionList.Option with OptionDetail is named by title then detail via aria-labelledby, not a description",
+      "start": "An `OptionList.Option` with an `OptionList.OptionDetail` is",
+      "bytes": 210,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Recipes name controls by visible text in visible order, with DOM spaces between stacked block lines",
+      "start": "Recipes name a control by what it",
+      "bytes": 190,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": "axe label-content-name-mismatch run over every recipe in apps/docs plus a whitespace-between-blocks test"
+    },
+    {
+      "claim": "axe-core 4.14 with label-content-name-mismatch enabled in apps/docs and design-system; components pass",
+      "start": "The rule stays on. axe-core is at",
+      "bytes": 200,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/test/axe.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "labelInName browser test checks Calendar and OptionList names against axe and Chromium accessibility tree across locales",
+      "start": "`packages/design-system/src/browser/labelInName.browser.test.tsx` checks the Calendar and",
+      "bytes": 220,
+      "class": "restates",
+      "kind": "domain",
+      "source": "packages/design-system/src/browser/labelInName.browser.test.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Open Tree.Item keeps its aria-labelledby name from its Tree.Label row",
+      "start": "An open `Tree.Item` keeps its `aria-labelledby`",
+      "bytes": 100,
+      "class": "enforceable",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": "apps/docs/test/axeRun.browser.test.tsx",
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "axe-core 4.14 counts an open item's child items as its visible label (axe-core#5505 bug)",
+      "start": "axe-core 4.14 counts an open item's",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "runAxe reruns the rule on open items with child group hidden, keeping failure if the row alone fails",
+      "start": "`runAxe` in `apps/docs/test/axe.ts` reruns the",
+      "bytes": 190,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/test/axe.ts",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "axeRun test fails once axe fixes the bug, signalling deletion of the recheck",
+      "start": "`apps/docs/test/axeRun.browser.test.tsx` fails once axe no",
+      "bytes": 140,
+      "class": "restates",
+      "kind": "domain",
+      "source": "apps/docs/test/axeRun.browser.test.tsx",
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Locale-digit day numbers (Persian, Arabic-Indic) are accepted as they look",
+      "start": "Day numbers in the locale's digits, such",
+      "bytes": 120,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "WCAG 2.5.3 Label in Name: accessible name should hold visible text so speech users can say it",
+      "start": "WCAG 2.5.3 Label in Name asks that",
+      "bytes": 150,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "axe 4.14 enabled the rule by default; day '13 Review' and option 'Apple / Crisp and sweet' failed with old names",
+      "start": "axe-core 4.14 turned `label-content-name-mismatch` on by",
+      "bytes": 300,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Korean days without content also failed since Chrome segmenter keeps '13일' as one word",
+      "start": "So did Korean days with no content,",
+      "bytes": 130,
+      "class": "judgment",
+      "kind": "domain",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben chose names holding visible text over disabling the rule",
+      "start": "Ben chose names that hold the visible",
+      "bytes": 90,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    },
+    {
+      "claim": "Ben kept the Tree recheck until axe ships its fix and accepted locale digits",
+      "start": "He kept the Tree recheck for the",
+      "bytes": 110,
+      "class": "judgment",
+      "kind": "process",
+      "source": null,
+      "enforced_by": null,
+      "proposed_enforcer": null
+    }
+  ],
+  "error": null
+}
