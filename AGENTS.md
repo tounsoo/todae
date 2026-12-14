@@ -51,7 +51,7 @@ Tier: T0
 | readme-mcp-guide | The package README's MCP guide names registered tools and arguments, and its flow reaches example code | `apps/docs/app/api/[transport]/readme.test.ts` | 4bd77b92 | enforced |
 | shell-bash32 | Shell scripts run on bash 3.2 | `.github/scripts/shell-compat.test.mjs` | #518 | enforced |
 | browser-editing-keys | Browser tests press ControlOrMeta for editing shortcuts | `eslint:no-restricted-syntax` | #525 | enforced |
-| macos-host | A Mac skips only listed macOS-bound browser tests | `browser.host.ts`, `packages/design-system/scripts/macos-host.test.ts` | #522 | enforced |
+| macos-host | A Mac skips only listed macOS-bound browser tests, launches the scroll-lock browser with classic scrollbars, and gives docs unit tests a 60s hang guard | `browser.host.ts`, `playwright.host.ts`, `apps/docs/vitest.browser.config.ts`, `apps/docs/vitest.config.ts`, `packages/design-system/scripts/macos-host.test.ts` | #566 | enforced |
 | anchored-overlay-engines | An anchored overlay's browser tests assert in every engine, and its sheet transitions no custom property and sets no margin from a local length in a named @position-try | `eslint:todae/anchored-overlay-engines`, `stylelint/anchored-motion.mjs` | #529 | enforced |
 | verify-node-icu | Verify refuses a Node that links the system ICU | `.claude/skills/verify/verify.mjs` | #525 | enforced |
 | verify-free-port | Verify's docs server starts on a free port it picks | `.claude/skills/verify/verify.test.mjs` | #530 | enforced |
