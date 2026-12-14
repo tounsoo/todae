@@ -117,32 +117,42 @@ function eventCalendarSkipProblem(entries: readonly MacosEntry[]): string | unde
   return `${EVENT_CALENDAR_FILE} > ${EVENT_CALENDAR_TEST} is not skipped on macOS Chromium. CoreText's fractional line heights fail that 1px check on a Mac while CI passes. Add it to macosOnly for chromium, with the font-metrics reason.`;
 }
 
-function showAt(rev: string, file: string): 'absent' | 'missing' | string {
+type Shown = { status: 'present'; text: string } | { status: 'missing' } | { status: 'absent' };
+
+function showAt(rev: string, file: string): Shown {
   const result = spawnSync('git', ['show', `${rev}:${file}`], { cwd: repo, encoding: 'utf8' });
-  if (result.status === 0) return result.stdout;
+  if (result.status === 0) return { status: 'present', text: result.stdout };
   const err = result.stderr ?? '';
-  if (/exists on disk, but not in|does not exist in/.test(err)) return 'missing';
-  return 'absent';
+  if (/exists on disk, but not in|does not exist in/.test(err)) return { status: 'missing' };
+  return { status: 'absent' };
 }
+
+const pastDocsUnit = showAt(PAST_HOST, 'apps/docs/vitest.config.ts');
 
 describe('the host failures #523 hit at 6651655a', () => {
   it('rejects that commit: overlay scrollbars, no EventCalendar skip, and no docs hang guard', () => {
     expect(scrollLockLaunchProblem(PAST_SCROLL_LOCK)).toMatch(/classicScrollbarsOnHost/);
     expect(docsHangGuardProblem(PAST_DOCS_UNIT)).toMatch(/testTimeout: 60_000/);
     expect(eventCalendarSkipProblem([])).toMatch(/macosOnly/);
+  });
 
-    const docsUnit = showAt(PAST_HOST, 'apps/docs/vitest.config.ts');
-    if (docsUnit === 'absent') return;
-    expect(docsUnit).toBe(PAST_DOCS_UNIT);
-    expect(docsHangGuardProblem(docsUnit)).toMatch(/testTimeout: 60_000/);
+  it.skipIf(pastDocsUnit.status === 'absent')('matches the files at 6651655a', () => {
+    expect(pastDocsUnit.status).toBe('present');
+    if (pastDocsUnit.status !== 'present') return;
+    expect(pastDocsUnit.text).toBe(PAST_DOCS_UNIT);
+    expect(docsHangGuardProblem(pastDocsUnit.text)).toMatch(/testTimeout: 60_000/);
 
     const browser = showAt(PAST_HOST, 'apps/docs/vitest.browser.config.ts');
-    expect(browser).toContain(PAST_SCROLL_LOCK);
-    expect(scrollLockLaunchProblem(browser as string)).toMatch(/classicScrollbarsOnHost/);
+    expect(browser.status).toBe('present');
+    if (browser.status !== 'present') return;
+    expect(browser.text).toContain(PAST_SCROLL_LOCK);
+    expect(scrollLockLaunchProblem(browser.text)).toMatch(/classicScrollbarsOnHost/);
 
     const calendar = showAt(PAST_HOST, EVENT_CALENDAR_FILE);
-    for (const name of EVENT_CALENDAR_TEST.split(' > ')) expect(calendar).toContain(`'${name}'`);
-    expect(showAt(PAST_HOST, 'browser.host.ts')).toBe('missing');
+    expect(calendar.status).toBe('present');
+    if (calendar.status !== 'present') return;
+    for (const name of EVENT_CALENDAR_TEST.split(' > ')) expect(calendar.text).toContain(`'${name}'`);
+    expect(showAt(PAST_HOST, 'browser.host.ts').status).toBe('missing');
   });
 
   it('accepts the current scroll-lock launch, the EventCalendar skip, and the docs hang guard', () => {
