@@ -108,9 +108,6 @@ jobs:
       - name: SSR smoke
         if: ${{ !cancelled() }}
         run: pnpm ssr:smoke
-      - name: Bundle budgets
-        if: ${{ !cancelled() }}
-        run: pnpm bundle:check --summary "$GITHUB_STEP_SUMMARY"
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: pnpm test

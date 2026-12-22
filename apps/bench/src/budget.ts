@@ -1,6 +1,5 @@
 import type { CaseResult } from './record.ts';
 
-/** Max gzipped byte budgets enforced in CI for representative package entries. */
 export const BUNDLE_BUDGETS: Readonly<Record<string, number>> = {
   'bundle/everything': 165_000,
   'bundle/todae.css': 46_000,
@@ -14,11 +13,9 @@ export const BUNDLE_BUDGETS: Readonly<Record<string, number>> = {
   'bundle/Tooltip': 3_500,
 };
 
-/** Status of a single bundle budget target. */
-export type BundleBudgetStatus = 'pass' | 'over' | 'missing' | 'error';
+type BundleBudgetStatus = 'pass' | 'over' | 'missing' | 'error';
 
-/** Evaluated row for a single budgeted bundle target. */
-export type BundleBudgetRow = {
+type BundleBudgetRow = {
   id: string;
   title: string;
   minBytes: number | null;
@@ -29,14 +26,12 @@ export type BundleBudgetRow = {
   error?: string;
 };
 
-/** Full evaluation result across all budgeted targets. */
-export type BundleBudgetReport = {
+type BundleBudgetReport = {
   ok: boolean;
   rows: BundleBudgetRow[];
   failures: BundleBudgetRow[];
 };
 
-/** Evaluates measured bundle cases against gzipped byte budgets. */
 export function evaluateBundleBudgets(
   results: readonly CaseResult[],
   budgets: Readonly<Record<string, number>> = BUNDLE_BUDGETS,
@@ -108,14 +103,17 @@ function formatKiB(bytes: number | null): string {
   return `${(bytes / 1024).toFixed(2)} KiB`;
 }
 
+function escapeCell(text: string): string {
+  return text.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
 function formatHeadroom(row: BundleBudgetRow): string {
-  if (row.deltaBytes === null) return row.error ?? row.status;
+  if (row.deltaBytes === null) return escapeCell(row.error ?? row.status);
   const pct = ((row.deltaBytes / row.budgetBytes) * 100).toFixed(1);
   if (row.deltaBytes <= 0) return `${formatKiB(Math.abs(row.deltaBytes))} left (${pct}%)`;
   return `+${formatKiB(row.deltaBytes)} over (+${pct}%)`;
 }
 
-/** Formats a bundle budget evaluation as a Markdown table suitable for terminal logs and GitHub step summaries. */
 export function formatBudgetTable(report: BundleBudgetReport): string {
   const lines = [
     '## Bundle budgets',
@@ -126,7 +124,7 @@ export function formatBudgetTable(report: BundleBudgetReport): string {
   for (const row of report.rows) {
     const statusLabel = row.status === 'pass' ? 'pass' : `FAIL (${row.status})`;
     lines.push(
-      `| \`${row.id}\` | ${formatKiB(row.minBytes)} | ${formatKiB(row.gzipBytes)} | ${formatKiB(row.budgetBytes)} | ${formatHeadroom(row)} | ${statusLabel} |`,
+      `| \`${escapeCell(row.id)}\` | ${formatKiB(row.minBytes)} | ${formatKiB(row.gzipBytes)} | ${formatKiB(row.budgetBytes)} | ${formatHeadroom(row)} | ${statusLabel} |`,
     );
   }
   lines.push('');

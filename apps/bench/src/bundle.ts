@@ -45,6 +45,8 @@ async function size(alias: Record<string, string>, code: string): Promise<{ min:
     alias,
     logLevel: 'silent',
   });
+  const undefinedImport = result.warnings.find((warning) => warning.id === 'import-is-undefined');
+  if (undefinedImport) throw new Error(undefinedImport.text);
   const file = result.outputFiles[0];
   if (!file) throw new Error('esbuild wrote no output');
   return { min: file.contents.length, gzip: gzip(file.contents) };
