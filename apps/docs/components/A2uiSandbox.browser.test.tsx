@@ -26,6 +26,10 @@ describe('A2uiSandbox in browser', () => {
     expect(await axeViolations()).toEqual([]);
 
     const preview = screen.getByRole('region', { name: 'Live Todae preview' });
+    const editorPane = document.querySelector<HTMLElement>('.a2ui-editor-pane')!;
+    const previewPane = document.querySelector<HTMLElement>('.a2ui-preview-pane')!;
+    expect(previewPane.getBoundingClientRect().left).toBeGreaterThan(editorPane.getBoundingClientRect().left);
+
     const saveButton = within(preview).getByRole('button', { name: 'Save' });
     expect(saveButton.querySelector('p')).toBeNull();
     const saveLabel = saveButton.querySelector('span')!;

@@ -26,14 +26,11 @@ import {
   resolveActionEvent,
   resolveDynamicValue,
   type A2uiActionEvent,
-  type A2uiChildRef,
-  type A2uiComponent,
   type A2uiSurfaceState,
+  type SurfaceTreeNode,
 } from '../../lib/a2ui/interpreter';
 import type { Locale } from '../../lib/i18n/config';
 import type { Dictionary } from '../../lib/i18n/dictionaries';
-
-export const MAX_RENDER_NODES = 250;
 
 const JUSTIFY = { start: 'start', center: 'center', end: 'end', spaceBetween: 'between' } as const;
 const ALIGN = new Set(['start', 'center', 'end', 'stretch', 'baseline']);
@@ -65,10 +62,15 @@ function alignOf(value: unknown): 'start' | 'center' | 'end' | 'stretch' | 'base
 function safeUrl(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
-  if (trimmed === '') return undefined;
+  if (trimmed === '' || /[\t\r\n]/.test(trimmed)) return undefined;
   if (trimmed.startsWith('/')) {
     if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return undefined;
-    return trimmed;
+    try {
+      const resolved = new URL(trimmed, 'https://todae.invalid');
+      return resolved.origin === 'https://todae.invalid' ? trimmed : undefined;
+    } catch {
+      return undefined;
+    }
   }
   try {
     const parsed = new URL(trimmed);
@@ -225,12 +227,12 @@ function TabsNode({
   label,
   tabs,
   style,
-  renderChild,
+  renderTree,
 }: {
   label: string;
-  tabs: readonly { title: string; child: unknown }[];
+  tabs: readonly { title: string; child: SurfaceTreeNode | null }[];
   style?: CSSProperties;
-  renderChild: (ref: unknown, key: string) => ReactNode;
+  renderTree: (tree: SurfaceTreeNode | null, key: string) => ReactNode;
 }) {
   const [selected, setSelected] = useState(0);
   const clamped = Math.min(selected, Math.max(0, tabs.length - 1));
@@ -245,7 +247,7 @@ function TabsNode({
       </Tabs.List>
       {tabs.map((tab, index) => (
         <Tabs.Panel key={index} value={String(index)} className="a2ui-tab-panel">
-          {renderChild(tab.child, `tab-child:${index}`)}
+          {renderTree(tab.child, `tab-child:${index}`)}
         </Tabs.Panel>
       ))}
     </Tabs.Root>
@@ -287,46 +289,42 @@ function ModalNode({
   );
 }
 
-function resolveRefTarget(ref: unknown, fallbackBase?: string): { id: string; basePath?: string } | null {
-  if (typeof ref === 'string') return { id: ref, basePath: fallbackBase };
-  if (typeof ref === 'object' && ref !== null && 'id' in ref && typeof (ref as A2uiChildRef & { id: unknown }).id === 'string') {
-    const typed = ref as { id: string; basePath?: string };
-    return { id: typed.id, basePath: typeof typed.basePath === 'string' ? typed.basePath : fallbackBase };
-  }
-  return null;
-}
-
 export function SurfaceNode({
   surface,
-  node,
-  basePath,
-  ancestors,
-  budget,
+  tree,
   locale,
   copy,
   inButton = false,
   onActivate,
   hasPopup,
+  extraStyle,
   onUpdateData,
   onAction,
 }: {
   surface: A2uiSurfaceState;
-  node: A2uiComponent;
-  basePath?: string;
-  ancestors: ReadonlySet<string>;
-  budget: { remaining: number };
+  tree: SurfaceTreeNode;
   locale: Locale;
   copy: Dictionary['a2uiSandbox'];
   inButton?: boolean;
   onActivate?: () => void;
   hasPopup?: 'dialog';
+  extraStyle?: CSSProperties;
   onUpdateData: (surfaceId: string, pointer: string, value: unknown) => void;
   onAction: (event: A2uiActionEvent) => void;
 }) {
   const idBase = useId();
-  if (budget.remaining <= 0) return null;
-  budget.remaining -= 1;
 
+  if (tree.kind === 'cycle') {
+    const message = copy.cycleDetected.replace('{id}', tree.id);
+    if (inButton) return <span lang={locale}>{message}</span>;
+    return (
+      <Text.Root tone="muted" lang={locale}>
+        {message}
+      </Text.Root>
+    );
+  }
+
+  const { component: node, basePath } = tree;
   const resolve = (value: unknown) => resolveDynamicValue(value, surface.data, basePath);
   const resolveString = (value: unknown, fallback = ''): string => {
     const resolved = resolve(value);
@@ -338,45 +336,32 @@ export function SurfaceNode({
     const pointer = extractBindingPath(rawProp, basePath);
     if (pointer !== null) onUpdateData(surface.id, pointer, next);
   };
-  const nextAncestors = new Set(ancestors);
-  nextAncestors.add(node.id);
 
-  const renderRef = (
-    ref: unknown,
+  const renderChildTree = (
+    childTree: SurfaceTreeNode | null | undefined,
     key: string,
-    opts?: { inButton?: boolean; onActivate?: () => void; hasPopup?: 'dialog' },
+    opts?: { inButton?: boolean; onActivate?: () => void; hasPopup?: 'dialog'; extraStyle?: CSSProperties },
   ): ReactNode => {
-    const target = resolveRefTarget(ref, basePath);
-    if (!target) return null;
-    if (nextAncestors.has(target.id)) {
-      return (
-        <Text.Root key={key} tone="muted" lang={locale}>
-          {copy.cycleDetected.replace('{id}', target.id)}
-        </Text.Root>
-      );
-    }
-    const child = Object.hasOwn(surface.components, target.id) ? surface.components[target.id] : undefined;
-    if (!child) return null;
+    if (!childTree) return null;
     return (
       <SurfaceNode
         key={key}
         surface={surface}
-        node={child}
-        basePath={target.basePath}
-        ancestors={nextAncestors}
-        budget={budget}
+        tree={childTree}
         locale={locale}
         copy={copy}
         inButton={opts?.inButton ?? inButton}
         onActivate={opts?.onActivate}
         hasPopup={opts?.hasPopup}
+        extraStyle={opts?.extraStyle}
         onUpdateData={onUpdateData}
         onAction={onAction}
       />
     );
   };
 
-  const style = grow(node.weight);
+  const ownStyle = grow(node.weight);
+  const style = ownStyle || extraStyle ? { ...extraStyle, ...ownStyle } : undefined;
 
   switch (node.component) {
     case 'Text': {
@@ -435,6 +420,13 @@ export function SurfaceNode({
     }
 
     case 'Row':
+      if (inButton) {
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--todae-space-2)', ...style }}>
+            {(tree.children ?? []).map((child, index) => renderChildTree(child, `${node.id}:${index}`))}
+          </span>
+        );
+      }
       return (
         <Stack.Root
           direction="row"
@@ -443,11 +435,18 @@ export function SurfaceNode({
           justify={justifyOf(node.justify)}
           style={style}
         >
-          {(Array.isArray(node.children) ? node.children : []).map((child, index) => renderRef(child, `${node.id}:${index}`))}
+          {(tree.children ?? []).map((child, index) => renderChildTree(child, `${node.id}:${index}`))}
         </Stack.Root>
       );
 
     case 'Column':
+      if (inButton) {
+        return (
+          <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 'var(--todae-space-1)', ...style }}>
+            {(tree.children ?? []).map((child, index) => renderChildTree(child, `${node.id}:${index}`))}
+          </span>
+        );
+      }
       return (
         <Stack.Root
           direction="column"
@@ -455,7 +454,7 @@ export function SurfaceNode({
           justify={justifyOf(node.justify)}
           style={style}
         >
-          {(Array.isArray(node.children) ? node.children : []).map((child, index) => renderRef(child, `${node.id}:${index}`))}
+          {(tree.children ?? []).map((child, index) => renderChildTree(child, `${node.id}:${index}`))}
         </Stack.Root>
       );
 
@@ -468,8 +467,8 @@ export function SurfaceNode({
           align={alignOf(node.align)}
           style={style}
         >
-          {(Array.isArray(node.children) ? node.children : []).map((child, index) => (
-            <li key={`${node.id}:${index}`}>{renderRef(child, `${node.id}:li:${index}`)}</li>
+          {(tree.children ?? []).map((child, index) => (
+            <li key={`${node.id}:${index}`}>{renderChildTree(child, `${node.id}:li:${index}`)}</li>
           ))}
         </Stack.Root>
       );
@@ -477,47 +476,44 @@ export function SurfaceNode({
     case 'Card':
       return (
         <Card.Root style={style}>
-          <Card.Body>{renderRef(node.child, `${node.id}:child`)}</Card.Body>
+          <Card.Body>{renderChildTree(tree.child, `${node.id}:child`)}</Card.Body>
         </Card.Root>
       );
 
     case 'Tabs': {
-      const tabs = Array.isArray(node.tabs)
-        ? node.tabs
-            .filter((entry): entry is { title?: unknown; child?: unknown } => typeof entry === 'object' && entry !== null)
-            .map((entry, index) => ({ title: resolveString(entry.title, `Tab ${index + 1}`), child: entry.child }))
-        : [];
+      const tabs = (tree.tabs ?? []).map((entry, index) => ({
+        title: resolveString(entry.title, `Tab ${index + 1}`),
+        child: entry.child,
+      }));
       if (tabs.length === 0) return null;
       return (
         <TabsNode
           label={resolveString(node.label, 'Tabs')}
           tabs={tabs}
           style={style}
-          renderChild={(ref, key) => renderRef(ref, `${node.id}:${key}`)}
+          renderTree={(childTree, key) => renderChildTree(childTree, `${node.id}:${key}`)}
         />
       );
     }
 
     case 'Modal': {
-      const triggerTarget = resolveRefTarget(node.trigger, basePath);
-      const triggerNode =
-        triggerTarget && Object.hasOwn(surface.components, triggerTarget.id)
-          ? surface.components[triggerTarget.id]
-          : undefined;
-      const triggerIsButton = triggerNode?.component === 'Button';
+      if (!tree.trigger) return null;
+      const triggerIsButton = tree.trigger.kind === 'node' && tree.trigger.component.component === 'Button';
       return (
         <ModalNode
           title={resolveString(node.title, 'Dialog')}
           triggerIsButton={triggerIsButton}
           style={style}
           renderTrigger={(openDialog) =>
-            renderRef(
-              node.trigger,
+            renderChildTree(
+              tree.trigger,
               `${node.id}:trigger`,
-              triggerIsButton ? { onActivate: openDialog, hasPopup: 'dialog' } : { inButton: true },
+              triggerIsButton
+                ? { onActivate: openDialog, hasPopup: 'dialog', extraStyle: style }
+                : { inButton: true },
             )
           }
-          content={renderRef(node.content, `${node.id}:content`, { inButton: false })}
+          content={renderChildTree(tree.content, `${node.id}:content`, { inButton: false })}
         />
       );
     }
@@ -538,7 +534,7 @@ export function SurfaceNode({
             if (event) onAction(event);
           }}
         >
-          {renderRef(node.child, `${node.id}:child`, { inButton: true })}
+          {renderChildTree(tree.child, `${node.id}:child`, { inButton: true })}
         </Button.Root>
       );
     }
@@ -757,11 +753,14 @@ export function SurfaceNode({
       );
     }
 
-    default:
+    default: {
+      const message = copy.unknownComponent.replace('{name}', node.component);
+      if (inButton) return <span lang={locale} style={style}>{message}</span>;
       return (
         <Text.Root tone="muted" lang={locale} style={style}>
-          {copy.unknownComponent.replace('{name}', node.component)}
+          {message}
         </Text.Root>
       );
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildSurfaceTree,
   extractBindingPath,
   getAtPath,
   joinPointer,
@@ -85,5 +86,31 @@ describe('A2UI v1.0 interpreter', () => {
     expect(setAtPath(list, '/99999999', 'boom')).toBe(list);
     expect(setAtPath(list, '/00', 'boom')).toBe(list);
     expect(setAtPath(list, '/2', 'c')).toEqual(['a', 'b', 'c']);
+  });
+
+  it('caps diamond DAG expansion cleanly via buildSurfaceTree', () => {
+    const components = [];
+    for (let i = 0; i < 12; i++) {
+      components.push({ id: `n${i}`, component: 'Column', children: [`n${i + 1}`, `n${i + 1}`] });
+    }
+    components.push({ id: 'n12', component: 'Text', text: 'leaf' });
+    const parsed = parseA2uiMessages(
+      JSON.stringify([
+        { version: '1.0', createSurface: { surfaceId: 'dag', rootId: 'n0' } },
+        { version: '1.0', updateComponents: { surfaceId: 'dag', components } },
+      ]),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const tree = buildSurfaceTree(parsed.surfaces[0]!, 20);
+    let count = 0;
+    const walk = (node: typeof tree) => {
+      if (!node || node.kind !== 'node') return;
+      count += 1;
+      for (const child of node.children ?? []) walk(child);
+    };
+    walk(tree);
+    expect(count).toBe(20);
   });
 });

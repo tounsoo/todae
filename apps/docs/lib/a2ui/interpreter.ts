@@ -232,3 +232,74 @@ export function parseA2uiMessages(source: string): A2uiParseResult {
 
   return { ok: true, surfaces: [...surfaces.values()], warnings };
 }
+
+export const MAX_RENDER_NODES = 250;
+
+export type SurfaceTreeNode =
+  | { kind: 'cycle'; id: string }
+  | {
+      kind: 'node';
+      component: A2uiComponent;
+      basePath?: string;
+      child?: SurfaceTreeNode | null;
+      children?: SurfaceTreeNode[];
+      tabs?: { title: unknown; child: SurfaceTreeNode | null }[];
+      trigger?: SurfaceTreeNode | null;
+      content?: SurfaceTreeNode | null;
+    };
+
+function resolveChildRef(ref: unknown, fallbackBase?: string): { id: string; basePath?: string } | null {
+  if (typeof ref === 'string') return { id: ref, basePath: fallbackBase };
+  if (isPlainRecord(ref) && typeof ref.id === 'string') {
+    return { id: ref.id, basePath: typeof ref.basePath === 'string' ? ref.basePath : fallbackBase };
+  }
+  return null;
+}
+
+export function buildSurfaceTree(
+  surface: A2uiSurfaceState,
+  maxNodes = MAX_RENDER_NODES,
+): SurfaceTreeNode | null {
+  let remaining = maxNodes;
+
+  function visit(targetId: string, basePath: string | undefined, ancestors: ReadonlySet<string>): SurfaceTreeNode | null {
+    if (ancestors.has(targetId)) return { kind: 'cycle', id: targetId };
+    if (remaining <= 0) return null;
+    const component = Object.hasOwn(surface.components, targetId) ? surface.components[targetId] : undefined;
+    if (!component) return null;
+    remaining -= 1;
+
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(targetId);
+
+    const visitRef = (ref: unknown): SurfaceTreeNode | null => {
+      const target = resolveChildRef(ref, basePath);
+      return target ? visit(target.id, target.basePath, nextAncestors) : null;
+    };
+
+    const result: Extract<SurfaceTreeNode, { kind: 'node' }> = {
+      kind: 'node',
+      component,
+      basePath,
+    };
+
+    if (component.component === 'Card' || component.component === 'Button') {
+      result.child = visitRef(component.child);
+    } else if (component.component === 'Row' || component.component === 'Column' || component.component === 'List') {
+      const refs = Array.isArray(component.children) ? component.children : [];
+      result.children = refs.map(visitRef).filter((entry): entry is SurfaceTreeNode => entry !== null);
+    } else if (component.component === 'Tabs') {
+      const rawTabs = Array.isArray(component.tabs) ? component.tabs : [];
+      result.tabs = rawTabs
+        .filter((entry): entry is Record<string, unknown> => isPlainRecord(entry))
+        .map((entry) => ({ title: entry.title, child: visitRef(entry.child) }));
+    } else if (component.component === 'Modal') {
+      result.trigger = visitRef(component.trigger);
+      result.content = visitRef(component.content);
+    }
+
+    return result;
+  }
+
+  return visit(surface.rootId, undefined, new Set());
+}

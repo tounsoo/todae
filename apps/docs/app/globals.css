@@ -2021,12 +2021,12 @@ table {
     font-size: 0.75rem;
     overflow-wrap: anywhere;
   }
-}
 
-@container a2ui-sandbox (inline-size >= 44rem) {
-  .a2ui-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+  @container a2ui-sandbox (inline-size >= 44rem) {
+    .a2ui-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
   }
 }
 

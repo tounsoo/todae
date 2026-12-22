@@ -16,6 +16,8 @@ import {
 } from '@tounsoo/todae';
 import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
+  buildSurfaceTree,
+  MAX_RENDER_NODES,
   parseA2uiMessages,
   setAtPath,
   type A2uiActionEvent,
@@ -27,7 +29,7 @@ import { DEFAULT_LOCALE } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import { TODAE_STRINGS } from '../lib/i18n/todaeStrings';
 import { useLocale } from '../lib/i18n/useLocale';
-import { MAX_RENDER_NODES, SurfaceNode } from './a2ui/SurfaceNode';
+import { SurfaceNode } from './a2ui/SurfaceNode';
 import { PRESETS } from './playground/presets';
 
 const APPEARANCES: readonly Appearance[] = ['system', 'light', 'dark'];
@@ -89,12 +91,19 @@ export function A2uiSandbox() {
   const [events, setEvents] = useState<LoggedEvent[]>([]);
 
   const { source, parsed, lastValidSurfaces } = editorState;
-  const activeSurfaces = useMemo(() => {
-    const base = parsed.ok ? parsed.surfaces : lastValidSurfaces;
-    return base.map((surface) =>
-      Object.hasOwn(dataOverrides, surface.id) ? { ...surface, data: dataOverrides[surface.id] } : surface,
-    );
-  }, [parsed, lastValidSurfaces, dataOverrides]);
+  const baseSurfaces = parsed.ok ? parsed.surfaces : lastValidSurfaces;
+  const surfaceTrees = useMemo(
+    () => baseSurfaces.map((surface) => ({ id: surface.id, tree: buildSurfaceTree(surface, MAX_RENDER_NODES) })),
+    [baseSurfaces],
+  );
+  const activeSurfaces = useMemo(
+    () =>
+      baseSurfaces.map((surface, index) => ({
+        surface: Object.hasOwn(dataOverrides, surface.id) ? { ...surface, data: dataOverrides[surface.id] } : surface,
+        tree: surfaceTrees[index]?.tree ?? null,
+      })),
+    [baseSurfaces, surfaceTrees, dataOverrides],
+  );
 
   const resolvedAppearance = useResolvedAppearance(appearance);
   const preset = PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0];
@@ -102,6 +111,11 @@ export function A2uiSandbox() {
   const error = parsed.ok ? null : parsed.error;
   const warnings = parsed.ok ? parsed.warnings : [];
   const englishLang = locale === DEFAULT_LOCALE ? undefined : DEFAULT_LOCALE;
+  const [warningsPrefix = '', warningsSuffix = ''] = copy.warnings.split('{list}');
+
+  function formatActionRecorded(event: A2uiActionEvent): string {
+    return copy.actionRecorded.replace('{name}', event.name).replace('{surface}', event.surfaceId);
+  }
 
   function loadSample(nextId: A2uiSampleId) {
     setSampleId(nextId);
@@ -122,7 +136,7 @@ export function A2uiSandbox() {
 
   function handleUpdateData(surfaceId: string, pointer: string, value: unknown) {
     setDataOverrides((previous) => {
-      const baseSurface = activeSurfaces.find((surface) => surface.id === surfaceId);
+      const baseSurface = baseSurfaces.find((surface) => surface.id === surfaceId);
       const currentData = Object.hasOwn(previous, surfaceId) ? previous[surfaceId] : (baseSurface?.data ?? {});
       return { ...previous, [surfaceId]: setAtPath(currentData, pointer, value) };
     });
@@ -132,13 +146,11 @@ export function A2uiSandbox() {
     eventSeqRef.current += 1;
     const entry: LoggedEvent = { ...event, id: eventSeqRef.current };
     setEvents((previous) => [entry, ...previous.slice(0, 7)]);
-    announce(copy.actionRecorded.replace('{name}', event.name).replace('{surface}', event.surfaceId));
+    announce(formatActionRecorded(event));
   }
 
   const latestEvent = events[0];
-  const latestAnnouncement = latestEvent
-    ? copy.actionRecorded.replace('{name}', latestEvent.name).replace('{surface}', latestEvent.surfaceId)
-    : '';
+  const latestAnnouncement = latestEvent ? formatActionRecorded(latestEvent) : '';
   const hasEvents = events.length > 0;
 
   return (
@@ -226,8 +238,10 @@ export function A2uiSandbox() {
             </ErrorMessage.Root>
           ) : null}
           {warnings.length > 0 ? (
-            <p className="a2ui-warnings" lang={englishLang}>
-              {copy.warnings.replace('{list}', warnings.join(' '))}
+            <p className="a2ui-warnings">
+              {warningsPrefix}
+              <span lang={englishLang}>{warnings.join(' ')}</span>
+              {warningsSuffix}
             </p>
           ) : null}
         </div>
@@ -248,25 +262,19 @@ export function A2uiSandbox() {
               <StringsProvider strings={TODAE_STRINGS.en}>
                 <div lang={englishLang}>
                   <Stack.Root>
-                    {activeSurfaces.map((surface) => {
-                      const root = Object.hasOwn(surface.components, surface.rootId)
-                        ? surface.components[surface.rootId]
-                        : undefined;
-                      if (!root) {
+                    {activeSurfaces.map(({ surface, tree }) => {
+                      if (!tree) {
                         return (
                           <Text.Root key={surface.id} tone="muted" lang={locale}>
                             {copy.emptySurface}
                           </Text.Root>
                         );
                       }
-                      const budget = { remaining: MAX_RENDER_NODES };
                       return (
                         <SurfaceNode
                           key={surface.id}
                           surface={surface}
-                          node={root}
-                          ancestors={new Set()}
-                          budget={budget}
+                          tree={tree}
                           locale={locale}
                           copy={copy}
                           onUpdateData={handleUpdateData}

@@ -60,10 +60,24 @@ describe('A2uiSandbox', () => {
     expect(within(preview).getByText('Schedule rollout')).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Sample surface'), { target: { value: 'review' } });
+    const summaryTab = within(preview).getByRole('tab', { name: 'Summary' });
+    const reviewersTab = within(preview).getByRole('tab', { name: 'Reviewers' });
+    for (let i = 0; i < 20; i++) {
+      fireEvent.click(reviewersTab);
+      expect(within(preview).getByLabelText('Assign reviewers')).toBeTruthy();
+      fireEvent.click(summaryTab);
+      expect(within(preview).getByText('14 components mapped to Todae primitives')).toBeTruthy();
+    }
+
     const approveTrigger = within(preview).getByRole('button', { name: 'Approve…' });
     expect(approveTrigger.getAttribute('aria-haspopup')).toBe('dialog');
-    fireEvent.click(approveTrigger);
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    for (let i = 0; i < 5; i++) {
+      fireEvent.click(approveTrigger);
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toBeTruthy();
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    }
+    expect(within(preview).getByRole('button', { name: 'Approve…' })).toBeTruthy();
   });
 
   it('updates live on valid JSON edits, preserves live bound edits across invalid JSON, and wraps non-button modal triggers', () => {
@@ -117,5 +131,12 @@ describe('A2uiSandbox', () => {
     fireEvent.change(editor, { target: { value: '{broken' } });
     const errorId = editor.getAttribute('aria-describedby')!;
     expect(document.getElementById(errorId)?.getAttribute('lang')).toBe('en');
+
+    fireEvent.change(editor, {
+      target: { value: JSON.stringify([{ version: '1.0', updateDataModel: { surfaceId: 'missing', value: {} } }]) },
+    });
+    const warning = document.querySelector<HTMLElement>('.a2ui-warnings')!;
+    expect(warning.getAttribute('lang')).toBeNull();
+    expect(warning.querySelector('span[lang="en"]')?.textContent).toContain('missing');
   });
 });
