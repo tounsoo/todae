@@ -1,5 +1,17 @@
 # @tounsoo/todae
 
+## 0.13.1
+
+### Patch Changes
+
+- Export `DEFAULT_STRINGS`, augmentable `TextVariants` (emitting `data-variant` on `Text.Root`), and runner-agnostic jsdom polyfills at `@tounsoo/todae/test-setup`. ([#568](https://github.com/tounsoo/todae/pull/568))
+
+- Add asymptotic rubber-band overdrag to `BottomSheet` and pointer swipe-to-dismiss (`swipeDirection`) to `Toast.Region`. ([#569](https://github.com/tounsoo/todae/pull/569))
+
+- Add `api-check` and `consumers` subcommands to `todae-tokens`, optional `--api` snapshot output on `todae-tokens build`, and programmatic `checkTokenApi` and `reportTokenConsumers` exports on `@tounsoo/todae/tokens-builder`. ([#567](https://github.com/tounsoo/todae/pull/567))
+
+- Add opt-in `tooltip.motion.scale` for `Tooltip` cold-open growth and `togglegroup.motion.duration` / `togglegroup.motion.easing` for a sliding active thumb in horizontal single-select `ToggleGroup`. ([#570](https://github.com/tounsoo/todae/pull/570))
+
 ## 0.13.0
 
 ### Minor Changes
