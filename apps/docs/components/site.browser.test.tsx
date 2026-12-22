@@ -128,10 +128,29 @@ describe('docs site chrome under axe', () => {
     );
     await frame();
     expect(await violations()).toEqual([]);
-    await userEvent.click(screen.getByText('Porcelain'));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Presets' })).getByText('Porcelain'));
     await userEvent.click(screen.getByRole('button', { name: 'dark' }));
     await frame();
     expect(await violations()).toEqual([]);
+  });
+
+  it('playground, comparing two brands side by side', async () => {
+    await page.viewport(1600, 900);
+    render(
+      <Providers>
+        <main>
+          <Playground locale="en" />
+        </main>
+      </Providers>,
+    );
+    await frame();
+    await userEvent.selectOptions(screen.getByLabelText('Compare brand'), 'anvil');
+    await frame();
+    expect(await violations()).toEqual([]);
+    const primaryPreview = screen.getByRole('region', { name: 'Preview' }).querySelector<HTMLElement>('.preview')!;
+    const comparePreview = screen.getByRole('region', { name: 'Compare: Anvil' }).querySelector<HTMLElement>('.preview')!;
+    expect(Math.abs(primaryPreview.getBoundingClientRect().top - comparePreview.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
+    expect(comparePreview.getBoundingClientRect().left).toBeGreaterThan(primaryPreview.getBoundingClientRect().left);
   });
 });
 
@@ -604,7 +623,7 @@ describe('playground stage', () => {
 
   it('takes a preset typeface on the stage only, and the site keeps its own', async () => {
     const stage = renderPlayground();
-    await userEvent.click(screen.getByText('Acid'));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Presets' })).getByText('Acid'));
     await frame();
     expect(getComputedStyle(stage).fontFamily).toContain('ui-monospace');
     expect(getComputedStyle(screen.getByRole('button', { name: 'Copy JSON' })).fontFamily).not.toContain('ui-monospace');

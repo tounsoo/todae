@@ -71,6 +71,7 @@ export function MotionStage({
   onOptInChange,
   toaster,
   copy,
+  placement = 'before',
   children,
 }: {
   overrides: ThemeOverride;
@@ -78,6 +79,7 @@ export function MotionStage({
   onOptInChange: (optIn: boolean) => void;
   toaster: Pick<Toaster, 'add' | 'dismiss'>;
   copy: Dictionary['motionLab'];
+  placement?: 'before' | 'after';
   children?: ReactNode;
 }) {
   const [slow, setSlow] = useState(false);
@@ -176,113 +178,116 @@ export function MotionStage({
     timers.current = cues.map(({ at, cue }) => window.setTimeout(() => applyRef.current(cue), at));
   }
 
+  const card = (
+    <Card.Root className="pg-motion" data-placement={placement === 'after' ? 'after' : undefined} role="region" aria-labelledby={ids.title}>
+      <Card.Header>
+        <div className="pg-motion-head">
+          <div>
+            <Text.Root as="h2" id={ids.title}>
+              {copy.title}
+            </Text.Root>
+            <Text.Root tone="muted" id={ids.lead}>
+              {copy.lead}
+            </Text.Root>
+          </div>
+          <div className="pg-motion-controls">
+            <Button.Root ref={playRef} aria-describedby={ids.lead} onClick={running === 'play' ? stop : () => start('play')}>
+              {running === 'play' ? copy.stop : copy.play}
+            </Button.Root>
+            <Button.Root ref={dialogRef} variant="secondary" aria-describedby={ids.dialogNote} onClick={() => start('dialog')}>
+              {copy.playDialog}
+            </Button.Root>
+            <Switch.Root checked={slow} onCheckedChange={setSlow}>
+              {copy.slow}
+            </Switch.Root>
+            <Switch.Root checked={optIn} onCheckedChange={onOptInChange}>
+              {copy.optIn}
+            </Switch.Root>
+          </div>
+        </div>
+      </Card.Header>
+      <Card.Body>
+        <div className="pg-motion-body">
+          {reduced ? (
+            <p className="pg-motion-note" data-reduced="">
+              {copy.reduced}
+            </p>
+          ) : null}
+          <div className="pg-motion-specimens">
+            <Button.Root variant="secondary" {...popover.getTriggerProps()}>
+              {copy.popover}
+            </Button.Root>
+            <Popover.Root {...popover.getPopoverProps()} role="dialog" aria-label={copy.popover}>
+              <Text.Root>{copy.popoverBody}</Text.Root>
+            </Popover.Root>
+            <Button.Root variant="secondary" tooltip={false} {...tip.getTriggerProps()}>
+              {copy.tooltip}
+            </Button.Root>
+            <Tooltip.Root {...tip.getTooltipProps()}>{copy.tip}</Tooltip.Root>
+            <Tabs.Root value={String(tab)} onValueChange={(next) => setTab(Number(next))}>
+              <Tabs.List aria-label={copy.tabs}>
+                {tabs.map((label, at) => (
+                  <Tabs.Tab key={label} value={String(at)}>
+                    {label}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+              {tabs.map((label, at) => (
+                <Tabs.Panel key={label} value={String(at)} className="pg-motion-panel">
+                  {label}
+                </Tabs.Panel>
+              ))}
+            </Tabs.Root>
+            <Steps.Root aria-label={copy.steps}>
+              {steps.map((label, at) => (
+                <Steps.Item key={label} status={at < step ? 'done' : 'pending'}>
+                  {label}
+                </Steps.Item>
+              ))}
+            </Steps.Root>
+            <OptionList.Root value={String(option)} onValueChange={(next) => next !== null && setOption(Number(next))} aria-label={copy.options}>
+              {options.map((label, at) => (
+                <OptionList.Option key={label} value={String(at)}>
+                  {label}
+                </OptionList.Option>
+              ))}
+            </OptionList.Root>
+            {/* Only while the replay shows it, so nothing loops on its own. */}
+            <div className="pg-motion-skeleton">{loading ? <Skeleton.Root variant={optIn ? 'shimmer' : 'pulse'} /> : null}</div>
+          </div>
+          <Table.Root className="pg-motion-table">
+            <Table.Caption>{copy.readout}</Table.Caption>
+            <Table.Head>
+              <Table.Row>
+                <Table.HeaderCell scope="col">{copy.part}</Table.HeaderCell>
+                <Table.HeaderCell scope="col">{copy.enter}</Table.HeaderCell>
+                <Table.HeaderCell scope="col">{copy.exit}</Table.HeaderCell>
+              </Table.Row>
+            </Table.Head>
+            <Table.Body>
+              {rows.map((row: ReadoutRow) => (
+                <Table.Row key={row.surface} data-surface={row.surface}>
+                  <Table.Cell lang="en">{PART_NAMES[row.surface]}</Table.Cell>
+                  <Table.Cell data-phase="enter">
+                    <TimingCell timing={row.enter} off={copy.off} />
+                  </Table.Cell>
+                  <Table.Cell data-phase="exit">{row.exit ? <TimingCell timing={row.exit} off={copy.off} /> : copy.none}</Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table.Root>
+          <Text.Root tone="muted" className="pg-motion-hints">
+            <span id={ids.dialogNote}>{copy.dialogNote}</span>{' '}
+            {[slow ? copy.slowNote : null, optIn ? copy.optInHint : null, copy.menuHint].filter(Boolean).join(' ')}
+          </Text.Root>
+        </div>
+      </Card.Body>
+    </Card.Root>
+  );
 
   return (
     <div style={layerStyle}>
-      <Card.Root className="pg-motion" role="region" aria-labelledby={ids.title}>
-        <Card.Header>
-          <div className="pg-motion-head">
-            <div>
-              <Text.Root as="h2" id={ids.title}>
-                {copy.title}
-              </Text.Root>
-              <Text.Root tone="muted" id={ids.lead}>
-                {copy.lead}
-              </Text.Root>
-            </div>
-            <div className="pg-motion-controls">
-              <Button.Root ref={playRef} aria-describedby={ids.lead} onClick={running === 'play' ? stop : () => start('play')}>
-                {running === 'play' ? copy.stop : copy.play}
-              </Button.Root>
-              <Button.Root ref={dialogRef} variant="secondary" aria-describedby={ids.dialogNote} onClick={() => start('dialog')}>
-                {copy.playDialog}
-              </Button.Root>
-              <Switch.Root checked={slow} onCheckedChange={setSlow}>
-                {copy.slow}
-              </Switch.Root>
-              <Switch.Root checked={optIn} onCheckedChange={onOptInChange}>
-                {copy.optIn}
-              </Switch.Root>
-            </div>
-          </div>
-        </Card.Header>
-        <Card.Body>
-          <div className="pg-motion-body">
-            {reduced ? (
-              <p className="pg-motion-note" data-reduced="">
-                {copy.reduced}
-              </p>
-            ) : null}
-            <div className="pg-motion-specimens">
-              <Button.Root variant="secondary" {...popover.getTriggerProps()}>
-                {copy.popover}
-              </Button.Root>
-              <Popover.Root {...popover.getPopoverProps()} role="dialog" aria-label={copy.popover}>
-                <Text.Root>{copy.popoverBody}</Text.Root>
-              </Popover.Root>
-              <Button.Root variant="secondary" tooltip={false} {...tip.getTriggerProps()}>
-                {copy.tooltip}
-              </Button.Root>
-              <Tooltip.Root {...tip.getTooltipProps()}>{copy.tip}</Tooltip.Root>
-              <Tabs.Root value={String(tab)} onValueChange={(next) => setTab(Number(next))}>
-                <Tabs.List aria-label={copy.tabs}>
-                  {tabs.map((label, at) => (
-                    <Tabs.Tab key={label} value={String(at)}>
-                      {label}
-                    </Tabs.Tab>
-                  ))}
-                </Tabs.List>
-                {tabs.map((label, at) => (
-                  <Tabs.Panel key={label} value={String(at)} className="pg-motion-panel">
-                    {label}
-                  </Tabs.Panel>
-                ))}
-              </Tabs.Root>
-              <Steps.Root aria-label={copy.steps}>
-                {steps.map((label, at) => (
-                  <Steps.Item key={label} status={at < step ? 'done' : 'pending'}>
-                    {label}
-                  </Steps.Item>
-                ))}
-              </Steps.Root>
-              <OptionList.Root value={String(option)} onValueChange={(next) => next !== null && setOption(Number(next))} aria-label={copy.options}>
-                {options.map((label, at) => (
-                  <OptionList.Option key={label} value={String(at)}>
-                    {label}
-                  </OptionList.Option>
-                ))}
-              </OptionList.Root>
-              {/* Only while the replay shows it, so nothing loops on its own. */}
-              <div className="pg-motion-skeleton">{loading ? <Skeleton.Root variant={optIn ? 'shimmer' : 'pulse'} /> : null}</div>
-            </div>
-            <Table.Root className="pg-motion-table">
-              <Table.Caption>{copy.readout}</Table.Caption>
-              <Table.Head>
-                <Table.Row>
-                  <Table.HeaderCell scope="col">{copy.part}</Table.HeaderCell>
-                  <Table.HeaderCell scope="col">{copy.enter}</Table.HeaderCell>
-                  <Table.HeaderCell scope="col">{copy.exit}</Table.HeaderCell>
-                </Table.Row>
-              </Table.Head>
-              <Table.Body>
-                {rows.map((row: ReadoutRow) => (
-                  <Table.Row key={row.surface} data-surface={row.surface}>
-                    <Table.Cell lang="en">{PART_NAMES[row.surface]}</Table.Cell>
-                    <Table.Cell data-phase="enter">
-                      <TimingCell timing={row.enter} off={copy.off} />
-                    </Table.Cell>
-                    <Table.Cell data-phase="exit">{row.exit ? <TimingCell timing={row.exit} off={copy.off} /> : copy.none}</Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
-            <Text.Root tone="muted" className="pg-motion-hints">
-              <span id={ids.dialogNote}>{copy.dialogNote}</span>{' '}
-              {[slow ? copy.slowNote : null, optIn ? copy.optInHint : null, copy.menuHint].filter(Boolean).join(' ')}
-            </Text.Root>
-          </div>
-        </Card.Body>
-      </Card.Root>
+      {placement === 'before' ? card : null}
       {/* Focus goes back to Play dialog however it closes, even when a press (Safari) left it elsewhere. */}
       <Dialog.Root open={dialogOpen} onOpenChange={(open) => (open ? undefined : stop())} restoreFocusRef={dialogRef}>
         <Dialog.Header>
@@ -292,6 +297,7 @@ export function MotionStage({
         <Dialog.Description>{copy.dialogBody}</Dialog.Description>
       </Dialog.Root>
       {children}
+      {placement === 'after' ? card : null}
     </div>
   );
 }

@@ -527,6 +527,13 @@ describe('Playground', () => {
     expect(screen.getAllByRole('dialog', { name: 'Search' })).toHaveLength(1);
     fireEvent.keyDown(document.body, { key: 'Escape' });
 
+    expect(screen.getAllByRole('region', { name: 'Notifications' })).toHaveLength(1);
+    expect(within(stage()).getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+    expect(within(compareStage).getByRole('navigation', { name: 'Anvil: Breadcrumb' })).toBeTruthy();
+    expect(compareStage.querySelector('[aria-label="Anvil: Invoices"]')).toBeTruthy();
+    expect(within(compareStage).getByRole('navigation', { name: 'Anvil: Invoice pages' })).toBeTruthy();
+    expect(within(compareStage).getByRole('region', { name: 'Anvil: invoices-q3.csv' })).toBeTruthy();
+
     const stopButton = screen.getByRole('button', { name: 'Stop comparing' });
     stopButton.focus();
     fireEvent.click(stopButton);
