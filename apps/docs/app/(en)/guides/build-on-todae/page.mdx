@@ -312,3 +312,19 @@ export default [
 
 - `todae.configs.recommended` enables `todae/no-bare-namespace` (catches `<Button>` instead of `<Button.Root>`), `todae/no-invalid-render-prop` (requires a render function returning an appropriate element on `render`-prop parts), `todae/no-field-typed-input` (catches `<Field.TextInput type="number"|"date"|"time"|"datetime-local"|"hidden">`), and `todae/prop-naming` (enforces `disabled` and `invalid`).
 - `todae.configs.rsc` adds `todae/prefer-server-entry` as a warning so files without `'use client'` import server-safe components from subpaths such as `@tounsoo/todae/stack` instead of the client barrel.
+
+`@tounsoo/todae/stylelint` exports a dependency-free Stylelint plugin and `createConfig` helper for CSS authored on top of Todae (with or without Tailwind CSS v4):
+
+```ts
+import { createConfig } from '@tounsoo/todae/stylelint';
+
+export default createConfig({
+  catalog: './tokens.catalog.json',
+});
+```
+
+- `todae/no-raw-value` rejects raw colors, spacing lengths, radii, font sizes, and border widths outside `@theme` blocks while allowing `var(…)` custom properties and `@media (forced-colors: active)` hairlines.
+- `todae/disabled-state` disallows `opacity` on disabled selectors and requires `cursor` to be `not-allowed` or `inherit`.
+- `todae/focus-ring-token` enforces Todae's focus and chip ring custom properties on `outline` and `outline-offset`.
+- `todae/known-token-var` validates `--todae-*` variables against Todae's built-in catalog plus any company `tokens.catalog.json` (or list of extra variable names) passed to `createConfig`.
+- `todae/tailwind-layer-order` checks that Tailwind CSS and `@tounsoo/todae/todae.css` imports are preceded by `@layer … base … todae … utilities;` and that `@theme` blocks referencing `var(--todae-…)` use `@theme inline` (a no-op in non-Tailwind stylesheets).

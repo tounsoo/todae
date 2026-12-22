@@ -41,12 +41,12 @@ const serverEntries = listEntries('server');
 const stringEntries = listEntries('strings');
 const expectedEntries = [...serverEntries, ...stringEntries.map((locale) => `strings/${locale}`)];
 // Exports that are not server or string entries.
-const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './eslint', './test-setup', './SKILL.md', './package.json'];
+const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './eslint', './stylelint', './test-setup', './SKILL.md', './package.json'];
 const docsPathMap = (
   JSON.parse(readFileSync(join(import.meta.dirname, '../../../apps/docs/tsconfig.json'), 'utf8')) as { compilerOptions: { paths: Record<string, string[]> } }
 ).compilerOptions.paths;
 const docsPaths = Object.keys(docsPathMap);
-const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/eslint', '@tounsoo/todae/test-setup'];
+const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/eslint', '@tounsoo/todae/stylelint', '@tounsoo/todae/test-setup'];
 
 /** Every file a built module pulls in, following relative imports. */
 function closure(file: string, seen = new Set<string>()): Set<string> {
@@ -176,10 +176,14 @@ describe('package entries', () => {
     expect(read('SKILL.md')).toBe(source);
   });
 
-  it('exports the consumer ESLint plugin from ./eslint', () => {
+  it('exports the consumer ESLint and Stylelint plugins from ./eslint and ./stylelint', () => {
     expect(pkg.exports['./eslint']).toEqual({
       types: './dist/scripts/eslint.d.ts',
       default: './dist/scripts/eslint.js',
+    });
+    expect(pkg.exports['./stylelint']).toEqual({
+      types: './dist/scripts/stylelint.d.ts',
+      default: './dist/scripts/stylelint.js',
     });
   });
 });

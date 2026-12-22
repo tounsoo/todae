@@ -146,6 +146,10 @@
       "types": "./dist/scripts/eslint.d.ts",
       "default": "./dist/scripts/eslint.js"
     },
+    "./stylelint": {
+      "types": "./dist/scripts/stylelint.d.ts",
+      "default": "./dist/scripts/stylelint.js"
+    },
     "./strings/ko": {
       "types": "./dist/strings/ko.d.ts",
       "default": "./dist/strings/ko.js"
