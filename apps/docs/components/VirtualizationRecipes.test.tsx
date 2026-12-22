@@ -23,26 +23,41 @@ describe('virtualization recipe examples', () => {
     Object.defineProperty(listbox, 'scrollHeight', { value: 60000, configurable: true });
     Object.defineProperty(listbox, 'clientHeight', { value: 256, configurable: true });
     listbox.style.overflowY = 'auto';
-    listbox.scrollTop = 30000;
-    fireEvent.scroll(listbox, { target: { scrollTop: 30000 } });
-    expect(listbox.scrollTop).toBe(30000);
-    const scrolledFallbackId = listbox.getAttribute('aria-activedescendant');
-    expect(scrolledFallbackId).toBeTruthy();
-    expect(Number(document.getElementById(scrolledFallbackId!)?.getAttribute('aria-posinset'))).toBeGreaterThan(400);
+    const rectSpy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this === listbox) {
+        return { top: 0, bottom: 256, left: 0, right: 300, width: 300, height: 256, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+      }
+      if (this.getAttribute('role') === 'option') {
+        const pos = Number(this.getAttribute('aria-posinset') ?? '1');
+        const top = (pos - 1) * 60 - listbox.scrollTop;
+        return { top, bottom: top + 60, left: 0, right: 300, width: 300, height: 60, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+      }
+      return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    });
+    try {
+      listbox.scrollTop = 30000;
+      fireEvent.scroll(listbox, { target: { scrollTop: 30000 } });
+      expect(listbox.scrollTop).toBe(30000);
+      const scrolledFallbackId = listbox.getAttribute('aria-activedescendant');
+      expect(scrolledFallbackId).toBeTruthy();
+      expect(Number(document.getElementById(scrolledFallbackId!)?.getAttribute('aria-posinset'))).toBeGreaterThan(400);
 
-    fireEvent.keyDown(listbox, { key: 'Enter' });
-    const fallbackActiveId = listbox.getAttribute('aria-activedescendant');
-    expect(fallbackActiveId).toBeTruthy();
-    const fallbackNode = document.getElementById(fallbackActiveId!);
-    expect(fallbackNode).not.toBeNull();
-    expect(fallbackNode?.getAttribute('aria-selected')).toBe('true');
-    expect(Number(fallbackNode?.getAttribute('aria-posinset'))).toBeGreaterThan(400);
+      fireEvent.keyDown(listbox, { key: 'Enter' });
+      const fallbackActiveId = listbox.getAttribute('aria-activedescendant');
+      expect(fallbackActiveId).toBeTruthy();
+      const fallbackNode = document.getElementById(fallbackActiveId!);
+      expect(fallbackNode).not.toBeNull();
+      expect(fallbackNode?.getAttribute('aria-selected')).toBe('true');
+      expect(Number(fallbackNode?.getAttribute('aria-posinset'))).toBeGreaterThan(400);
 
-    fireEvent.keyDown(listbox, { key: 'End' });
-    const endActiveId = listbox.getAttribute('aria-activedescendant');
-    const endNode = document.getElementById(endActiveId!);
-    expect(endNode?.getAttribute('aria-posinset')).toBe('1000');
-    expect(endNode?.getAttribute('aria-setsize')).toBe('1000');
+      fireEvent.keyDown(listbox, { key: 'End' });
+      const endActiveId = listbox.getAttribute('aria-activedescendant');
+      const endNode = document.getElementById(endActiveId!);
+      expect(endNode?.getAttribute('aria-posinset')).toBe('1000');
+      expect(endNode?.getAttribute('aria-setsize')).toBe('1000');
+    } finally {
+      rectSpy.mockRestore();
+    }
   });
 
   it('virtualizes Table with aria-rowcount, aria-rowindex, hidden spacers, scroll reset, and empty-state semantics', () => {
