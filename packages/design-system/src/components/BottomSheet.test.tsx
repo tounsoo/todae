@@ -147,6 +147,35 @@ describe('BottomSheet', () => {
     expect(onSnapChange).toHaveBeenCalledWith('full');
   });
 
+  it('rubber-bands above the highest snap point and below mid when dismissOnDrag is false', () => {
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+    render(
+      <BottomSheet.Root open onOpenChange={() => undefined} snapPoints={['mid']} dismissOnDrag={false}>
+        <BottomSheet.Title>Pinned</BottomSheet.Title>
+      </BottomSheet.Root>,
+    );
+    const sheet = document.querySelector('dialog') as HTMLElement;
+    const handle = document.querySelector('[data-todae-sheet-drag-handle]')!;
+
+    // Pull upward 200px past mid (400px): damped smoothly below 436px.
+    handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 20, clientY: 400 }));
+    window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 20, clientY: 200 }));
+    const over = parseFloat(sheet.style.getPropertyValue('--_drag-height'));
+    expect(over).toBeGreaterThan(400);
+    expect(over).toBeLessThan(436);
+    expect(sheet.style.getPropertyValue('--_scrim-progress')).toBe('1');
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 20, clientY: 200 }));
+
+    // Pull downward 300px past mid when dismissOnDrag is false: resists instead of collapsing to 0, scrim stays 1.
+    handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 21, clientY: 400 }));
+    window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 21, clientY: 700 }));
+    const under = parseFloat(sheet.style.getPropertyValue('--_drag-height'));
+    expect(under).toBeLessThan(400);
+    expect(under).toBeGreaterThan(364);
+    expect(sheet.style.getPropertyValue('--_scrim-progress')).toBe('1');
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 21, clientY: 700 }));
+  });
+
   it('dismisses from a handle drag past the threshold', () => {
     const onOpenChange = vi.fn();
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });

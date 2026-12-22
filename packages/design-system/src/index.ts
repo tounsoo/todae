@@ -196,6 +196,7 @@ export {
   type ToastPlacement,
   type ToastRegionProps,
   type ToastRootProps,
+  type ToastSwipeDirection,
   type ToastTitleProps,
 } from './components/Toast.js';
 export {

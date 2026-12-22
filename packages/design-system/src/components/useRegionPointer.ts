@@ -167,5 +167,9 @@ export function useRegionPointer(
     }),
   };
 
-  return { spread: hovered || tapped, pressed, syncHovered, handlers };
+  const cancelTap = useCallback(() => {
+    tapFrom.current = false;
+  }, []);
+
+  return { spread: hovered || tapped, pressed, syncHovered, cancelTap, handlers };
 }

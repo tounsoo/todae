@@ -74,23 +74,34 @@
      toast would put a tip on its button somewhere else. */
   .item {
     position: relative;
-    inset-block-start: calc(var(--toast-dir) * -1 * var(--todae-toast-motion-offset));
+    --_base-y: calc(var(--toast-dir) * -1 * var(--todae-toast-motion-offset));
+    inset-inline-start: var(--_swipe-x, 0px);
+    inset-block-start: calc(var(--_base-y) + var(--_swipe-y, 0px));
     pointer-events: auto;
     opacity: 0;
     transition:
       opacity var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
-      inset-block-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter);
+      inset-block-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
+      inset-inline-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter);
   }
 
   .item[data-entered] {
     opacity: 1;
-    inset-block-start: 0;
+    --_base-y: 0px;
   }
 
   .item[data-todae-exiting] {
     opacity: 0;
     transition-duration: var(--todae-toast-motion-duration-exit);
     transition-timing-function: var(--todae-toast-motion-easing-exit);
+  }
+
+  .region[data-swipe-axis='y'] .item {
+    touch-action: pan-x;
+  }
+
+  .region[data-swipe-axis='x'] .item {
+    touch-action: pan-y;
   }
 
   /* In a list, a toast that leaves also gives back its height and the gap
@@ -105,6 +116,7 @@
         transition:
           opacity var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
           inset-block-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
+          inset-inline-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
           block-size var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
           margin-block-end var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
           margin-block-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter);
@@ -140,11 +152,12 @@
   .region[data-layout='stack'] .item {
     grid-area: 1 / 1;
     z-index: calc(var(--toast-count, 1) - var(--toast-index, 0));
-    inset-block-start: calc(var(--toast-dir) * var(--toast-index, 0) * var(--todae-toast-peek));
+    --_base-y: calc(var(--toast-dir) * var(--toast-index, 0) * var(--todae-toast-peek));
     margin-inline: calc(var(--toast-index, 0) * 2.5%);
     transition:
       opacity var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
       inset-block-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
+      inset-inline-start var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter),
       margin-inline var(--todae-toast-motion-duration-enter) var(--todae-toast-motion-easing-enter);
   }
 
@@ -202,7 +215,7 @@
   }
 
   .region[data-layout='stack'][data-expanded] .item {
-    inset-block-start: calc(
+    --_base-y: calc(
       var(--toast-dir) * (var(--toast-offset, 0px) + var(--toast-index, 0) * var(--todae-toast-stack-gap))
     );
     margin-inline: 0;
@@ -235,6 +248,13 @@
     opacity: 0;
     transition-duration: var(--todae-toast-motion-duration-exit);
     transition-timing-function: var(--todae-toast-motion-easing-exit);
+  }
+
+  /* Placed after the list and stack rules so direct pointer tracking wins without lag. */
+  .region .item[data-swiping] {
+    transition: none;
+    opacity: var(--_swipe-opacity, 1);
+    user-select: none;
   }
 
   /* Toasts still fade, but take their place at once. Opacity is first in

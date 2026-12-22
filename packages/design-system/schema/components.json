@@ -5268,6 +5268,13 @@
           "default": "\"F8\""
         },
         {
+          "name": "swipeDirection",
+          "type": "\"auto\" | \"down\" | \"up\" | \"start\" | \"end\" | \"none\"",
+          "required": false,
+          "description": "Direction a pointer swipe dismisses a toast. auto follows placement: bottom-* swipes down and top-* swipes up. none turns swipe off.",
+          "default": "\"auto\""
+        },
+        {
           "name": "aria-label",
           "type": "string",
           "required": false,
