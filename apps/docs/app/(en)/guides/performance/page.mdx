@@ -1,0 +1,80 @@
+# Performance
+
+Todae scales to dense pages by measuring layout on reach, sharing observers and listeners across copies, and keeping bundles small.
+
+## Measure on reach, not on render
+
+A page can hold hundreds of buttons and clamped text cells at once. Todae does not attach a `ResizeObserver` or read layout on render to decide whether a label is truncated:
+
+- `Button.Root` checks whether its label is truncated only when the pointer enters or keyboard focus reaches it, and mounts its tooltip engine only when a label is found cut or a named icon-only button is reached.
+- Clamped `Text.Root` (`lines`) listens through one capture `focusin` listener per document and measures only the clamped text inside the focused holder when reached by keyboard or pointer.
+
+At rest, 1,000 mounted `Button.Root` instances create `0` observers and `0` document or window listeners, and 1,000 clamped `Text.Root` instances create `0` observers and `1` shared document listener.
+
+## Shared observers and listeners
+
+Parts that genuinely need DOM watching share one observer or capture listener per document rather than allocating one per mounted copy:
+
+- Shared mutation and resize registries cover `Field.NumberInput` label watches, `Field.ChipInput` rows, `Disclosure.Root` open state, `OptionList.Root` options, `ScrollArea.Root` tab stops, and highlighted textareas.
+- Shared root capture listeners handle form `reset` and submit holds across controls, and one window listener handles `Toolbar.Root` Tab navigation.
+- Post-commit layout reads run in a read-before-write batch so repeated copies do not trigger interleaved style recalculations.
+
+The counts below come from the recorded Chromium benchmark runs in `apps/bench/records/release-0.10.1.json` (before shared registries) and `apps/bench/records/release-0.11.2.json` (after shared registries), measuring 1,000 mounted copies per component and one full docs billing page (`billing-page/1`). Both runs report `0` leaked observers, `0` leaked listeners, and `0` resize observer loops.
+
+<table>
+  <thead>
+    <tr><th>Case</th><th>0.10.1 observers / listeners</th><th>0.11.2 observers / listeners</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>button/1000</code></td><td>0 observers, 0 listeners</td><td>0 observers, 0 listeners</td></tr>
+    <tr><td><code>text-clamped/1000</code></td><td>0 observers, 1 document listener</td><td>0 observers, 1 document listener</td></tr>
+    <tr><td><code>field-number-input/1000</code></td><td>2,001 MutationObservers, 2,000 document listeners</td><td>2 MutationObservers, 2 document listeners</td></tr>
+    <tr><td><code>field-chip-input/1000</code></td><td>1,000 ResizeObservers</td><td>1 ResizeObserver</td></tr>
+    <tr><td><code>disclosure-closed/1000</code></td><td>1,000 MutationObservers</td><td>1 MutationObserver</td></tr>
+    <tr><td><code>scroll-area/1000</code></td><td>1,000 ResizeObservers, 1,000 MutationObservers</td><td>1 ResizeObserver, 1 MutationObserver</td></tr>
+    <tr><td><code>toolbar/1000</code></td><td>1,000 window listeners</td><td>1 window listener</td></tr>
+    <tr><td><code>menu-closed/1000</code></td><td>0 observers, 0 listeners</td><td>0 observers, 0 listeners</td></tr>
+    <tr><td><code>popover-closed/1000</code></td><td>0 observers, 0 listeners</td><td>0 observers, 0 listeners</td></tr>
+    <tr><td><code>billing-page/1</code></td><td>17 observers, 19 listeners</td><td>4 observers, 5 listeners</td></tr>
+  </tbody>
+</table>
+
+## Bundle sizes and tree-shaking
+
+Every package entry is built as ESM with `"sideEffects": ["*.css", "./dist/test-setup.js"]`, so importing a single component drops unused parts.
+
+- **Server-safe subpaths** (`@tounsoo/todae/badge`, `@tounsoo/todae/stack`, `@tounsoo/todae/text`, and 21 other server entries) carry zero client hooks, zero React contexts, and no `'use client'` boundary.
+- **Field subpath** (`import * as Field from '@tounsoo/todae/field'`): importing `{ Field }` from the main entry bundles every input control behind one namespace object. Switching the import to `@tounsoo/todae/field` keeps the exact same `<Field.*>` JSX while letting esbuild, webpack, and Rollup drop unused controls like `DateInput`, `NumberInput`, and `OneTimeCode`.
+
+The table below shows minified and gzipped sizes measured with esbuild (`React` external, production mode) on `0.13.1`, alongside the gzipped ceilings enforced in CI by `apps/bench/src/budget.test.ts` (`apps/bench/src/budget.ts`).
+
+<table>
+  <thead>
+    <tr><th>Import</th><th>Minified</th><th>Gzip</th><th>CI ceiling (gzip)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>import &#123; Badge &#125; from '@tounsoo/todae'</code></td><td>0.69 KiB</td><td>0.41 KiB</td><td>0.98 KiB</td></tr>
+    <tr><td><code>import &#123; Tooltip &#125; from '@tounsoo/todae'</code></td><td>6.42 KiB</td><td>2.55 KiB</td><td>3.42 KiB</td></tr>
+    <tr><td><code>import * as Field from '@tounsoo/todae/field'</code> (<code>Root</code> + <code>TextInput</code>)</td><td>13.49 KiB</td><td>5.27 KiB</td><td>6.84 KiB</td></tr>
+    <tr><td><code>import &#123; Popover &#125; from '@tounsoo/todae'</code></td><td>17.80 KiB</td><td>6.84 KiB</td><td>8.30 KiB</td></tr>
+    <tr><td><code>import &#123; Button &#125; from '@tounsoo/todae'</code></td><td>26.24 KiB</td><td>9.91 KiB</td><td>11.72 KiB</td></tr>
+    <tr><td><code>import &#123; Dialog &#125; from '@tounsoo/todae'</code></td><td>44.84 KiB</td><td>16.48 KiB</td><td>19.53 KiB</td></tr>
+    <tr><td><code>import &#123; Menu &#125; from '@tounsoo/todae'</code></td><td>64.78 KiB</td><td>23.18 KiB</td><td>27.34 KiB</td></tr>
+    <tr><td><code>import &#123; Field &#125; from '@tounsoo/todae'</code> (all 19 parts)</td><td>105.64 KiB</td><td>38.07 KiB</td><td>43.95 KiB</td></tr>
+    <tr><td><code>@tounsoo/todae/todae.css</code></td><td>307.00 KiB</td><td>39.05 KiB</td><td>44.92 KiB</td></tr>
+    <tr><td><code>import * as T from '@tounsoo/todae'</code> (every export)</td><td>430.77 KiB</td><td>141.26 KiB</td><td>161.13 KiB</td></tr>
+  </tbody>
+</table>
+
+## Run the benchmarks yourself
+
+Bundle budgets run in CI on every pull request (`pnpm test` runs `apps/bench/src/budget.test.ts` after `pnpm build:ds`). Browser timings and DOM/observer counts run on demand locally or through the manual **Bench** workflow in GitHub Actions so runner noise does not flake pull requests.
+
+```sh
+pnpm build:ds
+pnpm bundle:check
+
+pnpm bench --cases bundle
+pnpm bench --cases button/1000,field-number-input/1000
+pnpm bench --against main
+```
