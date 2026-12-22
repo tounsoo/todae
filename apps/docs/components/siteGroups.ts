@@ -144,6 +144,7 @@ export const SITE_GROUPS = [
     id: 'recipes',
     label: 'Recipes',
     links: [
+      ['/recipes/ai-workspace', 'AI workspace'],
       ['/recipes/app-shell', 'App shell'],
       ['/recipes/avatar-group', 'Avatar group'],
       ['/recipes/chat-composer-mentions', 'Chat composer mentions'],
