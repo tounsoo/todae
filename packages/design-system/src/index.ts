@@ -334,6 +334,7 @@ export {
   type TextAs,
   type TextHeading,
   type TextVariant,
+  type TextVariants,
   type TextTone,
   type TextWeight,
 } from './components/Text.client.js';
@@ -509,5 +510,6 @@ export {
   type Motions,
   type MotionProviderProps,
 } from './providers/MotionProvider.js';
+export { DEFAULT_STRINGS } from './providers/strings.js';
 export { StringsProvider, useStrings, type Strings, type StringsProviderProps } from './providers/StringsProvider.js';
 export { GlyphsProvider, useGlyphs, type Glyphs, type GlyphsProviderProps } from './providers/GlyphsProvider.js';

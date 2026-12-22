@@ -4990,7 +4990,7 @@
           "name": "variant",
           "type": "\"label\"",
           "required": false,
-          "description": "The label role for eyebrows, kickers and metadata. It reads text.label.* for its family, size, weight, leading, letter spacing, case and color, and sets font-family, from text.font.family by default. A tone or weight you give wins."
+          "description": "Type role, open to augmentation via TextVariants. Sets data-variant. label is the built-in role for eyebrows, kickers and metadata: it reads text.label.* for its family, size, weight, leading, letter spacing, case and color, and sets font-family, from text.font.family by default. A tone or weight you give wins."
         },
         {
           "name": "tone",

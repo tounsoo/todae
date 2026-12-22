@@ -465,8 +465,8 @@
     "## Several themes on one page": "19d0be11b558",
     "## Overrides: CSS or ThemeProvider": "5e4bcff1ffc8",
     "## A worked example": "d64b3c5ea00e",
-    "## Adding a variant or a density": "8f78e0357fb2",
-    "## Wrapping a component": "60f88028be57",
+    "## Adding a variant or a density": "112d4d382cd2",
+    "## Wrapping a component": "b098e7dff620",
     "(section order)": "b3af43e3da52"
   },
   "guides/css-layers": {
@@ -1184,7 +1184,7 @@
   },
   "utilities/strings-provider": {
     "(top)": "548a881a988e",
-    "# StringsProvider": "c6ba8986d3ff",
+    "# StringsProvider": "04ad51627dc8",
     "## Strings": "22fc837bbac6",
     "## Accessible composition": "afe1283aa175",
     "## When to use": "d57fe8233a0b",
