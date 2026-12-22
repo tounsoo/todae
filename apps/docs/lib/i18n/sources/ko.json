@@ -757,6 +757,16 @@
     "## When to use": "dd811abfa1fb",
     "(section order)": "c1f728c5db97"
   },
+  "recipes/diff-review": {
+    "(top)": "c79b6d6bffe4",
+    "# Diff review": "78a83fae5b50",
+    "## Hunk keyboard navigation": "5889b69221c5",
+    "## Toggle vs action buttons in toolbars": "0513d846d094",
+    "## Semantic diff lines without color-only cues": "e6e962b979b7",
+    "## Accessible composition": "1b8a270996fd",
+    "## When to use": "2098530da579",
+    "(section order)": "0db14ea0348b"
+  },
   "recipes/event-calendar": {
     "(top)": "fe69c7c51018",
     "# Event calendar": "8f8fb5342aaa",

@@ -1,0 +1,73 @@
+import DiffReviewExample from '../../../../examples/recipes/diff-review/DiffReviewExample';
+
+export const description = 'Toolbar, CodeBlock, useAnnouncer로 헝크 키보드 이동과 헝크·파일 단위 수락/거절을 조합하는 에이전트 diff 검토 레시피입니다.';
+
+# Diff review
+
+패키지 네임스페이스가 아니라 레시피입니다. 에이전트 diff 검토 화면은 [Card](/card), [Toolbar](/toolbar), [Button](/button), [Badge](/badge), [Code and Kbd](/code), [useAnnouncer](/utilities/use-announcer)를 조합해 검토자가 키보드로 제안된 헝크를 이동하며 헝크 단위, 파일 단위, 또는 패치 전체를 수락하거나 거절할 수 있게 합니다. 패치를 어떻게 파싱하고 병합하거나 디스크에 반영할지는 제품의 몫입니다. `DiffViewer.*` 내보내기는 없습니다.
+
+툴바 버튼이나 검토 영역 안의 `J` / `K` 키로 헝크 사이를 이동하고, 개별 헝크를 전환하거나 파일 전체를 수락·거절해 보세요.
+
+<Example of={DiffReviewExample} block />
+
+## 헝크 키보드 탐색
+
+모든 파일에 걸친 헝크를 하나의 평탄한 배열(`ALL_HUNKS`)로 두면 `Previous hunk`, `Next hunk` 버튼과 영역 범위 `J` / `K` 키가 파일 경계를 넘어 연속으로 이동합니다. 각 헝크 헤더에 `tabIndex={-1}`을 주면 추가 `Tab` 정지를 늘리지 않으면서도 이동 시 포커스를 해당 헝크 제목으로 바로 옮기고 뷰포트 안으로 스크롤할 수 있습니다. 각 헝크 `<section>`에 `onFocusCapture`를 두어 클릭이나 `Tab`으로 아무 헝크에나 들어가도 `activeIndex`가 항상 동기화되게 하세요.
+
+```tsx
+const focusHunk = (nextIndex: number) => {
+  if (nextIndex < 0 || nextIndex >= ALL_HUNKS.length) return;
+  const hunk = ALL_HUNKS[nextIndex]!;
+  setActiveIndex(nextIndex);
+  const node = hunkTitleRefs.current.get(hunk.id);
+  if (node) {
+    node.focus();
+    if (typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  const status = DECISION_LABELS[decisions[hunk.id] ?? 'pending'].toLowerCase();
+  announce(`Hunk ${nextIndex + 1} of ${ALL_HUNKS.length}, ${hunk.filePath}, ${status}`);
+};
+```
+
+## 툴바의 토글 버튼과 액션 버튼
+
+헝크별 `Accept`와 `Reject` 결정에는 Todae의 토글 `Button.Root`(`pressed` + `onPressedChange`)를 사용해 `aria-pressed`로 현재 선택을 전달하고, 이미 눌린 버튼을 다시 클릭하면 `Pending` 상태로 되돌아가게 하세요. 일괄 액션(`Accept file`, `Reject file`, `Reset all`)과 경계 탐색(`Previous hunk`, `Next hunk`)에는 네이티브 `disabled` 대신 `aria-disabled`를 사용하세요. `Button.Root`는 `aria-disabled` 상태에서 클릭을 무시하며, `Toolbar.Root`는 포커스를 `document.body`로 떨어뜨리지 않고 버튼에 유지합니다.
+
+```tsx
+<Toolbar.Root aria-label={`Hunk ${hunkIndex + 1} in ${file.path}`}>
+  <Button.Root
+    variant="secondary"
+    pressed={decision === 'accepted'}
+    onPressedChange={(pressed) => decideHunk(hunk, pressed ? 'accepted' : 'pending')}
+  >
+    Accept
+  </Button.Root>
+  <Button.Root
+    variant="secondary"
+    pressed={decision === 'rejected'}
+    onPressedChange={(pressed) => decideHunk(hunk, pressed ? 'rejected' : 'pending')}
+  >
+    Reject
+  </Button.Root>
+</Toolbar.Root>
+```
+
+## 색상에만 의존하지 않는 의미론적 diff 줄
+
+`CodeBlock.Root` 안에서 추가된 줄은 `<ins>`, 삭제된 줄은 `<del>`로 렌더링하고 텍스트 콘텐츠에 `+`와 `-` 접두 문자를 그대로 두어 색상이 유일한 신호가 되지 않게 하세요. 의미론적 상태 토큰(`--todae-color-status-success-*`, `--todae-color-status-critical-*`)과 함께 `@media (forced-colors: active)` 아래 구분되는 `border-inline-start` 테두리를 지정해 고대비 모드에서도 추가·삭제 줄과 활성 헝크가 분명히 구분되게 하세요.
+
+## 접근성을 지키는 조합
+
+**Todae가 맡는 것:** `Toolbar.Root`의 단일 탭 정지 화살표 키 탐색과 `Toolbar.Separator` 그룹 구분. `Button.Root`의 `aria-pressed` 토글 상태, 포커스 가능성을 유지한 `aria-disabled` 클릭 차단, 포커스 링. `CodeBlock.Root`의 가로 오버플로 스타일, `Badge.Root` 톤 스타일, `Kbd.Root` 키캡 스타일, `useAnnouncer`의 정중한 상태 알림.
+
+**직접 제공할 것:** 패치 데이터 모델과 헝크 목록, 외부 검토 영역·각 `Toolbar.Root`·스크롤 가능한 각 `CodeBlock.Root`(`tabIndex={0}` + `role="region"`)의 고유한 `aria-label` 이름, `+` / `-` 접두 문자가 포함된 `<ins>` / `<del>` 마크업, 편집 가능한 컨트롤과 보조 키를 무시하는 영역 범위 `J` / `K` 핸들러, 프로그래밍 포커스용 `tabIndex={-1}` 헝크 앵커, 커스텀 diff 줄 클래스의 `@media (forced-colors: active)` 테두리.
+
+**주의할 점:** `Toolbar.Root` 안의 `Accept all`, `Reset file`, `Next hunk` 버튼에 네이티브 `disabled`를 써서 클릭 직후 스스로 비활성화되며 키보드 포커스를 잃는 것. `J` / `K` 단축키를 검토 영역으로 제한하지 않고 `window` 전역에 걸어 페이지 다른 곳의 검색창이나 채팅 입력을 방해하는 것. `+` / `-` 접두 문자나 강제 색상 테두리 없이 배경색만으로 추가·삭제 줄을 표시하는 것.
+
+## 언제 쓰나요
+
+**쓸 때:** AI가 생성한 코드 패치, 설정 변경, 마이그레이션 diff를 적용하기 전에 사용자가 헝크나 파일 단위로 수락 또는 거절해야 하는 화면.
+
+**쓰지 않을 때:** 자유로운 코드 편집, 구문 인식 AST 병합 충돌 해결, 수천 줄 규모의 인라인 리뷰 스레드 → 전용 코드 에디터나 풀 리퀘스트 diff 뷰어. JSON 입출력이 있는 단일 도구 호출 승인 → [Tool call](/recipes/tool-call).
