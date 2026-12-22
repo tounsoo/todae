@@ -136,6 +136,7 @@ export const SITE_GROUPS = [
       ['/utilities/use-roving-focus', 'useRovingFocus'],
       ['/utilities/use-selection', 'useSelection'],
       ['/utilities/use-sheet-presentation', 'useSheetPresentation'],
+      ['/utilities/use-streaming-status', 'useStreamingStatus'],
       ['/utilities/use-tooltip', 'useTooltip'],
     ],
   },

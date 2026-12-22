@@ -1,0 +1,33 @@
+import StreamingStatusDemo from '../../../../examples/utilities/use-streaming-status/StreamingStatusDemo';
+
+# useStreamingStatus
+
+`useStreamingStatus(options)` announces streaming AI response transitions and throttled milestones to screen readers without reading every token.
+
+<Example of={StreamingStatusDemo} block />
+
+Putting `aria-live` on a container that receives streaming tokens floods screen readers with partial chunks. `useStreamingStatus` routes lifecycle transitions and milestone updates through [useAnnouncer](/utilities/use-announcer) while `getRegionProps()` sets `aria-busy` on the streaming container only while `status` is `"streaming"`.
+
+- **Lifecycle defaults:** entering `"streaming"` reads `startedMessage` (default `messageStarted` from [StringsProvider](/utilities/strings-provider)); leaving `"streaming"` into `"complete"` reads `completeMessage` (default `messageFinished`). Leaving into `"stopped"` reads `stoppedMessage` when provided, and transitioning into `"error"` reads `errorMessage` assertively when provided. Historical `"complete"`, `"stopped"`, or `"error"` mounts stay silent.
+- **Throttled milestones:** pass a changing `milestone` string or call `announceMilestone(message)` while streaming. Polite milestones fire at most once per `throttleMs` (default 3,000 ms), coalescing rapid intermediate steps so the latest milestone speaks when the window opens. Terminal transitions cancel any queued milestone immediately.
+- **Optional heartbeat:** pass `heartbeatMs` (for example `10000`) to read `progressMessage` periodically during long silent stretches. Each announced milestone resets the heartbeat timer.
+
+Inside [Conversation](/conversation), `Conversation.Root` already announces message start and finish from `aria-busy` on its `<article>` children. Pair `useStreamingStatus` with `startedMessage=""` and `completeMessage=""` (or set `announceMessages={false}` on `Conversation.Root`) so start and completion are not announced twice.
+
+## Accessible composition
+
+**Todae handles:** Shared polite and assertive live regions via [useAnnouncer](/utilities/use-announcer), throttling and latest-wins coalescing for milestones, cancelling queued polite timers on terminal transitions, assertive politeness for errors, and toggling `aria-busy` via `getRegionProps()`.
+
+**You supply:** The `status` lifecycle state, human-readable `milestone` / `stoppedMessage` / `errorMessage` strings in the reader's language, visible status indicators for sighted users, and spreading `getRegionProps()` onto the container whose text is streaming.
+
+**Watch for:** Do not put `aria-live` on the streaming text container alongside `useStreamingStatus`, or tokens will still interrupt milestone announcements. Inside `Conversation.Root`, avoid announcing start and finish twice by silencing either `Conversation.Root` (`announceMessages={false}`) or `startedMessage` / `completeMessage`.
+
+## When to use
+
+**When:** Streaming AI responses, multi-step agent runs, or tool-call progress where screen-reader users need milestone and completion updates without token-by-token spam.
+
+**When not:** One-shot async results such as "Draft saved" → [useAnnouncer](/utilities/use-announcer). Visible error banners that sighted users also read → [Alert](/alert).
+
+## Props
+
+<PropsTable name="useStreamingStatus" />

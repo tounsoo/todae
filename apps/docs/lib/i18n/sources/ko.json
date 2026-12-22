@@ -1396,6 +1396,14 @@
     "## Props": "ab2f16f240ae",
     "(section order)": "6d31ec8b55f3"
   },
+  "utilities/use-streaming-status": {
+    "(top)": "bba3ea0b38af",
+    "# useStreamingStatus": "28d3a094a8bc",
+    "## Accessible composition": "a86e1b534340",
+    "## When to use": "64a86ec6f36e",
+    "## Props": "e4e6ee4565e5",
+    "(section order)": "632d49b30adb"
+  },
   "utilities/use-tooltip": {
     "(top)": "491037d492f3",
     "# useTooltip": "537342c5f4da",
