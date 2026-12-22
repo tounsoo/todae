@@ -31,6 +31,7 @@ export type UsageRule =
   | 'field-role-button'
   | 'field-adornment-side'
   | 'field-popover-nesting'
+  | 'field-chrome-only'
   | 'invalid-render-prop'
   | 'icon-button-label'
   | 'unknown-token-var'
@@ -92,18 +93,7 @@ const EXTENSIBLE_ENUM_PROPS = new Set([
   'Toast.Action.variant',
 ]);
 
-const UNCONTROLLED_VALUE_PARTS = new Set([
-  'Field.DateInput',
-  'Field.DateRangeInput',
-  'Field.DateTimeInput',
-  'Field.NumberInput',
-  'Field.OneTimeCode',
-  'Field.Select',
-  'Field.Textarea',
-  'Field.TextInput',
-  'Field.TimeInput',
-  'OptionList.Root',
-]);
+const FIELD_SIBLING_PARTS = new Set(['Label.Root', 'Description.Root', 'ErrorMessage.Root']);
 
 const EXTRA_CSS_VARS = ['--todae-popover-anchor', '--todae-tooltip-anchor'] as const;
 
@@ -650,6 +640,19 @@ function checkCompositionNesting(
       },
       hint: { kind: 'guide', topic: 'composition' },
     });
+  } else if (FIELD_SIBLING_PARTS.has(fullName) && ancestors.includes('Field.Root')) {
+    recorded.push({
+      issue: {
+        severity: 'error',
+        rule: 'field-chrome-only',
+        source: 'code',
+        line: tag.line,
+        message: `<${fullName}> is nested inside <Field.Root>.`,
+        fix: `Field.Root is chrome only. Render <${fullName}> as a sibling of <Field.Root> inside <Field.Group>.`,
+        docs: 'composition',
+      },
+      hint: { kind: 'guide', topic: 'composition' },
+    });
   }
 }
 
@@ -658,21 +661,31 @@ function checkMissingRequiredProps(
   canonical: string,
   fullName: string,
   meta: ComponentMeta,
-  ancestors: readonly string[],
   recorded: RecordedIssue[],
 ): void {
   if (tag.hasSpread) return;
   const present = new Set(tag.attrs.map((attr) => attr.name));
-  const insideFieldContainer = ancestors.includes('Field.Group') || ancestors.includes('Field.Root');
+  const declared = new Set(meta.props.map((prop) => prop.name));
 
   for (const prop of meta.props) {
-    if (!prop.required || prop.name === 'children') continue;
+    if (!prop.required) continue;
     if (present.has(prop.name)) continue;
-    if (prop.name === 'value' && (present.has('defaultValue') || UNCONTROLLED_VALUE_PARTS.has(fullName))) continue;
-    if (prop.name === 'onValueChange' && UNCONTROLLED_VALUE_PARTS.has(fullName)) continue;
-    if ((fullName === 'Label.Root' && prop.name === 'htmlFor') || (fullName === 'Description.Root' && prop.name === 'id')) {
-      if (insideFieldContainer) continue;
+    if (prop.name === 'children') {
+      if (!tag.selfClosing && (tag.childrenSource === undefined || tag.childrenSource.trim().length > 0)) continue;
+      recorded.push({
+        issue: {
+          severity: 'error',
+          rule: 'missing-required-prop',
+          source: 'code',
+          line: tag.line,
+          message: `<${fullName}> is missing required children.`,
+          fix: `Pass children inside <${fullName}>…</${fullName}> (type: ${prop.type}).`,
+        },
+        hint: { kind: 'component', name: canonical },
+      });
+      continue;
     }
+    if (prop.name === 'value' && declared.has('defaultValue') && present.has('defaultValue')) continue;
 
     recorded.push({
       issue: {
@@ -860,7 +873,7 @@ function checkCode(code: string, ctx: CodeCheckContext): void {
     const ancestors = canonicalAncestors(tag.ancestors, importedMap);
     checkCompositionNesting(tag, resolved.fullName, ancestors, recorded);
     checkTagAttributes(tag, canonical, resolved.fullName, resolved.meta, ctx);
-    checkMissingRequiredProps(tag, canonical, resolved.fullName, resolved.meta, ancestors, recorded);
+    checkMissingRequiredProps(tag, canonical, resolved.fullName, resolved.meta, recorded);
 
     if (resolved.fullName === 'Button.Root' && !tag.selfClosing && !tag.hasSpread && tag.childrenSource !== undefined) {
       const hasLabel = tag.attrs.some((attr) => attr.name === 'aria-label' || attr.name === 'aria-labelledby');

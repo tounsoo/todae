@@ -28,10 +28,12 @@ describe('checkUsage', () => {
               <Tabs.Root>
                 <Tabs.Tab value="general">General</Tabs.Tab>
               </Tabs.Root>
-              <Field.Root invalid>
-                <Label.Root>Amount</Label.Root>
-                <Field.NumberInput placeholder="a > b" />
-              </Field.Root>
+              <Field.Group>
+                <Label.Root htmlFor="amount">Amount</Label.Root>
+                <Field.Root invalid>
+                  <Field.NumberInput id="amount" value={null} placeholder="a > b" />
+                </Field.Root>
+              </Field.Group>
               <Button.Root {...tip.getTriggerProps()} tooltip={false} variant="acme-outline" aria-label="Help">
                 <Button.Icon>?</Button.Icon>
               </Button.Root>
@@ -176,10 +178,12 @@ describe('checkUsage', () => {
         Alert,
         Button,
         Card,
+        Checkbox,
         Dialog,
         Drawer,
         Drilldown,
         Field,
+        Label,
         Link,
         OptionList,
         Popover,
@@ -198,12 +202,16 @@ describe('checkUsage', () => {
             <Drawer.Root side="left">Single-quoted enum</Drawer.Root>
             <Dialog.Root role="modal">Single-quoted enum</Dialog.Root>
             <Tabs.Tab>Missing value</Tabs.Tab>
-            <OptionList.Option>Missing value</OptionList.Option>
+            <OptionList.Root>
+              <OptionList.Option>Missing value</OptionList.Option>
+            </OptionList.Root>
+            <Checkbox.Root />
             <Field.Root role="button" isDisabled isInvalid error>
+              <Label.Root>Nested label missing htmlFor</Label.Root>
               <Field.Icon side="start">*</Field.Icon>
-              <Field.TextInput placeholder="a > b" type="number" />
-              <Field.TextInput type="date" />
-              <Field.TextInput type="hidden" />
+              <Field.TextInput value="" placeholder="a > b" type="number" />
+              <Field.TextInput value="" type="date" />
+              <Field.TextInput value="" type="hidden" />
               <Popover.Root {...{}}>Nested popover</Popover.Root>
             </Field.Root>
             <Steps.Item error />
@@ -230,6 +238,7 @@ describe('checkUsage', () => {
     expect(rules).toContain('field-role-button');
     expect(rules).toContain('field-adornment-side');
     expect(rules).toContain('field-popover-nesting');
+    expect(rules).toContain('field-chrome-only');
     expect(rules).toContain('prop-naming');
     expect(rules).toContain('field-number-type');
     expect(rules).toContain('field-hidden-type');
@@ -240,7 +249,11 @@ describe('checkUsage', () => {
     expect(result.issues.some((i) => i.message.includes('Drawer.Root side="left"'))).toBe(true);
     expect(result.issues.some((i) => i.message.includes('Dialog.Root role="modal"'))).toBe(true);
     expect(result.issues.some((i) => i.message.includes('Tabs.Tab') && i.rule === 'missing-required-prop')).toBe(true);
+    expect(result.issues.some((i) => i.message.includes('OptionList.Root') && i.message.includes('"value"'))).toBe(true);
     expect(result.issues.some((i) => i.message.includes('OptionList.Option') && i.rule === 'missing-required-prop')).toBe(true);
+    expect(result.issues.some((i) => i.message.includes('Checkbox.Root') && i.message.includes('children'))).toBe(true);
+    expect(result.issues.some((i) => i.message.includes('Label.Root') && i.message.includes('"htmlFor"'))).toBe(true);
+    expect(result.issues.some((i) => i.message.includes('Label.Root') && i.rule === 'field-chrome-only')).toBe(true);
     expect(result.issues.filter((i) => i.message.includes('Card.Root'))).toEqual([]);
     expect(result.issues.filter((i) => i.message.includes('Steps.Item'))).toEqual([]);
     expect(result.issues.filter((i) => i.rule === 'invalid-render-prop')).toHaveLength(7);
