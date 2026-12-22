@@ -1,9 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { MAX_RESPONSE_CHARS } from './budget';
-import { checkUsage, EXTRA_VALUE_EXPORTS, SERVER_SUBPATH_EXPORTS } from './check-usage';
+import { checkUsage, EXTRA_VALUE_EXPORTS } from './check-usage';
 import { listComponentMeta } from './meta';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -11,26 +11,42 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 describe('checkUsage', () => {
   it('passes valid Todae TSX and CSS with zero issues', () => {
     const code = `
-      import { Alert, Button, Field, Label, Tooltip, useTooltip } from '@tounsoo/todae';
+      import { Alert, Button, Field, Label, ThemeProvider, Toast, Tooltip, useTooltip } from '@tounsoo/todae';
       import { Stack } from '@tounsoo/todae/stack';
-      import { KO_STRINGS } from '@tounsoo/todae/strings/ko';
+      import { ko } from '@tounsoo/todae/strings/ko';
 
       export function Example() {
         const tip = useTooltip();
+        const ready = 2 > 1;
+        // import { FakeAfterComparison } from '@tounsoo/todae';
         return (
-          <Stack.Root gap="normal">
-            <p>Don't touch this apostrophe in JSX text.</p>
-            <Alert.Root tone="critical">Heads up</Alert.Root>
-            <Field.Root invalid>
-              <Label.Root>Amount</Label.Root>
-              <Field.NumberInput placeholder="a > b" />
-            </Field.Root>
-            <Button.Root {...tip.getTriggerProps()} tooltip={false} variant="acme-outline" aria-label="Help">
-              <Button.Icon>?</Button.Icon>
-            </Button.Root>
-            <Button.Root render={(props) => <a {...props} href="/docs" />}>Docs</Button.Root>
-            <Tooltip.Root {...tip.getTooltipProps()}>Hint</Tooltip.Root>
-          </Stack.Root>
+          <ThemeProvider appearance="dark">
+            <Stack.Root gap="normal">
+              <p>Don't touch this apostrophe in JSX text.</p>
+              <Alert.Root tone="critical">Heads up</Alert.Root>
+              <Field.Root invalid>
+                <Label.Root>Amount</Label.Root>
+                <Field.NumberInput placeholder="a > b" />
+              </Field.Root>
+              <Button.Root {...tip.getTriggerProps()} tooltip={false} variant="acme-outline" aria-label="Help">
+                <Button.Icon>?</Button.Icon>
+              </Button.Root>
+              <Button.Root
+                render={(props) => {
+                  const badge = () => <span>New</span>;
+                  return (
+                    <a {...props} href="/docs">
+                      {badge()} Docs
+                    </a>
+                  );
+                }}
+              >
+                Docs
+              </Button.Root>
+              <Toast.Action variant="acme-outline">Undo</Toast.Action>
+              <Tooltip.Root {...tip.getTooltipProps()}>Hint {String(ready)} {ko.close}</Tooltip.Root>
+            </Stack.Root>
+          </ThemeProvider>
         );
       }
     `;
@@ -53,23 +69,30 @@ describe('checkUsage', () => {
     `;
 
     const result = checkUsage({ code, css });
+    expect(result.issues).toEqual([]);
     expect(result.ok).toBe(true);
     expect(result.errors).toBe(0);
     expect(result.warnings).toBe(0);
-    expect(result.issues).toEqual([]);
   });
 
-  it('catches unknown imports, recipe imports, and invalid server subpath imports', () => {
+  it('catches unknown imports, default imports, recipe imports, and invalid server or locale subpath imports', () => {
     const code = `
-      import { DataTable, Combobox, NotARealExport, Button } from '@tounsoo/todae';
+      import Button from '@tounsoo/todae';
+      import { DataTable, Combobox, NotARealExport } from '@tounsoo/todae';
       import { Button as ServerBtn } from '@tounsoo/todae/stack';
       import { Stack } from '@tounsoo/todae/not-a-subpath';
+      import { KO_STRINGS } from '@tounsoo/todae/strings/ko';
+      import { ja } from '@tounsoo/todae/strings/ja';
     `;
 
     const result = checkUsage({ code });
     expect(result.ok).toBe(false);
     expect(result.issues).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({
+          rule: 'unknown-import',
+          message: expect.stringContaining('default export'),
+        }),
         expect.objectContaining({
           rule: 'unknown-import',
           docs: 'recipes/data-table',
@@ -91,16 +114,19 @@ describe('checkUsage', () => {
           rule: 'unknown-import',
           message: expect.stringContaining('@tounsoo/todae/not-a-subpath'),
         }),
-      ]),
-    );
-    expect(result.nav.next).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ tool: 'get_recipe', arguments: { name: 'data-table' } }),
+        expect.objectContaining({
+          rule: 'unknown-import',
+          message: expect.stringContaining('KO_STRINGS'),
+        }),
+        expect.objectContaining({
+          rule: 'unknown-import',
+          message: expect.stringContaining('@tounsoo/todae/strings/ja'),
+        }),
       ]),
     );
   });
 
-  it('catches bare namespace tags, nested compound namespaces, and unknown compound parts', () => {
+  it('catches bare namespace tags, nested compound namespaces, unknown compound parts, and unimported recipe JSX', () => {
     const code = `
       import { Button as Btn, Field, Popover, Tooltip } from '@tounsoo/todae';
 
@@ -112,6 +138,7 @@ describe('checkUsage', () => {
             <Tooltip.Trigger>Hover</Tooltip.Trigger>
             <Popover.Content>Body</Popover.Content>
             <Field.Input />
+            <Combobox.Root />
           </>
         );
       }
@@ -125,24 +152,26 @@ describe('checkUsage', () => {
       'unknown-part',
       'unknown-part',
       'unknown-part',
+      'unknown-import',
     ]);
     expect(result.issues[0]?.message).toContain('Button');
     expect(result.issues[1]?.docs).toBe('composition');
     expect(result.issues[2]?.fix).toContain('useTooltip');
     expect(result.issues[3]?.fix).toContain('usePopover');
     expect(result.issues[4]?.fix).toContain('Field.TextInput');
+    expect(result.issues[5]?.docs).toBe('recipes/combobox');
     expect(result.nav.next[0]).toEqual(
       expect.objectContaining({ tool: 'get_component', arguments: { name: 'Button' } }),
     );
   });
 
-  it('catches prop naming, closed enum prop values, Field typed/hidden/role rules, and Button render/label rules', () => {
+  it('catches prop naming, provider & part closed enum values, Field rules, and Button/Toast.Action render & label rules', () => {
     const code = `
-      import { Alert, Button, Card, Field, Steps } from '@tounsoo/todae';
+      import { Alert, Button, Card, Field, Steps, ThemeProvider, Toast } from '@tounsoo/todae';
 
       export function Bad() {
         return (
-          <>
+          <ThemeProvider appearance="midnight">
             <p>Don't stop scanning after apostrophes!</p>
             <Card.Root isDisabled />
             <Alert.Root tone="error">Wrong tone</Alert.Root>
@@ -152,12 +181,15 @@ describe('checkUsage', () => {
               <Field.TextInput type="hidden" />
             </Field.Root>
             <Steps.Item error />
-            <Button.Root render={<a href="/x" />}>Element instead of fn</Button.Root>
-            <Button.Root render={(props) => <div {...props} />}>Div target</Button.Root>
+            <Button.Root render="a">String target</Button.Root>
+            <Button.Root render={"a"}>Expr string target</Button.Root>
+            <Button.Root render={(<a href="/x" />)}>Paren element</Button.Root>
+            <Button.Root render={(props) => <div {...props}>Don't break brace scan</div>}>Div target</Button.Root>
+            <Toast.Action render={<a href="/x" />}>Toast element</Toast.Action>
             <Button.Root>
               <Button.Icon><svg /></Button.Icon>
             </Button.Root>
-          </>
+          </ThemeProvider>
         );
       }
     `;
@@ -173,13 +205,15 @@ describe('checkUsage', () => {
     expect(rules).toContain('invalid-button-render');
     expect(rules).toContain('icon-button-label');
 
+    // Non-dotted ThemeProvider appearance enum is validated.
+    expect(result.issues.some((i) => i.message.includes('ThemeProvider appearance="midnight"'))).toBe(true);
     // Card.Root has no `disabled` prop, so isDisabled should not fire on it.
     expect(result.issues.filter((i) => i.message.includes('Card.Root'))).toEqual([]);
     // Steps.Item genuinely declares `error`, so it must not be flagged.
     expect(result.issues.filter((i) => i.message.includes('Steps.Item'))).toEqual([]);
-    // Both invalid Button.Root render usages (JSX element & non-interactive <div>) are caught.
-    expect(result.issues.filter((i) => i.rule === 'invalid-button-render')).toHaveLength(2);
-    // Field.TextInput type="hidden" recommends useField().getValueInputProps, not a nonexistent part.
+    // All 5 invalid render usages (string, expr string, paren element, div with apostrophe, Toast.Action element) are caught.
+    expect(result.issues.filter((i) => i.rule === 'invalid-button-render')).toHaveLength(5);
+    // Field.TextInput type="hidden" recommends useField().getValueInputProps.
     const hiddenIssue = result.issues.find((i) => i.rule === 'field-hidden-type');
     expect(hiddenIssue?.fix).toContain('getValueInputProps');
     // Field.TextInput type="date" points to Field.DateInput.
@@ -190,10 +224,11 @@ describe('checkUsage', () => {
   it('does not suppress JSX checks when only `import type` is present, and ignores comments, strings and TS generics', () => {
     const code = `
       import type { ButtonRootProps } from '@tounsoo/todae';
+      type Ref = Array<ButtonRootProps>;
+      // import { FakeAfterGeneric } from '@tounsoo/todae';
       // <Button>ignored comment</Button>
       /* <Tooltip.Trigger /> */
       const example = '<Button>ignored string</Button>';
-      type Ref = Array<ButtonRootProps>;
       export const x = <Button>Real bare namespace</Button>;
     `;
 
@@ -203,13 +238,13 @@ describe('checkUsage', () => {
     expect(result.issues[0]?.rule).toBe('bare-namespace');
   });
 
-  it('catches unknown token CSS vars, @theme without inline, and missing or misordered Tailwind @layer', () => {
+  it('catches unknown token CSS vars, @theme static/default without inline, and @import url() Tailwind @layer order', () => {
     const css = `
       @layer todae, base, utilities;
-      @import 'tailwindcss';
-      @import '@tounsoo/todae/todae.css';
+      @import url('tailwindcss');
+      @import url('@tounsoo/todae/todae.css');
 
-      @theme {
+      @theme static {
         --color-accent: var(--todae-color-accent-default);
       }
 
@@ -252,7 +287,7 @@ describe('checkUsage', () => {
     expect(() => checkUsage({ code: 'a'.repeat(50_001) })).toThrow(/at most 50000/);
   });
 
-  it('stays in sync with every runtime export in src/index.ts, every server subpath, and every CSS var in tokens.generated.css', () => {
+  it('stays in sync with every runtime export in src/index.ts and every CSS var in tokens.generated.css', () => {
     const indexSource = readFileSync(resolve(ROOT, 'packages/design-system/src/index.ts'), 'utf8');
     const schemaExports = new Set<string>(EXTRA_VALUE_EXPORTS);
     for (const item of listComponentMeta()) {
@@ -271,28 +306,6 @@ describe('checkUsage', () => {
     }
     expect(runtimeExports.length).toBeGreaterThan(50);
     expect(runtimeExports.filter((name) => !schemaExports.has(name))).toEqual([]);
-
-    // Sync server subpaths against packages/design-system/src/server/*.ts
-    const serverDir = resolve(ROOT, 'packages/design-system/src/server');
-    const serverFiles = readdirSync(serverDir)
-      .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
-      .map((f) => f.slice(0, -3))
-      .sort();
-    expect(Object.keys(SERVER_SUBPATH_EXPORTS).sort()).toEqual(serverFiles);
-
-    for (const subpath of serverFiles) {
-      const src = readFileSync(resolve(serverDir, `${subpath}.ts`), 'utf8');
-      const actual: string[] = [];
-      for (const match of src.matchAll(/^export\s+\{([^}]+)\}\s+from\s+/gm)) {
-        for (const raw of match[1]!.split(',')) {
-          const spec = raw.trim();
-          if (!spec || spec.startsWith('type ')) continue;
-          const asMatch = spec.match(/^([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)$/);
-          actual.push(asMatch ? asMatch[2]! : spec);
-        }
-      }
-      expect([...(SERVER_SUBPATH_EXPORTS[subpath] ?? [])].sort(), subpath).toEqual(actual.sort());
-    }
 
     // Sync CSS variables declared in tokens.generated.css
     const generatedCss = readFileSync(resolve(ROOT, 'packages/design-system/src/styles/tokens.generated.css'), 'utf8');

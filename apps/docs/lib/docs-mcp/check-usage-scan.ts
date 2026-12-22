@@ -25,6 +25,10 @@ export type ScannedJsxTag = {
   childrenSource: string | undefined;
 };
 
+const VOID_HTML_TAGS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+]);
+
 export function lineAt(source: string, index: number): number {
   let line = 1;
   for (let i = 0; i < index && i < source.length; i += 1) {
@@ -69,40 +73,35 @@ function skipQuoted(source: string, start: number, quote: '"' | "'" | '`'): numb
 }
 
 /**
+ * If `source[i]` begins a JS comment or quoted string, returns `{ kind, end }`;
+ * otherwise `null`. Centralizes lexical dispatch across scanner loops.
+ */
+function matchJsToken(source: string, i: number, allowBacktick = true): { kind: 'comment' | 'string'; end: number } | null {
+  const ch = source[i];
+  const next = source[i + 1];
+  if (ch === '/' && next === '/') return { kind: 'comment', end: skipLineComment(source, i) };
+  if (ch === '/' && next === '*') return { kind: 'comment', end: skipBlockComment(source, i) };
+  if (ch === '"' || ch === "'" || (allowBacktick && ch === '`')) {
+    return { kind: 'string', end: skipQuoted(source, i, ch) };
+  }
+  return null;
+}
+
+/**
  * Replaces JS `//` and `/* ... *\/` comments with spaces while preserving
- * line numbers and leaving string literals intact (so import paths remain readable).
+ * line numbers and keeping quoted strings intact.
  */
 export function stripJsComments(source: string): string {
   let out = '';
   let i = 0;
-  let inJsxText = false;
   while (i < source.length) {
-    const ch = source[i]!;
-    const next = source[i + 1];
-    if (!inJsxText && ch === '/' && next === '/') {
-      const end = skipLineComment(source, i);
-      out += maskRange(source, i, end);
-      i = end;
+    const token = matchJsToken(source, i);
+    if (token) {
+      out += token.kind === 'comment' ? maskRange(source, i, token.end) : source.slice(i, token.end);
+      i = token.end;
       continue;
     }
-    if (!inJsxText && ch === '/' && next === '*') {
-      const end = skipBlockComment(source, i);
-      out += maskRange(source, i, end);
-      i = end;
-      continue;
-    }
-    if (!inJsxText && (ch === '"' || ch === "'" || ch === '`')) {
-      const end = skipQuoted(source, i, ch);
-      out += source.slice(i, end);
-      i = end;
-      continue;
-    }
-    if (ch === '>' && source[i - 1] !== '=' && source[i - 1] !== '-') {
-      inJsxText = true;
-    } else if (ch === '<' || ch === '{') {
-      inJsxText = false;
-    }
-    out += ch;
+    out += source[i]!;
     i += 1;
   }
   return out;
@@ -132,33 +131,127 @@ export function stripCssComments(source: string): string {
   return out;
 }
 
+function isLikelyJsxStart(source: string, ltIndex: number): boolean {
+  let j = ltIndex - 1;
+  while (j >= 0 && (source[j] === ' ' || source[j] === '\t')) j -= 1;
+  if (j < 0) return true;
+  const prev = source[j]!;
+  if (/[A-Za-z0-9_$]/.test(prev)) {
+    const keyword = source.slice(0, j + 1).match(/([A-Za-z_$][\w$]*)$/)?.[1];
+    return (
+      keyword === 'return' ||
+      keyword === 'case' ||
+      keyword === 'yield' ||
+      keyword === 'await' ||
+      keyword === 'export' ||
+      keyword === 'default'
+    );
+  }
+  return prev !== ')' && prev !== ']';
+}
+
+type OpenTagBounds = {
+  attrStart: number;
+  attrEnd: number;
+  tagEnd: number;
+  selfClosing: boolean;
+};
+
+function scanOpenTagBounds(source: string, attrStart: number): OpenTagBounds | null {
+  let i = attrStart;
+  while (i < source.length) {
+    const token = matchJsToken(source, i, false);
+    if (token) {
+      i = token.end;
+      continue;
+    }
+    const ch = source[i]!;
+    if (ch === '{') {
+      i = findMatchingBrace(source, i) + 1;
+      continue;
+    }
+    if (ch === '/' && source[i + 1] === '>') {
+      return { attrStart, attrEnd: i, tagEnd: i + 1, selfClosing: true };
+    }
+    if (ch === '>') {
+      return { attrStart, attrEnd: i, tagEnd: i, selfClosing: false };
+    }
+    i += 1;
+  }
+  return null;
+}
+
 /**
  * Given the index of an opening `{`, returns the index of its matching `}`
- * (or `source.length` if unbalanced), skipping nested braces, strings and comments.
+ * (or `source.length` if unbalanced), tracking nested braces, strings, comments
+ * and embedded JSX children so apostrophes in JSX text (`<div>Don't</div>`) do
+ * not swallow closing braces.
  */
 export function findMatchingBrace(source: string, openIndex: number): number {
   let i = openIndex + 1;
   let depth = 1;
+  const jsxStack: string[] = [];
+
   while (i < source.length && depth > 0) {
+    const inJsxChildren = jsxStack.length > 0;
     const ch = source[i]!;
-    const next = source[i + 1];
-    if (ch === '/' && next === '/') {
-      i = skipLineComment(source, i);
+
+    if (!inJsxChildren) {
+      const token = matchJsToken(source, i);
+      if (token) {
+        i = token.end;
+        continue;
+      }
+      if (ch === '{') {
+        depth += 1;
+        i += 1;
+        continue;
+      }
+      if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) return i;
+        i += 1;
+        continue;
+      }
+    } else if (ch === '{') {
+      i = findMatchingBrace(source, i) + 1;
       continue;
     }
-    if (ch === '/' && next === '*') {
-      i = skipBlockComment(source, i);
-      continue;
+
+    if (ch === '<') {
+      if (source[i + 1] === '/') {
+        const closeMatch = source.slice(i).match(/^<\/\s*([A-Za-z_$][\w$.]*)?\s*>/);
+        if (closeMatch) {
+          const closeName = closeMatch[1] ?? '';
+          for (let k = jsxStack.length - 1; k >= 0; k -= 1) {
+            if (jsxStack[k] === closeName) {
+              jsxStack.splice(k);
+              break;
+            }
+          }
+          i += closeMatch[0].length;
+          continue;
+        }
+      }
+      if (source[i + 1] === '>') {
+        jsxStack.push('');
+        i += 2;
+        continue;
+      }
+      if (inJsxChildren || isLikelyJsxStart(source, i)) {
+        const openMatch = source.slice(i).match(/^<([A-Za-z_$][\w$]*(?:\.[A-Za-z0-9_$]+)*)(?=[\s/>])/);
+        if (openMatch) {
+          const fullName = openMatch[1]!;
+          const bounds = scanOpenTagBounds(source, i + openMatch[0].length);
+          if (bounds) {
+            if (!bounds.selfClosing && !VOID_HTML_TAGS.has(fullName)) jsxStack.push(fullName);
+            i = bounds.tagEnd + 1;
+            continue;
+          }
+        }
+      }
     }
-    if (ch === '"' || ch === "'" || ch === '`') {
-      i = skipQuoted(source, i, ch);
-      continue;
-    }
-    if (ch === '{') depth += 1;
-    else if (ch === '}') {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
+
     i += 1;
   }
   return source.length;
@@ -234,64 +327,6 @@ export function parseAttributes(attrSource: string): { attrs: ParsedAttr[]; hasS
   return { attrs, hasSpread };
 }
 
-type OpenTagBounds = {
-  attrStart: number;
-  attrEnd: number;
-  tagEnd: number;
-  selfClosing: boolean;
-};
-
-function scanOpenTagBounds(source: string, attrStart: number): OpenTagBounds | null {
-  let i = attrStart;
-  while (i < source.length) {
-    const ch = source[i]!;
-    const next = source[i + 1];
-    if (ch === '/' && next === '/') {
-      i = skipLineComment(source, i);
-      continue;
-    }
-    if (ch === '/' && next === '*') {
-      i = skipBlockComment(source, i);
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      i = skipQuoted(source, i, ch);
-      continue;
-    }
-    if (ch === '{') {
-      i = findMatchingBrace(source, i) + 1;
-      continue;
-    }
-    if (ch === '/' && next === '>') {
-      return { attrStart, attrEnd: i, tagEnd: i + 1, selfClosing: true };
-    }
-    if (ch === '>') {
-      return { attrStart, attrEnd: i, tagEnd: i, selfClosing: false };
-    }
-    i += 1;
-  }
-  return null;
-}
-
-function isLikelyJsxStart(source: string, ltIndex: number): boolean {
-  let j = ltIndex - 1;
-  while (j >= 0 && (source[j] === ' ' || source[j] === '\t')) j -= 1;
-  if (j < 0) return true;
-  const prev = source[j]!;
-  // A TS generic type argument follows an identifier or `)` or `]`, e.g. `useState<Button>()` or `fn()<T>`.
-  if (/[A-Za-z0-9_$]/.test(prev)) {
-    // Allow keywords like `return <Button>` or `case <Button>` or `yield <Button>` or `await <Button>`.
-    const wordStart = source.slice(0, j + 1).match(/([A-Za-z_$][\w$]*)$/);
-    const keyword = wordStart?.[1];
-    return keyword === 'return' || keyword === 'case' || keyword === 'yield' || keyword === 'await' || keyword === 'export' || keyword === 'default';
-  }
-  return prev !== ')' && prev !== ']';
-}
-
-const VOID_HTML_TAGS = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
-]);
-
 type OpenFrame = {
   fullName: string;
   bodyStart: number;
@@ -313,19 +348,11 @@ export function scanJsxTags(source: string): ScannedJsxTag[] {
     while (i < end) {
       const inJsxChildren = jsxStack.length > 0;
       const ch = source[i]!;
-      const next = source[i + 1];
 
       if (!inJsxChildren) {
-        if (ch === '/' && next === '/') {
-          i = skipLineComment(source, i);
-          continue;
-        }
-        if (ch === '/' && next === '*') {
-          i = skipBlockComment(source, i);
-          continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') {
-          i = skipQuoted(source, i, ch);
+        const token = matchJsToken(source, i);
+        if (token) {
+          i = Math.min(end, token.end);
           continue;
         }
       } else if (ch === '{') {
@@ -336,17 +363,14 @@ export function scanJsxTags(source: string): ScannedJsxTag[] {
       }
 
       if (ch === '<') {
-        // Closing tag `</Tag>` or fragment `</>`.
-        if (next === '/') {
+        if (source[i + 1] === '/') {
           const closeMatch = source.slice(i, end).match(/^<\/\s*([A-Za-z_$][\w$.]*)?\s*>/);
           if (closeMatch) {
             const closeName = closeMatch[1] ?? '';
             for (let k = jsxStack.length - 1; k >= 0; k -= 1) {
               if (jsxStack[k]!.fullName === closeName) {
                 const popped = jsxStack.splice(k)[0]!;
-                if (popped.tag) {
-                  popped.tag.childrenSource = source.slice(popped.bodyStart, i);
-                }
+                if (popped.tag) popped.tag.childrenSource = source.slice(popped.bodyStart, i);
                 break;
               }
             }
@@ -355,14 +379,12 @@ export function scanJsxTags(source: string): ScannedJsxTag[] {
           }
         }
 
-        // Opening fragment `<>`.
-        if (next === '>') {
+        if (source[i + 1] === '>') {
           jsxStack.push({ fullName: '', bodyStart: i + 2 });
           i += 2;
           continue;
         }
 
-        // Opening tag `<Tag ...>` (component or intrinsic HTML).
         if (inJsxChildren || isLikelyJsxStart(source, i)) {
           const openMatch = source.slice(i, end).match(/^<([A-Za-z_$][\w$]*(?:\.[A-Za-z0-9_$]+)*)(?=[\s/>])/);
           if (openMatch) {
@@ -389,12 +411,12 @@ export function scanJsxTags(source: string): ScannedJsxTag[] {
               // Also scan inside `{...}` attribute expressions so nested JSX (e.g. render props) is checked.
               let ai = bounds.attrStart;
               while (ai < bounds.attrEnd) {
-                const ach = source[ai]!;
-                if (ach === '"' || ach === "'") {
-                  ai = skipQuoted(source, ai, ach);
+                const token = matchJsToken(source, ai, false);
+                if (token) {
+                  ai = token.end;
                   continue;
                 }
-                if (ach === '{') {
+                if (source[ai] === '{') {
                   const aclose = Math.min(bounds.attrEnd, findMatchingBrace(source, ai));
                   scanRegion(ai + 1, aclose);
                   ai = aclose + 1;
@@ -419,4 +441,85 @@ export function scanJsxTags(source: string): ScannedJsxTag[] {
 
   scanRegion(0, source.length);
   return tags;
+}
+
+/**
+ * Returns the leading intrinsic HTML tag name (e.g. `div`, `a`, `button`) returned
+ * by a render function expression `(props) => ...` or `function(props) { return ... }`,
+ * ignoring nested arrow functions inside a block body.
+ */
+export function returnedIntrinsicTag(fnSource: string): string | undefined {
+  const clean = stripJsComments(fnSource).trim();
+  // Locate the top-level `=>` or `function(...) {` body.
+  let parenDepth = 0;
+  let braceDepth = 0;
+  let bodyStart = -1;
+  let isBlock = false;
+
+  for (let i = 0; i < clean.length; i += 1) {
+    const token = matchJsToken(clean, i);
+    if (token) {
+      i = token.end - 1;
+      continue;
+    }
+    const ch = clean[i]!;
+    if (ch === '(') parenDepth += 1;
+    else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+    else if (ch === '{') {
+      if (parenDepth === 0 && braceDepth === 0 && clean.slice(0, i).trimStart().startsWith('function')) {
+        bodyStart = i + 1;
+        isBlock = true;
+        break;
+      }
+      braceDepth += 1;
+    } else if (ch === '}') {
+      braceDepth = Math.max(0, braceDepth - 1);
+    } else if (parenDepth === 0 && braceDepth === 0 && ch === '=' && clean[i + 1] === '>') {
+      let j = i + 2;
+      while (j < clean.length && /\s/.test(clean[j]!)) j += 1;
+      if (clean[j] === '{') {
+        bodyStart = j + 1;
+        isBlock = true;
+      } else {
+        bodyStart = j;
+        isBlock = false;
+      }
+      break;
+    }
+  }
+
+  if (bodyStart === -1) return undefined;
+
+  const unwrapLeadingTag = (expr: string): string | undefined => {
+    let s = expr.trimStart();
+    while (s.startsWith('(')) s = s.slice(1).trimStart();
+    return s.match(/^<\s*([a-z][a-z0-9-]*)\b/)?.[1];
+  };
+
+  if (!isBlock) return unwrapLeadingTag(clean.slice(bodyStart));
+
+  // Inside a block body, find top-level `return` statements (ignoring nested functions/blocks).
+  let depth = 0;
+  for (let i = bodyStart; i < clean.length; i += 1) {
+    const token = matchJsToken(clean, i);
+    if (token) {
+      i = token.end - 1;
+      continue;
+    }
+    const ch = clean[i]!;
+    if (ch === '{' || ch === '(') {
+      depth += 1;
+      continue;
+    }
+    if (ch === '}' || ch === ')') {
+      if (depth === 0) break;
+      depth -= 1;
+      continue;
+    }
+    if (depth === 0 && clean.startsWith('return', i) && !/[\w$]/.test(clean[i - 1] ?? '') && !/[\w$]/.test(clean[i + 6] ?? '')) {
+      const tag = unwrapLeadingTag(clean.slice(i + 6));
+      if (tag) return tag;
+    }
+  }
+  return undefined;
 }
