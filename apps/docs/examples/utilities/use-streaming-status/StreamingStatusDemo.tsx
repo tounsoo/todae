@@ -18,6 +18,7 @@ export default function StreamingStatusDemo() {
   const [errorText, setErrorText] = useState('');
 
   const activeStep = stepIndex >= 0 ? STEPS[stepIndex] : undefined;
+  const streaming = status === 'streaming';
 
   const { getRegionProps } = useStreamingStatus({
     status,
@@ -28,13 +29,14 @@ export default function StreamingStatusDemo() {
   });
 
   function startStream() {
+    if (streaming) return;
     setErrorText('');
     setStepIndex(0);
     setStatus('streaming');
   }
 
   function advanceStep() {
-    if (status !== 'streaming') return;
+    if (!streaming) return;
     if (stepIndex + 1 < STEPS.length) {
       setStepIndex((i) => i + 1);
     } else {
@@ -43,10 +45,12 @@ export default function StreamingStatusDemo() {
   }
 
   function stopStream() {
-    if (status === 'streaming') setStatus('stopped');
+    if (!streaming) return;
+    setStatus('stopped');
   }
 
   function triggerError() {
+    if (!streaming) return;
     setErrorText('Stream interrupted');
     setStatus('error');
   }
@@ -54,16 +58,16 @@ export default function StreamingStatusDemo() {
   return (
     <Stack.Root gap="condensed">
       <Stack.Root direction="row" wrap gap="condensed">
-        <Button.Root onClick={startStream} disabled={status === 'streaming'}>
+        <Button.Root onClick={startStream} aria-disabled={streaming || undefined}>
           Start stream
         </Button.Root>
-        <Button.Root variant="secondary" onClick={advanceStep} disabled={status !== 'streaming'}>
+        <Button.Root variant="secondary" onClick={advanceStep} aria-disabled={!streaming || undefined}>
           {stepIndex + 1 < STEPS.length ? 'Next milestone' : 'Finish stream'}
         </Button.Root>
-        <Button.Root variant="secondary" onClick={stopStream} disabled={status !== 'streaming'}>
+        <Button.Root variant="secondary" onClick={stopStream} aria-disabled={!streaming || undefined}>
           Stop
         </Button.Root>
-        <Button.Root variant="ghost" onClick={triggerError} disabled={status !== 'streaming'}>
+        <Button.Root variant="ghost" onClick={triggerError} aria-disabled={!streaming || undefined}>
           Simulate error
         </Button.Root>
       </Stack.Root>
@@ -73,7 +77,7 @@ export default function StreamingStatusDemo() {
             <Badge.Root tone={status === 'error' ? 'critical' : status === 'complete' ? 'success' : 'neutral'}>
               {status}
             </Badge.Root>
-            {activeStep && status === 'streaming' ? <Text.Root tone="muted">{activeStep.milestone}</Text.Root> : null}
+            {activeStep && streaming ? <Text.Root tone="muted">{activeStep.milestone}</Text.Root> : null}
           </Stack.Root>
           <Text.Root>{activeStep ? activeStep.text : 'Press Start stream to test lifecycle announcements.'}</Text.Root>
         </Stack.Root>

@@ -12,7 +12,7 @@ import StreamingStatusDemo from '../../../../examples/utilities/use-streaming-st
 - **스로틀된 마일스톤:** 스트리밍 중 바뀌는 `milestone` 문자열을 넘기거나 `announceMilestone(message)`를 호출합니다. polite 마일스톤은 `throttleMs`(기본 3,000ms)당 최대 한 번만 읽히며, 짧은 시간에 여러 단계가 지나가면 마지막 마일스톤만 창이 열릴 때 읽힙니다. 종료·중단·오류 전환은 대기 중인 마일스톤을 즉시 취소합니다.
 - **선택적 하트비트:** 긴 침묵 구간에 주기적으로 진행 상황을 알리려면 `heartbeatMs`(예: `10000`)를 넘깁니다. 마일스톤이 읽힐 때마다 하트비트 타이머가 초기화됩니다.
 
-[Conversation](/conversation) 안에서는 `Conversation.Root`가 이미 `<article>` 자식의 `aria-busy`로 메시지 시작과 완료를 알립니다. 시작과 완료가 두 번 읽히지 않도록 `startedMessage=""`, `completeMessage=""`를 넘기거나 `Conversation.Root`에 `announceMessages={false}`를 설정하세요.
+[Conversation](/conversation) 안에서는 `Conversation.Root`가 이미 `Conversation.Content` 안 `<article>` 요소의 `aria-busy`로 메시지 시작과 완료를 알립니다. 시작과 완료가 두 번 읽히지 않도록 `startedMessage=""`, `completeMessage=""`를 넘기거나 `Conversation.Root`에 `announceMessages={false}`를 설정하세요.
 
 ## 접근성을 지키는 조합
 

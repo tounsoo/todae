@@ -3649,8 +3649,8 @@
       "ko": "status가 \"streaming\"으로 들어갈 때 polite하게 읽을 텍스트입니다. 기본값은 StringsProvider의 messageStarted 문자열이며, 빈 문자열이면 읽지 않습니다."
     },
     "progressMessage": {
-      "en": "Read politely on each heartbeat while streaming. Default is startedMessage, or messageStarted from StringsProvider. An empty string reads nothing.",
-      "ko": "스트리밍 중 하트비트마다 polite하게 읽을 텍스트입니다. 기본값은 startedMessage 또는 StringsProvider의 messageStarted이며, 빈 문자열이면 읽지 않습니다."
+      "en": "Read politely on each heartbeat while streaming. Default is non-empty startedMessage, or messageStarted from StringsProvider. An empty string reads nothing.",
+      "ko": "스트리밍 중 하트비트마다 polite하게 읽을 텍스트입니다. 기본값은 비어 있지 않은 startedMessage 또는 StringsProvider의 messageStarted이며, 빈 문자열이면 읽지 않습니다."
     },
     "completeMessage": {
       "en": "Read politely when status leaves \"streaming\" into \"complete\". Default is the messageFinished string from StringsProvider. An empty string reads nothing.",

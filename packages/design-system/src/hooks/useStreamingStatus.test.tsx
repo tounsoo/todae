@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import { renderToString } from 'react-dom/server';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STRINGS } from '../providers/strings.js';
@@ -129,6 +130,26 @@ describe('useStreamingStatus', () => {
     expect(live('polite').textContent).toBe('');
   });
 
+  it('reschedules queued milestones when throttleMs is lowered mid-stream and supports throttleMs 0', () => {
+    const { rerender } = render(<Probe status="streaming" throttleMs={10_000} />);
+    flushAnnouncer();
+    expect(live('polite').textContent).toBe(DEFAULT_STRINGS.messageStarted);
+
+    rerender(<Probe status="streaming" milestone="Step one" throttleMs={10_000} />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(live('polite').textContent).toBe(DEFAULT_STRINGS.messageStarted);
+
+    rerender(<Probe status="streaming" milestone="Step one" throttleMs={400} />);
+    flushAnnouncer();
+    expect(live('polite').textContent).toBe('Step one');
+
+    rerender(<Probe status="streaming" milestone="Step two" throttleMs={0} />);
+    flushAnnouncer();
+    expect(live('polite').textContent).toBe('Step two');
+  });
+
   it('cancels queued milestones on terminal transitions and announces stopped or assertive error immediately', () => {
     const { rerender } = render(
       <Probe status="streaming" throttleMs={3000} stoppedMessage="Generation stopped" errorMessage="Request failed" />,
@@ -163,6 +184,15 @@ describe('useStreamingStatus', () => {
     expect(live('polite').textContent).toBe('Generation stopped');
 
     rerender(
+      <Probe status="idle" throttleMs={3000} stoppedMessage="Generation stopped" errorMessage="Request failed" />,
+    );
+    rerender(
+      <Probe status="error" throttleMs={3000} stoppedMessage="Generation stopped" errorMessage="Idle failure" />,
+    );
+    flushAnnouncer();
+    expect(live('assertive').textContent).toBe('Idle failure');
+
+    rerender(
       <Probe status="streaming" throttleMs={3000} stoppedMessage="Generation stopped" errorMessage="Request failed" />,
     );
     rerender(
@@ -185,13 +215,12 @@ describe('useStreamingStatus', () => {
     expect(live('polite').textContent).not.toBe('Queued step');
   });
 
-  it('emits periodic heartbeats while streaming and resets the heartbeat timer after each milestone', () => {
+  it('emits periodic heartbeats while streaming, falls back when startedMessage is empty, and silences on empty progressMessage', () => {
     let api!: UseStreamingStatusResult;
     const { rerender } = render(
       <Probe
         status="streaming"
         startedMessage=""
-        progressMessage="Still generating"
         heartbeatMs={5000}
         throttleMs={1000}
         onResult={(res) => {
@@ -219,32 +248,39 @@ describe('useStreamingStatus', () => {
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(live('polite').textContent).toBe('Still generating');
+    expect(live('polite').textContent).toBe(DEFAULT_STRINGS.messageStarted);
 
+    live('polite').textContent = '';
     rerender(
       <Probe
-        status="complete"
+        status="streaming"
         startedMessage=""
-        progressMessage="Still generating"
-        completeMessage=""
-        heartbeatMs={5000}
+        progressMessage=""
+        heartbeatMs={2000}
         throttleMs={1000}
       />,
     );
-    live('polite').textContent = '';
     act(() => {
-      vi.advanceTimersByTime(15_000);
+      vi.advanceTimersByTime(6000);
     });
     expect(live('polite').textContent).toBe('');
   });
 
-  it('supports empty-string silencing, StrictMode remounts, and cleans up timers on unmount', () => {
+  it('recovers queued milestones across StrictMode remounts, cleans up timers on unmount, and renders safely on the server', () => {
+    const html = renderToString(<Probe status="streaming" milestone="Server check" />);
+    expect(html).toContain('aria-busy="true"');
+
     const { unmount } = render(
       <StrictMode>
-        <Probe status="streaming" milestone="Checking types" startedMessage="" throttleMs={2000} heartbeatMs={4000} />
+        <Probe status="streaming" milestone="Checking types" throttleMs={2000} heartbeatMs={4000} />
       </StrictMode>,
     );
     flushAnnouncer();
+    expect(live('polite').textContent).toBe(DEFAULT_STRINGS.messageStarted);
+
+    act(() => {
+      vi.advanceTimersByTime(2100);
+    });
     expect(live('polite').textContent).toBe('Checking types');
 
     unmount();

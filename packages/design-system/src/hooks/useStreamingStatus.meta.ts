@@ -45,7 +45,7 @@ export const meta = {
       type: 'string',
       required: false,
       description:
-        'Read politely on each heartbeat while streaming. Default is startedMessage, or messageStarted from StringsProvider. An empty string reads nothing.',
+        'Read politely on each heartbeat while streaming. Default is non-empty startedMessage, or messageStarted from StringsProvider. An empty string reads nothing.',
     },
     {
       name: 'completeMessage',

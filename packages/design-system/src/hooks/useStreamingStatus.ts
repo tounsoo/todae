@@ -15,13 +15,13 @@ export type UseStreamingStatusOptions = {
   heartbeatMs?: number | false;
   /** Read politely when `status` enters `"streaming"`. Default is the `messageStarted` string from StringsProvider. An empty string reads nothing. */
   startedMessage?: string;
-  /** Read politely on each heartbeat while streaming. Default is `startedMessage`, or `messageStarted` from StringsProvider. An empty string reads nothing. */
+  /** Read politely on each heartbeat while streaming. Default is non-empty `startedMessage`, or `messageStarted` from StringsProvider. An empty string reads nothing. */
   progressMessage?: string;
   /** Read politely when `status` leaves `"streaming"` into `"complete"`. Default is the `messageFinished` string from StringsProvider. An empty string reads nothing. */
   completeMessage?: string;
-  /** Read politely when `status` leaves `"streaming"` into `"stopped"`. Default is empty (silent). */
+  /** Read politely when `status` leaves `"streaming"` into `"stopped"`. Silent unless provided. */
   stoppedMessage?: string;
-  /** Read assertively when `status` transitions into `"error"`. Default is empty (silent). */
+  /** Read assertively when `status` transitions into `"error"`. Silent unless provided. */
   errorMessage?: string;
 };
 
@@ -64,37 +64,31 @@ export function useStreamingStatus(options: UseStreamingStatusOptions): UseStrea
     startedMessage,
     progressMessage,
     completeMessage,
-    stoppedMessage = '',
-    errorMessage = '',
+    stoppedMessage,
+    errorMessage,
   } = options;
 
   const strings = useStrings();
   const announce = useAnnouncer();
 
   const resolvedStarted = startedMessage ?? strings.messageStarted;
-  const resolvedProgress = progressMessage ?? resolvedStarted;
+  const resolvedProgress = progressMessage ?? (startedMessage?.trim() ? startedMessage : strings.messageStarted);
   const resolvedComplete = completeMessage ?? strings.messageFinished;
+  const effectiveThrottleMs = normalizedThrottle(throttleMs);
+  const effectiveHeartbeatMs = validDelay(heartbeatMs);
 
-  const latestRef = useRef({
+  const current = {
     status,
-    throttleMs: normalizedThrottle(throttleMs),
-    heartbeatMs: validDelay(heartbeatMs),
+    throttleMs: effectiveThrottleMs,
+    heartbeatMs: effectiveHeartbeatMs,
     startedMessage: resolvedStarted,
     progressMessage: resolvedProgress,
     completeMessage: resolvedComplete,
-    stoppedMessage,
-    errorMessage,
-  });
-  latestRef.current = {
-    status,
-    throttleMs: normalizedThrottle(throttleMs),
-    heartbeatMs: validDelay(heartbeatMs),
-    startedMessage: resolvedStarted,
-    progressMessage: resolvedProgress,
-    completeMessage: resolvedComplete,
-    stoppedMessage,
-    errorMessage,
+    stoppedMessage: stoppedMessage ?? '',
+    errorMessage: errorMessage ?? '',
   };
+  const latestRef = useRef(current);
+  latestRef.current = current;
 
   const prevStatusRef = useRef<StreamingPhase | null>(null);
   const lastMilestonePropRef = useRef<string | undefined>(undefined);
@@ -103,34 +97,39 @@ export function useStreamingStatus(options: UseStreamingStatusOptions): UseStrea
   const throttleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heartbeatTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const clearTimers = useCallback(() => {
+  const clearThrottleTimer = useCallback(() => {
     if (throttleTimerRef.current !== null) {
       clearTimeout(throttleTimerRef.current);
       throttleTimerRef.current = null;
     }
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    clearThrottleTimer();
     if (heartbeatTimerRef.current !== null) {
       clearTimeout(heartbeatTimerRef.current);
       heartbeatTimerRef.current = null;
     }
-  }, []);
+  }, [clearThrottleTimer]);
 
   const armHeartbeat = useCallback(() => {
     if (heartbeatTimerRef.current !== null) {
       clearTimeout(heartbeatTimerRef.current);
       heartbeatTimerRef.current = null;
     }
-    const current = latestRef.current;
-    if (current.status !== 'streaming' || current.heartbeatMs === null) return;
+    const latest = latestRef.current;
+    if (latest.status !== 'streaming' || latest.heartbeatMs === null || !latest.progressMessage.trim()) return;
     heartbeatTimerRef.current = setTimeout(() => {
       heartbeatTimerRef.current = null;
-      const latest = latestRef.current;
-      if (latest.status !== 'streaming') return;
-      if (pendingMilestoneRef.current === null && latest.progressMessage.trim()) {
-        announce(latest.progressMessage.trim(), { politeness: 'polite' });
+      const nowLatest = latestRef.current;
+      if (nowLatest.status !== 'streaming') return;
+      const text = nowLatest.progressMessage.trim();
+      if (pendingMilestoneRef.current === null && text) {
+        announce(text, { politeness: 'polite' });
         lastPoliteAtRef.current = performance.now();
       }
       armHeartbeat();
-    }, current.heartbeatMs);
+    }, latest.heartbeatMs);
   }, [announce]);
 
   const flushPendingMilestone = useCallback(() => {
@@ -159,7 +158,8 @@ export function useStreamingStatus(options: UseStreamingStatusOptions): UseStrea
       if (latest.status !== 'streaming' || !text) return;
       const now = performance.now();
       const elapsed = lastPoliteAtRef.current === null ? Infinity : now - lastPoliteAtRef.current;
-      if (elapsed >= latest.throttleMs && throttleTimerRef.current === null) {
+      if (elapsed >= latest.throttleMs) {
+        clearThrottleTimer();
         pendingMilestoneRef.current = null;
         announce(text, { politeness: 'polite' });
         lastPoliteAtRef.current = now;
@@ -169,7 +169,7 @@ export function useStreamingStatus(options: UseStreamingStatusOptions): UseStrea
       pendingMilestoneRef.current = text;
       schedulePendingFlush(Math.max(0, latest.throttleMs - elapsed));
     },
-    [announce, armHeartbeat, schedulePendingFlush],
+    [announce, armHeartbeat, clearThrottleTimer, schedulePendingFlush],
   );
 
   useEffect(() => {
@@ -191,7 +191,11 @@ export function useStreamingStatus(options: UseStreamingStatusOptions): UseStrea
       }
       if (pendingMilestoneRef.current !== null && throttleTimerRef.current === null) {
         const elapsed = lastPoliteAtRef.current === null ? Infinity : performance.now() - lastPoliteAtRef.current;
-        schedulePendingFlush(Math.max(0, latest.throttleMs - elapsed));
+        if (elapsed >= latest.throttleMs) {
+          flushPendingMilestone();
+        } else {
+          schedulePendingFlush(Math.max(0, latest.throttleMs - elapsed));
+        }
       }
       armHeartbeat();
       return;
@@ -212,7 +216,27 @@ export function useStreamingStatus(options: UseStreamingStatusOptions): UseStrea
       const text = latest.errorMessage.trim();
       if (text) announce(text, { politeness: 'assertive' });
     }
-  }, [announce, armHeartbeat, clearTimers, heartbeatMs, schedulePendingFlush, status]);
+  }, [
+    announce,
+    armHeartbeat,
+    clearTimers,
+    effectiveHeartbeatMs,
+    flushPendingMilestone,
+    resolvedProgress,
+    schedulePendingFlush,
+    status,
+  ]);
+
+  useEffect(() => {
+    if (status !== 'streaming' || pendingMilestoneRef.current === null) return;
+    const elapsed = lastPoliteAtRef.current === null ? Infinity : performance.now() - lastPoliteAtRef.current;
+    clearThrottleTimer();
+    if (elapsed >= effectiveThrottleMs) {
+      flushPendingMilestone();
+    } else {
+      schedulePendingFlush(Math.max(0, effectiveThrottleMs - elapsed));
+    }
+  }, [clearThrottleTimer, effectiveThrottleMs, flushPendingMilestone, schedulePendingFlush, status]);
 
   useEffect(() => {
     if (status !== 'streaming') return;

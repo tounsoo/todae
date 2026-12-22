@@ -12,7 +12,7 @@ Putting `aria-live` on a container that receives streaming tokens floods screen 
 - **Throttled milestones:** pass a changing `milestone` string or call `announceMilestone(message)` while streaming. Polite milestones fire at most once per `throttleMs` (default 3,000 ms), coalescing rapid intermediate steps so the latest milestone speaks when the window opens. Terminal transitions cancel any queued milestone immediately.
 - **Optional heartbeat:** pass `heartbeatMs` (for example `10000`) to read `progressMessage` periodically during long silent stretches. Each announced milestone resets the heartbeat timer.
 
-Inside [Conversation](/conversation), `Conversation.Root` already announces message start and finish from `aria-busy` on its `<article>` children. Pair `useStreamingStatus` with `startedMessage=""` and `completeMessage=""` (or set `announceMessages={false}` on `Conversation.Root`) so start and completion are not announced twice.
+Inside [Conversation](/conversation), `Conversation.Root` already announces message start and finish from `aria-busy` on `<article>` descendants in `Conversation.Content`. Pair `useStreamingStatus` with `startedMessage=""` and `completeMessage=""` (or set `announceMessages={false}` on `Conversation.Root`) so start and completion are not announced twice.
 
 ## Accessible composition
 
