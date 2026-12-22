@@ -282,9 +282,11 @@ function pushRecipeIssue(recorded: RecordedIssue[], line: number, recipeSlug: st
 function checkImports(noComments: string, ctx: CodeCheckContext): {
   importedMap: Map<string, string>;
   hasTodaeValueImport: boolean;
+  flaggedRecipes: Set<string>;
 } {
   const { index, recorded } = ctx;
   const importedMap = new Map<string, string>();
+  const flaggedRecipes = new Set<string>();
   let hasTodaeValueImport = false;
   const validSubpaths = [...index.serverSubpaths.keys(), ...index.localeSubpaths.keys()];
 
@@ -397,6 +399,7 @@ function checkImports(noComments: string, ctx: CodeCheckContext): {
 
       const recipe = recipeSlugFor(imported, index);
       if (recipe) {
+        flaggedRecipes.add(local);
         pushRecipeIssue(recorded, line, recipe, `"${imported}" is a recipe, not an export of @tounsoo/todae.`);
         continue;
       }
@@ -414,7 +417,7 @@ function checkImports(noComments: string, ctx: CodeCheckContext): {
       });
     }
   }
-  return { importedMap, hasTodaeValueImport };
+  return { importedMap, hasTodaeValueImport, flaggedRecipes };
 }
 
 function unknownPartFix(namespace: string, part: string, index: SchemaIndex): { fix: string; docs?: string; hint: NextHint } {
@@ -847,17 +850,43 @@ function checkTagAttributes(
   }
 }
 
+function collectLocalBindings(noComments: string): Set<string> {
+  const locals = new Set<string>();
+  const nonTodaeImportRe = /\bimport\s+(?!type\b)([^;'"]+?)\s+from\s+['"](?!@tounsoo\/todae(?:\/|['"]))([^'"]+)['"]/g;
+  for (const match of noComments.matchAll(nonTodaeImportRe)) {
+    const clause = match[1] ?? '';
+    const defaultMatch = clause.match(/^\s*([A-Za-z_$][\w$]*)/);
+    if (defaultMatch && defaultMatch[1] !== 'from') locals.add(defaultMatch[1]!);
+    const nsMatch = clause.match(/\*\s+as\s+([A-Za-z_$][\w$]*)/);
+    if (nsMatch) locals.add(nsMatch[1]!);
+    const braceMatch = clause.match(/\{([^}]*)\}/);
+    if (braceMatch) {
+      for (const rawSpec of braceMatch[1]!.split(',')) {
+        const spec = rawSpec.trim();
+        if (!spec || spec.startsWith('type ')) continue;
+        const asMatch = spec.match(/^([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)$/);
+        locals.add(asMatch ? asMatch[2]! : spec);
+      }
+    }
+  }
+  for (const match of noComments.matchAll(/\b(?:function|class|const|let|var)\s+([A-Z][A-Za-z0-9_$]*)\b/g)) {
+    locals.add(match[1]!);
+  }
+  return locals;
+}
+
 function checkCode(code: string, ctx: CodeCheckContext): void {
   const { index, recorded } = ctx;
   const noComments = stripJsComments(code);
-  const { importedMap, hasTodaeValueImport } = checkImports(noComments, ctx);
+  const { importedMap, hasTodaeValueImport, flaggedRecipes } = checkImports(noComments, ctx);
+  const localBindings = collectLocalBindings(noComments);
   const tags = scanJsxTags(code);
 
   for (const tag of tags) {
     const rawName = tag.rootName;
     const canonical = hasTodaeValueImport ? importedMap.get(rawName) : index.allExports.has(rawName) ? rawName : undefined;
     if (!canonical) {
-      if (!hasTodaeValueImport || !importedMap.has(rawName)) {
+      if (!localBindings.has(rawName) && !flaggedRecipes.has(rawName) && !importedMap.has(rawName)) {
         const recipe = recipeSlugFor(rawName, index);
         if (recipe) {
           const tagLabel = tag.parts.length > 0 ? `<${rawName}.${tag.parts.join('.')}>` : `<${rawName}>`;

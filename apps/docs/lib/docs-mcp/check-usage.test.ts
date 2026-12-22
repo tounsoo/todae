@@ -14,6 +14,7 @@ describe('checkUsage', () => {
       import { Alert, Button, Drawer, Field, Label, Link, Tabs, ThemeProvider, Toast, Tooltip, useTooltip } from '@tounsoo/todae';
       import { Stack } from '@tounsoo/todae/stack';
       import { ko } from '@tounsoo/todae/strings/ko';
+      import { DataTable } from './components/DataTable';
 
       export function Example() {
         const tip = useTooltip();
@@ -22,6 +23,7 @@ describe('checkUsage', () => {
         return (
           <ThemeProvider appearance="dark">
             <Stack.Root gap="normal">
+              <DataTable rows={[]} />
               <p>Don't touch this apostrophe in JSX text.</p>
               <Alert.Root tone="critical">Heads up</Alert.Root>
               <Drawer.Root side="end">Panel</Drawer.Root>
@@ -30,7 +32,7 @@ describe('checkUsage', () => {
               </Tabs.Root>
               <Field.Group>
                 <Label.Root htmlFor="amount">Amount</Label.Root>
-                <Field.Root invalid>
+                <Field.Root /* isInvalid */ invalid>
                   <Field.NumberInput id="amount" value={null} placeholder="a > b" />
                 </Field.Root>
               </Field.Group>

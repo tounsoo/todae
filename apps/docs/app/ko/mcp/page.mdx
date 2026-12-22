@@ -109,7 +109,7 @@ slug를 모르는 에이전트는 검색한 다음 한 섹션을 읽고, 그다�
 
 코드 검사:
 
-- `check_usage`: JSX/TSX 조각(`code`), CSS 조각(`css`), 또는 둘 다를 `@tounsoo/todae`의 컴포넌트 스키마, 조합 규칙과 내장 토큰 카탈로그에 맞춰 검사합니다. 잘못된 import와 서브경로(`DataTable`, `Combobox` 같은 레시피 이름은 `get_recipe`로 안내), `<Button>`처럼 파트 없이 쓴 네임스페이스 태그, `<Field.Button.Root>` 같은 중첩 네임스페이스, `<Tooltip.Trigger>`나 `<Field.Input>` 같은 없는 파트, 폼 prop 이름 실수(`isDisabled`, `isInvalid`, `error`), 빠진 필수 prop, 허용되지 않은 열거형 prop 값, `<Field.Root role="button">`, `<Field.Icon>`/`<Field.Affix>`의 `side` prop, `<Field.Root>`와 `<Popover.Root>`의 중첩, `<Field.TextInput type="number">` 또는 `type="hidden"`, 잘못된 `render={…}` 함수나 대상, 접근성 이름이 빠진 아이콘 전용 `<Button.Root>`, 알 수 없는 `--todae-*` CSS 변수, `inline` 없이 `var(--todae-*)`를 참조하는 `@theme` 블록, Tailwind v4 `@layer` 순서 누락이나 잘못된 순서를 보고합니다. 아무것도 저장하지 않습니다.
+- `check_usage`: JSX/TSX 조각(`code`), CSS 조각(`css`), 또는 둘 다를 `@tounsoo/todae`의 컴포넌트 스키마, 조합 규칙과 내장 토큰 카탈로그에 맞춰 검사합니다. 잘못된 import와 서브경로(`DataTable`, `Combobox` 같은 레시피 이름은 `get_recipe`로 안내), `<Button>`처럼 파트 없이 쓴 네임스페이스 태그, `<Field.Button.Root>` 같은 중첩 네임스페이스, `<Tooltip.Trigger>`나 `<Field.Input>` 같은 없는 파트, 폼 prop 이름 실수(`isDisabled`, `isInvalid`, `error`), 빠진 필수 prop, 허용되지 않은 열거형 prop 값, `<Field.Root role="button">`, `<Field.Root>` 안에 중첩된 `<Label.Root>`/`<Description.Root>`/`<ErrorMessage.Root>`, `<Field.Icon>`/`<Field.Affix>`의 `side` prop, `<Field.Root>`와 `<Popover.Root>`의 중첩, `<Field.TextInput type="number">` 또는 `type="hidden"`, 잘못된 `render={…}` 함수나 대상, 접근성 이름이 빠진 아이콘 전용 `<Button.Root>`, 알 수 없는 `--todae-*` CSS 변수, `inline` 없이 `var(--todae-*)`를 참조하는 `@theme` 블록, Tailwind v4 `@layer` 순서 누락이나 잘못된 순서를 보고합니다. 아무것도 저장하지 않습니다.
 
 ## 에이전트와 디자인 시스템 만들기
 

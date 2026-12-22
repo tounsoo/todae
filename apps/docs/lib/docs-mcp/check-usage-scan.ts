@@ -336,6 +336,11 @@ export function parseAttributes(attrSource: string): { attrs: ParsedAttr[]; hasS
   while (i < attrSource.length) {
     while (i < attrSource.length && /\s/.test(attrSource[i]!)) i += 1;
     if (i >= attrSource.length) break;
+    const comment = matchJsToken(attrSource, i, false);
+    if (comment && comment.kind === 'comment') {
+      i = comment.end;
+      continue;
+    }
     if (attrSource[i] === '{') {
       const close = findMatchingBrace(attrSource, i);
       if (attrSource.slice(i + 1, close).trimStart().startsWith('...')) hasSpread = true;
