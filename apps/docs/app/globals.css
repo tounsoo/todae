@@ -1251,6 +1251,11 @@ table {
   gap: 0.625rem;
 }
 
+.pg-contrast-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
 .pg-contrast .pg-heading {
   margin: 0;
 }
@@ -1259,10 +1264,6 @@ table {
   margin: 0;
   color: var(--todae-color-fg-muted);
   font-size: 0.75rem;
-}
-
-.pg-contrast-status:empty {
-  display: none;
 }
 
 .pg-contrast-list {

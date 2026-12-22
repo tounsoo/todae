@@ -32,7 +32,7 @@ import {
   type ThemeOverride,
   type ThemeOverrideKey,
 } from '@tounsoo/todae';
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import type { ImportedTheme } from '../lib/token-package/importResolver';
@@ -375,7 +375,10 @@ export function Playground({ locale }: { locale: Locale }) {
   // Everything the stage applies in one appearance: the preset with its motion, then the edits.
   // The JSON and the token package export the same, so a new kind of setting added here reaches both.
   const themeFor = (side: 'light' | 'dark'): ThemeOverride => ({ ...presetFor(side), ...edits[side] });
-  const overrides = themeFor(resolved);
+  const overrides = useMemo(
+    () => ({ ...withMotion(preset?.[resolved] ?? {}, motion), ...edits[resolved] }),
+    [preset, resolved, motion, edits],
+  );
   const paths = LAYERS[layer].filter((path) => path.includes(filter.trim().toLowerCase()));
   const changed = Object.keys(edits.light).length + Object.keys(edits.dark).length;
 

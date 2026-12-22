@@ -1,11 +1,23 @@
 'use client';
 
-import { Badge, Button, Code, Disclosure, Meter, Stack, type ThemeColorValue, type ThemeOverride, type ThemeOverrideKey } from '@tounsoo/todae';
-import { useEffect, useId, useMemo, useState } from 'react';
+import {
+  Badge,
+  Button,
+  Code,
+  Disclosure,
+  Meter,
+  Stack,
+  VisuallyHidden,
+  type ThemeColorValue,
+  type ThemeOverride,
+  type ThemeOverrideKey,
+} from '@tounsoo/todae';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Dictionary } from '../../lib/i18n/dictionaries';
 import {
   KEY_CONTRAST_KEYS,
   evaluateContrast,
+  formatLc,
   formatLightness,
   pairKey,
   type ContrastMode,
@@ -14,6 +26,13 @@ import {
 import type { ContrastData } from './contrastData';
 
 const FEATURED = new Set(KEY_CONTRAST_KEYS);
+
+type FixAnnouncement = {
+  path: ThemeOverrideKey;
+  value: ThemeColorValue;
+  appearance: ContrastMode;
+  text: string;
+};
 
 function ContrastRowView({
   result,
@@ -25,11 +44,13 @@ function ContrastRowView({
   onApplyFix: (path: ThemeOverrideKey, value: ThemeColorValue, lc: number, to: number) => void;
 }) {
   const { pair, lc, pass, fgCss, bgCss, fix } = result;
-  const roundedLc = Math.min(108, Number(lc.toFixed(1)));
+  const lcText = formatLc(lc, pass);
+  const meterValue = Math.min(108, lc);
+  const scoreText = `Lc ${lcText} / ${pair.min}`;
   const pairLabel = pair.over ? `${pair.fg} / ${pair.bg} (${pair.over})` : `${pair.fg} / ${pair.bg}`;
   const meterLabel = copy.contrastMeter
     .replace('{pair}', pairLabel)
-    .replace('{lc}', lc.toFixed(1))
+    .replace('{lc}', lcText)
     .replace('{min}', String(pair.min));
   return (
     <div className="pg-contrast-row" data-pass={pass || undefined}>
@@ -48,7 +69,7 @@ function ContrastRowView({
           {pair.over ? <span className="pg-contrast-over">{pair.over}</span> : null}
         </div>
         <span className="pg-contrast-score" data-pass={pass || undefined}>
-          {`Lc ${lc.toFixed(1)} / ${pair.min}`}
+          {scoreText}
         </span>
       </div>
       <Meter.Root
@@ -57,23 +78,25 @@ function ContrastRowView({
         low={pair.min}
         high={Math.min(108, pair.min + 10)}
         optimum={108}
-        value={roundedLc}
+        value={meterValue}
         aria-label={meterLabel}
-      />
+      >
+        {scoreText}
+      </Meter.Root>
       {!pass && fix ? (
         <div className="pg-contrast-fix">
           <Button.Root
             variant="secondary"
             onClick={() => onApplyFix(fix.path, fix.value, fix.lc, fix.to)}
-            aria-label={copy.contrastFixLabel
-              .replace('{path}', fix.path)
-              .replace('{from}', formatLightness(fix.from))
-              .replace('{to}', formatLightness(fix.to))
-              .replace('{lc}', fix.lc.toFixed(1))}
           >
             {copy.contrastFix
               .replace('{path}', fix.path)
               .replace('{to}', formatLightness(fix.to))}
+            <VisuallyHidden.Root>
+              {copy.contrastFixDetail
+                .replace('{from}', formatLightness(fix.from))
+                .replace('{lc}', fix.lc.toFixed(1))}
+            </VisuallyHidden.Root>
           </Button.Root>
         </div>
       ) : null}
@@ -93,9 +116,12 @@ export function ContrastPanel({
   onApplyFix: (path: ThemeOverrideKey, value: ThemeColorValue) => void;
 }) {
   const headingId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const pendingFocusRef = useRef(false);
   const [data, setData] = useState<ContrastData | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState<FixAnnouncement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -107,10 +133,6 @@ export function ContrastPanel({
     };
   }, []);
 
-  useEffect(() => {
-    setAnnouncement('');
-  }, [appearance]);
-
   const results = useMemo(() => {
     if (!data) return null;
     return evaluateContrast(data.pairs, appearance, overrides, data.index);
@@ -121,40 +143,71 @@ export function ContrastPanel({
     return results.filter((item) => !item.pass).sort((a, b) => b.pair.min - b.lc - (a.pair.min - a.lc));
   }, [results]);
 
+  const passing = useMemo(() => {
+    if (!results) return [];
+    return results.filter((item) => item.pass);
+  }, [results]);
+
   const featured = useMemo(() => {
     if (!results) return [];
     return results.filter((item) => FEATURED.has(pairKey(item.pair)));
   }, [results]);
 
+  useLayoutEffect(() => {
+    if (!pendingFocusRef.current) return;
+    pendingFocusRef.current = false;
+    const nextFix = sectionRef.current?.querySelector<HTMLButtonElement>('.pg-contrast-fix button');
+    const target = nextFix ?? headingRef.current;
+    target?.focus({ preventScroll: true });
+  }, [results]);
+
   function handleFix(path: ThemeOverrideKey, value: ThemeColorValue, lc: number, to: number) {
+    pendingFocusRef.current = true;
     onApplyFix(path, value);
-    setAnnouncement(
-      copy.contrastFixed
+    setAnnouncement({
+      path,
+      value,
+      appearance,
+      text: copy.contrastFixed
         .replace('{path}', path)
         .replace('{to}', formatLightness(to))
         .replace('{lc}', lc.toFixed(1)),
-    );
+    });
   }
 
+  const activeAnnouncement =
+    announcement &&
+    announcement.appearance === appearance &&
+    overrides[announcement.path] === announcement.value
+      ? announcement.text
+      : '';
+
   const visible = failing.length > 0 ? failing : featured;
+  const disclosureRows = failing.length > 0 ? passing : (results ?? []);
+  const disclosureSummary =
+    failing.length > 0
+      ? copy.contrastShowPassing.replace('{count}', String(passing.length))
+      : copy.contrastShowAll.replace('{count}', String(results?.length ?? 0));
 
   return (
-    <section className="pg-section pg-contrast" aria-labelledby={headingId}>
-      <Stack.Root direction="row" justify="between" align="center">
-        <h2 className="pg-heading" id={headingId}>
-          {copy.contrast}
-        </h2>
-        {results ? (
-          <Badge.Root tone={failing.length > 0 ? 'critical' : 'success'}>
-            {failing.length > 0
-              ? copy.contrastFailing.replace('{count}', String(failing.length))
-              : copy.contrastAllPass}
-          </Badge.Root>
-        ) : null}
-      </Stack.Root>
-      <p className="pg-contrast-status" role="status" aria-live="polite">
-        {announcement}
-      </p>
+    <section ref={sectionRef} className="pg-section pg-contrast" aria-labelledby={headingId}>
+      <div className="pg-contrast-head">
+        <Stack.Root direction="row" justify="between" align="center">
+          <h2 ref={headingRef} className="pg-heading" id={headingId} tabIndex={-1}>
+            {copy.contrast}
+          </h2>
+          {results ? (
+            <Badge.Root tone={failing.length > 0 ? 'critical' : 'success'}>
+              {failing.length > 0
+                ? copy.contrastFailing.replace('{count}', String(failing.length))
+                : copy.contrastAllPass}
+            </Badge.Root>
+          ) : null}
+        </Stack.Root>
+        <p className="pg-contrast-status" role="status" aria-live="polite">
+          {activeAnnouncement}
+        </p>
+      </div>
       {results ? (
         <>
           <div className="pg-contrast-list">
@@ -162,20 +215,22 @@ export function ContrastPanel({
               <ContrastRowView key={pairKey(item.pair)} result={item} copy={copy} onApplyFix={handleFix} />
             ))}
           </div>
-          <Disclosure.Root
-            className="pg-contrast-all"
-            open={showAll}
-            onToggle={(event) => setShowAll(event.currentTarget.open)}
-          >
-            <Disclosure.Summary>{copy.contrastShowAll.replace('{count}', String(results.length))}</Disclosure.Summary>
-            {showAll ? (
-              <div className="pg-contrast-list pg-contrast-all-list">
-                {results.map((item) => (
-                  <ContrastRowView key={pairKey(item.pair)} result={item} copy={copy} onApplyFix={handleFix} />
-                ))}
-              </div>
-            ) : null}
-          </Disclosure.Root>
+          {disclosureRows.length > 0 ? (
+            <Disclosure.Root
+              className="pg-contrast-all"
+              open={showAll}
+              onToggle={(event) => setShowAll(event.currentTarget.open)}
+            >
+              <Disclosure.Summary>{disclosureSummary}</Disclosure.Summary>
+              {showAll ? (
+                <div className="pg-contrast-list pg-contrast-all-list">
+                  {disclosureRows.map((item) => (
+                    <ContrastRowView key={pairKey(item.pair)} result={item} copy={copy} onApplyFix={handleFix} />
+                  ))}
+                </div>
+              ) : null}
+            </Disclosure.Root>
+          ) : null}
         </>
       ) : null}
     </section>

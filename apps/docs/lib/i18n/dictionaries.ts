@@ -125,9 +125,10 @@ export type Dictionary = {
     | 'contrastOn'
     | 'contrastMeter'
     | 'contrastFix'
-    | 'contrastFixLabel'
+    | 'contrastFixDetail'
     | 'contrastFixed'
     | 'contrastShowAll'
+    | 'contrastShowPassing'
     | 'stage',
     string
   >;
@@ -295,9 +296,10 @@ const en: Dictionary = {
     contrastOn: 'on',
     contrastMeter: '{pair}: Lc {lc}, minimum {min}',
     contrastFix: 'Fix {path} → L {to}',
-    contrastFixLabel: 'Set {path} lightness from {from} to {to} for Lc {lc}',
+    contrastFixDetail: ' (from L {from}, Lc {lc})',
     contrastFixed: 'Set {path} lightness to {to} (Lc {lc}).',
     contrastShowAll: 'All {count} pairs',
+    contrastShowPassing: 'Passing {count} pairs',
     stage: 'Preview',
   },
   packageNameProblems: {
@@ -476,9 +478,10 @@ const ko: Dictionary = {
     contrastOn: '/',
     contrastMeter: '{pair}: Lc {lc}, 최소 {min}',
     contrastFix: '{path} 자동 보정 → L {to}',
-    contrastFixLabel: '{path} 명도를 {from}에서 {to}(으)로 바꿔 Lc {lc} 달성',
+    contrastFixDetail: ' (현재 L {from}, Lc {lc})',
     contrastFixed: '{path} 명도를 {to}(으)로 맞췄습니다 (Lc {lc}).',
     contrastShowAll: '전체 {count}개 쌍 보기',
+    contrastShowPassing: '통과한 {count}개 쌍 보기',
     stage: '미리보기',
   },
   packageNameProblems: {

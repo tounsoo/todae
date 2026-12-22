@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_CONTRAST_KEYS, evaluateContrast, pairKey } from './contrastAudit';
+import { KEY_CONTRAST_KEYS, evaluateContrast, formatLc, pairKey } from './contrastAudit';
 import { loadContrastData } from './contrastData';
 
 describe('evaluateContrast', () => {
@@ -34,7 +34,7 @@ describe('evaluateContrast', () => {
     expect(after!.pass).toBe(true);
   });
 
-  it('handles translucent background overrides gracefully without throwing in browser mode', () => {
+  it('handles translucent and out-of-range opacity overrides gracefully without NaN or malformed hex', () => {
     const { pairs, index } = loadContrastData();
     const results = evaluateContrast(
       pairs,
@@ -42,6 +42,8 @@ describe('evaluateContrast', () => {
       {
         'color.bg.surface': { colorSpace: 'oklch', components: [0.95, 0.01, 200], alpha: 0.5 },
         'color.bg.canvas': { colorSpace: 'oklch', components: [0.98, 0.01, 200], alpha: 0.8 },
+        'opacity.20': 2,
+        'opacity.8': -0.5,
       },
       index,
     );
@@ -51,5 +53,10 @@ describe('evaluateContrast', () => {
       expect(item.fgCss).toMatch(/^#[0-9a-f]{6}$/);
       expect(item.bgCss).toMatch(/^#[0-9a-f]{6}$/);
     }
+  });
+
+  it('floors failing Lc values so values just below a threshold never display as passing', () => {
+    expect(formatLc(59.96, false)).toBe('59.9');
+    expect(formatLc(60.0, true)).toBe('60.0');
   });
 });

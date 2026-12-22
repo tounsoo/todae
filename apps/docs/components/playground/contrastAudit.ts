@@ -1,11 +1,11 @@
 import { THEME_OVERRIDE_KEYS, type ThemeColorValue, type ThemeOverride, type ThemeOverrideKey } from '@tounsoo/todae';
-import { apcaContrast, compositeSrgb, oklchToSrgb, type Rgb, type Rgba } from '../../../../packages/design-system/src/color/apca';
+import { apcaContrast, clamp01, compositeSrgb, oklchToSrgb, type Rgb, type Rgba } from '../../../../packages/design-system/src/color/apca';
 
 const STEP = 0.005;
 const OVERRIDE_KEYS = new Set<string>(THEME_OVERRIDE_KEYS);
 const DENSITY = new Set(['compact', 'spacious']);
 const APPEARANCE = new Set(['light', 'dark']);
-const RELATIVE_ALPHA = /^oklch\(from var\((--[\w-]+)\) l c h \/ (?:var\((--[\w-]+)\)|([\d.]+))\)$/;
+const RELATIVE_ALPHA = /^oklch\(from var\(--[\w-]+\) l c h \/ (?:var\((--[\w-]+)\)|([\d.]+))\)$/;
 const SURFACES = ['color.bg.canvas', 'color.bg.surface', 'color.bg.subtle', 'color.bg.elevated'];
 
 export type ContrastMode = 'light' | 'dark';
@@ -162,7 +162,7 @@ export function resolveColor(
     if (!relative) throw new Error(`unparsed ${path} ${row.cssValue}`);
     return {
       ...color,
-      alpha: relative[2] ? resolveNumber(relative[2], mode, overrides, index) : Number(relative[3]),
+      alpha: relative[1] ? resolveNumber(relative[1], mode, overrides, index) : Number(relative[2]),
     };
   }
   const color = parseOklch(row.cssValue);
@@ -171,17 +171,28 @@ export function resolveColor(
 }
 
 function toTheme(color: Oklch): ThemeColorValue {
+  const alpha = clamp01(color.alpha);
   const value: ThemeColorValue = { colorSpace: 'oklch', components: [color.l, color.c, color.h] };
-  if (color.alpha !== 1) value.alpha = color.alpha;
+  if (alpha !== 1) value.alpha = alpha;
   return value;
 }
 
 function rgba(color: Oklch): Rgba {
-  return [...oklchToSrgb(color), color.alpha];
+  return [...oklchToSrgb(color), clamp01(color.alpha)];
 }
 
 function rgbToHex([r, g, b]: Readonly<Rgb>): string {
-  return `#${[r, g, b].map((channel) => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[r, g, b]
+    .map((channel) => Math.round(clamp01(channel) * 255).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+function resolveCanvasRgb(mode: ContrastMode, overrides: ThemeOverride, index: ContrastIndex): Rgb {
+  const canvas = resolveColor('color.bg.canvas', mode, overrides, index);
+  const alpha = clamp01(canvas.alpha);
+  if (alpha === 1) return oklchToSrgb(canvas);
+  const base: Rgb = mode === 'dark' ? [0, 0, 0] : [1, 1, 1];
+  return compositeSrgb([...oklchToSrgb(canvas), alpha], base);
 }
 
 function resolveBackgroundRgb(
@@ -192,8 +203,9 @@ function resolveBackgroundRgb(
   strict: boolean,
 ): Rgb {
   const back = resolveColor(pair.bg, mode, overrides, index);
+  const backAlpha = clamp01(back.alpha);
   if (pair.over === undefined) {
-    if (back.alpha !== 1) {
+    if (backAlpha !== 1) {
       if (strict) throw new Error(`"${pair.bg}" must be opaque, or list the surfaces it sits on in "over"`);
       const fallbackSurface: Rgb =
         pair.bg !== 'color.bg.canvas'
@@ -206,19 +218,30 @@ function resolveBackgroundRgb(
     return oklchToSrgb(back);
   }
   const surface = resolveColor(pair.over, mode, overrides, index);
-  if (surface.alpha !== 1) {
+  const surfaceAlpha = clamp01(surface.alpha);
+  if (surfaceAlpha !== 1) {
     if (strict) throw new Error(`surface "${pair.over}" under "${pair.bg}" must be opaque`);
-    const base: Rgb = mode === 'dark' ? [0, 0, 0] : [1, 1, 1];
+    const base: Rgb =
+      pair.over !== 'color.bg.canvas'
+        ? resolveCanvasRgb(mode, overrides, index)
+        : mode === 'dark'
+          ? [0, 0, 0]
+          : [1, 1, 1];
     return compositeSrgb(rgba(back), compositeSrgb(rgba(surface), base));
   }
   return compositeSrgb(rgba(back), oklchToSrgb(surface));
 }
 
-function resolveCanvasRgb(mode: ContrastMode, overrides: ThemeOverride, index: ContrastIndex): Rgb {
-  const canvas = resolveColor('color.bg.canvas', mode, overrides, index);
-  if (canvas.alpha === 1) return oklchToSrgb(canvas);
-  const base: Rgb = mode === 'dark' ? [0, 0, 0] : [1, 1, 1];
-  return compositeSrgb(rgba(canvas), base);
+function resolvePairColors(
+  pair: ContrastPair,
+  mode: ContrastMode,
+  overrides: ThemeOverride,
+  index: ContrastIndex,
+  strict: boolean,
+): { fg: Rgb; bg: Rgb; lc: number } {
+  const bg = resolveBackgroundRgb(pair, mode, overrides, index, strict);
+  const fg = compositeSrgb(rgba(resolveColor(pair.fg, mode, overrides, index)), bg);
+  return { fg, bg, lc: Math.abs(apcaContrast(fg, bg)) };
 }
 
 export function pairLc(
@@ -228,9 +251,7 @@ export function pairLc(
   index: ContrastIndex,
   strict = false,
 ): number {
-  const bg = resolveBackgroundRgb(pair, mode, overrides, index, strict);
-  const fg = compositeSrgb(rgba(resolveColor(pair.fg, mode, overrides, index)), bg);
-  return Math.abs(apcaContrast(fg, bg));
+  return resolvePairColors(pair, mode, overrides, index, strict).lc;
 }
 
 function round3(value: number): number {
@@ -239,6 +260,10 @@ function round3(value: number): number {
 
 export function formatLightness(value: number): string {
   return String(round3(value));
+}
+
+export function formatLc(lc: number, pass: boolean): string {
+  return (pass ? lc : Math.floor(lc * 10) / 10).toFixed(1);
 }
 
 export function nearestFix(
@@ -254,10 +279,12 @@ export function nearestFix(
   const key = path as ThemeOverrideKey;
   const current = resolveColor(path, mode, overrides, index);
   const from = current.l;
-  for (let step = 1; step <= 200; step++) {
+  const tried = new Set<number>([round3(from)]);
+  for (let step = 1; step <= 201; step++) {
     for (const raw of [from - step * STEP, from + step * STEP]) {
-      const to = round3(raw);
-      if (to < 0 || to > 1 || to === round3(from)) continue;
+      const to = round3(clamp01(raw));
+      if (tried.has(to)) continue;
+      tried.add(to);
       const value = toTheme({ ...current, l: to });
       const next: ThemeOverride = { ...overrides, [key]: value };
       const lc = pairLc(pair, mode, next, index, strict);
@@ -288,9 +315,7 @@ export function evaluateContrast(
   index: ContrastIndex,
 ): ContrastResult[] {
   return pairs.map((pair) => {
-    const bg = resolveBackgroundRgb(pair, mode, overrides, index, false);
-    const fg = compositeSrgb(rgba(resolveColor(pair.fg, mode, overrides, index)), bg);
-    const lc = Math.abs(apcaContrast(fg, bg));
+    const { fg, bg, lc } = resolvePairColors(pair, mode, overrides, index, false);
     const pass = lc >= pair.min;
     return {
       pair,
