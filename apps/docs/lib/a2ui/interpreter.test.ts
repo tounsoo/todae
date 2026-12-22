@@ -73,4 +73,17 @@ describe('A2UI v1.0 interpreter', () => {
     expect(parseA2uiMessages('{}').ok).toBe(false);
     expect(parseA2uiMessages(JSON.stringify([{ version: '0.8', createSurface: { surfaceId: 'x' } }])).ok).toBe(false);
   });
+
+  it('rejects non-RFC 6901 array indices and out-of-bounds sparse array writes', () => {
+    const list = ['a', 'b'];
+    expect(getAtPath(list, '//')).toBeUndefined();
+    expect(getAtPath(list, '/00')).toBeUndefined();
+    expect(getAtPath(list, '/1e0')).toBeUndefined();
+    expect(getAtPath(list, '/ 0 ')).toBeUndefined();
+    expect(getAtPath(list, '/0')).toBe('a');
+
+    expect(setAtPath(list, '/99999999', 'boom')).toBe(list);
+    expect(setAtPath(list, '/00', 'boom')).toBe(list);
+    expect(setAtPath(list, '/2', 'c')).toEqual(['a', 'b', 'c']);
+  });
 });

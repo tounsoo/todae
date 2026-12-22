@@ -9,6 +9,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => pathname.current }));
 afterEach(() => {
   pathname.current = '/guides/a2ui';
   cleanup();
+  for (const node of document.querySelectorAll('[data-todae-announcer]')) node.remove();
 });
 
 function renderSandbox(locale: 'en' | 'ko' = 'en') {
@@ -17,10 +18,11 @@ function renderSandbox(locale: 'en' | 'ko' = 'en') {
 }
 
 describe('A2uiSandbox', () => {
-  it('renders the default Welcome surface with vertical Separator, updates two-way bindings, and logs actions', () => {
+  it('renders Welcome with vertical Separator, phrasing button label, live two-way binding, announcer, and focus-safe Clear', async () => {
     renderSandbox();
     const preview = screen.getByRole('region', { name: 'Live Todae preview' });
     expect(within(preview).getByText('Welcome to Todae')).toBeTruthy();
+    expect(preview.querySelector('button p')).toBeNull();
 
     const separators = within(preview).getAllByRole('separator');
     expect(separators.some((el) => el.getAttribute('aria-orientation') === 'vertical')).toBe(true);
@@ -30,8 +32,14 @@ describe('A2uiSandbox', () => {
     expect(within(preview).getByText('Ship A2UI live')).toBeTruthy();
 
     fireEvent.click(within(preview).getByRole('button', { name: 'Save' }));
-    expect(screen.getByRole('status').textContent).toContain('save');
+    expect(screen.getByText('Recorded action save on surface main.')).toBeTruthy();
     expect(screen.getByText('main · save({"title":"Ship A2UI live"})')).toBeTruthy();
+
+    const clearButton = screen.getByRole('button', { name: 'Clear' });
+    clearButton.focus();
+    fireEvent.click(clearButton);
+    expect(clearButton.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(clearButton);
   });
 
   it('switches presets, appearance, density, and samples cleanly', () => {
@@ -52,24 +60,62 @@ describe('A2uiSandbox', () => {
     expect(within(preview).getByText('Schedule rollout')).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Sample surface'), { target: { value: 'review' } });
-    fireEvent.click(within(preview).getByRole('button', { name: 'Approve…' }));
+    const approveTrigger = within(preview).getByRole('button', { name: 'Approve…' });
+    expect(approveTrigger.getAttribute('aria-haspopup')).toBe('dialog');
+    fireEvent.click(approveTrigger);
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
-  it('reports invalid JSON via role="alert" without clearing the last valid preview', () => {
+  it('updates live on valid JSON edits, preserves live bound edits across invalid JSON, and wraps non-button modal triggers', () => {
     renderSandbox();
+    const preview = screen.getByRole('region', { name: 'Live Todae preview' });
     const editor = screen.getByLabelText('A2UI v1.0 messages (JSON)');
+
+    fireEvent.change(within(preview).getByLabelText('Headline'), { target: { value: 'Edited live title' } });
     fireEvent.change(editor, { target: { value: '{not valid json' } });
 
-    expect(screen.getByRole('alert')).toBeTruthy();
     expect(editor.getAttribute('aria-invalid')).toBe('true');
-    const preview = screen.getByRole('region', { name: 'Live Todae preview' });
-    expect(within(preview).getByText('Welcome to Todae')).toBeTruthy();
+    const errorId = editor.getAttribute('aria-describedby');
+    expect(errorId && document.getElementById(errorId)?.textContent).toBeTruthy();
+    expect(within(preview).getByText('Edited live title')).toBeTruthy();
+
+    const customSurface = JSON.stringify([
+      { version: '1.0', createSurface: { surfaceId: 'custom' } },
+      {
+        version: '1.0',
+        updateComponents: {
+          surfaceId: 'custom',
+          components: [
+            { id: 'root', component: 'Column', children: ['modal', 'bad-img', 'unknown', 'cycle'] },
+            { id: 'modal', component: 'Modal', title: 'Inspect', trigger: 'trigger-text', content: 'modal-copy' },
+            { id: 'trigger-text', component: 'Text', text: 'Open details' },
+            { id: 'modal-copy', component: 'Text', text: 'Modal body content' },
+            { id: 'bad-img', component: 'Image', url: 'javascript:alert(1)', description: 'Unsafe' },
+            { id: 'unknown', component: 'Sparkline' },
+            { id: 'cycle', component: 'Card', child: 'cycle' },
+          ],
+        },
+      },
+    ]);
+    fireEvent.change(editor, { target: { value: customSurface } });
+
+    expect(editor.getAttribute('aria-invalid')).toBeNull();
+    expect(preview.querySelector('img')).toBeNull();
+    expect(within(preview).getByText('Unsupported component: Sparkline')).toBeTruthy();
+    expect(within(preview).getByText('Cycle detected at component "cycle".')).toBeTruthy();
+
+    const triggerButton = within(preview).getByRole('button', { name: 'Open details' });
+    expect(triggerButton.getAttribute('aria-haspopup')).toBe('dialog');
+    fireEvent.click(triggerButton);
+    expect(screen.getByRole('dialog', { name: 'Inspect' })).toBeTruthy();
   });
 
-  it('localizes sandbox controls in Korean', () => {
+  it('localizes sandbox controls in Korean with accurate lang attributes', () => {
     renderSandbox('ko');
     expect(screen.getByRole('region', { name: 'Todae 실시간 미리보기' })).toBeTruthy();
-    expect(screen.getByLabelText('A2UI v1.0 메시지 (JSON)')).toBeTruthy();
+    const editor = screen.getByLabelText('A2UI v1.0 메시지 (JSON)');
+    fireEvent.change(editor, { target: { value: '{broken' } });
+    const errorId = editor.getAttribute('aria-describedby')!;
+    expect(document.getElementById(errorId)?.getAttribute('lang')).toBe('en');
   });
 });

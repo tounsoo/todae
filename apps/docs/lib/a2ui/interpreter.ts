@@ -53,14 +53,22 @@ export function joinPointer(basePath: string | undefined, path: string): string 
   return path.startsWith('/') ? `${trimmedBase}${path}` : `${trimmedBase}/${path}`;
 }
 
+const ARRAY_INDEX = /^(?:0|[1-9]\d*)$/;
+
+function parseArrayIndex(segment: string): number | null {
+  if (!ARRAY_INDEX.test(segment)) return null;
+  const index = Number(segment);
+  return Number.isSafeInteger(index) ? index : null;
+}
+
 export function getAtPath(data: unknown, pointer: string): unknown {
   const segments = splitPointer(pointer);
   if (segments === null) return undefined;
   let current: unknown = data;
   for (const segment of segments) {
     if (Array.isArray(current)) {
-      const index = Number(segment);
-      if (!Number.isInteger(index) || index < 0 || index >= current.length) return undefined;
+      const index = parseArrayIndex(segment);
+      if (index === null || index >= current.length) return undefined;
       current = current[index];
     } else if (isPlainRecord(current) && Object.hasOwn(current, segment)) {
       current = current[segment];
@@ -80,12 +88,11 @@ export function setAtPath(data: unknown, pointer: string, value: unknown): unkno
     const key = segments![depth]!;
     const isLeaf = depth === segments!.length - 1;
     if (Array.isArray(current)) {
-      const index = Number(key);
-      if (Number.isInteger(index) && index >= 0) {
-        const copy = [...current];
-        copy[index] = isLeaf ? value : assign(copy[index], depth + 1);
-        return copy;
-      }
+      const index = parseArrayIndex(key);
+      if (index === null || index > current.length) return current;
+      const copy = [...current];
+      copy[index] = isLeaf ? value : assign(copy[index], depth + 1);
+      return copy;
     }
     const base = isPlainRecord(current) ? current : {};
     return {

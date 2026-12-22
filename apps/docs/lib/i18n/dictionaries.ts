@@ -174,7 +174,6 @@ export type Dictionary = {
     Record<'tabLabels' | 'stepLabels' | 'optionLabels', readonly string[]>;
   /** Accessible names of scrollable code examples and tables, before the nearest heading. */
   regions: Record<'code' | 'table', string>;
-  /** The live A2UI v1.0 sandbox on /guides/a2ui. */
   a2uiSandbox: Record<
     | 'region'
     | 'sample'
@@ -595,7 +594,7 @@ const ko: Dictionary = {
     samplesDeploy: '배포 폼',
     samplesReview: '탭과 모달',
     preset: '브랜드 프리셋',
-    appearance: '테마',
+    appearance: '외관',
     density: '밀도',
     editor: 'A2UI v1.0 메시지 (JSON)',
     reset: '초기화',

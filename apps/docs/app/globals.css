@@ -2048,21 +2048,6 @@ table {
   padding-block-start: 0.75rem;
 }
 
-.a2ui-modal-trigger {
-  display: inline-flex;
-}
-
-.a2ui-fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.a2ui-fieldset > legend {
-  margin-block-end: 0.5rem;
-  font-weight: var(--todae-font-weight-medium);
-}
-
 .a2ui-media {
   max-inline-size: 100%;
   block-size: auto;
