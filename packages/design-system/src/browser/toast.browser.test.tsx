@@ -1528,18 +1528,19 @@ describe('Toast swipe-to-dismiss', () => {
     const card = item.firstElementChild as HTMLElement;
     const before = item.getBoundingClientRect();
 
-    // Drag down slightly: moves by layout (no transform) and marks data-swiping.
+    // Drag down slightly (12px: past 8px arm threshold, below 16px flick threshold):
+    // moves by layout (no transform) and marks data-swiping.
     act(() => {
       card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 100 }));
-      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 120 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 112 }));
     });
     expect(item.hasAttribute('data-swiping')).toBe(true);
     expect(getComputedStyle(item).transform).toBe('none');
-    expect(item.getBoundingClientRect().top).toBeGreaterThan(before.top + 10);
+    expect(item.getBoundingClientRect().top).toBeGreaterThan(before.top + 8);
 
     // Release short of threshold: snaps back without dismissing.
     act(() => {
-      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 120 }));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 112 }));
     });
     expect(item.hasAttribute('data-swiping')).toBe(false);
     expect(toaster.getSnapshot()[0]?.open).toBe(true);
