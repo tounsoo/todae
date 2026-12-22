@@ -2144,6 +2144,10 @@
       "en": "Key that moves focus to the toasts, such as \"F8\" or \"Alt+T\". Modifiers are Alt (or Option), Ctrl, Meta (or Cmd) and Shift. null turns it off.",
       "ko": "토스트로 포커스를 옮기는 키. 예: \"F8\", \"Alt+T\". 조합 키는 Alt(Option), Ctrl, Meta(Cmd), Shift입니다. null이면 끕니다."
     },
+    "swipeDirection": {
+      "en": "Direction a pointer swipe dismisses a toast. auto follows placement: bottom-* swipes down and top-* swipes up. none turns swipe off.",
+      "ko": "포인터 스와이프로 토스트를 닫는 방향. auto는 placement를 따릅니다(bottom-*은 아래로, top-*은 위로). none이면 스와이프를 끕니다."
+    },
     "aria-label": {
       "en": "Name of the region landmark. Default is the notifications string from StringsProvider.",
       "ko": "영역 랜드마크의 이름. 기본값은 StringsProvider의 notifications 문자열입니다."

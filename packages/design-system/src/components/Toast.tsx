@@ -27,9 +27,11 @@ import type { Toaster, ToastRecord, ToastTone } from './toaster.js';
 import { isKeyboardFocus, useRegionFocus } from './useRegionFocus.js';
 import { useRegionPointer } from './useRegionPointer.js';
 import { useStackMeasure } from './useStackMeasure.js';
+import { resolveSwipeDirection, useToastSwipe, type ToastSwipeDirection } from './useToastSwipe.js';
 import styles from './Toast.module.css';
 
 export { matchesHotkey } from '../hooks/hotkey.js';
+export type { ToastSwipeDirection };
 
 // The longest delay setTimeout takes; a longer one fires at once.
 const MAX_TIMEOUT_MS = 2_147_483_647; // 2 ** 31 - 1, written out since esbuild keeps `**` in unused code
@@ -56,6 +58,11 @@ export type ToastRegionProps<T extends object = object> = {
    * are Alt (or Option), Ctrl, Meta (or Cmd) and Shift. `null` turns it off.
    */
   hotkey?: string | null;
+  /**
+   * Direction a pointer swipe dismisses a toast. `auto` follows `placement`:
+   * `bottom-*` swipes down and `top-*` swipes up. `none` turns swipe off.
+   */
+  swipeDirection?: ToastSwipeDirection;
   'aria-label'?: string;
 } & Omit<ComponentPropsWithRef<'section'>, 'children'>;
 
@@ -98,6 +105,11 @@ function ToastItem<T extends object>({
   toaster,
   paused,
   escapable,
+  swipeable,
+  swipeDirection,
+  placement,
+  onSwipeStart,
+  onSwipeEnd,
   onFocusLost,
   render,
 }: {
@@ -106,6 +118,11 @@ function ToastItem<T extends object>({
   paused: boolean;
   /** Whether focus is in the region, while which the toast is a layer on the Escape stack. */
   escapable: boolean;
+  swipeable: boolean;
+  swipeDirection: ToastSwipeDirection;
+  placement: ToastPlacement;
+  onSwipeStart: () => void;
+  onSwipeEnd: () => void;
   onFocusLost: (keyboard: boolean) => void;
   render: (toast: ToastRecord<T>) => ReactNode;
 }) {
@@ -180,6 +197,16 @@ function ToastItem<T extends object>({
     itemRef,
     { closeRequests: false, passesKey: handledInside },
   );
+  useToastSwipe({
+    itemRef,
+    direction: swipeDirection,
+    placement,
+    enabled: swipeable,
+    active: open,
+    onDismiss: dismiss,
+    onSwipeStart,
+    onSwipeEnd,
+  });
 
   return (
     <li
@@ -213,6 +240,7 @@ function Region<T extends object = object>({
   layout = 'list',
   limit = 3,
   hotkey = 'F8',
+  swipeDirection = 'auto',
   'aria-label': ariaLabelProp,
   className,
   ref,
@@ -250,7 +278,16 @@ function Region<T extends object = object>({
   );
   const focus = useRegionFocus({ sectionRef, toaster, max, hotkey, hasOpen, onFocus, onBlur });
   const { syncFocused, whileMoving, lastInside } = focus;
-  const { syncHovered } = pointer;
+  const { syncHovered, cancelTap } = pointer;
+  const [swipingCount, setSwipingCount] = useState(0);
+  const onSwipeStart = useCallback(() => {
+    cancelTap();
+    setSwipingCount((n) => n + 1);
+  }, [cancelTap]);
+  const onSwipeEnd = useCallback(() => {
+    cancelTap();
+    setSwipingCount((n) => Math.max(0, n - 1));
+  }, [cancelTap]);
   // Moving the host can take focus or the pointer from under it.
   const onPlace = useCallback(() => {
     syncFocused();
@@ -284,6 +321,7 @@ function Region<T extends object = object>({
   const listRef = useStackMeasure(shownKey);
   const pageHidden = usePageHidden(homeRef);
   const expanded = pointer.spread || focus.focused;
+  const swipeAxis = resolveSwipeDirection(swipeDirection, placement, false)?.axis;
 
   // A toast dismissed while it waited never showed, so it has no exit motion.
   useEffect(() => {
@@ -302,16 +340,22 @@ function Region<T extends object = object>({
       data-layout={layout}
       data-placement={placement}
       data-expanded={expanded ? '' : undefined}
+      data-swipe-axis={swipeAxis}
     >
       {/* Present before any toast, so screen readers announce what is added. */}
       <ol ref={listRef} className={styles.list} aria-live="polite">
-        {[...shown].reverse().map((toast) => (
+        {[...shown].reverse().map((toast, index) => (
           <Item
             key={toast.id}
             toast={toast}
             toaster={toaster}
-            paused={expanded || pointer.pressed || pageHidden}
+            paused={expanded || pointer.pressed || swipingCount > 0 || pageHidden}
             escapable={focus.inside}
+            swipeable={layout === 'list' || expanded || index === 0}
+            swipeDirection={swipeDirection}
+            placement={placement}
+            onSwipeStart={onSwipeStart}
+            onSwipeEnd={onSwipeEnd}
             onFocusLost={focus.afterFocusLost}
             render={children}
           />

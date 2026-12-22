@@ -46,6 +46,13 @@ export const meta = {
       description: "Key that moves focus to the toasts, such as \"F8\" or \"Alt+T\". Modifiers are Alt (or Option), Ctrl, Meta (or Cmd) and Shift. null turns it off.",
     },
     {
+      name: "swipeDirection",
+      type: "\"auto\" | \"down\" | \"up\" | \"start\" | \"end\" | \"none\"",
+      required: false,
+      default: "\"auto\"",
+      description: "Direction a pointer swipe dismisses a toast. auto follows placement: bottom-* swipes down and top-* swipes up. none turns swipe off.",
+    },
+    {
       name: "aria-label",
       type: "string",
       required: false,
