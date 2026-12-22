@@ -29,15 +29,17 @@ const pkg = JSON.parse(readFileSync(join(import.meta.dirname, '../package.json')
   exports: Record<string, { types: string; default: string } | string>;
 };
 
+function listEntries(dir: string): string[] {
+  return readdirSync(join(import.meta.dirname, dir))
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+    .map((file) => file.slice(0, -'.ts'.length))
+    .sort();
+}
+
 // Every file in src/server is a server-safe entry; vite.config.ts builds each one.
-const serverEntries = readdirSync(join(import.meta.dirname, 'server'))
-  .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
-  .map((file) => file.slice(0, -'.ts'.length))
-  .sort();
-const stringEntries = readdirSync(join(import.meta.dirname, 'strings'))
-  .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
-  .map((file) => file.slice(0, -'.ts'.length))
-  .sort();
+const serverEntries = listEntries('server');
+const stringEntries = listEntries('strings');
+const expectedEntries = [...serverEntries, ...stringEntries.map((locale) => `strings/${locale}`)];
 // Exports that are not server or string entries.
 const otherExports = ['.', './todae.css', './dist/todae.css', './schema/components.json', './tokens.json', './tokens-builder', './test-setup', './package.json'];
 const docsPathMap = (
@@ -102,10 +104,9 @@ describe('package entries', () => {
   });
 
   it('lists every src/server and src/strings file in package.json exports, and nothing else', () => {
-    const expected = [...serverEntries, ...stringEntries.map((locale) => `strings/${locale}`)];
     const exported = Object.keys(pkg.exports).filter((key) => !otherExports.includes(key)).map((key) => key.slice(2));
-    const missing = expected.filter((name) => !exported.includes(name));
-    const extra = exported.filter((name) => !expected.includes(name));
+    const missing = expectedEntries.filter((name) => !exported.includes(name));
+    const extra = exported.filter((name) => !expectedEntries.includes(name));
     expect(
       { missing, extra },
       'packages/design-system/package.json exports must list each src/server/<name>.ts and src/strings/<locale>.ts. ' +
@@ -114,10 +115,9 @@ describe('package entries', () => {
   });
 
   it('lists every src/server and src/strings file in the docs tsconfig paths, and nothing else', () => {
-    const expected = [...serverEntries, ...stringEntries.map((locale) => `strings/${locale}`)];
     const listed = docsPaths.filter((key) => !docsOther.includes(key)).map((key) => key.slice('@tounsoo/todae/'.length));
-    const missing = expected.filter((name) => !listed.includes(name));
-    const extra = listed.filter((name) => !expected.includes(name));
+    const missing = expectedEntries.filter((name) => !listed.includes(name));
+    const extra = listed.filter((name) => !expectedEntries.includes(name));
     expect(
       { missing, extra },
       'apps/docs/tsconfig.json compilerOptions.paths must map each src/server/<name>.ts and src/strings/<locale>.ts. ' +
@@ -197,10 +197,12 @@ describe('tree shaking', () => {
   });
 
   it('runs no code when nothing is imported from a locale pack and keeps locale packs out of the main entry', async () => {
+    const mainFiles = closure('index.js');
     for (const locale of stringEntries) {
       expect((await bundle(`import './strings/${locale}.js';`)).trim()).toBe('');
+      const shared = [...closure(`strings/${locale}.js`)].filter((file) => mainFiles.has(file));
+      expect(shared, `strings/${locale}.js must not share files with index.js`).toEqual([]);
     }
-    expect(read('index.js')).not.toContain('이 페이지의 내용');
   });
 
   it('marks only stylesheets and test-setup as having side effects', () => {

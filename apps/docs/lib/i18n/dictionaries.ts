@@ -79,7 +79,6 @@ export type Dictionary = {
     | 'density'
     | 'motion'
     | 'icons'
-    | 'direction'
     | 'rail'
     | 'title'
     | 'lead'
@@ -224,7 +223,6 @@ const en: Dictionary = {
     density: 'Density',
     motion: 'Motion',
     icons: 'Icons',
-    direction: 'Direction',
     rail: 'Theme controls',
     title: 'Playground',
     lead: 'Start from a preset, change any token, and copy the result as ThemeProvider overrides or download it as a token package.',
@@ -381,7 +379,6 @@ const ko: Dictionary = {
     density: '밀도 (density)',
     motion: '모션 (motion)',
     icons: '아이콘',
-    direction: '방향 (dir)',
     rail: '테마 컨트롤',
     title: '플레이그라운드',
     lead: '프리셋에서 시작해 원하는 토큰을 바꾸고, 결과를 ThemeProvider 오버라이드로 복사하거나 토큰 패키지로 내려받으세요.',

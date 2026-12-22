@@ -10,17 +10,17 @@ if (process.env.VITEST) pinTestLocale();
 // Forward slashes on every platform, as in Vite's module ids.
 const src = (path: string) => normalizePath(fileURLToPath(new URL(`./src/${path}`, import.meta.url)));
 
+function listEntries(dir: string): string[] {
+  return readdirSync(fileURLToPath(new URL(dir, import.meta.url)))
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+    .map((file) => file.slice(0, -'.ts'.length))
+    .sort();
+}
+
 // Every file in src/server is a server-safe entry: no hooks, no context, no 'use client'.
 // package.json exports and apps/docs/tsconfig.json paths list the same names; entries.test.ts checks they agree.
-const serverEntries = readdirSync(fileURLToPath(new URL('./src/server', import.meta.url)))
-  .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
-  .map((file) => file.slice(0, -'.ts'.length))
-  .sort();
-
-const stringEntries = readdirSync(fileURLToPath(new URL('./src/strings', import.meta.url)))
-  .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
-  .map((file) => file.slice(0, -'.ts'.length))
-  .sort();
+const serverEntries = listEntries('./src/server');
+const stringEntries = listEntries('./src/strings');
 
 const entries: Record<string, string> = {
   index: src('index.ts'),

@@ -54,8 +54,6 @@ type Layer = keyof typeof LAYERS;
 const LAYER_NAMES = Object.keys(LAYERS) as Layer[];
 const APPEARANCES = ['system', 'light', 'dark'] as const;
 const DENSITIES = ['compact', 'comfortable', 'spacious'] as const;
-const DIRECTIONS = ['ltr', 'rtl'] as const;
-type Direction = (typeof DIRECTIONS)[number];
 
 const NO_EDITS = { light: {}, dark: {} };
 
@@ -288,7 +286,6 @@ export function Playground({ locale }: { locale: Locale }) {
   const [motion, setMotion] = useState<MotionChoice>('preset');
   // Todae's own glyphs, or one of three icon libraries for the preview's icons and glyphs.
   const [iconsId, setIconsId] = useState('todae');
-  const [direction, setDirection] = useState<Direction>('ltr');
   const [layer, setLayer] = useState<Layer>('semantic');
   const [filter, setFilter] = useState('');
   const [presetId, setPresetId] = useState(PRESETS[0]?.id ?? 'graphite');
@@ -574,22 +571,6 @@ export function Playground({ locale }: { locale: Locale }) {
             ))}
           </ToggleGroup.Root>
         </div>
-        <div>
-          <span className="pg-heading" id="pg-direction">
-            {t.direction}
-          </span>
-          <ToggleGroup.Root
-            aria-labelledby="pg-direction"
-            value={direction}
-            onValueChange={(next) => next && setDirection(next as Direction)}
-          >
-            {DIRECTIONS.map((value) => (
-              <ToggleGroup.Item key={value} value={value} lang="en">
-                {value}
-              </ToggleGroup.Item>
-            ))}
-          </ToggleGroup.Root>
-        </div>
       </div>
     </>
   );
@@ -640,7 +621,6 @@ export function Playground({ locale }: { locale: Locale }) {
           aria-label={t.stage}
           appearance={appearance}
           overrides={overrides}
-          dir={direction}
           data-density={density}
           data-preset={presetId}
         >
