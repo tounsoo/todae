@@ -45,24 +45,39 @@ function withHint(message: string, hint: string | undefined): string {
   return hint ? `${message} ${hint}` : message;
 }
 
-/** Parses `tokens/api.json`. Invalid JSON never becomes a snapshot. */
-export function parseTokenApiSnapshot(input: unknown, options: TokenApiFormatOptions = {}): TokenApiSnapshot {
-  const label = options.label ?? DEFAULT_SNAPSHOT_LABEL;
-  const hint = options.hint === undefined ? DEFAULT_SNAPSHOT_HINT : options.hint;
+function parseTokenEntries(input: unknown, label: string, hint: string | undefined): { entries: TokenApiEntry[]; isCatalog: boolean } {
   if (!isRecord(input)) fail(withHint(`${label} must be a JSON object.`, hint));
   if (input.version !== 1) fail(withHint(`${label} version must be 1.`, hint));
   if (!Array.isArray(input.tokens)) fail(withHint(`${label} tokens must be an array.`, hint));
-  const tokens: TokenApiEntry[] = [];
-  const seen = new Set<string>();
+  let isCatalog = false;
+  const entries: TokenApiEntry[] = [];
   for (const entry of input.tokens) {
     if (!isRecord(entry) || typeof entry.path !== 'string' || typeof entry.type !== 'string') {
       fail(withHint(`Each ${label} entry needs a string path and a string type.`, hint));
     }
+    if ('context' in entry || 'cssVar' in entry) isCatalog = true;
+    entries.push({ path: entry.path, type: entry.type });
+  }
+  return { entries, isCatalog };
+}
+
+function uniqueEntries(entries: readonly TokenApiEntry[], label: string, hint: string | undefined): TokenApiSnapshot {
+  const seen = new Set<string>();
+  const tokens: TokenApiEntry[] = [];
+  for (const entry of entries) {
     if (seen.has(entry.path)) fail(withHint(`${label} lists "${entry.path}" more than once.`, hint));
     seen.add(entry.path);
-    tokens.push({ path: entry.path, type: entry.type });
+    tokens.push(entry);
   }
   return { version: 1, tokens };
+}
+
+/** Parses `tokens/api.json`. Invalid JSON never becomes a snapshot. */
+export function parseTokenApiSnapshot(input: unknown, options: TokenApiFormatOptions = {}): TokenApiSnapshot {
+  const label = options.label ?? DEFAULT_SNAPSHOT_LABEL;
+  const hint = options.hint === undefined ? DEFAULT_SNAPSHOT_HINT : options.hint;
+  const { entries } = parseTokenEntries(input, label, hint);
+  return uniqueEntries(entries, label, hint);
 }
 
 /**
@@ -73,19 +88,8 @@ export function parseTokenApiSnapshot(input: unknown, options: TokenApiFormatOpt
 export function parseTokenApiInput(input: unknown, options: TokenApiFormatOptions = {}): TokenApiSnapshot {
   const label = options.label ?? DEFAULT_SNAPSHOT_LABEL;
   const hint = options.hint === undefined ? DEFAULT_SNAPSHOT_HINT : options.hint;
-  if (!isRecord(input)) fail(withHint(`${label} must be a JSON object.`, hint));
-  if (input.version !== 1) fail(withHint(`${label} version must be 1.`, hint));
-  if (!Array.isArray(input.tokens)) fail(withHint(`${label} tokens must be an array.`, hint));
-  const isCatalog = input.tokens.some((entry) => isRecord(entry) && ('context' in entry || 'cssVar' in entry));
-  if (!isCatalog) return parseTokenApiSnapshot(input, options);
-  const rows: TokenApiEntry[] = [];
-  for (const entry of input.tokens) {
-    if (!isRecord(entry) || typeof entry.path !== 'string' || typeof entry.type !== 'string') {
-      fail(withHint(`Each ${label} entry needs a string path and a string type.`, hint));
-    }
-    rows.push({ path: entry.path, type: entry.type });
-  }
-  return tokenApiSnapshot(rows);
+  const { entries, isCatalog } = parseTokenEntries(input, label, hint);
+  return isCatalog ? tokenApiSnapshot(entries) : uniqueEntries(entries, label, hint);
 }
 
 export function emptyTokenApiSnapshot(): TokenApiSnapshot {

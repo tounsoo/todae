@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { realpathSync } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
+import { existsSync, realpathSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fail } from './shared.ts';
 
 export function git(args: string[], cwd?: string): string {
@@ -26,10 +26,24 @@ export function gitRoot(cwd: string): string {
   }
 }
 
+/** Resolves symlinks on the deepest existing ancestor of `abs`, preserving any trailing non-existent segments. */
+function canonicalPath(abs: string): string {
+  const tail: string[] = [];
+  let cursor = abs;
+  while (!existsSync(cursor)) {
+    const parent = dirname(cursor);
+    if (parent === cursor) return abs;
+    tail.push(basename(cursor));
+    cursor = parent;
+  }
+  const base = realpathSync(cursor);
+  return tail.length > 0 ? join(base, ...tail.reverse()) : base;
+}
+
 /** Converts `file` (relative to `cwd`) into a forward-slash path relative to the git repository root. */
 export function repoPath(file: string, cwd: string, root = gitRoot(cwd)): string {
   const realCwd = realpathSync(cwd);
-  const abs = resolve(realCwd, file);
+  const abs = canonicalPath(resolve(realCwd, file));
   const rel = relative(root, abs);
   if (rel === '..' || rel.startsWith(`..${sep}`)) {
     fail(`Path "${file}" is outside the git repository (${root}).`);

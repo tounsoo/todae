@@ -47,6 +47,7 @@ function reportRange(base: string, head: string): string {
     base,
     head,
     catalog: CATALOG,
+    catalogLabel: 'tokens.generated.json',
     cwd: root,
     stripPrefix: 'packages/design-system/',
     filter: isConsumerPath,

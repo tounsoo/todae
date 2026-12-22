@@ -391,7 +391,7 @@ describe('token-consumers', () => {
       head,
       catalog: 'src/theme/tokens.catalog.json',
       sources: ['src'],
-      componentsDir: 'src/ui',
+      componentsDir: './src/ui',
       cwd: pkg,
     });
     expect(result.markdown).toContain('| PromoCard | `--todae-brand-ink`, `--todae-brand-old` | `color.accent.default` → `brand.ink` |');
@@ -400,5 +400,8 @@ describe('token-consumers', () => {
     expect(result.report.stillRead).toEqual([
       { path: 'brand.old', cssVar: '--todae-brand-old', component: 'PromoCard', file: 'src/ui/PromoCard.module.css' },
     ]);
+    expect(() => parseSnapshot({ version: 2, tokens: [] }, 'src/theme/tokens.catalog.json')).toThrow(
+      /src\/theme\/tokens\.catalog\.json version must be 1/,
+    );
   });
 });

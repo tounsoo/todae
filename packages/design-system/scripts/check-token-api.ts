@@ -26,10 +26,13 @@ export function auditRange(base: string, head: string): TokenApiBreak[] {
     base,
     head,
     snapshot: SNAPSHOT,
+    snapshotLabel: 'tokens/api.json',
     approvals: APPROVALS,
+    approvalsLabel: 'tokens/api-approved-removals.json',
     cwd: root,
     approvalHint: APPROVAL_HINT,
     snapshotHint: 'Run pnpm tokens and commit tokens/api.json.',
+    strictSnapshot: true,
   }).breaks;
 }
 

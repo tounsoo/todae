@@ -1,7 +1,8 @@
 import { appendFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkTokenApi, formatApiCheckFailure } from './api-check.ts';
+import { removalFailure } from './api.ts';
+import { checkTokenApi, defaultApprovalHint } from './api-check.ts';
 import { buildCompanyTokens } from './build.ts';
 import { reportTokenConsumers } from './consumers-report.ts';
 import { writeOrCheck } from './io.ts';
@@ -119,7 +120,7 @@ function runApiCheck(argv: string[]): void {
     ...(values.base ? { base: values.base } : {}),
     ...(values.head ? { head: values.head } : {}),
   });
-  if (result.breaks.length > 0) fail(formatApiCheckFailure(result.breaks, values.approvals));
+  if (result.breaks.length > 0) fail(removalFailure(result.breaks, { hint: defaultApprovalHint(values.approvals) }));
   process.stdout.write('Public token API has no removals or renames.\n');
 }
 

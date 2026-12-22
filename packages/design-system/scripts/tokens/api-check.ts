@@ -4,7 +4,7 @@ import {
   emptyTokenApiSnapshot,
   parseTokenApiApprovals,
   parseTokenApiInput,
-  removalFailure,
+  parseTokenApiSnapshot,
   withoutApprovals,
   type TokenApiApprovals,
   type TokenApiBreak,
@@ -24,10 +24,16 @@ export type CheckTokenApiOptions = {
   approvals?: string;
   /** Working directory inside the git repository (default: `process.cwd()`). */
   cwd?: string;
+  /** Optional display label used in snapshot error messages (default: `snapshot`). */
+  snapshotLabel?: string;
+  /** Optional display label used in approvals error messages (default: `approvals`). */
+  approvalsLabel?: string;
   /** Optional hint appended to failure messages. */
   approvalHint?: string;
   /** Optional hint appended when a snapshot file is invalid. */
   snapshotHint?: string;
+  /** Require strict `api.json` snapshot format (rejecting catalog rows and repeated paths). */
+  strictSnapshot?: boolean;
 };
 
 export type CheckTokenApiResult = {
@@ -64,12 +70,16 @@ export function checkTokenApi(options: CheckTokenApiOptions = {}): CheckTokenApi
   const root = gitRoot(cwd);
   const base = options.base ?? 'origin/main';
   const head = options.head ?? 'HEAD';
-  const snapshotLabel = options.snapshot ?? 'tokens.catalog.json';
-  const snapshotPath = repoPath(snapshotLabel, cwd, root);
-  const approvalsLabel = options.approvals;
-  const approvalsPath = approvalsLabel ? repoPath(approvalsLabel, cwd, root) : undefined;
+  const snapshotArg = options.snapshot ?? 'tokens.catalog.json';
+  const snapshotLabel = options.snapshotLabel ?? snapshotArg;
+  const snapshotPath = repoPath(snapshotArg, cwd, root);
+  const approvalsArg = options.approvals;
+  const approvalsLabel = options.approvalsLabel ?? approvalsArg;
+  const approvalsPath = approvalsArg ? repoPath(approvalsArg, cwd, root) : undefined;
   const approvalHint = options.approvalHint ?? defaultApprovalHint(approvalsLabel);
   const snapshotHint = options.snapshotHint ?? `Rebuild and commit ${snapshotLabel}.`;
+  const parseSnapshot = options.strictSnapshot ? parseTokenApiSnapshot : parseTokenApiInput;
+  let anySeen = false;
 
   const snapshotAt = (sha: string, seen: { value: boolean }): TokenApiSnapshot => {
     const text = gitFileAt(sha, snapshotPath, root);
@@ -83,13 +93,14 @@ export function checkTokenApi(options: CheckTokenApiOptions = {}): CheckTokenApi
       return emptyTokenApiSnapshot();
     }
     seen.value = true;
+    anySeen = true;
     let parsed: unknown;
     try {
       parsed = JSON.parse(text) as unknown;
     } catch {
       fail(`${snapshotLabel} at ${sha} is not valid JSON. ${snapshotHint}`);
     }
-    return parseTokenApiInput(parsed, { label: snapshotLabel, hint: snapshotHint });
+    return parseSnapshot(parsed, { label: snapshotLabel, hint: snapshotHint });
   };
 
   const approvalsAt = (sha: string): TokenApiApprovals => {
@@ -117,10 +128,7 @@ export function checkTokenApi(options: CheckTokenApiOptions = {}): CheckTokenApi
   const before = forked === -1 ? commits : commits.slice(0, forked);
   const after = forked === -1 ? [] : commits.slice(forked);
   const removed = [...(before.length > 0 ? auditHistory(`${before[0]}^`, before) : []), ...auditHistory(base, after)];
+  if (!anySeen) fail(`${snapshotLabel} not found in ${base}..${head}. Check --snapshot or commit the generated file.`);
   const breaks = withoutApprovals(removed, approvalsAt(head));
   return { base, head, snapshot: snapshotPath, breaks };
-}
-
-export function formatApiCheckFailure(breaks: readonly TokenApiBreak[], approvals?: string, approvalHint?: string): string {
-  return removalFailure(breaks, { hint: approvalHint ?? defaultApprovalHint(approvals) });
 }

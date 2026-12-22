@@ -71,44 +71,44 @@ function snapshotKey(path: string, context: string | null): `${string}@${string}
   return `${path}@${context ?? ''}`;
 }
 
-function requireString(row: Record<string, unknown>, field: 'path' | 'type' | 'cssValue'): string {
+function requireString(row: Record<string, unknown>, field: 'path' | 'type' | 'cssValue', label: string): string {
   const value = row[field];
   if (typeof value !== 'string' || value.length === 0) {
-    throw new Error(`tokens.generated.json row is missing ${field}`);
+    throw new Error(`${label} row is missing ${field}`);
   }
   return value;
 }
 
-export function parseSnapshot(json: unknown): Snapshot {
+export function parseSnapshot(json: unknown, label = 'tokens.generated.json'): Snapshot {
   if (!isRecord(json) || json.version !== 1 || !Array.isArray(json.tokens)) {
-    throw new Error('tokens.generated.json version must be 1');
+    throw new Error(`${label} version must be 1`);
   }
   const snapshot: Snapshot = new Map();
   for (const entry of json.tokens) {
-    if (!isRecord(entry)) throw new Error('tokens.generated.json row is not an object');
-    if (!('cssVar' in entry)) throw new Error('tokens.generated.json row is missing cssVar');
-    if (typeof entry.cssVar !== 'string') throw new Error('tokens.generated.json row is missing cssVar');
-    const path = requireString(entry, 'path');
+    if (!isRecord(entry)) throw new Error(`${label} row is not an object`);
+    if (!('cssVar' in entry)) throw new Error(`${label} row is missing cssVar`);
+    if (typeof entry.cssVar !== 'string') throw new Error(`${label} row is missing cssVar`);
+    const path = requireString(entry, 'path', label);
     const context = entry.context === null ? null : entry.context;
     if (typeof context !== 'string' && context !== null) {
-      throw new Error(`tokens.generated.json row ${path} is missing context`);
+      throw new Error(`${label} row ${path} is missing context`);
     }
     const layer = entry.layer;
     if (layer !== 'core' && layer !== 'appearance' && layer !== 'density' && layer !== 'motion' && layer !== 'contract') {
-      throw new Error(`tokens.generated.json row ${path} is missing layer`);
+      throw new Error(`${label} row ${path} is missing layer`);
     }
     const alias = isRecord(entry.entry) && typeof entry.entry.context === 'string' ? entry.entry.context : undefined;
     const row: Row = {
       path,
-      type: requireString(entry, 'type'),
+      type: requireString(entry, 'type', label),
       cssVar: cssVarOf(entry.cssVar),
-      cssValue: requireString(entry, 'cssValue'),
+      cssValue: requireString(entry, 'cssValue', label),
       context,
       layer,
       ...(alias === undefined ? {} : { alias }),
     };
     const key = snapshotKey(row.path, row.context);
-    if (snapshot.has(key)) throw new Error(`tokens.generated.json repeats ${row.path} in context ${row.context ?? 'default'}`);
+    if (snapshot.has(key)) throw new Error(`${label} repeats ${row.path} in context ${row.context ?? 'default'}`);
     snapshot.set(key, row);
   }
   return snapshot;
@@ -255,7 +255,7 @@ export function affectedVars(changes: Change[], reverse: Map<CssVar, CssVar[]>):
 }
 
 function normalizeDir(dir: string): string {
-  return dir.replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
+  return dir.replaceAll('\\', '/').replace(/^(?:\.\/)+/, '').replace(/^\/+|\/+$/g, '');
 }
 
 function componentName(file: string, componentsDir?: string): string | null {

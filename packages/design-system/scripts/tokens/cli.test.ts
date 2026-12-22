@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -244,9 +244,64 @@ describe('todae-tokens CLI subcommands', () => {
     ]);
     expect(strict.status).toBe(1);
     expect(strict.stderr).toContain('brand.highlight');
+
+    const missingCatalog = runBin(pkg, [
+      'consumers',
+      '--catalog',
+      'src/theme/does-not-exist.json',
+      '--base',
+      base,
+      '--head',
+      head,
+    ]);
+    expect(missingCatalog.status).toBe(1);
+    expect(missingCatalog.stderr).toContain('src/theme/does-not-exist.json not found');
   });
 
-  it('prints help for top-level and subcommands and exposes programmatic helpers in tokens-builder', async () => {
+  it('fails when --snapshot is missing across the range and accepts symlinked absolute paths', async () => {
+    const { root, pkg } = await initCompanyRepo();
+    await writeBrand(pkg, {
+      ink: { $type: 'color', $value: { $ref: '#/color/gray/900/$value' } },
+    });
+    const buildArgs = [
+      'build',
+      '--resolver',
+      'tokens/resolver.json',
+      '--base',
+      tokensDir,
+      '--css',
+      'src/theme/todae-theme.css',
+      '--catalog',
+      'src/theme/tokens.catalog.json',
+      '--types',
+      'src/theme/todae-theme.types.ts',
+    ];
+    expect(runBin(pkg, buildArgs).status).toBe(0);
+    git(root, ['add', '.']);
+    git(root, ['commit', '-m', 'base']);
+    const base = git(root, ['rev-parse', 'HEAD']).trim();
+
+    const missing = runBin(pkg, ['api-check', '--snapshot', 'src/theme/typo.json', '--base', base, '--head', base]);
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain('src/theme/typo.json not found');
+
+    const aliasDir = await mkdtemp(join(tmpdir(), 'todae-symlink-'));
+    roots.push(aliasDir);
+    const link = join(aliasDir, 'repo');
+    await symlink(root, link);
+    const viaSymlink = runBin(pkg, [
+      'api-check',
+      '--snapshot',
+      join(link, 'packages', 'acme', 'src', 'theme', 'tokens.catalog.json'),
+      '--base',
+      base,
+      '--head',
+      base,
+    ]);
+    expect(viaSymlink.status, viaSymlink.stderr).toBe(0);
+  });
+
+  it('prints help for top-level and subcommands and keeps tokens-builder exports minimal', async () => {
     const top = runBin(process.cwd(), ['--help']);
     expect(top.status).toBe(0);
     expect(top.stdout).toContain('build');
@@ -258,9 +313,7 @@ describe('todae-tokens CLI subcommands', () => {
 
     expect(typeof tokensBuilder.checkTokenApi).toBe('function');
     expect(typeof tokensBuilder.reportTokenConsumers).toBe('function');
-    expect(typeof tokensBuilder.tokenApiSnapshot).toBe('function');
-    expect(typeof tokensBuilder.tokenApiBreaks).toBe('function');
-    expect(typeof tokensBuilder.buildReport).toBe('function');
-    expect(typeof tokensBuilder.renderMarkdown).toBe('function');
+    expect('parseTokenApiSnapshot' in tokensBuilder).toBe(false);
+    expect('buildReport' in tokensBuilder).toBe(false);
   });
 });
