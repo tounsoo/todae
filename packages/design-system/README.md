@@ -49,7 +49,7 @@ In Next.js, the main entry is a client module: a Server Component can render the
 - `@tounsoo/todae/todae.css`: the stylesheet, with every token as a CSS custom property.
 - `@tounsoo/todae/tokens.json`: the token catalog.
 - `@tounsoo/todae/schema/components.json`: each component's parts and props.
-- The `todae-tokens` CLI and `@tounsoo/todae/tokens-builder`: build a company's tokens on top of Todae's. See [Build on Todae](https://todae.omsoo.design/guides/build-on-todae).
+- The `todae-tokens` CLI and `@tounsoo/todae/tokens-builder`: build a company's tokens on top of Todae's, check their public token API across commits (`api-check`), and report files that read changed tokens (`consumers`). See [Build on Todae](https://todae.omsoo.design/guides/build-on-todae).
 
 ## For AI agents
 
