@@ -56,6 +56,14 @@ function emitPackageCss(): Plugin {
         readFileSync(fileURLToPath(new URL('./tokens/tokens.generated.json', import.meta.url)), 'utf8'),
       ) as { tokens: TailwindToken[] };
       this.emitFile({ type: 'asset', fileName: 'tailwind.css', source: emitTailwindTheme(catalog.tokens) });
+    },
+  };
+}
+
+function emitSkillAsset(): Plugin {
+  return {
+    name: 'emit-skill-asset',
+    generateBundle() {
       this.emitFile({
         type: 'asset',
         fileName: 'SKILL.md',
@@ -72,7 +80,7 @@ export default defineConfig({
       generateScopedName: 'todae_[local]_[hash:hex:6]',
     },
   },
-  plugins: [emitPackageCss()],
+  plugins: [emitPackageCss(), emitSkillAsset()],
   build: {
     lib: {
       entry: entries,

@@ -169,6 +169,12 @@ describe('package entries', () => {
     expect(css).not.toContain('--spacing-4');
     expect(css).not.toContain('--todae-button-primary-bg-default');
   });
+
+  it('ships dist/SKILL.md matching skills/todae/SKILL.md', () => {
+    expect(pkg.exports['./SKILL.md']).toBe('./dist/SKILL.md');
+    const source = readFileSync(join(import.meta.dirname, '../../../skills/todae/SKILL.md'), 'utf8');
+    expect(read('SKILL.md')).toBe(source);
+  });
 });
 
 describe('tree shaking', () => {
@@ -215,12 +221,6 @@ describe('tree shaking', () => {
       const shared = [...closure(`strings/${locale}.js`)].filter((file) => mainFiles.has(file));
       expect(shared, `strings/${locale}.js must not share files with index.js`).toEqual([]);
     }
-  });
-
-  it('ships dist/SKILL.md matching skills/todae/SKILL.md', () => {
-    expect(pkg.exports['./SKILL.md']).toBe('./dist/SKILL.md');
-    const source = readFileSync(join(import.meta.dirname, '../../../skills/todae/SKILL.md'), 'utf8');
-    expect(read('SKILL.md')).toBe(source);
   });
 
   it('marks only stylesheets and test-setup as having side effects', () => {
