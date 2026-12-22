@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Profiler } from 'react';
+import { Profiler, type CSSProperties } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button } from './Button.js';
 import { ToggleGroup, type ToggleGroupRootProps } from './ToggleGroup.js';
@@ -231,5 +231,51 @@ describe('ToggleGroup read-only value', () => {
     expect(commits).toBe(before);
     expect(button('A').getAttribute('aria-pressed')).toBe('true');
     expect(button('B').getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('ToggleGroup sliding thumb anchor wiring', () => {
+  it('sets data-selection and --_pressed-anchor in horizontal single mode and merges item anchor names', () => {
+    render(
+      <ToggleGroup.Root aria-label="Align" defaultValue="left" style={{ color: 'rgb(1, 2, 3)' }}>
+        <ToggleGroup.Item value="left" style={{ anchorName: '--custom-tip' } as CSSProperties}>
+          Left
+        </ToggleGroup.Item>
+        <ToggleGroup.Item value="right">Right</ToggleGroup.Item>
+      </ToggleGroup.Root>,
+    );
+    const group = screen.getByRole('group', { name: 'Align' });
+    expect(group.getAttribute('data-selection')).toBe('single');
+    expect(group.style.color).toBe('rgb(1, 2, 3)');
+    const leftAnchor = group.style.getPropertyValue('--_pressed-anchor');
+    expect(leftAnchor).toMatch(/^--todae-tg-.*-left$/);
+    expect(button('Left').style.getPropertyValue('anchor-name')).toBe(`--custom-tip, ${leftAnchor}`);
+
+    fireEvent.click(button('Right'));
+    const rightAnchor = group.style.getPropertyValue('--_pressed-anchor');
+    expect(rightAnchor).toMatch(/^--todae-tg-.*-right$/);
+    expect(button('Right').style.getPropertyValue('anchor-name')).toBe(rightAnchor);
+
+    // Clearing the selection removes --_pressed-anchor.
+    fireEvent.click(button('Right'));
+    expect(group.style.getPropertyValue('--_pressed-anchor')).toBe('');
+  });
+
+  it('omits anchor names in multiple and vertical modes', () => {
+    render(
+      <>
+        <ToggleGroup.Root aria-label="Style" selectionMode="multiple" defaultValue={['bold']}>
+          <ToggleGroup.Item value="bold">Bold</ToggleGroup.Item>
+        </ToggleGroup.Root>
+        <ToggleGroup.Root aria-label="View" orientation="vertical" defaultValue="list">
+          <ToggleGroup.Item value="list">List</ToggleGroup.Item>
+        </ToggleGroup.Root>
+      </>,
+    );
+    expect(screen.getByRole('group', { name: 'Style' }).getAttribute('data-selection')).toBe('multiple');
+    expect(screen.getByRole('group', { name: 'Style' }).style.getPropertyValue('--_pressed-anchor')).toBe('');
+    expect(button('Bold').style.getPropertyValue('anchor-name')).toBe('');
+    expect(screen.getByRole('group', { name: 'View' }).style.getPropertyValue('--_pressed-anchor')).toBe('');
+    expect(button('List').style.getPropertyValue('anchor-name')).toBe('');
   });
 });

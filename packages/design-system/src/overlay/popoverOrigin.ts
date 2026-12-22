@@ -20,6 +20,21 @@ export function aimPopoverOrigin(popover: HTMLElement, anchor: Element): void {
 }
 
 /**
+ * Points `tooltip`'s transform origin at the center of the edge facing
+ * `anchor`, so a cold-open scale grows out of its trigger: `center bottom`
+ * when the tip sits above the anchor (default) and `center top` when flipped
+ * below it. Physical, as `transform-origin` is. Uses `unscaledBox` so an
+ * in-flight scale never biases the measurement.
+ */
+export function aimTooltipOrigin(tooltip: HTMLElement, anchor: Element): void {
+  const t = unscaledBox(tooltip);
+  if (!t) return;
+  const a = anchor.getBoundingClientRect();
+  const y = t.top + t.bottom < a.top + a.bottom ? 'bottom' : 'top';
+  tooltip.style.setProperty('--_origin', `center ${y}`);
+}
+
+/**
  * `el`'s border box in the viewport before its `scale`: the rendered box
  * grown back about its transform origin, whose computed value is in pixels
  * from the box's own corner. Null when it has no box.

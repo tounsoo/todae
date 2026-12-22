@@ -1105,3 +1105,185 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     }
   });
 });
+
+describe('Tooltip origin-aware scale (tooltip.motion.scale)', () => {
+  function Tip({ style, below = false }: { style?: CSSProperties; below?: boolean }) {
+    const a = useTooltip();
+    const b = useTooltip();
+    const trigger = a.getTriggerProps();
+    return (
+      <Themed style={{ display: 'flex', gap: 8, ...style }}>
+        <Button.Root tooltip={false} {...trigger} style={below ? { ...trigger.style, position: 'fixed', insetBlockStart: 0, insetInlineStart: 48 } : trigger.style}>
+          A
+        </Button.Root>
+        <Tooltip.Root {...a.getTooltipProps()}>Tip A</Tooltip.Root>
+        <Button.Root tooltip={false} {...b.getTriggerProps()}>
+          B
+        </Button.Root>
+        <Tooltip.Root {...b.getTooltipProps()}>Tip B</Tooltip.Root>
+      </Themed>
+    );
+  }
+
+  const slow = {
+    ['--_todae-tooltip-motion-duration-enter' as string]: '600ms',
+    ['--_todae-tooltip-motion-easing-enter' as string]: 'linear',
+  };
+
+  async function openCold(style: CSSProperties, below = false) {
+    render(<Tip style={style} below={below} />);
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'A' }));
+    return screen.findByRole('tooltip', { name: 'Tip A' }, { timeout: 2000 });
+  }
+
+  it('is 1 by default, so a cold tip keeps its size while aiming --_origin', async () => {
+    const tip = await openCold(slow);
+    expect(tip.style.getPropertyValue('--_origin')).toBe('center bottom');
+    const widths = await sample(() => tip.getBoundingClientRect().width);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.5);
+  });
+
+  it.each([false, true])('grows a cold tip from its trigger-facing edge when a brand sets tooltip.motion.scale, flipped below %s', async (below) => {
+    const tip = await openCold({ ...slow, ['--_todae-tooltip-motion-scale' as string]: '0.85' }, below);
+    expect(tip.style.getPropertyValue('--_origin')).toBe(below ? 'center top' : 'center bottom');
+    const running: string[] = [];
+    const widths = await sample(() => {
+      running.push(...props(tip));
+      return tip.getBoundingClientRect().width;
+    });
+    await waitFor(() => expect(tip.hasAttribute('data-todae-settled')).toBe(true));
+    const rest = tip.getBoundingClientRect().width;
+    expect(running).toContain('scale');
+    expect(Math.min(...widths)).toBeLessThan(rest * 0.96);
+    expect(widths.at(-1)).toBeCloseTo(rest, 0);
+  });
+
+  it('shows a warm tip at rest at once, with no scale', async () => {
+    render(<Tip style={{ ...slow, ['--_todae-tooltip-motion-scale' as string]: '0.85' }} />);
+    const a = screen.getByRole('button', { name: 'A' });
+    fireEvent.pointerEnter(a);
+    await screen.findByRole('tooltip', { name: 'Tip A' }, { timeout: 2000 });
+    fireEvent.pointerLeave(a);
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'B' }));
+    const tip = await screen.findByRole('tooltip', { name: 'Tip B' }, { timeout: 100 });
+    expect(tip.hasAttribute('data-todae-warm')).toBe(true);
+    await frame();
+    expect(props(tip)).toEqual([]);
+    expect(getComputedStyle(tip).scale).toBe('none');
+  });
+
+  it('never scales under reduced motion, and still fades', async () => {
+    await reduce();
+    const tip = await openCold({ ...slow, ['--_todae-tooltip-motion-scale' as string]: '0.85' });
+    const running: string[] = [];
+    await sample(() => {
+      running.push(...props(tip));
+      return tip.getBoundingClientRect().width;
+    });
+    expect(running).toContain('opacity');
+    expect(running).not.toContain('scale');
+    expect(getComputedStyle(tip).scale).toBe('none');
+  });
+});
+
+describe('ToggleGroup sliding active thumb (togglegroup.motion.duration)', () => {
+  const optIn = {
+    ['--_todae-togglegroup-motion-duration' as string]: '600ms',
+    ['--_todae-togglegroup-motion-easing' as string]: 'linear',
+    ['--_todae-togglegroup-gap' as string]: '4px',
+  };
+
+  function Segmented({ style, defaultValue = 'left' }: { style?: CSSProperties; defaultValue?: string | null }) {
+    return (
+      <Themed style={style}>
+        <ToggleGroup.Root aria-label="Align" defaultValue={defaultValue}>
+          <ToggleGroup.Item value="left">Left</ToggleGroup.Item>
+          <ToggleGroup.Item value="right">Right option</ToggleGroup.Item>
+        </ToggleGroup.Root>
+      </Themed>
+    );
+  }
+
+  function thumbRects() {
+    const group = screen.getByRole('group', { name: 'Align' });
+    const pressed = screen.getByRole('button', { pressed: true });
+    const style = getComputedStyle(group, '::before');
+    const g = group.getBoundingClientRect();
+    return {
+      group,
+      content: style.content,
+      visibility: style.visibility,
+      thumb: {
+        left: g.left + group.clientLeft + parseFloat(style.left),
+        top: g.top + group.clientTop + parseFloat(style.top),
+        width: parseFloat(style.width),
+        height: parseFloat(style.height),
+      },
+      item: pressed.getBoundingClientRect(),
+    };
+  }
+
+  function supportsStyleQueries(): boolean {
+    const style = document.createElement('style');
+    style.textContent = '@container style(--tg-probe: 1) { [data-tg-probe] { order: 7; } }';
+    const host = document.createElement('div');
+    host.style.setProperty('--tg-probe', '1');
+    host.innerHTML = '<span data-tg-probe></span>';
+    document.head.append(style);
+    document.body.append(host);
+    const answered = getComputedStyle(host.firstElementChild!).order === '7';
+    style.remove();
+    host.remove();
+    return answered;
+  }
+
+  it('is 0ms by default, so no sliding thumb pseudo-element is drawn', () => {
+    render(<Segmented />);
+    const group = screen.getByRole('group', { name: 'Align' });
+    expect(getComputedStyle(group, '::before').content).toBe('none');
+  });
+
+  it('tracks the pressed item with a sliding ::before thumb when a brand sets togglegroup.motion.duration', async () => {
+    render(<Segmented style={optIn} />);
+    const group = screen.getByRole('group', { name: 'Align' });
+    if (!supportsStyleQueries() || !CSS.supports('anchor-name', '--todae-toggle')) {
+      expect(getComputedStyle(group, '::before').content).toBe('none');
+      return;
+    }
+    const start = thumbRects();
+    expect(start.content).not.toBe('none');
+    expect(start.thumb.left).toBeCloseTo(start.item.left, 0);
+    expect(start.thumb.width).toBeCloseTo(start.item.width, 0);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Right option' }));
+    await frame();
+    await frame();
+    if (server.browser === 'chromium') {
+      const running = group.getAnimations({ subtree: true }).filter((a): a is CSSTransition => a instanceof CSSTransition && a.playState === 'running');
+      expect(running.length).toBeGreaterThan(0);
+    }
+    await Promise.all(group.getAnimations({ subtree: true }).map((a) => a.finished));
+    const end = thumbRects();
+    expect(end.thumb.left).toBeCloseTo(end.item.left, 0);
+    expect(end.thumb.width).toBeCloseTo(end.item.width, 0);
+
+    // Clearing selection hides the thumb.
+    await userEvent.click(screen.getByRole('button', { name: 'Right option' }));
+    expect(getComputedStyle(group, '::before').visibility).toBe('hidden');
+  });
+
+  it('snaps the thumb at once under reduced motion', async () => {
+    await reduce();
+    render(<Segmented style={optIn} />);
+    const group = screen.getByRole('group', { name: 'Align' });
+    if (!supportsStyleQueries() || !CSS.supports('anchor-name', '--todae-toggle')) {
+      expect(getComputedStyle(group, '::before').content).toBe('none');
+      return;
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Right option' }));
+    await frame();
+    expect(props(group, { subtree: true })).toEqual([]);
+    const now = thumbRects();
+    expect(now.thumb.left).toBeCloseTo(now.item.left, 0);
+  });
+});

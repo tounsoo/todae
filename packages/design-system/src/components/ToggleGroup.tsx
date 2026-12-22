@@ -6,13 +6,16 @@ import {
   useRef,
   useState,
   type ComponentPropsWithRef,
+  type CSSProperties,
   type FocusEvent,
   type ReactNode,
 } from 'react';
 import { useControlledState } from '../hooks/useControlledState.js';
 import { useRovingFocus, type UseRovingFocusResult } from '../hooks/useRovingFocus.js';
+import { domSafe, useDomId } from '../internal/domId.js';
 import { cancelLayout, queueLayout, STAGE } from '../internal/layoutBatch.js';
 import { observeChildren, observeSize } from '../internal/sharedObservers.js';
+import { mergeAnchorNames } from '../overlay/anchorName.js';
 import { useFocusLeave } from '../overlay/useFocusLeave.js';
 import { Button, type ButtonRootProps } from './Button.js';
 import buttonStyles from './Button.module.css';
@@ -56,6 +59,8 @@ export type ToggleGroupItemProps = {
 } & Omit<ButtonRootProps, 'pressed' | 'defaultPressed' | 'onPressedChange' | 'value'>;
 
 type ToggleGroupContextValue = {
+  baseId: string;
+  singleHorizontal: boolean;
   pressed: ReadonlySet<string>;
   toggle: (value: string) => void;
   /** A controlled value with no onValueChange, which a press can't change. */
@@ -66,9 +71,14 @@ type ToggleGroupContextValue = {
 
 const ToggleGroupContext = /* @__PURE__ */ createContext<ToggleGroupContextValue | null>(null);
 
+// Each item's own anchor name in a horizontal single-select group, which the
+// sliding active thumb follows when a brand sets togglegroup.motion.duration.
+const itemAnchor = (baseId: string, value: string) => `--todae-tg-${baseId}-${domSafe(value)}`;
+
 function Root(props: ToggleGroupRootProps) {
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const toolbar = useToolbar(nodeRef);
+  const baseId = useDomId();
   const {
     selectionMode = 'single',
     value: valueProp,
@@ -77,6 +87,7 @@ function Root(props: ToggleGroupRootProps) {
     orientation = toolbar?.orientation ?? 'horizontal',
     disabled = false,
     className,
+    style,
     ref,
     onKeyDown,
     onFocus,
@@ -88,6 +99,7 @@ function Root(props: ToggleGroupRootProps) {
   // It stays out of the div: the single shape leaves it in `rest`.
   const required = props.selectionMode === 'multiple' ? false : (props.required ?? false);
   const multiple = selectionMode === 'multiple';
+  const singleHorizontal = !multiple && orientation === 'horizontal';
   const [value, setValue] = useControlledState<string | null | readonly string[]>(
     valueProp,
     defaultValue ?? (multiple ? [] : null),
@@ -176,9 +188,16 @@ function Root(props: ToggleGroupRootProps) {
     };
   }, [orientation]);
 
+  const pressedAnchor = singleHorizontal && list[0] !== undefined ? itemAnchor(baseId, list[0]) : undefined;
+  const rootStyle = pressedAnchor
+    ? ({ ...style, '--_pressed-anchor': pressedAnchor } as CSSProperties)
+    : style;
+
   return (
     <ToggleGroupContext.Provider
       value={{
+        baseId,
+        singleHorizontal,
         pressed,
         toggle,
         readOnly: valueProp !== undefined && !onValueChange,
@@ -190,6 +209,7 @@ function Root(props: ToggleGroupRootProps) {
         {...omitRequired(rest)}
         {...container}
         ref={refs}
+        style={rootStyle}
         onFocus={(event: FocusEvent<HTMLDivElement>) => {
           onFocus?.(event);
           focusLeave.onFocus();
@@ -200,6 +220,7 @@ function Root(props: ToggleGroupRootProps) {
         }}
         role="group"
         data-orientation={orientation}
+        data-selection={selectionMode}
         className={cx(
           orientation === 'horizontal' ? cx(buttonStyles.group, styles.horizontal) : styles.vertical,
           className,
@@ -211,15 +232,19 @@ function Root(props: ToggleGroupRootProps) {
   );
 }
 
-function Item({ value, disabled, onFocus, className, ...props }: ToggleGroupItemProps) {
+function Item({ value, disabled, onFocus, className, style, ...props }: ToggleGroupItemProps) {
   const ctx = useContext(ToggleGroupContext);
   if (!ctx) throw new Error('ToggleGroup.Item must render inside ToggleGroup.Root');
   const off = disabled || ctx.disabled;
   const roving = ctx.roving ? ctx.roving.getItemProps(value, { disabled: off }, { onFocus }) : { onFocus };
+  const itemStyle = ctx.singleHorizontal
+    ? ({ ...style, anchorName: mergeAnchorNames(style?.anchorName, itemAnchor(ctx.baseId, value)) } as CSSProperties)
+    : style;
   return (
     <Button.Root
       variant="secondary"
       {...props}
+      style={itemStyle}
       className={cx(styles.item, className)}
       {...roving}
       disabled={off}

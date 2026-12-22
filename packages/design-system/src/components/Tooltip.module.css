@@ -28,12 +28,17 @@
     border: var(--todae-tooltip-border-width) solid var(--todae-tooltip-border);
     border-radius: var(--todae-tooltip-radius);
     box-shadow: var(--todae-tooltip-shadow);
+    /* The side of the trigger the tip opened from, set on cold open so an
+       opt-in scale grows out of its trigger. */
+    transform-origin: var(--_origin, center bottom);
     /* It fades in by opacity alone, as usePopoverSync marks it data-entered,
        standing in for @starting-style as on Popover. By default it doesn't
-       move, and it closes at once. A brand can slide a cold tip in from its
-       trigger with tooltip.motion.offset, by layout. */
+       move or scale, and it closes at once. A brand can slide a cold tip in
+       from its trigger with tooltip.motion.offset, by layout, or grow it in
+       with tooltip.motion.scale. */
     transition:
       opacity var(--todae-tooltip-motion-duration-enter) var(--todae-tooltip-motion-easing-enter),
+      scale var(--todae-tooltip-motion-duration-enter) var(--todae-tooltip-motion-easing-enter),
       margin-block-start var(--todae-tooltip-motion-duration-enter) var(--todae-tooltip-motion-easing-enter),
       margin-block-end var(--todae-tooltip-motion-duration-enter) var(--todae-tooltip-motion-easing-enter);
   }
@@ -45,13 +50,14 @@
   /* Its first frames as it opens cold. A warm tip, opening inside the skip
      window while another is open or has just closed, shows at once, so a
      sweep across a toolbar never lags. */
-  .content:not([data-entered], [data-todae-warm]) {
+  .content:not([data-entered]):not([data-todae-warm]) {
     opacity: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .content:not([data-entered], [data-todae-warm]) {
+    .content:not([data-entered]):not([data-todae-warm]) {
       --_tooltip-slide: var(--todae-tooltip-motion-offset);
+      scale: var(--todae-tooltip-motion-scale);
     }
   }
 

@@ -29,6 +29,18 @@
       "shadow": {
         "pressed": { "$type": "shadow", "$value": { "$ref": "#/shadow/none/$value" } }
       }
+    },
+    "motion": {
+      "duration": {
+        "$type": "duration",
+        "$value": { "value": 0, "unit": "ms" },
+        "$description": "How long the active thumb of a horizontal single-select group slides to the newly pressed item, by CSS anchor positioning. 0 swaps the pressed surface at once."
+      },
+      "easing": {
+        "$type": "cubicBezier",
+        "$value": { "$ref": "#/motion/easing/enter/$value" },
+        "$description": "The curve a horizontal single-select group's sliding active thumb moves on."
+      }
     }
   }
 }

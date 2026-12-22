@@ -25,6 +25,11 @@
         "$type": "dimension",
         "$value": { "value": 0, "unit": "px" },
         "$description": "How far toward its trigger a tip starts as it fades in cold, moved by layout. 0 keeps it in place, so it only fades."
+      },
+      "scale": {
+        "$type": "number",
+        "$value": 1,
+        "$description": "How small a cold tip starts as it fades in from its trigger; 1 keeps it at full size. Warm tips and reduced motion never scale."
       }
     }
   }
