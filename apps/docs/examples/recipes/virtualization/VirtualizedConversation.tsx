@@ -21,11 +21,10 @@ const INITIAL_MESSAGES: readonly ChatMessage[] = Array.from({ length: 500 }, (_,
       : `Turn ${i + 1}: All workspace checks passed with zero regressions.`,
 }));
 
-const ITEM_HEIGHT = 76;
+const ITEM_HEIGHT = 80;
 const VIEWPORT_HEIGHT = 288;
 
 export default function VirtualizedConversation() {
-  const viewportRef = useRef<HTMLElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [messages, setMessages] = useState<readonly ChatMessage[]>(INITIAL_MESSAGES);
   const [scrollTop, setScrollTop] = useState(() => Math.max(0, INITIAL_MESSAGES.length * ITEM_HEIGHT - VIEWPORT_HEIGHT));
@@ -35,7 +34,7 @@ export default function VirtualizedConversation() {
 
   const streamingStatus = useStreamingStatus({
     status: phase,
-    milestone: streaming ? 'Streaming live deployment summary' : undefined,
+    startedMessage: 'Streaming reply',
     completeMessage: 'Reply complete',
   });
 
@@ -97,12 +96,11 @@ export default function VirtualizedConversation() {
       </Stack.Root>
       <Conversation.Root announceMessages={false} className={styles.conversationFrame}>
         <Conversation.Viewport
-          ref={viewportRef}
           aria-label="Virtualized conversation"
           className={styles.conversationViewport}
           onScroll={handleScroll}
         >
-          <Conversation.Content role="feed" {...streamingStatus.getRegionProps()}>
+          <Conversation.Content role="feed" className={styles.conversationContent} {...streamingStatus.getRegionProps()}>
             {range.topOffset > 0 && <div aria-hidden="true" style={{ blockSize: range.topOffset }} />}
             {visible.map((item, offset) => {
               const index = range.start + offset;

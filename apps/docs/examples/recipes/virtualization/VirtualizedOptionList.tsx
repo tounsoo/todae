@@ -18,7 +18,7 @@ const OPTIONS: readonly OptionItem[] = Array.from({ length: 1000 }, (_, i) => ({
   region: REGIONS[i % REGIONS.length]!,
 }));
 
-const ITEM_HEIGHT = 40;
+const ITEM_HEIGHT = 60;
 const VIEWPORT_HEIGHT = 256;
 const PAGE_STEP = Math.max(1, Math.floor(VIEWPORT_HEIGHT / ITEM_HEIGHT));
 
@@ -36,7 +36,9 @@ export default function VirtualizedOptionList() {
   });
 
   const visible = OPTIONS.slice(range.start, range.end);
-  const activeOption = OPTIONS[activeIndex] ?? OPTIONS[0]!;
+  const effectiveActiveIndex =
+    activeIndex >= range.start && activeIndex < range.end ? activeIndex : range.start;
+  const activeOption = OPTIONS[effectiveActiveIndex] ?? OPTIONS[0]!;
 
   const moveTo = (nextIndex: number) => {
     const clamped = Math.max(0, Math.min(OPTIONS.length - 1, nextIndex));
@@ -61,16 +63,16 @@ export default function VirtualizedOptionList() {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      moveTo(activeIndex + 1);
+      moveTo(effectiveActiveIndex + 1);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      moveTo(activeIndex - 1);
+      moveTo(effectiveActiveIndex - 1);
     } else if (event.key === 'PageDown') {
       event.preventDefault();
-      moveTo(activeIndex + PAGE_STEP);
+      moveTo(effectiveActiveIndex + PAGE_STEP);
     } else if (event.key === 'PageUp') {
       event.preventDefault();
-      moveTo(activeIndex - PAGE_STEP);
+      moveTo(effectiveActiveIndex - PAGE_STEP);
     } else if (event.key === 'Home') {
       event.preventDefault();
       moveTo(0);
@@ -79,7 +81,7 @@ export default function VirtualizedOptionList() {
       moveTo(OPTIONS.length - 1);
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      moveTo(activeIndex);
+      moveTo(effectiveActiveIndex);
       setSelected(activeOption.id);
     }
   };

@@ -59,7 +59,32 @@ DOM에 일부 행만 마운트되면 브라우저는 자식 노드만으로 전�
 아래 네 가지 라이브 예제는 추가 패키지 없이 연결 구조를 명확히 보여 주기 위해 최소한의 고정 행 헬퍼(`windowing.ts`)를 공유합니다. 가변 높이 행이나 동적 측정이 필요하다면 `computeWindow`와 `scrollTopForIndex`만 `@tanstack/react-virtual`(`useVirtualizer`)로 교체하고 동일한 ARIA와 포커스 바인딩을 그대로 유지하세요.
 
 ```ts
-export function computeWindow({ totalCount, itemHeight, scrollTop, viewportHeight, overscan = 4 }) {
+export type WindowInput = {
+  totalCount: number;
+  itemHeight: number;
+  scrollTop: number;
+  viewportHeight: number;
+  overscan?: number;
+};
+
+export type WindowRange = {
+  start: number;
+  end: number;
+  topOffset: number;
+  bottomOffset: number;
+  totalHeight: number;
+};
+
+export function computeWindow({
+  totalCount,
+  itemHeight,
+  scrollTop,
+  viewportHeight,
+  overscan = 4,
+}: WindowInput): WindowRange {
+  if (totalCount <= 0 || itemHeight <= 0) {
+    return { start: 0, end: 0, topOffset: 0, bottomOffset: 0, totalHeight: 0 };
+  }
   const totalHeight = totalCount * itemHeight;
   const safeViewport = Math.max(viewportHeight, itemHeight);
   const clampedTop = Math.max(0, Math.min(scrollTop, Math.max(0, totalHeight - safeViewport)));
@@ -75,29 +100,48 @@ export function computeWindow({ totalCount, itemHeight, scrollTop, viewportHeigh
     totalHeight,
   };
 }
+
+export function scrollTopForIndex({
+  index,
+  itemHeight,
+  scrollTop,
+  viewportHeight,
+}: {
+  index: number;
+  itemHeight: number;
+  scrollTop: number;
+  viewportHeight: number;
+}): number {
+  const safeViewport = Math.max(viewportHeight, itemHeight);
+  const itemTop = index * itemHeight;
+  const itemBottom = itemTop + itemHeight;
+  if (itemTop < scrollTop) return itemTop;
+  if (itemBottom > scrollTop + safeViewport) return Math.max(0, itemBottom - safeViewport);
+  return scrollTop;
+}
 ```
 
 ## 가상화된 OptionList
 
-[OptionList](/optionlist)는 DOM 포커스를 `OptionList.Root`에 두고 `aria-activedescendant`로 강조된 선택지를 추적합니다. `OptionList.Root`는 사용자의 `onKeyDown` 핸들러를 먼저 실행하고 `event.preventDefault()`가 호출되면 자체 DOM 범위 핸들러를 건너뛰므로, 1,000개 옵션 전체를 탐색하면서 대상 옵션이 마운트되도록 뷰포트를 스크롤하고 각 `OptionList.Option`에 `activeValue`, `aria-setsize`, `aria-posinset`을 전달할 수 있습니다.
+[OptionList](/optionlist)는 DOM 포커스를 `OptionList.Root`에 두고 `aria-activedescendant`로 강조된 선택지를 추적합니다. `OptionList.Root`는 사용자의 `onKeyDown` 핸들러를 먼저 실행하고 `event.preventDefault()`가 호출되면 자체 DOM 범위 핸들러를 건너뛰므로, 1,000개 옵션 전체를 탐색하면서 대상 옵션이 마운트되도록 뷰포트를 스크롤하고 `OptionList.Root`에는 `activeValue`를, 렌더링되는 각 `OptionList.Option`에는 `aria-setsize`와 `aria-posinset`을 전달할 수 있습니다. 포인터 스크롤로 `activeIndex`가 마운트된 윈도우 밖으로 벗어나면 `effectiveActiveIndex`를 `range.start`로 맞춰 키보드 활성화가 `OptionList.Root`의 표시 폴백과 일치하게 하세요.
 
 <Example of={VirtualizedOptionList} block />
 
 ## 가상화된 Table
 
-스크린 리더가 열 머리글과 행 머리글의 관계를 그대로 읽을 수 있도록 포커스 가능한 [ScrollArea](/scroll-area) 안에 네이티브 `<table>`로 [Table](/table)을 유지하세요. `Table.Root`에 `aria-rowcount={matches.length + 1}`, 고정 머리글 행에 `aria-rowindex={1}`, 마운트된 각 본문 행에 `aria-rowindex={index + 2}`를 설정하고, 위아래 스페이서 행에는 `aria-hidden="true"`를 주어 보조 기술이 건너뛰게 하세요.
+스크린 리더가 열 머리글과 행 머리글의 관계를 그대로 읽을 수 있도록 포커스 가능한 [ScrollArea](/scroll-area) 안에 네이티브 `<table>`로 [Table](/table)을 유지하세요. `Table.Root`에 `aria-rowcount={matches.length + 1}`을 설정하고(일치하는 행이 없어 빈 상태 행을 표시할 때는 생략합니다), 고정 머리글 행에 `aria-rowindex={1}`, 마운트된 각 본문 행에 `aria-rowindex={index + 2}`를 설정하세요. 위아래 스페이서 행에는 `aria-hidden="true"`를 주어 보조 기술이 건너뛰게 하세요.
 
 <Example of={VirtualizedTable} block />
 
 ## 가상화된 Tree
 
-Todae의 [Tree](/tree)는 중첩되어 마운트된 `Tree.Group` 요소에서 깊이, 분기 상태, [useRovingFocus](/utilities/use-roving-focus)를 계산합니다. 노드가 천 개를 넘는 계층을 가상화하려면 현재 펼쳐진 분기를 `level`, `setSize`, `posInSet`, `parentId`가 담긴 단일 배열로 평탄화한 뒤, Todae의 트리 토큰으로 스타일링한 윈도잉 `role="tree"`를 렌더링하세요. 마운트된 항목 중 최소 하나는 항상 `tabIndex={0}`을 유지하고, 새로 마운트된 대상으로의 DOM 포커스 이동은 `useLayoutEffect`에서 처리합니다.
+Todae의 [Tree](/tree)는 중첩되어 마운트된 `Tree.Group` 요소에서 깊이, 분기 상태, [useRovingFocus](/utilities/use-roving-focus)를 계산합니다. 노드가 천 개를 넘는 계층을 가상화하려면 현재 펼쳐진 분기를 `level`, `setSize`, `posInSet`, `parentId`가 담긴 단일 배열로 평탄화한 뒤, Todae의 트리 토큰(선택된 행의 `forced-colors` 규칙 포함)으로 스타일링한 윈도잉 `role="tree"`를 렌더링하세요. 마운트된 항목 중 최소 하나는 항상 `tabIndex={0}`을 유지하고, 새로 마운트된 대상으로의 DOM 포커스 이동은 `useLayoutEffect`에서 처리합니다.
 
 <Example of={VirtualizedTree} block />
 
 ## 가상화된 Conversation
 
-[Conversation](/conversation)은 `Conversation.Viewport`와 `Conversation.Content`를 관찰해 스레드 끝을 따라갑니다. 위아래 `aria-hidden="true"` 스페이서를 `Conversation.Content` 안에 두면 500개가 넘는 메시지에서도 전체 스크롤 높이와 `Conversation.ScrollButton`이 정상 동작합니다. `Conversation.Root`에 `announceMessages={false}`를 주고 [useStreamingStatus](/utilities/use-streaming-status)와 조합하면 스트리밍 중인 메시지를 벗어났다가 다시 스크롤해 돌아와도 DOM 재마운트로 인한 중복 알림이 발생하지 않습니다.
+[Conversation](/conversation)은 `Conversation.Viewport`와 내부 콘텐츠 래퍼를 관찰해 스레드 끝을 따라갑니다. 위아래 `aria-hidden="true"` 스페이서를 `Conversation.Content` 안에 두고, 스페이서가 여분의 간격을 만들지 않도록 `Conversation.Content`의 플렉스 `gap`을 0으로 맞춘 뒤 메시지 간격을 각 행의 고정 높이에 포함하세요. 또한 아래로 스크롤할 때 과거 메시지에 도착 애니메이션이 재생되지 않도록 윈도잉된 행의 `[data-todae-entering]` 애니메이션을 끄세요. `Conversation.Root`에 `announceMessages={false}`를 주고 [useStreamingStatus](/utilities/use-streaming-status)와 조합하면 스트리밍 중인 메시지를 벗어났다가 다시 스크롤해 돌아와도 DOM 재마운트로 인한 중복 알림이 발생하지 않습니다.
 
 <Example of={VirtualizedConversation} block />
 
@@ -105,9 +149,9 @@ Todae의 [Tree](/tree)는 중첩되어 마운트된 `Tree.Group` 요소에서 �
 
 **Todae가 맡는 것:** `OptionList.Root`의 리스트박스 의미, `aria-activedescendant` ID 해석, 포인터 스크롤로 활성 옵션이 화면 밖으로 나갔을 때 마운트된 옵션으로의 폴백. 네이티브 `Table` 의미와 캡션, `ScrollArea.Root`의 키보드 스크롤. `Conversation.Viewport`의 하단 추적, `Conversation.ScrollButton` 표시 및 포커스 보존, `useStreamingStatus`의 제한된 실시간 알림, `useAnnouncer`의 정중한 알림.
 
-**직접 제공할 것:** 가상 윈도우 계산(또는 가상화 라이브러리), 윈도잉된 옵션·트리 항목·피드 아티클의 `aria-setsize`와 `aria-posinset`, 표와 행의 `aria-rowcount`와 `aria-rowindex`, 모든 레이아웃 스페이서의 `aria-hidden="true"`, `OptionList`와 평탄화 `tree`의 전체 데이터 기준 키보드 핸들러, 가상화 트리에서 항상 보장되는 마운트된 `tabIndex={0}`, 가상 윈도우 안에서 스트리밍할 때 `Conversation.Root`의 `announceMessages={false}`.
+**직접 제공할 것:** 가상 윈도우 계산(또는 가상화 라이브러리), 윈도잉된 옵션·트리 항목·피드 아티클의 `aria-setsize`와 `aria-posinset`, 표와 행의 `aria-rowcount`와 `aria-rowindex`, 모든 레이아웃 스페이서의 `aria-hidden="true"`, `OptionList`와 평탄화 `tree`의 전체 데이터 기준 키보드 핸들러, 가상화 트리에서 항상 보장되는 마운트된 `tabIndex={0}`, 커스텀 선택 트리 행의 `forced-colors` 스타일, 가상 윈도우 안에서 스트리밍할 때 `Conversation.Root`의 `announceMessages={false}`.
 
-**주의할 점:** 윈도잉된 조각 위에 `OptionList.Root`의 기본 키보드 핸들러를 그대로 두어 `ArrowDown`, `Home`, `End`가 현재 마운트된 행 안에 갇히는 것. 가상화 트리에서 `activeId`가 화면 밖으로 스크롤되었을 때 마운트된 `tabIndex={0}` 폴백을 두지 않아 `Tab`으로 트리에 들어갈 수 없게 되는 것. 스페이서 `<tr>`이나 `<li>`에서 `aria-hidden="true"`를 빠뜨려 스크린 리더의 행·항목 개수가 부풀려지는 것. 가상화된 `Conversation.Root`에 `announceMessages={true}`를 남겨 두어 스트리밍 메시지가 뷰포트에 다시 들어올 때마다 중복 알림이 울리는 것.
+**주의할 점:** 윈도잉된 조각 위에 `OptionList.Root`의 기본 키보드 핸들러를 그대로 두어 `ArrowDown`, `Home`, `End`가 현재 마운트된 행 안에 갇히는 것. 포인터 스크롤 뒤 화면 밖 `activeIndex`가 `OptionList.Root`의 마운트 폴백과 어긋나 `Enter`나 `Space`가 엉뚱한 옵션을 선택하는 것. 가상화 트리에서 `activeId`가 화면 밖으로 스크롤되었을 때 마운트된 `tabIndex={0}` 폴백을 두지 않아 `Tab`으로 트리에 들어갈 수 없게 되는 것. 가상화 트리 경계에서 키를 누른 뒤 대기 포커스 ref가 남아 이후 스크롤 시 포커스를 되뺏는 것. 스페이서 `<tr>`이나 `<li>`에서 `aria-hidden="true"`를 빠뜨리거나 빈 상태 행이 마운트된 상태에서 `aria-rowcount="1"`을 유지하는 것. 가상화된 `Conversation.Root`에 `announceMessages={true}`를 남겨 두어 스트리밍 메시지가 뷰포트에 다시 들어올 때마다 중복 알림이 울리는 것.
 
 ## 언제 쓰나요
 

@@ -107,12 +107,20 @@ export default function VirtualizedTree() {
     if (!target) return;
     const el = viewportRef.current;
     const height = el?.clientHeight || VIEWPORT_HEIGHT;
+    const currentTop = el?.scrollTop ?? scrollTop;
     const nextTop = scrollTopForIndex({
       index: clamped,
       itemHeight: ROW_HEIGHT,
-      scrollTop: el?.scrollTop ?? scrollTop,
+      scrollTop: currentTop,
       viewportHeight: height,
     });
+    const unchanged = target.id === resolvedActiveId && nextTop === currentTop && nextTop === scrollTop;
+    if (unchanged) {
+      pendingFocusRef.current = null;
+      const mounted = itemRefs.current.get(target.id);
+      if (mounted && mounted !== document.activeElement) mounted.focus({ preventScroll: true });
+      return;
+    }
     if (el && el.scrollTop !== nextTop) el.scrollTop = nextTop;
     setScrollTop(nextTop);
     setActiveId(target.id);
@@ -173,7 +181,16 @@ export default function VirtualizedTree() {
         {`${visible.length} of ${flatNodes.length} visible nodes mounted · Selected: ${selectedId}`}
       </Text.Root>
       <div ref={viewportRef} className={styles.treeViewport} onScroll={handleScroll}>
-        <ul role="tree" aria-label="Workspace files" className={styles.treeList}>
+        <ul
+          role="tree"
+          aria-label="Workspace files"
+          className={styles.treeList}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              pendingFocusRef.current = null;
+            }
+          }}
+        >
           {range.topOffset > 0 && <li role="presentation" aria-hidden="true" style={{ blockSize: range.topOffset }} />}
           {visible.map((node, offset) => {
             const index = range.start + offset;

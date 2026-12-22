@@ -1,7 +1,7 @@
 .optionViewport {
   overflow-y: auto;
   max-block-size: 16rem;
-  border: 1px solid var(--todae-color-border-subtle);
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
   border-radius: var(--todae-radius-md);
   padding: var(--todae-space-1);
 }
@@ -12,12 +12,12 @@
 }
 
 .optionRow {
-  block-size: 2.5rem;
+  block-size: 3.75rem;
 }
 
 .tableViewport {
   max-block-size: 18rem;
-  border: 1px solid var(--todae-color-border-subtle);
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
   border-radius: var(--todae-radius-md);
 }
 
@@ -40,7 +40,7 @@
 .treeViewport {
   overflow-y: auto;
   max-block-size: 16rem;
-  border: 1px solid var(--todae-color-border-subtle);
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
   border-radius: var(--todae-radius-md);
   padding: var(--todae-space-1);
 }
@@ -91,18 +91,31 @@
   outline-offset: calc(-1 * var(--todae-focus-ring-width));
 }
 
+@media (forced-colors: active) {
+  .treeItem[data-selected] > .treeLabel {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .treeItem[data-selected]:focus-visible > .treeLabel {
+    outline-color: HighlightText;
+  }
+}
+
 .treeChevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 1rem;
-  block-size: 1rem;
+  inline-size: var(--todae-tree-chevron-size);
+  block-size: var(--todae-tree-chevron-size);
+  color: var(--todae-tree-chevron-fg);
   flex: none;
 }
 
 .conversationFrame {
   position: relative;
-  border: 1px solid var(--todae-color-border-subtle);
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
   border-radius: var(--todae-radius-md);
 }
 
@@ -110,7 +123,16 @@
   block-size: 18rem;
 }
 
+.conversationContent {
+  gap: 0;
+}
+
 .conversationMessage {
   box-sizing: border-box;
-  min-block-size: 4.5rem;
+  block-size: 5rem;
+  padding-block-end: var(--todae-space-2);
+}
+
+.conversationMessage[data-todae-entering] {
+  animation: none;
 }

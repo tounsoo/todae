@@ -84,7 +84,7 @@ export default function VirtualizedTable() {
         className={styles.tableViewport}
         onScroll={handleScroll}
       >
-        <Table.Root aria-rowcount={matches.length + 1}>
+        <Table.Root aria-rowcount={matches.length === 0 ? undefined : matches.length + 1}>
           <Table.Caption>Recent deployment events</Table.Caption>
           <Table.Head className={styles.stickyHead}>
             <Table.Row aria-rowindex={1}>
