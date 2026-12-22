@@ -460,7 +460,7 @@
     "(top)": "01a8c1793a65",
     "# Build your design system on Todae": "d56cd7be2b75",
     "## Token layers": "8da1564ad546",
-    "## A company resolver": "5372db670c23",
+    "## A company resolver": "ca750f14cd5f",
     "## Check token changes in CI": "cfb3c7a44e36",
     "## Several themes on one page": "19d0be11b558",
     "## Overrides: CSS or ThemeProvider": "5e4bcff1ffc8",
@@ -474,7 +474,7 @@
     "## Unlayered CSS needs no setup": "89929d797794",
     "## Declare the order once, first": "9f1af807ebfe",
     "## A reset of your own": "71e7109c2972",
-    "## Tailwind CSS 4": "4a93aa05800f",
+    "## Tailwind CSS 4": "5536c47d2d1f",
     "## Tailwind CSS 3": "7be255398eb7",
     "## `!important`": "48f04fecaf9b",
     "(section order)": "2f483d7fda0d"
