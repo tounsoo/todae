@@ -28,11 +28,17 @@ import type { ContrastData } from './contrastData';
 const FEATURED = new Set(KEY_CONTRAST_KEYS);
 
 type FixAnnouncement = {
-  path: ThemeOverrideKey;
-  value: ThemeColorValue;
+  expectedKey: string;
   appearance: ContrastMode;
   text: string;
 };
+
+function overridesKeyOf(overrides: ThemeOverride): string {
+  const sorted = Object.keys(overrides)
+    .sort()
+    .map((key) => [key, overrides[key as ThemeOverrideKey]]);
+  return JSON.stringify(sorted);
+}
 
 function ContrastRowView({
   result,
@@ -161,12 +167,20 @@ export function ContrastPanel({
     target?.focus({ preventScroll: true });
   }, [results]);
 
+  const overridesKey = useMemo(() => overridesKeyOf(overrides), [overrides]);
+
+  if (
+    announcement &&
+    (announcement.appearance !== appearance || announcement.expectedKey !== overridesKey)
+  ) {
+    setAnnouncement(null);
+  }
+
   function handleFix(path: ThemeOverrideKey, value: ThemeColorValue, lc: number, to: number) {
     pendingFocusRef.current = true;
     onApplyFix(path, value);
     setAnnouncement({
-      path,
-      value,
+      expectedKey: overridesKeyOf({ ...overrides, [path]: value }),
       appearance,
       text: copy.contrastFixed
         .replace('{path}', path)
@@ -178,7 +192,7 @@ export function ContrastPanel({
   const activeAnnouncement =
     announcement &&
     announcement.appearance === appearance &&
-    overrides[announcement.path] === announcement.value
+    announcement.expectedKey === overridesKey
       ? announcement.text
       : '';
 
