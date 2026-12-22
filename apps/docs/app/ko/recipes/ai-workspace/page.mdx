@@ -1,0 +1,70 @@
+import AiWorkspaceExample from '../../../../examples/recipes/ai-workspace/AiWorkspaceExample';
+
+export const description = 'Splitter, Conversation, useStreamingStatus, Tabs 아티팩트 패널과 좁은 화면의 Drilldown 폴백을 조합하는 AI 작업 공간 레시피입니다.';
+
+# AI workspace
+
+패키지 네임스페이스가 아니라 레시피입니다. 분할 패널 AI 작업 공간은 [Splitter](/splitter), [Conversation](/conversation), [Message](/message), [Tabs](/tabs), [Field](/field), [useStreamingStatus](/utilities/use-streaming-status), [Drilldown](/drilldown)을 조합해 넓은 화면에서는 대화와 아티팩트 검사기를 나란히 보여 주고, 좁은 화면에서는 두 화면 사이를 깔끔하게 오가게 합니다. 프롬프트를 모델에 전달하고 아티팩트를 렌더링하는 방식은 제품의 몫입니다. `AiWorkspace.*` 내보내기는 없습니다.
+
+핸들로 패널 크기를 조절하고, 프롬프트를 보내 스트리밍 업데이트를 확인하고, 아티팩트 탭을 전환하거나 `Compact (Drilldown)`으로 전환해 좁은 화면 스택을 시험해 보세요.
+
+<Example of={AiWorkspaceExample} block />
+
+## 분할 패널과 Drilldown 폴백
+
+데스크톱 [Splitter](/splitter)와 좁은 화면 [Drilldown](/drilldown) 사이를 전환해도 사용자가 조절한 패널 너비를 포함해 상태가 사라지지 않도록 대화 목록, 작성 중인 프롬프트, 스트리밍 단계, 스플리터 너비, 선택된 아티팩트 탭을 레이아웃 경계 위로 끌어올리세요. 창 너비만이 아니라 작업 공간 컨테이너 자체의 너비에 반응하도록 `ResizeObserver`로 컨테이너 크기를 측정하세요. 좁은 화면에서는 메시지의 아티팩트 바로가기를 `Drilldown.Trigger`로 렌더링해 `Drilldown.Back`이나 `Escape` 시 방금 누른 메시지 액션으로 포커스가 돌아오게 하고, `Conversation.Viewport`가 내부에서 스크롤되도록 `Drilldown.Viewport`와 `Drilldown.View`를 고정 프레임 높이에 맞춰 늘리세요.
+
+```tsx
+const isCompact =
+  layoutMode === 'compact' ||
+  (layoutMode === 'auto' && containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT);
+
+const openArtifact = (tab: ArtifactTab) => {
+  setActiveTab(tab);
+  if (isCompact) return;
+  if (containerWidth > 0 && containerWidth - paneSize < MIN_ARTIFACT_WIDTH) {
+    const target = Math.max(MIN_PANE_SIZE, Math.min(DEFAULT_PANE_SIZE, containerWidth - MIN_ARTIFACT_WIDTH));
+    lastOpenSizeRef.current = target;
+    setPaneSize(target);
+  }
+};
+```
+
+## 중복 없는 스트리밍 상태 알림
+
+`Conversation.Root`는 기본적으로 `article[aria-busy="true"]` 변화를 알립니다. 단계별 알림이나 맞춤 문구를 위해 [useStreamingStatus](/utilities/use-streaming-status)와 함께 쓸 때는 `Conversation.Root`에 `announceMessages={false}`를 주고 `Conversation.Content`에 `streamingStatus.getRegionProps()`를 펼쳐 스크린 리더가 각 전환을 한 번만 읽게 하세요. 입력창이 비워지는 제출 시점에 키보드 포커스가 버튼에 머무르도록 `Send` 버튼에는 네이티브 `disabled` 대신 `aria-disabled`를 유지하세요.
+
+```tsx
+const streamingStatus = useStreamingStatus({
+  status: phase,
+  startedMessage: 'Generating workspace update',
+  completeMessage: 'Workspace artifact updated',
+});
+
+<Conversation.Root announceMessages={false}>
+  <Conversation.Viewport aria-label="Workspace conversation">
+    <Conversation.Content {...streamingStatus.getRegionProps()}>
+      {messages.map((item) => (
+        <Message.Root key={item.id} from={item.from} streaming={item.streaming}>
+          <Message.Content>{item.text}</Message.Content>
+        </Message.Root>
+      ))}
+    </Conversation.Content>
+  </Conversation.Viewport>
+  <Conversation.ScrollButton />
+</Conversation.Root>
+```
+
+## 접근성을 지키는 조합
+
+**Todae가 맡는 것:** `Splitter.Handle`의 키보드 크기 조절(`ArrowLeft` / `ArrowRight`, `Home` / `End`, `collapsible` 설정 시 `Enter` 접기)과 접힌 패널의 포커스·보조 기술 숨김. `Conversation.Viewport`의 하단 추적과 `Conversation.ScrollButton`의 포커스 전달. `Tabs`의 로빙 포커스와 `aria-selected` / `aria-controls` 연결. 푸시, `Drilldown.Back`, `Escape` 시 `Drilldown`의 스택 포커스 관리. `useStreamingStatus`의 제한된 정중한 알림과 `aria-busy` 영역 속성. `aria-disabled` 설정 시 `Button.Root`의 클릭 차단.
+
+**직접 제공할 것:** `Splitter` / `Drilldown` 전환 위로 끌어올린 메시지·초안·스트리밍 단계·선택 탭 상태, 반응형 전환을 위한 컨테이너 너비 측정, `Splitter.Handle`·`Tabs.List`·`Conversation.Viewport`·스크롤 가능한 `CodeBlock.Root`(`tabIndex={0}` + `role="region"`)의 `aria-label`, `useStreamingStatus`가 알림을 맡을 때 `Conversation.Root`의 `announceMessages={false}`, 컨테이너가 포커스 링을 자르지 않도록 스크롤 코드 패널의 안쪽 `:focus-visible` 스타일.
+
+**주의할 점:** `useStreamingStatus`와 함께 쓰면서 `Conversation.Root`에 `announceMessages={true}`를 남겨 두어 응답 시작과 완료가 두 번씩 알림되는 것. `Send` 버튼에 네이티브 `disabled`를 써서 제출 시 입력창이 비워지는 순간 키보드 포커스가 `document.body`로 떨어지는 것. 고정 블록 크기 없는 컨테이너에 `Splitter.Root`를 넣거나 `overflow: hidden`으로 `Drilldown`을 감싸 포커스 링이 잘리는 것.
+
+## 언제 쓰나요
+
+**쓸 때:** 넓은 화면에서는 AI 대화와 실시간 아티팩트 검사(코드 미리보기, 문서, 검증 결과, 생성 UI)를 나란히 보여 주고, 좁은 패널이나 모바일 화면에도 매끄럽게 적응해야 하는 작업 공간.
+
+**쓰지 않을 때:** 동반 아티팩트 패널이 없는 단독 대화 스레드 → [Conversation](/conversation)과 [Message actions](/recipes/message-actions) 또는 [Tool call](/recipes/tool-call). 드래그 분할 탭을 지원하는 완전한 다중 패널 IDE 도킹 → Todae 범위 밖인 전용 윈도잉 레이아웃 엔진.

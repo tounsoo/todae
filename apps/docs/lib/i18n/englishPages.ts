@@ -68,6 +68,7 @@ export const ENGLISH_PAGES: Record<string, () => Promise<{ default: ComponentTyp
   'progress': () => import('../../app/(en)/progress/page.mdx'),
   'prose': () => import('../../app/(en)/prose/page.mdx'),
   'radio': () => import('../../app/(en)/radio/page.mdx'),
+  'recipes/ai-workspace': () => import('../../app/(en)/recipes/ai-workspace/page.mdx'),
   'recipes/app-shell': () => import('../../app/(en)/recipes/app-shell/page.mdx'),
   'recipes/avatar-group': () => import('../../app/(en)/recipes/avatar-group/page.mdx'),
   'recipes/chat-composer-mentions': () => import('../../app/(en)/recipes/chat-composer-mentions/page.mdx'),

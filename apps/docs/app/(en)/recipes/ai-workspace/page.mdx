@@ -1,0 +1,70 @@
+import AiWorkspaceExample from '../../../../examples/recipes/ai-workspace/AiWorkspaceExample';
+
+export const description = 'A recipe for a split-pane AI workspace: Splitter with Conversation, useStreamingStatus, tabbed artifact inspector, and a Drilldown fallback on narrow screens.';
+
+# AI workspace
+
+A recipe, not a package namespace. A split-pane AI workspace composes [Splitter](/splitter), [Conversation](/conversation), [Message](/message), [Tabs](/tabs), [Field](/field), [useStreamingStatus](/utilities/use-streaming-status), and [Drilldown](/drilldown) so wide viewports show chat alongside an artifact inspector while narrow viewports step cleanly between the two views. How prompts reach your model and how artifacts render belong to your product. There is no `AiWorkspace.*` export.
+
+Resize the panes with the handle, send a prompt to stream an update, switch artifact tabs, or toggle `Compact (Drilldown)` to test the narrow-screen stack.
+
+<Example of={AiWorkspaceExample} block />
+
+## Split panes with a Drilldown fallback
+
+Lift the conversation, draft prompt, streaming phase, splitter pane size, and active artifact tab above the layout boundary so switching between desktop [Splitter](/splitter) and narrow [Drilldown](/drilldown) preserves every bit of state, including user-resized widths. Measure the workspace container with `ResizeObserver` so the breakpoint responds to the container's own width rather than only the window width. In compact mode, render message artifact shortcuts as `Drilldown.Trigger` so `Drilldown.Back` and `Escape` return focus to the exact message action that opened the inspector, and stretch `Drilldown.Viewport` / `Drilldown.View` to fill the fixed frame height so `Conversation.Viewport` scrolls internally.
+
+```tsx
+const isCompact =
+  layoutMode === 'compact' ||
+  (layoutMode === 'auto' && containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT);
+
+const openArtifact = (tab: ArtifactTab) => {
+  setActiveTab(tab);
+  if (isCompact) return;
+  if (containerWidth > 0 && containerWidth - paneSize < MIN_ARTIFACT_WIDTH) {
+    const target = Math.max(MIN_PANE_SIZE, Math.min(DEFAULT_PANE_SIZE, containerWidth - MIN_ARTIFACT_WIDTH));
+    lastOpenSizeRef.current = target;
+    setPaneSize(target);
+  }
+};
+```
+
+## Streaming status without duplicate announcements
+
+`Conversation.Root` announces `article[aria-busy="true"]` changes by default. When you pair a workspace chat with [useStreamingStatus](/utilities/use-streaming-status) to coordinate milestones or custom status wording, pass `announceMessages={false}` to `Conversation.Root` and spread `streamingStatus.getRegionProps()` onto `Conversation.Content` so screen readers hear each transition once. Keep the `Send` button focusable with `aria-disabled` instead of native `disabled` so submitting keeps keyboard focus on the button when the draft clears.
+
+```tsx
+const streamingStatus = useStreamingStatus({
+  status: phase,
+  startedMessage: 'Generating workspace update',
+  completeMessage: 'Workspace artifact updated',
+});
+
+<Conversation.Root announceMessages={false}>
+  <Conversation.Viewport aria-label="Workspace conversation">
+    <Conversation.Content {...streamingStatus.getRegionProps()}>
+      {messages.map((item) => (
+        <Message.Root key={item.id} from={item.from} streaming={item.streaming}>
+          <Message.Content>{item.text}</Message.Content>
+        </Message.Root>
+      ))}
+    </Conversation.Content>
+  </Conversation.Viewport>
+  <Conversation.ScrollButton />
+</Conversation.Root>
+```
+
+## Accessible composition
+
+**Todae handles:** `Splitter.Handle` keyboard resizing (`ArrowLeft` / `ArrowRight`, `Home` / `End`, and `Enter` collapse when `collapsible` is set), hiding collapsed panels from focus and assistive technology. `Conversation.Viewport` end-following and `Conversation.ScrollButton` focus handoff. `Tabs` roving focus and `aria-selected` / `aria-controls` wiring. `Drilldown` stack focus management on push, `Drilldown.Back`, and `Escape`. `useStreamingStatus` throttled polite announcements and `aria-busy` region props. `Button.Root` click blocking when `aria-disabled` is set.
+
+**You supply:** Lifting messages, draft text, streaming phase, and selected tab above the `Splitter` / `Drilldown` switch, measuring container width for responsive switching, `aria-label` on `Splitter.Handle`, `Tabs.List`, `Conversation.Viewport`, and scrollable `CodeBlock.Root` (`tabIndex={0}` + `role="region"`), `announceMessages={false}` on `Conversation.Root` when `useStreamingStatus` owns lifecycle announcements, and inset `:focus-visible` styling on scrollable code panels so containers do not clip the ring.
+
+**Watch for:** Leaving `announceMessages={true}` on `Conversation.Root` alongside `useStreamingStatus`, which double-announces every reply start and finish. Using native `disabled` on the `Send` button, which drops keyboard focus to `document.body` the moment the prompt clears on submit. Putting `Splitter.Root` inside a container with no definite block size or wrapping `Drilldown` inside `overflow: hidden` that clips focus rings.
+
+## When to use
+
+**When:** Side-by-side AI chat and live artifact inspection (code previews, documents, test checks, or generated UI) that must adapt cleanly to narrow panes or mobile screens.
+
+**When not:** A standalone chat thread with no companion artifact pane → [Conversation](/conversation) plus [Message actions](/recipes/message-actions) or [Tool call](/recipes/tool-call). Full multi-panel IDE docking with drag-to-split tabs → a dedicated windowing layout engine outside Todae's scope.

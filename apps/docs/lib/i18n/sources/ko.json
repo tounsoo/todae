@@ -662,6 +662,15 @@
     "## Props": "4135f3760033",
     "(section order)": "b7619809f1fa"
   },
+  "recipes/ai-workspace": {
+    "(top)": "6d3bef16293d",
+    "# AI workspace": "6ac9aa22afcf",
+    "## Split panes with a Drilldown fallback": "eff82a4715aa",
+    "## Streaming status without duplicate announcements": "0dc8255965a2",
+    "## Accessible composition": "af86d226352a",
+    "## When to use": "3b9c7bae1de8",
+    "(section order)": "c6aef46970ba"
+  },
   "recipes/app-shell": {
     "(top)": "0925aab010f4",
     "# App shell": "bbc530eedcdb",
