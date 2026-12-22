@@ -237,9 +237,13 @@ export function ScrollEdges({ axis, active = true }: { axis: ScrollAxis; active?
       leave: stop,
     });
     el.addEventListener('scroll', show, { passive: true });
-    // Firefox can leave a newly focused row under a shown arrow, inside the
-    // scrollport, so the scroll padding the arrow adds is honored here too.
-    const focused = (event: FocusEvent) => revealRing(el, event.target);
+    const focused = (event: FocusEvent) => {
+      show();
+      const top = el.scrollTop;
+      const left = el.scrollLeft;
+      revealRing(el, event.target);
+      if (el.scrollTop !== top || el.scrollLeft !== left) show();
+    };
     el.addEventListener('focusin', focused);
     // An overlay shows its popover in its own layout effect, which runs after
     // this one, so on an open the scroller is still display: none here and
