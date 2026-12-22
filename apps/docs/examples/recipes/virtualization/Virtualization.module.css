@@ -1,0 +1,116 @@
+.optionViewport {
+  overflow-y: auto;
+  max-block-size: 16rem;
+  border: 1px solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  padding: var(--todae-space-1);
+}
+
+.optionSlice {
+  display: flex;
+  flex-direction: column;
+}
+
+.optionRow {
+  block-size: 2.5rem;
+}
+
+.tableViewport {
+  max-block-size: 18rem;
+  border: 1px solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+}
+
+.stickyHead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--todae-color-bg-surface);
+}
+
+.tableRow {
+  block-size: 2.75rem;
+}
+
+.spacerCell {
+  padding: 0;
+  border: 0;
+}
+
+.treeViewport {
+  overflow-y: auto;
+  max-block-size: 16rem;
+  border: 1px solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  padding: var(--todae-space-1);
+}
+
+.treeList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.treeItem {
+  outline: none;
+}
+
+.treeLabel {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--todae-tree-item-gap);
+  block-size: 2.25rem;
+  padding-inline: calc(var(--todae-tree-item-padding-x) + (var(--_level, 1) - 1) * var(--todae-tree-indent))
+    var(--todae-tree-item-padding-x);
+  border-radius: var(--todae-tree-item-radius);
+  background: var(--todae-tree-item-bg-default);
+  color: var(--todae-tree-item-fg-default);
+  font-size: var(--todae-tree-item-font-size);
+  font-weight: var(--todae-tree-item-font-weight);
+  line-height: var(--todae-tree-item-leading);
+  cursor: default;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .treeItem:not([data-selected]) > .treeLabel:hover {
+    background: var(--todae-tree-item-bg-hover);
+  }
+}
+
+.treeItem[data-selected] > .treeLabel {
+  background: var(--todae-tree-item-bg-selected);
+  color: var(--todae-tree-item-fg-selected);
+}
+
+.treeItem:focus-visible > .treeLabel {
+  outline: var(--todae-focus-ring-width) solid var(--todae-tree-item-ring-focus);
+  outline-offset: calc(-1 * var(--todae-focus-ring-width));
+}
+
+.treeChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+}
+
+.conversationFrame {
+  position: relative;
+  border: 1px solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+}
+
+.conversationViewport {
+  block-size: 18rem;
+}
+
+.conversationMessage {
+  box-sizing: border-box;
+  min-block-size: 4.5rem;
+}

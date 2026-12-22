@@ -902,6 +902,19 @@
     "## When to use": "125cdba98fc2",
     "(section order)": "e092ab2bb711"
   },
+  "recipes/virtualization": {
+    "(top)": "73fea9b23ccd",
+    "# Virtualization": "4c47e3d7a25d",
+    "## What every virtualizer must preserve": "76ea05286497",
+    "## Shared windowing helper": "3296537f2423",
+    "## Virtualized OptionList": "28a7a8f0d95e",
+    "## Virtualized Table": "6de4902e5710",
+    "## Virtualized Tree": "7d27ba0107b3",
+    "## Virtualized Conversation": "0a9d20f4b0e1",
+    "## Accessible composition": "07993a7b66c3",
+    "## When to use": "21e1db71a01b",
+    "(section order)": "aa1ff8e65a36"
+  },
   "recipes/wizard": {
     "(top)": "aabd1af416d7",
     "# Wizard": "2846efddb4e8",
