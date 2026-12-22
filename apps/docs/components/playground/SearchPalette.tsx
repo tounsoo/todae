@@ -36,12 +36,14 @@ export function SearchPalette({
   invoices,
   onOpenInvoice,
   icon,
+  shortcuts = true,
 }: {
   kit: Kit;
   commands: readonly PaletteCommand[];
   invoices: readonly Invoice[];
   onOpenInvoice: (id: string) => void;
   icon?: ReactNode;
+  shortcuts?: boolean;
 }) {
   const { copy } = kit;
   const options: ComboboxOption[] = [
@@ -60,13 +62,21 @@ export function SearchPalette({
       else commands.find((command) => command.value === value)?.run();
     },
   });
-  useHotkey(['Control+K', 'Meta+K'], () => {
-    if (!cb.open) cb.setOpen(true);
-  });
+  useHotkey(
+    ['Control+K', 'Meta+K'],
+    () => {
+      if (!cb.open) cb.setOpen(true);
+    },
+    { enabled: shortcuts },
+  );
 
   return (
     <>
-      <Button.Root {...cb.getTriggerProps()} variant="secondary" aria-keyshortcuts="Control+K Meta+K">
+      <Button.Root
+        {...cb.getTriggerProps()}
+        variant="secondary"
+        aria-keyshortcuts={shortcuts ? 'Control+K Meta+K' : undefined}
+      >
         {icon ? <Button.Icon>{icon}</Button.Icon> : null}
         {copy.search}
       </Button.Root>

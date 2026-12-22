@@ -129,6 +129,11 @@ export type Dictionary = {
     | 'contrastFixed'
     | 'contrastShowAll'
     | 'contrastShowPassing'
+    | 'compare'
+    | 'compareOff'
+    | 'compareCustom'
+    | 'compareStop'
+    | 'compareStage'
     | 'stage',
     string
   >;
@@ -300,6 +305,11 @@ const en: Dictionary = {
     contrastFixed: 'Set {path} lightness to {to} (Lc {lc}).',
     contrastShowAll: 'All {count} pairs',
     contrastShowPassing: 'Passing {count} pairs',
+    compare: 'Compare brand',
+    compareOff: 'Off',
+    compareCustom: 'Imported theme',
+    compareStop: 'Stop comparing',
+    compareStage: 'Compare: {name}',
     stage: 'Preview',
   },
   packageNameProblems: {
@@ -482,6 +492,11 @@ const ko: Dictionary = {
     contrastFixed: '{path} 명도를 {to}(으)로 맞췄습니다 (Lc {lc}).',
     contrastShowAll: '전체 {count}개 쌍 보기',
     contrastShowPassing: '통과한 {count}개 쌍 보기',
+    compare: '브랜드 비교',
+    compareOff: '끄기',
+    compareCustom: '가져온 테마',
+    compareStop: '비교 닫기',
+    compareStage: '비교: {name}',
     stage: '미리보기',
   },
   packageNameProblems: {

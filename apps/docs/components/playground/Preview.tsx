@@ -78,12 +78,14 @@ export const Preview = memo(function Preview({
   locale,
   toaster: shared,
   data = 'demo',
+  shortcuts = true,
 }: {
   library?: IconLibrary;
   locale: Locale;
   toaster?: PreviewToaster;
   /** The dev-only worst-case and empty data. The reducer reads it once, so a change needs a new key. */
   data?: PreviewDataMode;
+  shortcuts?: boolean;
 }) {
   const icons = library?.icons;
   const copy = PREVIEW_COPY[locale];
@@ -194,7 +196,14 @@ export const Preview = memo(function Preview({
             </div>
           </div>
           <div className="preview-actions">
-            <SearchPalette kit={kit} commands={commands} invoices={billing.invoices} onOpenInvoice={actions.open} icon={icons?.search} />
+            <SearchPalette
+              kit={kit}
+              commands={commands}
+              invoices={billing.invoices}
+              onOpenInvoice={actions.open}
+              icon={icons?.search}
+              shortcuts={shortcuts}
+            />
             <Button.Root variant="secondary">
               {icons ? <Button.Icon>{icons.mail}</Button.Icon> : null}
               {copy.invite}

@@ -495,4 +495,43 @@ describe('Playground', () => {
     fireEvent.change(screen.getByLabelText('color.fg.muted'), { target: { value: 'oklch(0.45 0 0)' } });
     expect(status.textContent).toBe('');
   });
+
+  it('compares two brands side-by-side with isolated tokens, shared modes, single Ctrl K, and focus recovery', () => {
+    render(<Playground locale="en" />);
+    const compareSelect = screen.getByLabelText('Compare brand') as HTMLSelectElement;
+    expect(compareSelect.value).toBe('none');
+    expect(screen.queryByRole('region', { name: /Compare:/ })).toBeNull();
+
+    fireEvent.click(screen.getByLabelText('Porcelain'));
+    fireEvent.change(compareSelect, { target: { value: 'anvil' } });
+
+    const compareStage = screen.getByRole('region', { name: 'Compare: Anvil' });
+    expect(compareStage.getAttribute('data-preset')).toBe('anvil');
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.5 0.09 165)');
+    expect(compareStage.style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.532 0.198 258)');
+
+    fireEvent.change(screen.getByLabelText('color.accent.default'), { target: { value: 'oklch(0.42 0.15 30)' } });
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.42 0.15 30)');
+    expect(compareStage.style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.532 0.198 258)');
+
+    fireEvent.click(screen.getByRole('button', { name: 'dark' }));
+    expect(stage().getAttribute('data-appearance')).toBe('dark');
+    expect(compareStage.getAttribute('data-appearance')).toBe('dark');
+    expect(compareStage.style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.749 0.132 254)');
+
+    fireEvent.click(within(screen.getByRole('group', { name: 'Direction' })).getByRole('button', { name: 'rtl' }));
+    expect(stage().getAttribute('dir')).toBe('rtl');
+    expect(compareStage.getAttribute('dir')).toBe('rtl');
+
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+    expect(screen.getAllByRole('dialog', { name: 'Search' })).toHaveLength(1);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    const stopButton = screen.getByRole('button', { name: 'Stop comparing' });
+    stopButton.focus();
+    fireEvent.click(stopButton);
+    expect(screen.queryByRole('region', { name: 'Compare: Anvil' })).toBeNull();
+    expect(compareSelect.value).toBe('none');
+    expect(document.activeElement).toBe(compareSelect);
+  });
 });
