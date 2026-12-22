@@ -142,6 +142,10 @@
       "types": "./dist/scripts/tokens-builder.d.ts",
       "default": "./dist/scripts/tokens-builder.js"
     },
+    "./strings/ko": {
+      "types": "./dist/strings/ko.d.ts",
+      "default": "./dist/strings/ko.js"
+    },
     "./test-setup": {
       "types": "./dist/test-setup.d.ts",
       "default": "./dist/test-setup.js"
