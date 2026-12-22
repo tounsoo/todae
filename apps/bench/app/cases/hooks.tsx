@@ -42,6 +42,7 @@ import {
   useRovingFocus,
   useSelection,
   useSheetPresentation,
+  useStreamingStatus,
   useStrings,
   type ComboboxOption,
   type LanePlace,
@@ -168,6 +169,21 @@ function AnnouncerItem({ index, tick }: ItemProps) {
     <button type="button" data-bench-trigger onClick={() => announce(`Draft ${index} saved`)}>
       Save draft {index} {tick}
     </button>
+  );
+}
+
+function StreamingStatusItem({ index, tick }: ItemProps) {
+  const [status, setStatus] = useState<'idle' | 'streaming'>('idle');
+  const { getRegionProps } = useStreamingStatus({
+    status,
+    milestone: status === 'streaming' ? `Step ${tick}` : undefined,
+  });
+  return (
+    <div {...getRegionProps()}>
+      <button type="button" data-bench-trigger onClick={() => setStatus((prev) => (prev === 'idle' ? 'streaming' : 'idle'))}>
+        Stream {index} {tick}
+      </button>
+    </div>
   );
 }
 
@@ -950,6 +966,14 @@ export const HOOKS = {
       id: 'use-sheet-presentation',
       title: 'useSheetPresentation read into a label',
       Case: many(SheetPresentationItem),
+    },
+  ],
+  useStreamingStatus: [
+    {
+      id: 'use-streaming-status',
+      title: 'useStreamingStatus on a streaming region toggled from idle',
+      Case: many(StreamingStatusItem),
+      interact: click('[data-bench-trigger]'),
     },
   ],
   useStrings: [

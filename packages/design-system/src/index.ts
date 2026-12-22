@@ -439,6 +439,13 @@ export {
   type UseClipboardResult,
 } from './hooks/useClipboard.js';
 export {
+  useStreamingStatus,
+  type StreamingPhase,
+  type UseStreamingStatusOptions,
+  type UseStreamingStatusRegionProps,
+  type UseStreamingStatusResult,
+} from './hooks/useStreamingStatus.js';
+export {
   useCombobox,
   type ComboboxCloseReason,
   type ComboboxFilterOptions,

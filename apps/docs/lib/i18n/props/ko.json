@@ -3626,5 +3626,43 @@
       "en": "Direction the rule runs. Vertical sets aria-orientation=\"vertical\" and stretches across a flex or grid row.",
       "ko": "구분선의 방향입니다. vertical이면 aria-orientation=\"vertical\"을 설정하고 flex나 grid 행 높이에 맞춰 늘어납니다."
     }
+  },
+  "useStreamingStatus": {
+    "status": {
+      "en": "Current lifecycle phase of the streaming response.",
+      "ko": "스트리밍 응답의 현재 생명주기 단계입니다."
+    },
+    "milestone": {
+      "en": "Current milestone or step label, announced politely at most once per throttleMs while status is \"streaming\".",
+      "ko": "현재 마일스톤이나 단계 레이블입니다. status가 \"streaming\"인 동안 throttleMs당 최대 한 번 polite하게 알립니다."
+    },
+    "throttleMs": {
+      "en": "Minimum milliseconds between polite milestone announcements while streaming.",
+      "ko": "스트리밍 중 polite 마일스톤 알림 사이의 최소 밀리초 간격입니다."
+    },
+    "heartbeatMs": {
+      "en": "Milliseconds between periodic polite progress reminders when no announcement has fired while streaming. false disables heartbeats.",
+      "ko": "스트리밍 중 알림이 없을 때 주기적으로 polite 진행 알림을 보내는 밀리초 간격입니다. false면 끕니다."
+    },
+    "startedMessage": {
+      "en": "Read politely when status enters \"streaming\". Default is the messageStarted string from StringsProvider. An empty string reads nothing.",
+      "ko": "status가 \"streaming\"으로 들어갈 때 polite하게 읽을 텍스트입니다. 기본값은 StringsProvider의 messageStarted 문자열이며, 빈 문자열이면 읽지 않습니다."
+    },
+    "progressMessage": {
+      "en": "Read politely on each heartbeat while streaming. Default is non-empty startedMessage, or messageStarted from StringsProvider. An empty string reads nothing.",
+      "ko": "스트리밍 중 하트비트마다 polite하게 읽을 텍스트입니다. 기본값은 비어 있지 않은 startedMessage 또는 StringsProvider의 messageStarted이며, 빈 문자열이면 읽지 않습니다."
+    },
+    "completeMessage": {
+      "en": "Read politely when status leaves \"streaming\" into \"complete\". Default is the messageFinished string from StringsProvider. An empty string reads nothing.",
+      "ko": "status가 \"streaming\"에서 \"complete\"로 끝날 때 polite하게 읽을 텍스트입니다. 기본값은 StringsProvider의 messageFinished 문자열이며, 빈 문자열이면 읽지 않습니다."
+    },
+    "stoppedMessage": {
+      "en": "Read politely when status leaves \"streaming\" into \"stopped\". Silent unless provided.",
+      "ko": "status가 \"streaming\"에서 \"stopped\"로 중단될 때 polite하게 읽을 텍스트입니다. 넘기지 않으면 읽지 않습니다."
+    },
+    "errorMessage": {
+      "en": "Read assertively when status transitions into \"error\". Silent unless provided.",
+      "ko": "status가 \"error\"로 전환될 때 assertive하게 읽을 텍스트입니다. 넘기지 않으면 읽지 않습니다."
+    }
   }
 }

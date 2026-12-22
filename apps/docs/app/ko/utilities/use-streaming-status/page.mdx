@@ -1,0 +1,33 @@
+import StreamingStatusDemo from '../../../../examples/utilities/use-streaming-status/StreamingStatusDemo';
+
+# useStreamingStatus
+
+`useStreamingStatus(options)`는 토큰마다 읽지 않고 스트리밍 AI 응답의 상태 전환과 단계별 마일스톤을 스크린 리더에 알립니다.
+
+<Example of={StreamingStatusDemo} block />
+
+스트리밍 토큰이 들어오는 컨테이너에 직접 `aria-live`를 두면 조각난 텍스트가 스크린 리더에 쏟아집니다. `useStreamingStatus`는 상태 전환과 마일스톤을 [useAnnouncer](/utilities/use-announcer)로 전달하고, `getRegionProps()`는 `status`가 `"streaming"`인 동안에만 스트리밍 컨테이너에 `aria-busy`를 설정합니다.
+
+- **생명주기 기본값:** `"streaming"`으로 들어가면 `startedMessage`(기본값은 [StringsProvider](/utilities/strings-provider)의 `messageStarted`)를 읽고, `"streaming"`에서 `"complete"`로 끝나면 `completeMessage`(기본값은 `messageFinished`)를 읽습니다. `"stopped"`로 중단되면 `stoppedMessage`가 있을 때 읽고, `"error"`로 전환되면 `errorMessage`가 있을 때 assertive하게 읽습니다. 마운트 시점에 이미 `"complete"`, `"stopped"`, `"error"`인 과거 항목은 알리지 않습니다.
+- **스로틀된 마일스톤:** 스트리밍 중 바뀌는 `milestone` 문자열을 넘기거나 `announceMilestone(message)`를 호출합니다. polite 마일스톤은 `throttleMs`(기본 3,000ms)당 최대 한 번만 읽히며, 짧은 시간에 여러 단계가 지나가면 마지막 마일스톤만 창이 열릴 때 읽힙니다. 종료·중단·오류 전환은 대기 중인 마일스톤을 즉시 취소합니다.
+- **선택적 하트비트:** 긴 침묵 구간에 주기적으로 진행 상황을 알리려면 `heartbeatMs`(예: `10000`)를 넘깁니다. 마일스톤이 읽힐 때마다 하트비트 타이머가 초기화됩니다.
+
+[Conversation](/conversation) 안에서는 `Conversation.Root`가 이미 `Conversation.Content` 안 `<article>` 요소의 `aria-busy`로 메시지 시작과 완료를 알립니다. 시작과 완료가 두 번 읽히지 않도록 `startedMessage=""`, `completeMessage=""`를 넘기거나 `Conversation.Root`에 `announceMessages={false}`를 설정하세요.
+
+## 접근성을 지키는 조합
+
+**Todae가 맡는 것:** [useAnnouncer](/utilities/use-announcer)를 통한 공유 polite·assertive 라이브 영역, 마일스톤 스로틀링과 최신 값 병합, 종료 전환 시 대기 타이머 취소, 오류의 assertive 알림, `getRegionProps()`의 `aria-busy` 토글.
+
+**직접 제공할 것:** `status` 생명주기 상태, 독자의 언어로 작성된 `milestone` / `stoppedMessage` / `errorMessage` 문자열, 시각 사용자를 위한 상태 표시, 스트리밍 텍스트 컨테이너에 `getRegionProps()` 전달.
+
+**주의할 점:** `useStreamingStatus`와 함께 스트리밍 텍스트 컨테이너에 `aria-live`를 두지 마세요. 토큰이 마일스톤 알림을 덮어씁니다. `Conversation.Root` 안에서는 `announceMessages={false}`나 빈 `startedMessage` / `completeMessage` 중 하나로 중복 알림을 막으세요.
+
+## 언제 쓰나요
+
+**언제:** 스트리밍 AI 응답, 다단계 에이전트 실행, 도구 호출 진행처럼 토큰별 남발 없이 단계와 완료 알림이 필요할 때.
+
+**쓰지 않을 때:** "초안이 저장되었습니다" 같은 단발성 비동기 결과 → [useAnnouncer](/utilities/use-announcer). 시각 사용자도 읽어야 하는 오류 배너 → [Alert](/alert).
+
+## Props
+
+<PropsTable name="useStreamingStatus" />
