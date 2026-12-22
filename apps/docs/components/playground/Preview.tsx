@@ -32,6 +32,7 @@ import {
   Text,
   Toast,
   Tree,
+  useStrings,
   type Glyphs,
   type Toaster,
 } from '@tounsoo/todae';
@@ -78,15 +79,23 @@ export const Preview = memo(function Preview({
   locale,
   toaster: shared,
   data = 'demo',
+  shortcuts = true,
+  landmarkPrefix,
+  toastRegion = true,
 }: {
   library?: IconLibrary;
   locale: Locale;
   toaster?: PreviewToaster;
   /** The dev-only worst-case and empty data. The reducer reads it once, so a change needs a new key. */
   data?: PreviewDataMode;
+  shortcuts?: boolean;
+  landmarkPrefix?: string;
+  toastRegion?: boolean;
 }) {
   const icons = library?.icons;
   const copy = PREVIEW_COPY[locale];
+  const strings = useStrings();
+  const qualify = (label: string) => (landmarkPrefix ? `${landmarkPrefix}: ${label}` : label);
   const kit = useMemo(() => makeKit(copy, locale), [copy, locale]);
   const ids = { email: useId(), plan: useId(), start: useId(), seats: useId(), billing: useId(), storage: useId(), faq: useId(), terms: useId(), file: useId() };
   // Todae draws no icons, so with its own glyphs the actions take Lucide's.
@@ -171,6 +180,7 @@ export const Preview = memo(function Preview({
   const sum = totals(billing.invoices);
   const billed = sum.paid + sum.open;
   const customers = [...new Set(billing.invoices.map((invoice) => invoice.customer))].sort((a, b) => a.localeCompare(b));
+  const fileLabel = isFile(file) ? FILES[file] : copy.fileDetails;
 
   return (
     <GlyphsProvider glyphs={library?.glyphs ?? NO_GLYPHS}>
@@ -181,7 +191,7 @@ export const Preview = memo(function Preview({
               <Avatar.Fallback>{copy.user.initials}</Avatar.Fallback>
             </Avatar.Root>
             <div>
-              <Breadcrumbs.Root>
+              <Breadcrumbs.Root aria-label={qualify(strings.breadcrumbs)}>
                 <Breadcrumbs.Item>
                   <Link.Root href="#preview" onClick={(event) => event.preventDefault()}>
                     Acme
@@ -194,7 +204,14 @@ export const Preview = memo(function Preview({
             </div>
           </div>
           <div className="preview-actions">
-            <SearchPalette kit={kit} commands={commands} invoices={billing.invoices} onOpenInvoice={actions.open} icon={icons?.search} />
+            <SearchPalette
+              kit={kit}
+              commands={commands}
+              invoices={billing.invoices}
+              onOpenInvoice={actions.open}
+              icon={icons?.search}
+              shortcuts={shortcuts}
+            />
             <Button.Root variant="secondary">
               {icons ? <Button.Icon>{icons.mail}</Button.Icon> : null}
               {copy.invite}
@@ -322,6 +339,7 @@ export const Preview = memo(function Preview({
             kit={kit}
             actions={actions}
             more={actionLibrary.glyphs.ellipsis}
+            landmarkPrefix={landmarkPrefix}
           />
 
           <AssistantCard className="preview-span-2" kit={kit} actionLibrary={actionLibrary} />
@@ -448,9 +466,14 @@ export const Preview = memo(function Preview({
                   </Splitter.Panel>
                   <Splitter.Handle aria-label={copy.files} />
                   <Splitter.Panel>
-                    <div className="preview-split-pane" role="region" aria-labelledby={ids.file}>
+                    <div
+                      className="preview-split-pane"
+                      role="region"
+                      aria-label={landmarkPrefix ? qualify(fileLabel) : undefined}
+                      aria-labelledby={landmarkPrefix ? undefined : ids.file}
+                    >
                       <Text.Root id={ids.file} weight="medium">
-                        {isFile(file) ? FILES[file] : copy.fileDetails}
+                        {fileLabel}
                       </Text.Root>
                       <Text.Root tone="muted">{isFile(file) ? copy.fileMeta[file] : ''}</Text.Root>
                     </div>
@@ -502,25 +525,27 @@ export const Preview = memo(function Preview({
           actions={actions}
         />
         <NewInvoice open={creating} onOpenChange={setCreating} kit={kit} customers={customers} terms={terms ?? 0} onCreate={create} />
-        <Toast.Region toaster={toaster}>
-          {(toast) => (
-            <Toast.Root>
-              <Toast.Title className="preview-toast-title">{toast.title}</Toast.Title>
-              {toast.description ? <Toast.Description>{toast.description}</Toast.Description> : null}
-              {toast.onUndo ? (
-                <Toast.Action
-                  onClick={() => {
-                    toast.onUndo?.();
-                    toaster.dismiss(toast.id);
-                  }}
-                >
-                  {copy.toasts.undo}
-                </Toast.Action>
-              ) : null}
-              <Toast.Close />
-            </Toast.Root>
-          )}
-        </Toast.Region>
+        {toastRegion ? (
+          <Toast.Region toaster={toaster}>
+            {(toast) => (
+              <Toast.Root>
+                <Toast.Title className="preview-toast-title">{toast.title}</Toast.Title>
+                {toast.description ? <Toast.Description>{toast.description}</Toast.Description> : null}
+                {toast.onUndo ? (
+                  <Toast.Action
+                    onClick={() => {
+                      toast.onUndo?.();
+                      toaster.dismiss(toast.id);
+                    }}
+                  >
+                    {copy.toasts.undo}
+                  </Toast.Action>
+                ) : null}
+                <Toast.Close />
+              </Toast.Root>
+            )}
+          </Toast.Region>
+        ) : null}
       </div>
     </GlyphsProvider>
   );

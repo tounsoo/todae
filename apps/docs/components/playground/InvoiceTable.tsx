@@ -65,6 +65,7 @@ export function InvoiceTable({
   actions,
   more,
   className,
+  landmarkPrefix,
 }: {
   invoices: readonly Invoice[];
   kit: Kit;
@@ -72,8 +73,10 @@ export function InvoiceTable({
   /** The glyph on each row's menu button. */
   more: ReactNode;
   className?: string;
+  landmarkPrefix?: string;
 }) {
   const { copy } = kit;
+  const qualify = (label: string) => (landmarkPrefix ? `${landmarkPrefix}: ${label}` : label);
   const [sort, setSort] = useState<Sort>({ column: 'id', direction: 'descending' });
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<Filter>('all');
@@ -135,7 +138,7 @@ export function InvoiceTable({
       </Card.Header>
       <Card.Body>
         {/* Focusable, so it stays a named region that keys can scroll though the table holds buttons. */}
-        <ScrollArea.Root axis="inline" focusable aria-label={copy.invoiceList}>
+        <ScrollArea.Root axis="inline" focusable aria-label={qualify(copy.invoiceList)}>
           <Table.Root>
             <Table.Head>
               <Table.Row>
@@ -181,7 +184,7 @@ export function InvoiceTable({
         </ScrollArea.Root>
       </Card.Body>
       <Card.Footer>
-        <Pagination.Root aria-label={copy.invoicePages}>
+        <Pagination.Root aria-label={qualify(copy.invoicePages)}>
           {Array.from({ length: pages }, (_, index) => index + 1).map((item) => (
             <Pagination.Item key={item}>
               <button type="button" aria-current={item === current ? 'page' : undefined} onClick={() => setPage(item)}>

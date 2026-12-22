@@ -58,6 +58,7 @@ const LAYER_NAMES = Object.keys(LAYERS) as Layer[];
 const APPEARANCES = ['system', 'light', 'dark'] as const;
 const DENSITIES = ['compact', 'comfortable', 'spacious'] as const;
 const DIRECTIONS = ['ltr', 'rtl'] as const;
+const COMPARE_OFF = 'none';
 type Direction = (typeof DIRECTIONS)[number];
 
 function ModeToggle<T extends string>({
@@ -340,9 +341,12 @@ export function Playground({ locale }: { locale: Locale }) {
   const importFileId = useId();
   const importPasteId = useId();
   const importErrorId = useId();
+  const compareId = useId();
   const packageNameRef = useRef<HTMLInputElement>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
   const importPasteRef = useRef<HTMLTextAreaElement>(null);
+  const compareSelectRef = useRef<HTMLSelectElement>(null);
+  const editThemeRef = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [appearance, setAppearance] = useState<Appearance>('system');
   const [density, setDensity] = useState<Density>('comfortable');
@@ -351,6 +355,7 @@ export function Playground({ locale }: { locale: Locale }) {
   // Todae's own glyphs, or one of three icon libraries for the preview's icons and glyphs.
   const [iconsId, setIconsId] = useState('todae');
   const [direction, setDirection] = useState<Direction>('ltr');
+  const [comparePresetId, setComparePresetId] = useState<string>(COMPARE_OFF);
   const [layer, setLayer] = useState<Layer>('semantic');
   const [filter, setFilter] = useState('');
   const [presetId, setPresetId] = useState<string | null>(PRESETS[0]?.id ?? 'graphite');
@@ -368,6 +373,8 @@ export function Playground({ locale }: { locale: Locale }) {
   const Rail = narrow ? 'div' : 'aside';
   const resolved = useResolvedAppearance(appearance);
   const preset = presetId === null ? undefined : (PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0]);
+  const comparePreset =
+    comparePresetId === COMPARE_OFF ? undefined : PRESETS.find((candidate) => candidate.id === comparePresetId);
   const presetFor = (mode: 'light' | 'dark') => withMotion(preset?.[mode] ?? {}, motion);
   // The motion replay's Opt-in motion switch. While it is on, the opt-in motions are in the copied JSON too.
   const [optIn, setOptIn] = useState(false);
@@ -379,6 +386,12 @@ export function Playground({ locale }: { locale: Locale }) {
     () => ({ ...withMotion(preset?.[resolved] ?? {}, motion), ...edits[resolved] }),
     [preset, resolved, motion, edits],
   );
+  const compareOverrides = useMemo(() => {
+    if (!comparePreset) return {};
+    const themed = withMotion(comparePreset[resolved], motion);
+    return optIn ? { ...themed, ...optInMotion(themed) } : themed;
+  }, [comparePreset, resolved, motion, optIn]);
+  const primaryBrandName = importedName ?? preset?.name ?? t.compareCustom;
   const paths = LAYERS[layer].filter((path) => path.includes(filter.trim().toLowerCase()));
   const changed = Object.keys(edits.light).length + Object.keys(edits.dark).length;
 
@@ -703,6 +716,25 @@ export function Playground({ locale }: { locale: Locale }) {
           </ToggleGroup.Root>
         </div>
         <ModeToggle id="pg-direction" label={t.direction} value={direction} options={DIRECTIONS} onChange={setDirection} />
+        <Field.Group>
+          <Label.Root htmlFor={compareId} className="pg-heading">
+            {t.compare}
+          </Label.Root>
+          <Field.Root id={compareId}>
+            <Field.Select
+              ref={compareSelectRef}
+              value={comparePresetId}
+              onValueChange={setComparePresetId}
+            >
+              <option value={COMPARE_OFF}>{t.compareOff}</option>
+              {PRESETS.map((candidate) => (
+                <option key={candidate.id} value={candidate.id} lang="en">
+                  {candidate.name}
+                </option>
+              ))}
+            </Field.Select>
+          </Field.Root>
+        </Field.Group>
       </div>
     </>
   );
@@ -729,6 +761,8 @@ export function Playground({ locale }: { locale: Locale }) {
       }
     />
   );
+
+  const activeLibrary = ICON_LIBRARIES.find((library) => library.id === iconsId);
 
   return (
     <div className="playground">
@@ -758,31 +792,92 @@ export function Playground({ locale }: { locale: Locale }) {
       {/* Overrides only beat density tokens on the element that carries
           data-density, so the stage carries both. */}
       <div className="pg-stage-theme">
-        <ThemeProvider
-          ref={stageRef}
-          className="pg-stage"
-          role="region"
-          aria-label={t.stage}
-          appearance={appearance}
-          overrides={overrides}
-          dir={direction}
-          data-density={density}
-          data-preset={presetId ?? 'imported'}
-        >
-          {/* The preview is a product in the reader's language, so Todae's own text is too. */}
-          <StringsProvider strings={TODAE_STRINGS[locale]}>
-            {/* The replay lays slow motion and the opt-in motions over the preview too, but not over the stage's own tokens, so the editor never shows them. The JSON carries the opt-in motions while that switch is on. */}
-            <MotionStage overrides={overrides} optIn={optIn} onOptInChange={setOptIn} toaster={toaster} copy={motionCopy}>
-              <Preview
-                key={data}
-                data={data}
-                locale={locale}
-                library={ICON_LIBRARIES.find((library) => library.id === iconsId)}
-                toaster={toaster}
-              />
-            </MotionStage>
-          </StringsProvider>
-        </ThemeProvider>
+        <div className="pg-stage-grid" data-comparing={comparePreset ? '' : undefined}>
+          <div className="pg-stage-pane" data-compare-role="primary">
+            {comparePreset ? (
+              <div className="pg-compare-bar">
+                <span className="pg-compare-title">
+                  <span lang={preset ? 'en' : undefined}>{primaryBrandName}</span>
+                  {changedLabel}
+                </span>
+              </div>
+            ) : null}
+            <ThemeProvider
+              ref={stageRef}
+              className="pg-stage"
+              role="region"
+              aria-label={t.stage}
+              appearance={appearance}
+              overrides={overrides}
+              dir={direction}
+              data-density={density}
+              data-preset={presetId ?? 'imported'}
+            >
+              {/* The preview is a product in the reader's language, so Todae's own text is too. */}
+              <StringsProvider strings={TODAE_STRINGS[locale]}>
+                {/* The replay lays slow motion and the opt-in motions over the preview too, but not over the stage's own tokens, so the editor never shows them. The JSON carries the opt-in motions while that switch is on. */}
+                <MotionStage
+                  overrides={overrides}
+                  optIn={optIn}
+                  onOptInChange={setOptIn}
+                  toaster={toaster}
+                  copy={motionCopy}
+                  placement={comparePreset ? 'after' : 'before'}
+                >
+                  <Preview
+                    key={data}
+                    data={data}
+                    locale={locale}
+                    library={activeLibrary}
+                    toaster={toaster}
+                  />
+                </MotionStage>
+              </StringsProvider>
+            </ThemeProvider>
+          </div>
+          {comparePreset ? (
+            <div className="pg-stage-pane" data-compare-role="compare">
+              <div className="pg-compare-bar">
+                <span className="pg-compare-title" lang="en">
+                  {comparePreset.name}
+                </span>
+                <Button.Root
+                  variant="ghost"
+                  onClick={() => {
+                    setComparePresetId(COMPARE_OFF);
+                    const target = compareSelectRef.current ?? editThemeRef.current;
+                    target?.focus({ preventScroll: true });
+                  }}
+                >
+                  {t.compareStop}
+                </Button.Root>
+              </div>
+              <ThemeProvider
+                className="pg-stage pg-stage-compare"
+                role="region"
+                aria-label={t.compareStage.replace('{name}', comparePreset.name)}
+                appearance={appearance}
+                overrides={compareOverrides}
+                dir={direction}
+                data-density={density}
+                data-preset={comparePreset.id}
+              >
+                <StringsProvider strings={TODAE_STRINGS[locale]}>
+                  <Preview
+                    key={`compare:${data}`}
+                    data={data}
+                    locale={locale}
+                    library={activeLibrary}
+                    toaster={toaster}
+                    toastRegion={false}
+                    landmarkPrefix={comparePreset.name}
+                    shortcuts={false}
+                  />
+                </StringsProvider>
+              </ThemeProvider>
+            </div>
+          ) : null}
+        </div>
       </div>
       {DEV ? (
         // Plain chrome, not part of the theme under test, and never in a production build.
@@ -806,6 +901,7 @@ export function Playground({ locale }: { locale: Locale }) {
             tokens open in a sheet over its lower half. */}
           <div className="pg-sheet-bar" ref={reserveBar}>
             <Button.Root
+              ref={editThemeRef}
               variant="secondary"
               aria-haspopup="dialog"
               onClick={() => {
