@@ -2,4 +2,4 @@
 '@tounsoo/todae': patch
 ---
 
-`Contents.Root` now keeps its picked-section observer across no-op initial resize callbacks and height-only resizes so clicked links release promptly when scrolled out of view.
+`Contents.Root` now releases a clicked link's current state reliably when its section scrolls out of view.

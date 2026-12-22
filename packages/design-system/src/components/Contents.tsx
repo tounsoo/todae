@@ -248,13 +248,14 @@ function followSections(
     scroller = nextScroller;
     measuredHeight = height;
     sections = nextSections;
+    const nextRoot = scroller ?? doc;
     for (const observer of passed) observer.disconnect();
     const byLine = new Map<number, IntersectionObserver>();
     for (const { el, line } of sections) {
       let observer = byLine.get(line);
       if (!observer) {
         observer = new IntersectionObserver(update, {
-          root: scroller ?? doc,
+          root: nextRoot,
           rootMargin: `${FAR}px 0px ${Math.min(0, line + 1 - height)}px 0px`,
         });
         byLine.set(line, observer);
@@ -262,7 +263,6 @@ function followSections(
       observer.observe(el);
     }
     passed = [...byLine.values()];
-    const nextRoot = scroller ?? doc;
     if (!view || nextRoot !== viewRoot) {
       view?.disconnect();
       viewRoot = nextRoot;
