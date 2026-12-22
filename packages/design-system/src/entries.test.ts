@@ -41,7 +41,7 @@ const serverEntries = listEntries('server');
 const stringEntries = listEntries('strings');
 const expectedEntries = [...serverEntries, ...stringEntries.map((locale) => `strings/${locale}`)];
 // Exports that are not server or string entries.
-const otherExports = ['.', './todae.css', './dist/todae.css', './schema/components.json', './tokens.json', './tokens-builder', './test-setup', './package.json'];
+const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './test-setup', './package.json'];
 const docsPathMap = (
   JSON.parse(readFileSync(join(import.meta.dirname, '../../../apps/docs/tsconfig.json'), 'utf8')) as { compilerOptions: { paths: Record<string, string[]> } }
 ).compilerOptions.paths;
@@ -156,6 +156,18 @@ describe('package entries', () => {
     // that path is exported too for resolvers that enforce exports.
     expect(pkg.exports['./todae.css']).toBe('./dist/todae.css');
     expect(pkg.exports['./dist/todae.css']).toBe('./dist/todae.css');
+    expect(pkg.exports['./tailwind.css']).toBe('./dist/tailwind.css');
+  });
+
+  it('emits a Tailwind CSS v4 @theme inline bridge in dist/tailwind.css', () => {
+    const css = read('tailwind.css');
+    expect(css).toContain('@theme inline {');
+    expect(css).toContain('  --color-accent-default: var(--todae-color-accent-default);');
+    expect(css).toContain('  --spacing-control-x: var(--todae-space-control-x);');
+    expect(css).toContain('  --radius-md: var(--todae-radius-md);');
+    expect(css).not.toContain('--color-red-500');
+    expect(css).not.toContain('--spacing-4');
+    expect(css).not.toContain('--todae-button-primary-bg-default');
   });
 });
 

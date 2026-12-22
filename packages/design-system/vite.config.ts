@@ -1,8 +1,9 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { normalizePath } from 'vite';
 import { defineConfig, type Plugin } from 'vitest/config';
 import { pinTestLocale, testLocaleEnv } from '../../vitest.locale';
+import { emitTailwindTheme, type TailwindToken } from './scripts/tokens/emit-tailwind.ts';
 
 // ICU reads LANG when the worker process starts, before Vitest applies test.env.
 if (process.env.VITEST) pinTestLocale();
@@ -51,6 +52,10 @@ function emitPackageCss(): Plugin {
           item.code = item.code.replace(/import\s*["']\.\/todae\.css["'];?\n?/, '');
         }
       }
+      const catalog = JSON.parse(
+        readFileSync(fileURLToPath(new URL('./tokens/tokens.generated.json', import.meta.url)), 'utf8'),
+      ) as { tokens: TailwindToken[] };
+      this.emitFile({ type: 'asset', fileName: 'tailwind.css', source: emitTailwindTheme(catalog.tokens) });
     },
   };
 }

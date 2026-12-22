@@ -69,7 +69,19 @@ Tailwind 4는 `theme`, `base`, `components`, `utilities` 레이어를 쓰고, �
 
 그러면 preflight는 Todae 스타일에 지고, 파트에 붙인 `bg-red-500`이나 `px-8` 같은 유틸리티는 Todae 스타일을 이깁니다. Todae가 `base` 앞에 있으면 preflight가 버튼 배경과 링크 밑줄을 지우고, `utilities` 뒤에 있으면 파트에 붙인 유틸리티는 Todae가 같은 속성을 정하는 곳마다 집니다.
 
-유틸리티에서 Todae 토큰을 쓰려면 `@theme inline`으로 연결합니다.
+직접 연결하지 않고 Todae의 기본 토큰을 유틸리티에서 쓰려면 Tailwind CSS 다음에 `@tounsoo/todae/tailwind.css`를 import합니다.
+
+```css
+@layer theme, base, todae, components, utilities;
+
+@import 'tailwindcss';
+@import '@tounsoo/todae/todae.css';
+@import '@tounsoo/todae/tailwind.css';
+```
+
+이 스타일시트는 Todae의 시맨틱 색상, 밀도 간격, 반경, 타이포그래피(폰트 패밀리, 굵기, 크기, 행간, 자간), `shadow.none`, 코어 이징 토큰(`--color-accent-default`, `--color-fg-muted`, `--spacing-control-x`, `--radius-md`, `--font-sans`, `--text-3`, `--ease-enter` 등)을 `@theme inline` 블록으로 내보내며, Tailwind의 기본 색상 팔레트와 숫자 간격 스케일은 그대로 둡니다. 자체 색상, 그림자, 이징, 폰트 패밀리·굵기나 `space.*`, `radius.*`, `font.size.*`, `font.leading.*`, `font.letter-spacing.*` 토큰을 추가하는 회사 토큰 패키지라면 `todae-tokens build`에 `--tailwind ./todae-tailwind.css`를 넘기고 `@tounsoo/todae/tailwind.css` 대신 생성된 파일을 import합니다.
+
+대신 몇 개의 토큰만 직접 연결하려면 `@theme inline` 블록을 직접 작성합니다.
 
 ```css
 @theme inline {

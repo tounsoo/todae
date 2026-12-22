@@ -135,6 +135,7 @@
     },
     "./todae.css": "./dist/todae.css",
     "./dist/todae.css": "./dist/todae.css",
+    "./tailwind.css": "./dist/tailwind.css",
     "./schema/components.json": "./schema/components.json",
     "./tokens.json": "./tokens/tokens.generated.json",
     "./tokens-builder": {

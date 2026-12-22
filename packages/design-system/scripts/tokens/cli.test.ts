@@ -258,6 +258,62 @@ describe('todae-tokens CLI subcommands', () => {
     expect(missingCatalog.stderr).toContain('src/theme/does-not-exist.json not found');
   });
 
+  it('writes and checks optional --tailwind @theme inline output and skips it in consumers', async () => {
+    const { root, pkg } = await initCompanyRepo();
+    await writeBrand(pkg, {
+      ink: { $type: 'color', $value: { $ref: '#/color/gray/900/$value' } },
+    });
+    const buildArgs = [
+      'build',
+      '--resolver',
+      'tokens/resolver.json',
+      '--base',
+      tokensDir,
+      '--css',
+      'src/theme/todae-theme.css',
+      '--catalog',
+      'src/theme/tokens.catalog.json',
+      '--types',
+      'src/theme/todae-theme.types.ts',
+      '--tailwind',
+      'src/theme/todae-tailwind.css',
+    ];
+    const first = runBin(pkg, buildArgs);
+    expect(first.status, first.stderr).toBe(0);
+    const tailwind = await readFile(join(pkg, 'src', 'theme', 'todae-tailwind.css'), 'utf8');
+    expect(tailwind).toContain('@theme inline {');
+    expect(tailwind).toContain('--color-accent-default: var(--todae-color-accent-default);');
+    expect(tailwind).toContain('--color-brand-ink: var(--todae-brand-ink);');
+    expect(tailwind).toContain('--spacing-control-x: var(--todae-space-control-x);');
+    expect(runBin(pkg, [...buildArgs, '--check']).status).toBe(0);
+
+    git(root, ['add', '.']);
+    git(root, ['commit', '-m', 'base with tailwind']);
+    const base = git(root, ['rev-parse', 'HEAD']).trim();
+
+    await writeBrand(pkg, {
+      ink: { $type: 'color', $value: { $ref: '#/color/gray/700/$value' } },
+    });
+    expect(runBin(pkg, buildArgs).status).toBe(0);
+    git(root, ['add', '.']);
+    git(root, ['commit', '-m', 'update brand.ink']);
+    const head = git(root, ['rev-parse', 'HEAD']).trim();
+
+    const consumers = runBin(pkg, [
+      'consumers',
+      '--catalog',
+      'src/theme/tokens.catalog.json',
+      '--source',
+      'src',
+      '--base',
+      base,
+      '--head',
+      head,
+    ]);
+    expect(consumers.status, consumers.stderr).toBe(0);
+    expect(consumers.stdout).not.toContain('todae-tailwind.css');
+  });
+
   it('fails when --snapshot is missing across the range and accepts symlinked absolute paths', async () => {
     const { root, pkg } = await initCompanyRepo();
     await writeBrand(pkg, {

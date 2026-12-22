@@ -1,4 +1,4 @@
-import { fail, isRecord, publicType } from './shared.ts';
+import { byCodePoint, fail, isRecord, publicType } from './shared.ts';
 
 /** One public token path and the DTCG type both contexts share. */
 export type TokenApiEntry = { path: string; type: string };
@@ -7,10 +7,6 @@ export type TokenApiEntry = { path: string; type: string };
 export type TokenApiSnapshot = { version: 1; tokens: readonly TokenApiEntry[] };
 
 const EMPTY_SNAPSHOT: TokenApiSnapshot = { version: 1, tokens: [] };
-
-function byCodePoint(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
 
 /**
  * One entry per path. The same path in two contexts keeps a single type.

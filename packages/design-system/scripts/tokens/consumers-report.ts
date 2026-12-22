@@ -1,6 +1,6 @@
 import { buildReport, diffSnapshots, parseSnapshot, renderMarkdown, type ConsumerFile, type Report, type Snapshot } from './consumers.ts';
 import { gitFileAt, gitFilesAt, gitRoot, repoPath, resolveCommit } from './git.ts';
-import { COMPANY_PREAMBLE, OVERRIDE_TYPES_HEADER, fail } from './shared.ts';
+import { COMPANY_PREAMBLE, OVERRIDE_TYPES_HEADER, TAILWIND_THEME_HEADER, fail } from './shared.ts';
 
 export type TokenConsumersOptions = {
   /** Git ref for the base commit (default: `origin/main`). */
@@ -56,7 +56,7 @@ function isDefaultConsumerPath(path: string, prefixes: readonly string[]): boole
 }
 
 function isGeneratedSource(path: string, source: string): boolean {
-  if (path.endsWith('.css') && source.startsWith(COMPANY_PREAMBLE)) return true;
+  if (path.endsWith('.css') && (source.startsWith(COMPANY_PREAMBLE) || source.startsWith(TAILWIND_THEME_HEADER))) return true;
   if (path.endsWith('.ts') && source.startsWith(OVERRIDE_TYPES_HEADER)) return true;
   return false;
 }

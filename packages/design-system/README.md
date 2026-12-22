@@ -47,6 +47,7 @@ In Next.js, the main entry is a client module: a Server Component can render the
 - `@tounsoo/todae`: components, headless hooks and providers.
 - `@tounsoo/todae/<name>`, such as `@tounsoo/todae/stack`: entries that a React Server Component can render.
 - `@tounsoo/todae/todae.css`: the stylesheet, with every token as a CSS custom property.
+- `@tounsoo/todae/tailwind.css`: Tailwind CSS v4 `@theme inline` mappings for Todae's foundation tokens.
 - `@tounsoo/todae/strings/ko`: Korean strings for `StringsProvider`.
 - `@tounsoo/todae/tokens.json`: the token catalog.
 - `@tounsoo/todae/schema/components.json`: each component's parts and props.
