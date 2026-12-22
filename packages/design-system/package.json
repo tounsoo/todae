@@ -142,6 +142,10 @@
       "types": "./dist/scripts/tokens-builder.d.ts",
       "default": "./dist/scripts/tokens-builder.js"
     },
+    "./eslint": {
+      "types": "./dist/scripts/eslint.d.ts",
+      "default": "./dist/scripts/eslint.js"
+    },
     "./strings/ko": {
       "types": "./dist/strings/ko.d.ts",
       "default": "./dist/strings/ko.js"

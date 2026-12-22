@@ -14,13 +14,14 @@ describe('docs resolves the design system from source', () => {
   // lacks and whose class names the docs' source CSS does not define.
   it('maps every module entry of @tounsoo/todae to its source file', () => {
     const modules = Object.entries(pkg.exports)
-      .filter(([, value]) => typeof value === 'object' && value !== null && 'default' in value)
-      .map(([key]) => (key === '.' ? '@tounsoo/todae' : `@tounsoo/todae/${key.slice(2)}`));
-    expect(modules).toEqual(expect.arrayContaining(['@tounsoo/todae', '@tounsoo/todae/stack', '@tounsoo/todae/text']));
-    for (const name of modules) {
+      .filter((entry): entry is [string, { default: string }] => typeof entry[1] === 'object' && entry[1] !== null && 'default' in entry[1])
+      .map(([key, value]) => ({
+        name: key === '.' ? '@tounsoo/todae' : `@tounsoo/todae/${key.slice(2)}`,
+        dir: typeof value.default === 'string' && value.default.startsWith('./dist/scripts/') ? 'scripts' : 'src',
+      }));
+    expect(modules.map((m) => m.name)).toEqual(expect.arrayContaining(['@tounsoo/todae', '@tounsoo/todae/stack', '@tounsoo/todae/text']));
+    for (const { name, dir } of modules) {
       const target = tsconfig.compilerOptions.paths[name]?.[0];
-      // The token builder is a script, not a component entry.
-      const dir = name === '@tounsoo/todae/tokens-builder' ? 'scripts' : 'src';
       expect(target, name).toMatch(new RegExp(`^\\.\\./\\.\\./packages/design-system/${dir}/.+\\.ts$`));
     }
   });

@@ -41,12 +41,12 @@ const serverEntries = listEntries('server');
 const stringEntries = listEntries('strings');
 const expectedEntries = [...serverEntries, ...stringEntries.map((locale) => `strings/${locale}`)];
 // Exports that are not server or string entries.
-const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './test-setup', './SKILL.md', './package.json'];
+const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './eslint', './test-setup', './SKILL.md', './package.json'];
 const docsPathMap = (
   JSON.parse(readFileSync(join(import.meta.dirname, '../../../apps/docs/tsconfig.json'), 'utf8')) as { compilerOptions: { paths: Record<string, string[]> } }
 ).compilerOptions.paths;
 const docsPaths = Object.keys(docsPathMap);
-const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/test-setup'];
+const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/eslint', '@tounsoo/todae/test-setup'];
 
 /** Every file a built module pulls in, following relative imports. */
 function closure(file: string, seen = new Set<string>()): Set<string> {
@@ -174,6 +174,13 @@ describe('package entries', () => {
     expect(pkg.exports['./SKILL.md']).toBe('./dist/SKILL.md');
     const source = readFileSync(join(import.meta.dirname, '../../../skills/todae/SKILL.md'), 'utf8');
     expect(read('SKILL.md')).toBe(source);
+  });
+
+  it('exports the consumer ESLint plugin from ./eslint', () => {
+    expect(pkg.exports['./eslint']).toEqual({
+      types: './dist/scripts/eslint.d.ts',
+      default: './dist/scripts/eslint.js',
+    });
   });
 });
 

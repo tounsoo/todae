@@ -52,6 +52,7 @@ In Next.js, the main entry is a client module: a Server Component can render the
 - `@tounsoo/todae/tokens.json`: the token catalog.
 - `@tounsoo/todae/schema/components.json`: each component's parts and props.
 - `@tounsoo/todae/SKILL.md`: the concise consumer Agent Skill for coding agents.
+- `@tounsoo/todae/eslint`: ESLint flat-config plugin (`recommended` and `rsc` presets) for catching Todae usage mistakes.
 - The `todae-tokens` CLI and `@tounsoo/todae/tokens-builder`: build a company's tokens on top of Todae's, check their public token API across commits (`api-check`), and report files that read changed tokens (`consumers`). See [Build on Todae](https://todae.omsoo.design/guides/build-on-todae).
 
 ## For AI agents
