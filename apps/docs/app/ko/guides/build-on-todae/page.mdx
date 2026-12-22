@@ -312,3 +312,19 @@ export default [
 
 - `todae.configs.recommended`는 `todae/no-bare-namespace`(`<Button.Root>` 대신 `<Button>`을 쓴 경우), `todae/no-invalid-render-prop`(`render` prop을 받는 파트에 함수가 아닌 값이나 잘못된 요소를 넘긴 경우), `todae/no-field-typed-input`(`<Field.TextInput type="number"|"date"|"time"|"datetime-local"|"hidden">`), `todae/prop-naming`(`disabled`와 `invalid` 이름 규칙)을 켭니다.
 - `todae.configs.rsc`는 여기에 `todae/prefer-server-entry` 경고를 더해 `'use client'`가 없는 파일에서 클라이언트 배럴 대신 `@tounsoo/todae/stack` 같은 서버 안전 서브경로를 쓰도록 안내합니다.
+
+`@tounsoo/todae/stylelint`는 Todae 위에 작성하는 CSS를 위한 의존성 없는 Stylelint 플러그인과 `createConfig` 헬퍼를 제공합니다(Tailwind CSS v4 사용 여부와 무관하게 동작합니다).
+
+```ts
+import { createConfig } from '@tounsoo/todae/stylelint';
+
+export default createConfig({
+  catalog: './tokens.catalog.json',
+});
+```
+
+- `todae/no-raw-value`는 `@theme` 블록 바깥의 원시 색상, 간격 길이, 반경, 글꼴 크기, 테두리 두께를 거부하고 `var(…)` 커스텀 프로퍼티와 `@media (forced-colors: active)` 헤어라인은 허용합니다.
+- `todae/disabled-state`는 비활성 선택자의 `opacity`를 금지하고 `cursor`는 `not-allowed`나 `inherit`만 허용합니다.
+- `todae/focus-ring-token`은 `outline`과 `outline-offset`이 Todae의 포커스 링 및 칩 링 커스텀 프로퍼티를 쓰도록 강제합니다.
+- `todae/known-token-var`는 `--todae-*` 변수를 Todae 기본 카탈로그와 `createConfig`에 넘긴 회사 `tokens.catalog.json`(또는 추가 변수 목록)으로 검증합니다.
+- `todae/tailwind-layer-order`는 Tailwind CSS와 `@tounsoo/todae/todae.css` import 앞에 `@layer … base … todae … utilities;`가 있는지, 그리고 `var(--todae-…)`를 참조하는 `@theme` 블록이 `@theme inline`을 쓰는지 검사합니다(Tailwind를 쓰지 않는 스타일시트에서는 동작하지 않습니다).

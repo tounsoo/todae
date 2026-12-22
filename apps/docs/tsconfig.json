@@ -52,6 +52,7 @@
       "@tounsoo/todae/tokens.json": ["../../packages/design-system/tokens/tokens.generated.json"],
       "@tounsoo/todae/tokens-builder": ["../../packages/design-system/scripts/tokens-builder.ts"],
       "@tounsoo/todae/eslint": ["../../packages/design-system/scripts/eslint.ts"],
+      "@tounsoo/todae/stylelint": ["../../packages/design-system/scripts/stylelint.ts"],
       "@tounsoo/todae/strings/ko": ["../../packages/design-system/src/strings/ko.ts"],
       "@tounsoo/todae/test-setup": ["../../packages/design-system/src/test-setup.ts"]
     }

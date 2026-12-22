@@ -365,5 +365,10 @@ describe('checkUsage', () => {
       code: `import todae from '@tounsoo/todae/eslint';\nexport default [todae.configs.recommended];`,
     });
     expect(eslintImport.issues).toEqual([]);
+
+    const stylelintImport = checkUsage({
+      code: `import { createConfig } from '@tounsoo/todae/stylelint';\nexport default createConfig({ catalog: './tokens.catalog.json' });`,
+    });
+    expect(stylelintImport.issues).toEqual([]);
   });
 });
