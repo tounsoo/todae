@@ -60,15 +60,21 @@ type PackageMetadata = {
   propsByPart: Map<string, Set<string>>;
   renderTargets: Map<string, RenderTargetKind>;
   serverEntryByComponent: Map<string, string>;
+  componentModules: Set<string>;
 };
 
-const FIELD_TYPED_INPUTS: Readonly<Record<string, string>> = {
-  number: '<Field.NumberInput>',
-  date: '<Field.DateInput>',
-  time: '<Field.TimeInput>',
-  'datetime-local': '<Field.DateTimeInput>',
-  hidden: 'useField().getValueInputProps(options, control)',
+type ImportTracker = {
+  named: Map<string, string>;
+  namespaces: Set<string>;
 };
+
+const FIELD_TYPED_INPUTS = new Map<string, string>([
+  ['number', '<Field.NumberInput>'],
+  ['date', '<Field.DateInput>'],
+  ['time', '<Field.TimeInput>'],
+  ['datetime-local', '<Field.DateTimeInput>'],
+  ['hidden', 'useField().getValueInputProps(options, control)'],
+]);
 
 const WRAPPING_EXPR_TYPES = new Set([
   'ChainExpression',
@@ -144,12 +150,14 @@ function loadPackageMetadata(): PackageMetadata {
   }
 
   const serverEntryByComponent = new Map<string, string>();
+  const componentModules = new Set<string>(['@tounsoo/todae']);
   for (const [key, target] of Object.entries(pkg.exports ?? {})) {
     if (!key.startsWith('./')) continue;
     const typesTarget = typeof target === 'object' && target !== null ? target.types : undefined;
     if (typeof typesTarget === 'string' && typesTarget.startsWith('./dist/server/')) {
       const slug = key.slice(2);
       const subpath = `@tounsoo/todae/${slug}`;
+      componentModules.add(subpath);
       serverEntryByComponent.set(slugToPascal(slug), subpath);
       if (slug === 'badge') {
         serverEntryByComponent.set('categoryTone', subpath);
@@ -166,45 +174,50 @@ function loadPackageMetadata(): PackageMetadata {
     propsByPart,
     renderTargets,
     serverEntryByComponent,
+    componentModules,
   };
   return cachedMeta;
 }
 
-const NON_COMPONENT_SUBPATHS = new Set(['eslint', 'stylelint', 'tokens-builder', 'test-setup']);
-
-function isTodaeComponentModule(source: unknown): boolean {
-  if (typeof source !== 'string') return false;
-  if (source === '@tounsoo/todae') return true;
-  if (!source.startsWith('@tounsoo/todae/')) return false;
-  const subpath = source.slice('@tounsoo/todae/'.length);
-  if (NON_COMPONENT_SUBPATHS.has(subpath) || subpath.startsWith('strings/')) return false;
-  return !subpath.includes('.');
+function importedSpecifierName(imported: AstNode | undefined): string | undefined {
+  if (!imported) return undefined;
+  if (imported.type === 'Identifier') return String(imported.name);
+  if (imported.type === 'Literal' && typeof imported.value === 'string') return imported.value;
+  return undefined;
 }
 
-function recordTodaeImports(node: AstNode, importedMap: Map<string, string>): void {
+function recordTodaeImports(node: AstNode, tracker: ImportTracker, componentModules: Set<string>): void {
   if (node.importKind === 'type') return;
   const sourceNode = node.source as AstNode | undefined;
-  if (!sourceNode || sourceNode.type !== 'Literal' || !isTodaeComponentModule(sourceNode.value)) return;
+  if (!sourceNode || sourceNode.type !== 'Literal' || typeof sourceNode.value !== 'string') return;
+  if (!componentModules.has(sourceNode.value)) return;
   const specifiers = Array.isArray(node.specifiers) ? (node.specifiers as AstNode[]) : [];
   for (const spec of specifiers) {
-    if (spec.type !== 'ImportSpecifier' || spec.importKind === 'type') continue;
-    const imported = spec.imported as AstNode | undefined;
-    const local = spec.local as AstNode | undefined;
-    const importedName = imported?.type === 'Identifier' ? String(imported.name) : undefined;
-    const localName = local?.type === 'Identifier' ? String(local.name) : undefined;
-    if (importedName && localName) importedMap.set(localName, importedName);
+    if (spec.importKind === 'type') continue;
+    if (spec.type === 'ImportSpecifier') {
+      const importedName = importedSpecifierName(spec.imported as AstNode | undefined);
+      const local = spec.local as AstNode | undefined;
+      const localName = local?.type === 'Identifier' ? String(local.name) : undefined;
+      if (importedName && localName) tracker.named.set(localName, importedName);
+    } else if (spec.type === 'ImportNamespaceSpecifier') {
+      const local = spec.local as AstNode | undefined;
+      if (local?.type === 'Identifier') tracker.namespaces.add(String(local.name));
+    }
   }
 }
 
-function resolveJsxName(nameNode: AstNode, importedMap: Map<string, string>): {
-  localRoot: string;
+function resolveJsxName(
+  nameNode: AstNode,
+  tracker: ImportTracker,
+): {
+  localDisplay: string;
   canonical: string;
   parts: string[];
 } | null {
   if (nameNode.type === 'JSXIdentifier') {
     const localRoot = String(nameNode.name);
-    const canonical = importedMap.get(localRoot);
-    return canonical ? { localRoot, canonical, parts: [] } : null;
+    const canonical = tracker.named.get(localRoot);
+    return canonical ? { localDisplay: localRoot, canonical, parts: [] } : null;
   }
   if (nameNode.type === 'JSXMemberExpression') {
     const segments: string[] = [];
@@ -217,10 +230,48 @@ function resolveJsxName(nameNode: AstNode, importedMap: Map<string, string>): {
     }
     if (!current || current.type !== 'JSXIdentifier') return null;
     const localRoot = String(current.name);
-    const canonical = importedMap.get(localRoot);
-    return canonical ? { localRoot, canonical, parts: segments } : null;
+    if (tracker.namespaces.has(localRoot)) {
+      const canonical = segments[0];
+      if (!canonical) return null;
+      return { localDisplay: `${localRoot}.${canonical}`, canonical, parts: segments.slice(1) };
+    }
+    const canonical = tracker.named.get(localRoot);
+    return canonical ? { localDisplay: localRoot, canonical, parts: segments } : null;
   }
   return null;
+}
+
+function jsxAttributes(node: AstNode): AstNode[] {
+  const attrs = Array.isArray(node.attributes) ? (node.attributes as AstNode[]) : [];
+  return attrs.filter((attr) => attr.type === 'JSXAttribute');
+}
+
+function jsxAttributeName(attr: AstNode): string | null {
+  const attrName = attr.name as AstNode | undefined;
+  return attrName && attrName.type === 'JSXIdentifier' ? String(attrName.name) : null;
+}
+
+function createTodaeJsxRule(
+  onOpeningElement: (
+    context: RuleContext,
+    meta: PackageMetadata,
+    node: AstNode,
+    resolved: { localDisplay: string; canonical: string; parts: string[] },
+  ) => void,
+): TodaeEslintRule['create'] {
+  return (context) => {
+    const meta = loadPackageMetadata();
+    const tracker: ImportTracker = { named: new Map(), namespaces: new Set() };
+    return {
+      ImportDeclaration(node) {
+        recordTodaeImports(node, tracker, meta.componentModules);
+      },
+      JSXOpeningElement(node) {
+        const resolved = resolveJsxName(node.name as AstNode, tracker);
+        if (resolved) onOpeningElement(context, meta, node, resolved);
+      },
+    };
+  };
 }
 
 function unwrapExpr(node: AstNode | null | undefined): AstNode | null {
@@ -252,7 +303,11 @@ function staticStringValue(attrValue: AstNode | null | undefined): string | null
   return null;
 }
 
-function collectExprIntrinsicTags(expr: AstNode | null | undefined, found: string[]): void {
+type ReturnedRenderNode =
+  | { kind: 'intrinsic'; tag: string; node: AstNode }
+  | { kind: 'fragment'; node: AstNode };
+
+function collectReturnedRenderNodes(expr: AstNode | null | undefined, found: ReturnedRenderNode[]): void {
   const inner = unwrapExpr(expr);
   if (!inner) return;
   if (inner.type === 'JSXElement') {
@@ -260,26 +315,33 @@ function collectExprIntrinsicTags(expr: AstNode | null | undefined, found: strin
     const name = opening?.name as AstNode | undefined;
     if (name && name.type === 'JSXIdentifier') {
       const raw = String(name.name);
-      if (/^[a-z]/.test(raw)) found.push(raw);
+      if (/^[a-z]/.test(raw)) found.push({ kind: 'intrinsic', tag: raw, node: inner });
     }
     return;
   }
+  if (inner.type === 'JSXFragment') {
+    found.push({ kind: 'fragment', node: inner });
+    return;
+  }
   if (inner.type === 'ConditionalExpression') {
-    collectExprIntrinsicTags(inner.consequent as AstNode | undefined, found);
-    collectExprIntrinsicTags(inner.alternate as AstNode | undefined, found);
+    collectReturnedRenderNodes(inner.consequent as AstNode | undefined, found);
+    collectReturnedRenderNodes(inner.alternate as AstNode | undefined, found);
     return;
   }
   if (inner.type === 'LogicalExpression') {
-    collectExprIntrinsicTags(inner.right as AstNode | undefined, found);
+    if (inner.operator === '||' || inner.operator === '??') {
+      collectReturnedRenderNodes(inner.left as AstNode | undefined, found);
+    }
+    collectReturnedRenderNodes(inner.right as AstNode | undefined, found);
   }
 }
 
-function returnedIntrinsicTags(fnNode: AstNode): string[] {
+function returnedRenderNodes(fnNode: AstNode): ReturnedRenderNode[] {
   const body = fnNode.body as AstNode | undefined;
   if (!body) return [];
-  const found: string[] = [];
+  const found: ReturnedRenderNode[] = [];
   if (body.type !== 'BlockStatement') {
-    collectExprIntrinsicTags(body, found);
+    collectReturnedRenderNodes(body, found);
     return found;
   }
   const walk = (stmt: AstNode | null | undefined): void => {
@@ -288,7 +350,7 @@ function returnedIntrinsicTags(fnNode: AstNode): string[] {
       return;
     }
     if (stmt.type === 'ReturnStatement') {
-      collectExprIntrinsicTags(stmt.argument as AstNode | undefined, found);
+      collectReturnedRenderNodes(stmt.argument as AstNode | undefined, found);
       return;
     }
     for (const [key, value] of Object.entries(stmt)) {
@@ -304,6 +366,44 @@ function returnedIntrinsicTags(fnNode: AstNode): string[] {
   };
   for (const stmt of (body.body as AstNode[]) ?? []) walk(stmt);
   return found;
+}
+
+function inspectRenderExpr(
+  context: RuleContext,
+  attr: AstNode,
+  expr: AstNode | null | undefined,
+  fullName: string,
+  targetKind: RenderTargetKind,
+): void {
+  const inner = unwrapExpr(expr);
+  if (!inner) return;
+  if (inner.type === 'ConditionalExpression') {
+    inspectRenderExpr(context, attr, inner.consequent as AstNode | undefined, fullName, targetKind);
+    inspectRenderExpr(context, attr, inner.alternate as AstNode | undefined, fullName, targetKind);
+    return;
+  }
+  if (inner.type === 'LogicalExpression') {
+    if (inner.operator === '||' || inner.operator === '??') {
+      inspectRenderExpr(context, attr, inner.left as AstNode | undefined, fullName, targetKind);
+    }
+    inspectRenderExpr(context, attr, inner.right as AstNode | undefined, fullName, targetKind);
+    return;
+  }
+  if (inner.type === 'JSXElement' || inner.type === 'JSXFragment' || inner.type === 'Literal' || inner.type === 'TemplateLiteral') {
+    context.report({ node: inner, messageId: 'notFunction', data: { part: fullName } });
+    return;
+  }
+  if (inner.type !== 'ArrowFunctionExpression' && inner.type !== 'FunctionExpression') return;
+
+  for (const returned of returnedRenderNodes(inner)) {
+    if (returned.kind === 'fragment') {
+      context.report({ node: returned.node, messageId: 'invalidFragment', data: { part: fullName } });
+    } else if (targetKind === 'button' && returned.tag !== 'a' && returned.tag !== 'button') {
+      context.report({ node: returned.node, messageId: 'invalidButtonTarget', data: { part: fullName, tag: returned.tag } });
+    } else if (targetKind === 'link' && returned.tag !== 'a') {
+      context.report({ node: returned.node, messageId: 'invalidLinkTarget', data: { part: fullName, tag: returned.tag } });
+    }
+  }
 }
 
 function hasUseClientDirective(program: AstNode): boolean {
@@ -329,32 +429,22 @@ const noBareNamespace: TodaeEslintRule = {
       bareNamespace: '<{{local}}> renders the {{canonical}} namespace object instead of a part. Render <{{suggestion}}> instead.',
     },
   },
-  create(context) {
-    const { namespaces } = loadPackageMetadata();
-    const importedMap = new Map<string, string>();
-    return {
-      ImportDeclaration(node) {
-        recordTodaeImports(node, importedMap);
+  create: createTodaeJsxRule((context, meta, node, resolved) => {
+    if (resolved.parts.length !== 0) return;
+    const parts = meta.namespaces.get(resolved.canonical);
+    if (!parts || parts.length === 0) return;
+    const rootPart = parts.includes(`${resolved.canonical}.Root`) ? `${resolved.canonical}.Root` : parts[0]!;
+    const suffix = rootPart.slice(resolved.canonical.length + 1);
+    context.report({
+      node,
+      messageId: 'bareNamespace',
+      data: {
+        local: resolved.localDisplay,
+        canonical: resolved.canonical,
+        suggestion: `${resolved.localDisplay}.${suffix}`,
       },
-      JSXOpeningElement(node) {
-        const resolved = resolveJsxName(node.name as AstNode, importedMap);
-        if (!resolved || resolved.parts.length !== 0) return;
-        const parts = namespaces.get(resolved.canonical);
-        if (!parts || parts.length === 0) return;
-        const rootPart = parts.includes(`${resolved.canonical}.Root`) ? `${resolved.canonical}.Root` : parts[0]!;
-        const suffix = rootPart.slice(resolved.canonical.length + 1);
-        context.report({
-          node,
-          messageId: 'bareNamespace',
-          data: {
-            local: resolved.localRoot,
-            canonical: resolved.canonical,
-            suggestion: `${resolved.localRoot}.${suffix}`,
-          },
-        });
-      },
-    };
-  },
+    });
+  }),
 };
 
 const noInvalidRenderProp: TodaeEslintRule = {
@@ -367,58 +457,29 @@ const noInvalidRenderProp: TodaeEslintRule = {
     schema: [],
     messages: {
       notFunction: '<{{part}}> render expects a function `(props) => ReactElement`, not a JSX element or literal.',
+      invalidFragment: '<{{part}} render={…}> cannot return a Fragment. Return an element that accepts spread props and ref.',
       invalidButtonTarget:
         '<{{part}} render={…}> returning <{{tag}}> cannot carry button semantics. Return <a>, <button>, or a router link component.',
       invalidLinkTarget: '<{{part}} render={…}> returning <{{tag}}> cannot carry link semantics. Return <a> or a router link component.',
     },
   },
-  create(context) {
-    const { renderTargets } = loadPackageMetadata();
-    const importedMap = new Map<string, string>();
-    return {
-      ImportDeclaration(node) {
-        recordTodaeImports(node, importedMap);
-      },
-      JSXOpeningElement(node) {
-        const resolved = resolveJsxName(node.name as AstNode, importedMap);
-        if (!resolved || resolved.parts.length !== 1) return;
-        const fullName = `${resolved.canonical}.${resolved.parts[0]}`;
-        const targetKind = renderTargets.get(fullName);
-        if (!targetKind) return;
+  create: createTodaeJsxRule((context, meta, node, resolved) => {
+    if (resolved.parts.length !== 1) return;
+    const fullName = `${resolved.canonical}.${resolved.parts[0]}`;
+    const targetKind = meta.renderTargets.get(fullName);
+    if (!targetKind) return;
 
-        const attrs = Array.isArray(node.attributes) ? (node.attributes as AstNode[]) : [];
-        for (const attr of attrs) {
-          if (attr.type !== 'JSXAttribute') continue;
-          const attrName = attr.name as AstNode | undefined;
-          if (!attrName || attrName.type !== 'JSXIdentifier' || attrName.name !== 'render') continue;
-          const value = attr.value as AstNode | null | undefined;
-          if (!value) continue;
-
-          if (value.type === 'Literal') {
-            context.report({ node: attr, messageId: 'notFunction', data: { part: fullName } });
-            continue;
-          }
-          if (value.type !== 'JSXExpressionContainer') continue;
-          const expr = unwrapExpr(value.expression as AstNode | undefined);
-          if (!expr) continue;
-
-          if (expr.type === 'JSXElement' || expr.type === 'JSXFragment' || expr.type === 'Literal' || expr.type === 'TemplateLiteral') {
-            context.report({ node: attr, messageId: 'notFunction', data: { part: fullName } });
-            continue;
-          }
-          if (expr.type !== 'ArrowFunctionExpression' && expr.type !== 'FunctionExpression') continue;
-
-          for (const tag of returnedIntrinsicTags(expr)) {
-            if (targetKind === 'button' && tag !== 'a' && tag !== 'button') {
-              context.report({ node: attr, messageId: 'invalidButtonTarget', data: { part: fullName, tag } });
-            } else if (targetKind === 'link' && tag !== 'a') {
-              context.report({ node: attr, messageId: 'invalidLinkTarget', data: { part: fullName, tag } });
-            }
-          }
-        }
-      },
-    };
-  },
+    for (const attr of jsxAttributes(node)) {
+      if (jsxAttributeName(attr) !== 'render') continue;
+      const value = attr.value as AstNode | null | undefined;
+      if (!value || value.type === 'Literal') {
+        context.report({ node: attr, messageId: 'notFunction', data: { part: fullName } });
+        continue;
+      }
+      if (value.type !== 'JSXExpressionContainer') continue;
+      inspectRenderExpr(context, attr, value.expression as AstNode | undefined, fullName, targetKind);
+    }
+  }),
 };
 
 const noFieldTypedInput: TodaeEslintRule = {
@@ -433,34 +494,22 @@ const noFieldTypedInput: TodaeEslintRule = {
       wrongInputType: '<Field.TextInput type="{{inputType}}"> is not supported in Todae. Use {{replacement}} instead.',
     },
   },
-  create(context) {
-    const importedMap = new Map<string, string>();
-    return {
-      ImportDeclaration(node) {
-        recordTodaeImports(node, importedMap);
-      },
-      JSXOpeningElement(node) {
-        const resolved = resolveJsxName(node.name as AstNode, importedMap);
-        if (!resolved || resolved.canonical !== 'Field' || resolved.parts.length !== 1 || resolved.parts[0] !== 'TextInput') return;
+  create: createTodaeJsxRule((context, _meta, node, resolved) => {
+    if (resolved.canonical !== 'Field' || resolved.parts.length !== 1 || resolved.parts[0] !== 'TextInput') return;
 
-        const attrs = Array.isArray(node.attributes) ? (node.attributes as AstNode[]) : [];
-        for (const attr of attrs) {
-          if (attr.type !== 'JSXAttribute') continue;
-          const attrName = attr.name as AstNode | undefined;
-          if (!attrName || attrName.type !== 'JSXIdentifier' || attrName.name !== 'type') continue;
-          const value = staticStringValue(attr.value as AstNode | null | undefined);
-          if (!value) continue;
-          const replacement = FIELD_TYPED_INPUTS[value];
-          if (!replacement) continue;
-          context.report({
-            node: attr,
-            messageId: 'wrongInputType',
-            data: { inputType: value, replacement },
-          });
-        }
-      },
-    };
-  },
+    for (const attr of jsxAttributes(node)) {
+      if (jsxAttributeName(attr) !== 'type') continue;
+      const value = staticStringValue(attr.value as AstNode | null | undefined);
+      if (!value) continue;
+      const replacement = FIELD_TYPED_INPUTS.get(value.toLowerCase());
+      if (!replacement) continue;
+      context.report({
+        node: attr,
+        messageId: 'wrongInputType',
+        data: { inputType: value, replacement },
+      });
+    }
+  }),
 };
 
 const propNaming: TodaeEslintRule = {
@@ -475,43 +524,30 @@ const propNaming: TodaeEslintRule = {
       useCanonical: '<{{part}}> uses "{{expected}}", not "{{actual}}".',
     },
   },
-  create(context) {
-    const { propsByPart } = loadPackageMetadata();
-    const importedMap = new Map<string, string>();
-    return {
-      ImportDeclaration(node) {
-        recordTodaeImports(node, importedMap);
-      },
-      JSXOpeningElement(node) {
-        const resolved = resolveJsxName(node.name as AstNode, importedMap);
-        if (!resolved || resolved.parts.length > 1) return;
-        const fullName = resolved.parts.length === 1 ? `${resolved.canonical}.${resolved.parts[0]}` : resolved.canonical;
-        const declaredProps = propsByPart.get(fullName);
-        if (!declaredProps) return;
+  create: createTodaeJsxRule((context, meta, node, resolved) => {
+    if (resolved.parts.length > 1) return;
+    const fullName = resolved.parts.length === 1 ? `${resolved.canonical}.${resolved.parts[0]}` : resolved.canonical;
+    const declaredProps = meta.propsByPart.get(fullName);
+    if (!declaredProps) return;
 
-        const attrs = Array.isArray(node.attributes) ? (node.attributes as AstNode[]) : [];
-        for (const attr of attrs) {
-          if (attr.type !== 'JSXAttribute') continue;
-          const attrName = attr.name as AstNode | undefined;
-          if (!attrName || attrName.type !== 'JSXIdentifier') continue;
-          const name = String(attrName.name);
-          if (name === 'isDisabled' && !declaredProps.has('isDisabled') && declaredProps.has('disabled')) {
-            context.report({
-              node: attr,
-              messageId: 'useCanonical',
-              data: { part: fullName, expected: 'disabled', actual: name },
-            });
-          } else if ((name === 'isInvalid' || name === 'error') && !declaredProps.has(name) && declaredProps.has('invalid')) {
-            context.report({
-              node: attr,
-              messageId: 'useCanonical',
-              data: { part: fullName, expected: 'invalid', actual: name },
-            });
-          }
-        }
-      },
-    };
-  },
+    for (const attr of jsxAttributes(node)) {
+      const name = jsxAttributeName(attr);
+      if (!name) continue;
+      if (name === 'isDisabled' && !declaredProps.has('isDisabled') && declaredProps.has('disabled')) {
+        context.report({
+          node: attr,
+          messageId: 'useCanonical',
+          data: { part: fullName, expected: 'disabled', actual: name },
+        });
+      } else if ((name === 'isInvalid' || name === 'error') && !declaredProps.has(name) && declaredProps.has('invalid')) {
+        context.report({
+          node: attr,
+          messageId: 'useCanonical',
+          data: { part: fullName, expected: 'invalid', actual: name },
+        });
+      }
+    }
+  }),
 };
 
 const preferServerEntry: TodaeEslintRule = {
@@ -541,9 +577,8 @@ const preferServerEntry: TodaeEslintRule = {
         const specifiers = Array.isArray(node.specifiers) ? (node.specifiers as AstNode[]) : [];
         for (const spec of specifiers) {
           if (spec.type !== 'ImportSpecifier' || spec.importKind === 'type') continue;
-          const imported = spec.imported as AstNode | undefined;
-          if (!imported || imported.type !== 'Identifier') continue;
-          const name = String(imported.name);
+          const name = importedSpecifierName(spec.imported as AstNode | undefined);
+          if (!name) continue;
           const subpath = serverEntryByComponent.get(name);
           if (!subpath) continue;
           context.report({

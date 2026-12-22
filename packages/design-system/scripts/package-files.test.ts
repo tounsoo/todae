@@ -17,7 +17,7 @@ function closure(file: string, seen = new Set<string>()): Set<string> {
 }
 
 describe('published files', () => {
-  it('counts every script the published bin and tokens-builder run as shipping', () => {
+  it('counts every script compiled by tsconfig.scripts.json as shipping', () => {
     const { include } = JSON.parse(read('tsconfig.scripts.json')) as { include: string[] };
     const shipped = include.flatMap((entry) => [...closure(entry)]);
     const config = JSON.parse(readFileSync(join(pkgDir, '../../.changeset/config.json'), 'utf8')) as { changedFilePatterns: string[] };

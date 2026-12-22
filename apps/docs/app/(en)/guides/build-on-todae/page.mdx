@@ -299,12 +299,13 @@ For jsdom unit tests of your wrapped components, import `@tounsoo/todae/test-set
 
 ## Linting usage
 
-`@tounsoo/todae/eslint` exports a dependency-free ESLint v9+ flat-config plugin for apps and company design systems built on Todae (with or without Tailwind CSS):
+`@tounsoo/todae/eslint` exports a dependency-free ESLint v9+ flat-config plugin for apps and company design systems built on Todae (with or without Tailwind CSS). Add a preset after your existing JS/TS/React config:
 
-```js
+```ts
 import todae from '@tounsoo/todae/eslint';
 
 export default [
+  …,
   todae.configs.recommended,
 ];
 ```

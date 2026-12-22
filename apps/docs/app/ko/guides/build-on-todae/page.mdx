@@ -299,12 +299,13 @@ function AcmeOption({ className, ...props }: OptionListOptionProps) {
 
 ## 사용 규칙 린트
 
-`@tounsoo/todae/eslint`는 Todae 위에 만든 앱과 회사 디자인 시스템에서 쓸 수 있는 의존성 없는 ESLint v9+ flat-config 플러그인을 제공합니다(Tailwind CSS 사용 여부와 무관하게 동작합니다).
+`@tounsoo/todae/eslint`는 Todae 위에 만든 앱과 회사 디자인 시스템에서 쓸 수 있는 의존성 없는 ESLint v9+ flat-config 플러그인을 제공합니다(Tailwind CSS 사용 여부와 무관하게 동작합니다). 기존 JS/TS/React 설정 뒤에 프리셋을 추가하세요.
 
-```js
+```ts
 import todae from '@tounsoo/todae/eslint';
 
 export default [
+  …,
   todae.configs.recommended,
 ];
 ```

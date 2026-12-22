@@ -46,7 +46,7 @@ const docsPathMap = (
   JSON.parse(readFileSync(join(import.meta.dirname, '../../../apps/docs/tsconfig.json'), 'utf8')) as { compilerOptions: { paths: Record<string, string[]> } }
 ).compilerOptions.paths;
 const docsPaths = Object.keys(docsPathMap);
-const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/test-setup'];
+const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/eslint', '@tounsoo/todae/test-setup'];
 
 /** Every file a built module pulls in, following relative imports. */
 function closure(file: string, seen = new Set<string>()): Set<string> {
