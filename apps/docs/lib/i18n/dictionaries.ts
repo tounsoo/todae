@@ -104,6 +104,21 @@ export type Dictionary = {
     | 'packageName'
     | 'downloaded'
     | 'downloadFailed'
+    | 'importTheme'
+    | 'importTitle'
+    | 'importLead'
+    | 'importFiles'
+    | 'importPaste'
+    | 'importPlaceholder'
+    | 'importApply'
+    | 'importCancel'
+    | 'imported'
+    | 'importedOne'
+    | 'importedWithSkipped'
+    | 'importedOneWithSkipped'
+    | 'importEmpty'
+    | 'importMissingFiles'
+    | 'importFailed'
     | 'stage',
     string
   >;
@@ -250,6 +265,21 @@ const en: Dictionary = {
     packageName: 'Package name',
     downloaded: 'Downloaded {file}. Its README says how to build it.',
     downloadFailed: 'Could not make the token package. Reload the page and try again.',
+    importTheme: 'Import',
+    importTitle: 'Import tokens',
+    importLead: 'Load a downloaded token package (.zip), select a resolver.json with its token files, or paste override JSON.',
+    importFiles: 'Files (.zip or .json)',
+    importPaste: 'Or paste JSON',
+    importPlaceholder: 'Paste resolver.json or ThemeProvider override JSON…',
+    importApply: 'Apply theme',
+    importCancel: 'Cancel',
+    imported: 'Imported {count} tokens.',
+    importedOne: 'Imported 1 token.',
+    importedWithSkipped: 'Imported {count} tokens ({skipped} skipped).',
+    importedOneWithSkipped: 'Imported 1 token ({skipped} skipped).',
+    importEmpty: 'No Todae theme overrides were found.',
+    importMissingFiles: 'Missing referenced files: {files}. Select them together with resolver.json, or upload a .zip package.',
+    importFailed: 'Could not read that theme file. Check the JSON and try again.',
     stage: 'Preview',
   },
   packageNameProblems: {
@@ -407,6 +437,21 @@ const ko: Dictionary = {
     packageName: '패키지 이름',
     downloaded: '{file}을(를) 내려받았습니다. 빌드하는 방법은 README에 있습니다.',
     downloadFailed: '토큰 패키지를 만들지 못했습니다. 페이지를 새로 고친 뒤 다시 시도하세요.',
+    importTheme: '가져오기',
+    importTitle: '토큰 가져오기',
+    importLead: '내려받은 토큰 패키지(.zip)나 resolver.json과 토큰 파일을 고르거나, 오버라이드 JSON을 붙여 넣으세요.',
+    importFiles: '파일 (.zip 또는 .json)',
+    importPaste: '또는 JSON 붙여 넣기',
+    importPlaceholder: 'resolver.json 또는 ThemeProvider 오버라이드 JSON을 붙여 넣으세요…',
+    importApply: '테마 적용',
+    importCancel: '취소',
+    imported: '{count}개 토큰을 가져왔습니다.',
+    importedOne: '1개 토큰을 가져왔습니다.',
+    importedWithSkipped: '{count}개 토큰을 가져왔습니다 ({skipped}개 건너뜀).',
+    importedOneWithSkipped: '1개 토큰을 가져왔습니다 ({skipped}개 건너뜀).',
+    importEmpty: 'Todae 테마 오버라이드를 찾지 못했습니다.',
+    importMissingFiles: '참조한 파일이 없습니다: {files}. resolver.json과 함께 고르거나 .zip 패키지를 올리세요.',
+    importFailed: '테마 파일을 읽지 못했습니다. JSON을 확인한 뒤 다시 시도하세요.',
     stage: '미리보기',
   },
   packageNameProblems: {

@@ -377,4 +377,65 @@ describe('Playground', () => {
     fireEvent.click(group.getByRole('button', { name: 'ltr' }));
     expect(stage().getAttribute('dir')).toBe('ltr');
   });
+
+  it('imports pasted override JSON and reports missing resolver files', async () => {
+    const page = within(render(<Playground locale="en" />).container);
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    const dialog = screen.getByRole('dialog', { name: 'Import tokens' });
+    const textarea = within(dialog).getByLabelText('Or paste JSON');
+
+    fireEvent.change(textarea, {
+      target: {
+        value: JSON.stringify({
+          name: 'acme',
+          version: '2025.10',
+          sets: { core: { sources: [{ $ref: './core.json' }] } },
+          resolutionOrder: [{ $ref: '#/sets/core' }],
+        }),
+      },
+    });
+    await act(async () => fireEvent.click(within(dialog).getByRole('button', { name: 'Apply theme' })));
+    expect(await within(dialog).findByText(/Missing referenced files: \.\/core\.json/)).toBeTruthy();
+
+    fireEvent.change(textarea, {
+      target: {
+        value: JSON.stringify({
+          light: { 'color.accent.default': { colorSpace: 'oklch', components: [0.45, 0.14, 240] } },
+          dark: { 'color.accent.default': { colorSpace: 'oklch', components: [0.78, 0.12, 240] } },
+        }),
+      },
+    });
+    await act(async () => fireEvent.click(within(dialog).getByRole('button', { name: 'Apply theme' })));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Import tokens' })).toBeNull());
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.45 0.14 240)');
+    expect(await page.findByText('Imported 1 token.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'dark' }));
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.78 0.12 240)');
+  });
+
+  it('round-trips a downloaded token package ZIP through Import', async () => {
+    const { playgroundPackage } = await import('./playground/tokenPackage');
+    const pkg = playgroundPackage({
+      name: 'acme',
+      presetName: 'Acme',
+      light: {
+        'color.accent.default': { colorSpace: 'oklch', components: [0.48, 0.15, 190] },
+        'radius.md': { value: 0.75, unit: 'rem' },
+      },
+      dark: {
+        'color.accent.default': { colorSpace: 'oklch', components: [0.82, 0.11, 190] },
+        'radius.md': { value: 0.75, unit: 'rem' },
+      },
+    });
+    render(<Playground locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    const dialog = screen.getByRole('dialog', { name: 'Import tokens' });
+    const fileInput = within(dialog).getByLabelText('Files (.zip or .json)') as HTMLInputElement;
+    const zipFile = new File([pkg.zip as BlobPart], 'acme-tokens.zip', { type: 'application/zip' });
+    await act(async () => fireEvent.change(fileInput, { target: { files: [zipFile] } }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Import tokens' })).toBeNull());
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.48 0.15 190)');
+    expect(stage().style.getPropertyValue('--todae-radius-md')).toBe('0.75rem');
+    expect((screen.getByLabelText('Package name') as HTMLInputElement).value).toBe('acme-tokens');
+  });
 });
