@@ -375,10 +375,13 @@ export function useTooltipInternal<I extends boolean = false>(
 
   // Point the cold-open scale origin at the edge facing the trigger once
   // Tooltip.Root's usePopoverSync has shown the popover. Warm tips appear at
-  // once without scaling, so they need no layout read.
+  // once without scaling, so clear any stale origin without reading layout.
   useLayoutEffect(() => {
-    if (!open || warm) return;
     const tip = tooltipRef.current;
+    if (!open || warm) {
+      tip?.style.removeProperty('--_origin');
+      return;
+    }
     const anchor = triggerRef.current ?? (tip ? anchorNamed(tip, anchorName) : null);
     if (tip && anchor) aimTooltipOrigin(tip, anchor);
   }, [anchorName, open, warm]);

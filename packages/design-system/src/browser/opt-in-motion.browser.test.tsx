@@ -1246,7 +1246,7 @@ describe('ToggleGroup sliding active thumb (togglegroup.motion.duration)', () =>
     await frame();
     await frame();
     if (server.browser === 'chromium') {
-      const running = group.getAnimations({ subtree: true }).filter((a): a is CSSTransition => a instanceof CSSTransition && a.playState === 'running');
+      const running = transitions(group, { subtree: true }).filter((a) => a.playState === 'running');
       expect(running.length).toBeGreaterThan(0);
     }
     await Promise.all(group.getAnimations({ subtree: true }).map((a) => a.finished));
@@ -1272,5 +1272,12 @@ describe('ToggleGroup sliding active thumb (togglegroup.motion.duration)', () =>
     expect(props(group, { subtree: true })).toEqual([]);
     const now = thumbRects();
     expect(now.thumb.left).toBeCloseTo(now.item.left, 0);
+  });
+
+  it('drops the sliding thumb under forced-colors: active', async () => {
+    await emulateMedia([{ name: 'forced-colors', value: 'active' }]);
+    render(<Segmented style={optIn} />);
+    const group = screen.getByRole('group', { name: 'Align' });
+    expect(getComputedStyle(group, '::before').content).toBe('none');
   });
 });
