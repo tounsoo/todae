@@ -95,7 +95,7 @@ It writes three files:
 - `tokens.catalog.json`: Todae's and the company's tokens together.
 - `todae-theme.types.ts`: `THEME_OVERRIDE_TYPES` for the company's keys, for `ThemeProvider`.
 
-`--css`, `--catalog` and `--types` change the output paths. Add `--check` in CI to fail when the outputs are missing or out of date. The same build is a function, `buildCompanyTokens` from `@tounsoo/todae/tokens-builder`.
+`--css`, `--catalog` and `--types` change the output paths. Pass `--api <file>` to also write a compact `{ path, type }` snapshot for API checks. Add `--check` in CI to fail when the outputs are missing or out of date. The same build is a function, `buildCompanyTokens` from `@tounsoo/todae/tokens-builder`.
 
 The build runs every check Todae's own build runs: path format, reference cycles, layer order, light and dark parity, and APCA contrast. The contrast pairs in Todae's resolver apply to the company's colors too, so a brand accent that fails them fails the build. See the Contrast section of [Tokens](/tokens) for the pairs and how to change a minimum.
 
@@ -115,6 +115,26 @@ import './todae-theme.css';
 ```
 
 If your app has cascade layers of its own, such as Tailwind's, import both files from your CSS entry after a layer statement instead. See [CSS layers](/guides/css-layers).
+
+## Check token changes in CI
+
+Two `todae-tokens` subcommands run the same governance checks Todae runs on its own tokens against a company repository.
+
+`todae-tokens api-check` walks every first-parent commit from `--base` (default `origin/main`) to `--head` (default `HEAD`) and fails when a public token path disappeared or changed its DTCG type, even if a later commit puts it back. It reads either the committed `tokens.catalog.json` or a dedicated `--api` snapshot:
+
+```sh
+npx --no todae-tokens api-check --snapshot ./src/theme/tokens.catalog.json --approvals ./tokens/api-approved-removals.json
+```
+
+Pass `--approvals <file>` to allow intentional removals listed as `{ "version": 1, "removals": [{ "path": "brand.old", "approved": "Design review #12" }] }`. An empty `approved` note fails the check.
+
+`todae-tokens consumers` compares a committed `tokens.catalog.json` between `--base` and `--head`, walks token references across layers, and prints a Markdown report of every component and file that reads a changed or removed token:
+
+```sh
+npx --no todae-tokens consumers --catalog ./src/theme/tokens.catalog.json --source ./src --summary "$GITHUB_STEP_SUMMARY"
+```
+
+Pass `--source <dir>` one or more times to limit scanning (generated theme CSS, test files and declaration files are skipped automatically), `--components <dir>` to group direct `*.module.css` and `*.tsx` files into the Component table, `--summary <file>` to append the Markdown report to a job summary, and `--fail-on-removed` to exit non-zero when a removed token is still read. Both checks are also functions, `checkTokenApi` and `reportTokenConsumers` from `@tounsoo/todae/tokens-builder`.
 
 ## Several themes on one page
 

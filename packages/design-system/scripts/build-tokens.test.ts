@@ -2016,7 +2016,7 @@ describe('company token build', () => {
         encoding: 'utf8',
         stdio: 'pipe',
       });
-    expect(run).toThrow(/Usage: todae-tokens build/);
+    expect(run).toThrow(/Usage: todae-tokens <command>/);
   });
 
   it('writes, checks and reports drift from the CLI', async () => {
@@ -2045,8 +2045,8 @@ describe('company token build', () => {
     await cli(args('--scope', '.acme'));
     expect(await readFile(join(out, 'acme.css'), 'utf8')).toContain('@scope (.acme) {');
     await expect(cli(['build'])).rejects.toThrow(/Usage: todae-tokens build/);
-    await expect(cli(['buld', '--resolver', join(acme, 'resolver.json')])).rejects.toThrow(/Usage: todae-tokens build/);
-    await expect(cli([])).rejects.toThrow(/Usage: todae-tokens build/);
+    await expect(cli(['buld', '--resolver', join(acme, 'resolver.json')])).rejects.toThrow(/Usage: todae-tokens <command>/);
+    await expect(cli([])).rejects.toThrow(/Usage: todae-tokens <command>/);
   });
 });
 

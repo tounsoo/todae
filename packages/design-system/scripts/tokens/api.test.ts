@@ -3,12 +3,15 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { checkTokenApi } from './api-check.ts';
 import {
   auditTokenApiHistory,
   formatTokenApiBreak,
   formatTokenApiSnapshot,
   parseTokenApiApprovals,
+  parseTokenApiInput,
   parseTokenApiSnapshot,
+  removalFailure,
   removedPublicTokenPaths,
   tokenApiSnapshot,
   type TokenApiEntry,
@@ -143,6 +146,55 @@ describe('public token API snapshot', () => {
     expect(() => parseTokenApiSnapshot({ version: 1, tokens: [{ path: 'separator.color', type: 'color' }, { path: 'separator.color', type: 'color' }] })).toThrow(
       /more than once/,
     );
+  });
+
+  it('derives an API snapshot from a multi-context token catalog while keeping api.json strict', () => {
+    const catalog = {
+      version: 1,
+      tokens: [
+        { path: 'color.accent.default', type: 'color', cssVar: '--todae-color-accent-default', cssValue: 'oklch(0.5 0.1 250)', context: 'light', layer: 'appearance' },
+        { path: 'color.accent.default', type: 'color', cssVar: '--todae-color-accent-default', cssValue: 'oklch(0.7 0.1 250)', context: 'dark', layer: 'appearance' },
+        { path: 'brand.ink', type: 'color', cssVar: '--todae-brand-ink', cssValue: 'oklch(0.2 0 0)', context: null, layer: 'contract' },
+      ],
+    };
+    expect(parseTokenApiInput(catalog)).toEqual({
+      version: 1,
+      tokens: [
+        { path: 'brand.ink', type: 'color' },
+        { path: 'color.accent.default', type: 'color' },
+      ],
+    });
+    expect(() =>
+      parseTokenApiInput({
+        version: 1,
+        tokens: [
+          { path: 'color.accent.default', type: 'color', cssVar: '--todae-color-accent-default', cssValue: 'oklch(0.5 0.1 250)', context: 'light', layer: 'appearance' },
+          { path: 'color.accent.default', type: 'dimension', cssVar: '--todae-color-accent-default', cssValue: '1px', context: 'dark', layer: 'appearance' },
+        ],
+      }),
+    ).toThrow(/color\.accent\.default/);
+    expect(() =>
+      parseTokenApiInput({
+        version: 1,
+        tokens: [
+          { path: 'separator.color', type: 'color' },
+          { path: 'separator.color', type: 'color' },
+        ],
+      }),
+    ).toThrow(/more than once/);
+  });
+
+  it('uses custom file labels and approval hints when supplied', () => {
+    const hint = 'Add the path to tokens/approvals.json or restore it.';
+    expect(removalFailure([{ kind: 'removed', path: 'brand.ink' }], { hint })).toBe(
+      `Public token API removed or renamed:\n- brand.ink\n${hint}`,
+    );
+    expect(() =>
+      parseTokenApiApprovals(
+        { version: 1, removals: [{ path: 'brand.ink', approved: '' }] },
+        { label: 'tokens/approvals.json', hint },
+      ),
+    ).toThrow(/tokens\/approvals\.json has an empty approval for "brand\.ink"\. Add the path to tokens\/approvals\.json/);
   });
 });
 
@@ -317,5 +369,79 @@ describe('check-token-api', () => {
     const result = check(root, base, restored);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('separator.thickness');
+  });
+});
+
+describe('checkTokenApi', () => {
+  it('checks a company tokens.catalog.json from a subdirectory and honors custom approvals', async () => {
+    const root = await repo();
+    const pkg = join(root, 'packages', 'brand');
+    const catalogFile = join(pkg, 'src', 'theme', 'tokens.catalog.json');
+    const approvalsFile = join(pkg, 'tokens', 'approved-removals.json');
+    await mkdir(join(pkg, 'src', 'theme'), { recursive: true });
+    await mkdir(join(pkg, 'tokens'), { recursive: true });
+    const writeCatalog = async (rows: { path: string; type: string; context: string | null }[], message: string) => {
+      await writeFile(
+        catalogFile,
+        `${JSON.stringify(
+          {
+            version: 1,
+            tokens: rows.map((row) => ({
+              path: row.path,
+              type: row.type,
+              cssVar: `--todae-${row.path.replaceAll('.', '-')}`,
+              cssValue: 'oklch(0.5 0.1 200)',
+              context: row.context,
+              layer: 'appearance',
+            })),
+          },
+          null,
+          2,
+        )}\n`,
+      );
+      git(root, ['add', '.']);
+      git(root, ['commit', '-m', message]);
+      return git(root, ['rev-parse', 'HEAD']).trim();
+    };
+    const base = await writeCatalog(
+      [
+        { path: 'brand.ink', type: 'color', context: 'light' },
+        { path: 'brand.ink', type: 'color', context: 'dark' },
+        { path: 'brand.accent', type: 'color', context: 'light' },
+        { path: 'brand.accent', type: 'color', context: 'dark' },
+      ],
+      'base catalog',
+    );
+    const removed = await writeCatalog(
+      [
+        { path: 'brand.ink', type: 'color', context: 'light' },
+        { path: 'brand.ink', type: 'color', context: 'dark' },
+      ],
+      'remove brand.accent',
+    );
+    const found = checkTokenApi({
+      base,
+      head: removed,
+      snapshot: 'src/theme/tokens.catalog.json',
+      cwd: pkg,
+    });
+    expect(found.breaks).toEqual([{ kind: 'removed', path: 'brand.accent' }]);
+
+    await writeFile(
+      approvalsFile,
+      `${JSON.stringify({ version: 1, removals: [{ path: 'brand.accent', approved: 'Design review 2026-12-21' }] }, null, 2)}\n`,
+    );
+    git(root, ['add', '.']);
+    git(root, ['commit', '-m', 'approve removal']);
+    const approved = git(root, ['rev-parse', 'HEAD']).trim();
+    expect(
+      checkTokenApi({
+        base,
+        head: approved,
+        snapshot: 'src/theme/tokens.catalog.json',
+        approvals: 'tokens/approved-removals.json',
+        cwd: pkg,
+      }).breaks,
+    ).toEqual([]);
   });
 });

@@ -31,7 +31,6 @@
     "!scripts/temporal-exports.ts",
     "!scripts/package-tokens.ts",
     "!scripts/token-consumers.ts",
-    "!scripts/tokens/consumers.ts",
     "!scripts/tokens/names.ts",
     "!tokens/api-approved-removals.json",
     "!tokens/name-grandfather.json",
