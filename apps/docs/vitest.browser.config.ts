@@ -41,6 +41,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@tounsoo\/todae\/todae\.css$/, replacement: src('styles/todae.css') },
+      { find: /^@tounsoo\/todae\/field$/, replacement: src('field.ts') },
       { find: /^@tounsoo\/todae$/, replacement: src('index.ts') },
       ...serverEntries.map((name) => ({ find: new RegExp(`^@tounsoo/todae/${name}$`), replacement: src(`server/${name}.ts`) })),
     ],

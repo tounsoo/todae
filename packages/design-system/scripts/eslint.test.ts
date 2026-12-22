@@ -228,4 +228,31 @@ describe('@tounsoo/todae/eslint', () => {
     const allServerImports = `import { ${exportedNames.join(', ')} } from '@tounsoo/todae';\nexport const all = [${exportedNames.join(', ')}];`;
     expect(verify(allServerImports, 'rsc')).toHaveLength(exportedNames.length);
   });
+
+  it('tracks namespace and named part imports from @tounsoo/todae/field', () => {
+    const code = `
+      import * as Field from '@tounsoo/todae/field';
+      import { Root as FieldRoot, TextInput } from '@tounsoo/todae/field';
+      export function Bad() {
+        return (
+          <>
+            <Field />
+            <Field.Root isDisabled />
+            <Field.TextInput value="" type="number" />
+            <FieldRoot isInvalid />
+            <TextInput value="" type="date" />
+          </>
+        );
+      }
+    `;
+    const messages = verify(code);
+    expect(messages.map((m) => m.ruleId)).toEqual([
+      'todae/no-bare-namespace',
+      'todae/prop-naming',
+      'todae/no-field-typed-input',
+      'todae/prop-naming',
+      'todae/no-field-typed-input',
+    ]);
+    expect(messages[0]?.message).toContain('<Field.Root>');
+  });
 });

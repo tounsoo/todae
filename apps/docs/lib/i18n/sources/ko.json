@@ -271,6 +271,7 @@
     "## Row": "34fb1d21484e",
     "## Custom controls": "edafb0ec7ed8",
     "## Icons": "d927f9665563",
+    "## Subpath import": "f140f93e5078",
     "## Accessible composition": "421616bf383e",
     "## When to use": "d57fe8233a0b",
     "### Field.Root": "b7b667157199",
@@ -280,7 +281,7 @@
     "### Field.Affix": "c7c545a7e130",
     "### Field.Counter": "c7b2d96cc1b4",
     "## Props": "4cbed1bf162f",
-    "(section order)": "aeb03827a487"
+    "(section order)": "76e5c9148706"
   },
   "field/chip-input": {
     "(top)": "2abd137910d0",

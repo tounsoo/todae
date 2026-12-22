@@ -119,6 +119,18 @@ import { Search } from 'lucide-react';
 </Field.Root>
 ```
 
+## Subpath import
+
+`Field` from `@tounsoo/todae` bundles every input part behind one namespace object. When a page only uses a few parts (for example `Field.Root` and `Field.TextInput`), import the `@tounsoo/todae/field` subpath as a namespace so your bundler drops unused controls like `DateInput`, `NumberInput`, and `OneTimeCode` without changing any JSX:
+
+```tsx
+import * as Field from '@tounsoo/todae/field';
+
+<Field.Root aria-label="Email">
+  <Field.TextInput type="email" />
+</Field.Root>
+```
+
 ## Accessible composition
 
 **Todae handles:** `Field.Root` hands its `id`, `name`, `aria-label`, `aria-labelledby` and `aria-describedby` to the input. Other ARIA props stay on the shell `div`. The input gets native `disabled` and `aria-invalid` from the Root, or from a surrounding [Fieldset](/fieldset). A press on the shell focuses the input, and the shell draws the focus ring while the input is focus-visible. A decorative `Field.Icon` is `aria-hidden`. With `maxLength`, `Field.Counter` adds the limit to the input's description and, from 20 characters left, announces what remains.

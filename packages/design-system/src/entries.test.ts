@@ -41,12 +41,12 @@ const serverEntries = listEntries('server');
 const stringEntries = listEntries('strings');
 const expectedEntries = [...serverEntries, ...stringEntries.map((locale) => `strings/${locale}`)];
 // Exports that are not server or string entries.
-const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './eslint', './stylelint', './test-setup', './SKILL.md', './package.json'];
+const otherExports = ['.', './field', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './eslint', './stylelint', './test-setup', './SKILL.md', './package.json'];
 const docsPathMap = (
   JSON.parse(readFileSync(join(import.meta.dirname, '../../../apps/docs/tsconfig.json'), 'utf8')) as { compilerOptions: { paths: Record<string, string[]> } }
 ).compilerOptions.paths;
 const docsPaths = Object.keys(docsPathMap);
-const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/eslint', '@tounsoo/todae/stylelint', '@tounsoo/todae/test-setup'];
+const docsOther = ['@tounsoo/todae', '@tounsoo/todae/field', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/eslint', '@tounsoo/todae/stylelint', '@tounsoo/todae/test-setup'];
 
 /** Every file a built module pulls in, following relative imports. */
 function closure(file: string, seen = new Set<string>()): Set<string> {
@@ -60,8 +60,18 @@ function closure(file: string, seen = new Set<string>()): Set<string> {
 }
 
 describe('package entries', () => {
-  it('marks the main entry as a client boundary', () => {
+  it('marks the main entry and field subpath as client boundaries', () => {
     expect(read('index.js').startsWith('"use client";')).toBe(true);
+    expect(read('field.js').startsWith('"use client";')).toBe(true);
+  });
+
+  it('ships ./field with the exact same parts as Field from the main entry', async () => {
+    expect(pkg.exports['./field']).toEqual({ types: './dist/field.d.ts', default: './dist/field.js' });
+    const [mainField, fieldSubpath] = await Promise.all([
+      import('./components/Field.tsx'),
+      import('./field.ts'),
+    ]);
+    expect(Object.keys(fieldSubpath).sort()).toEqual(Object.keys(mainField.Field).sort());
   });
 
   it.each(serverEntries)('ships %s as a server-safe entry', (name) => {
@@ -232,6 +242,17 @@ describe('tree shaking', () => {
       const shared = [...closure(`strings/${locale}.js`)].filter((file) => mainFiles.has(file));
       expect(shared, `strings/${locale}.js must not share files with index.js`).toEqual([]);
     }
+  });
+
+  it('runs no code when nothing is imported from the field entry and tree-shakes unused Field controls', async () => {
+    const bare = await bundle(`import './field.js';`);
+    expect(bare.replace(/import\s*(\{[^}]*\}\s*from\s*)?["'][^"']+["'];?/g, '').trim()).toBe('');
+
+    const subpath = await bundle(`import * as Field from './field.js'; export const used = [Field.Root, Field.TextInput];`);
+    const main = await bundle(`import { Field } from './index.js'; export const used = [Field.Root, Field.TextInput];`);
+    expect(subpath).not.toContain('PlainDate');
+    expect(subpath).not.toContain('one-time-code');
+    expect(Buffer.byteLength(subpath)).toBeLessThan(Buffer.byteLength(main) * 0.25);
   });
 
   it('marks only stylesheets and test-setup as having side effects', () => {
