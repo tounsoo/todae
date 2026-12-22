@@ -1,8 +1,16 @@
+import { A2uiSandbox } from '../../../../components/A2uiSandbox';
+
 # Using Todae with A2UI
 
 A2UI v1.0 is a message format. An agent sends JSON that describes a surface, and the app renders it. Todae does not parse those messages and does not depend on `@a2ui/react` or `@a2ui/web_core`. The app owns the catalog. Todae supplies the widgets.
 
 Install `@a2ui/react` and `@a2ui/web_core` at 0.16 in the app. The names below are the exports in 0.16.1. v0.8 is deprecated. This page is v1.0 only.
+
+## Live sandbox
+
+Edit the A2UI v1.0 messages below or switch samples to see the same JSON surface rendered with Todae primitives across presets, appearances, and densities. Bound inputs update the surface's data model in place, and buttons log their resolved action events.
+
+<A2uiSandbox />
 
 ## The app owns the catalog
 
