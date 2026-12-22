@@ -11,8 +11,14 @@ function kebab(path: string): string {
   return path.replaceAll('.', '-');
 }
 
-function after(path: string, prefix: string): string | null {
+function kebabAfter(path: string, prefix: string): string | null {
   return path.startsWith(prefix) ? kebab(path.slice(prefix.length)) : null;
+}
+
+function prefixedVar(path: string, stripPrefix: string, twPrefix: string, isCompany: boolean): string | null {
+  const rest = kebabAfter(path, stripPrefix);
+  if (rest) return `${twPrefix}${rest}`;
+  return isCompany ? `${twPrefix}${kebab(path)}` : null;
 }
 
 function tailwindVarName(token: TailwindToken, companyPaths?: ReadonlySet<string>): string | null {
@@ -22,54 +28,37 @@ function tailwindVarName(token: TailwindToken, companyPaths?: ReadonlySet<string
 
   switch (token.type) {
     case 'color':
-      return `--color-${after(token.path, 'color.') ?? kebab(token.path)}`;
+      if (!isCompany && token.layer !== 'appearance') return null;
+      return `--color-${kebabAfter(token.path, 'color.') ?? kebab(token.path)}`;
     case 'dimension': {
-      const space = after(token.path, 'space.');
-      if (space) return `--spacing-${space}`;
-      const radius = after(token.path, 'radius.');
+      const space = kebabAfter(token.path, 'space.');
+      if (space) return isCompany || token.layer === 'density' ? `--spacing-${space}` : null;
+      const radius = kebabAfter(token.path, 'radius.');
       if (radius) return `--radius-${radius}`;
-      const size = after(token.path, 'font.size.');
+      const size = kebabAfter(token.path, 'font.size.');
       if (size) return `--text-${size}`;
-      const tracking = after(token.path, 'font.letter-spacing.');
+      const tracking = kebabAfter(token.path, 'font.letter-spacing.');
       if (tracking) return `--tracking-${tracking}`;
       return null;
     }
-    case 'fontFamily': {
-      const family = after(token.path, 'font.family.');
-      if (family) return `--font-${family}`;
-      return isCompany ? `--font-${kebab(token.path)}` : null;
-    }
-    case 'fontWeight': {
-      const weight = after(token.path, 'font.weight.');
-      if (weight) return `--font-weight-${weight}`;
-      return isCompany ? `--font-weight-${kebab(token.path)}` : null;
-    }
+    case 'fontFamily':
+      return prefixedVar(token.path, 'font.family.', '--font-', isCompany);
+    case 'fontWeight':
+      return prefixedVar(token.path, 'font.weight.', '--font-weight-', isCompany);
     case 'number': {
-      const leading = after(token.path, 'font.leading.');
+      const leading = kebabAfter(token.path, 'font.leading.');
       return leading ? `--leading-${leading}` : null;
     }
-    case 'shadow': {
-      const shadow = after(token.path, 'shadow.');
-      if (shadow) return `--shadow-${shadow}`;
-      return isCompany ? `--shadow-${kebab(token.path)}` : null;
-    }
+    case 'shadow':
+      return prefixedVar(token.path, 'shadow.', '--shadow-', isCompany);
     case 'cubicBezier':
-    case 'linearEasing': {
-      const easing = after(token.path, 'motion.easing.');
-      if (easing) return `--ease-${easing}`;
-      return isCompany ? `--ease-${kebab(token.path)}` : null;
-    }
+    case 'linearEasing':
+      return prefixedVar(token.path, 'motion.easing.', '--ease-', isCompany);
     default:
       return null;
   }
 }
 
-/**
- * Emits a Tailwind CSS v4 `@theme inline` block mapping Todae's foundation
- * tokens (`core`, `appearance`, `density`) and company-added tokens in
- * `companyPaths` to their `--todae-*` custom properties, so utilities follow
- * `data-appearance` and `data-density`.
- */
 export function emitTailwindTheme(tokens: readonly TailwindToken[], companyPaths?: ReadonlySet<string>): string {
   const mapped = new Map<string, { path: string; cssVar: string }>();
   for (const token of tokens) {

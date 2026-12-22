@@ -79,7 +79,7 @@ To use Todae's foundation tokens in utilities without mapping them by hand, impo
 @import '@tounsoo/todae/tailwind.css';
 ```
 
-That stylesheet emits a `@theme inline` block for Todae's color, spacing, radius, typography, shadow and easing tokens (`--color-accent-default`, `--color-fg-muted`, `--spacing-control-x`, `--radius-md`, `--font-sans`, `--text-3`, `--ease-enter` and the rest). For a company token package that adds its own color, shadow, font, easing, `space.*`, `radius.*` or `font.*` tokens, pass `--tailwind ./todae-tailwind.css` to `todae-tokens build` and import the generated file in place of `@tounsoo/todae/tailwind.css`.
+That stylesheet emits a `@theme inline` block for Todae's semantic colors, density spacing, radius, typography (font family, weight, size, leading and letter-spacing), `shadow.none` and core easing tokens (`--color-accent-default`, `--color-fg-muted`, `--spacing-control-x`, `--radius-md`, `--font-sans`, `--text-3`, `--ease-enter` and the rest), leaving Tailwind's built-in color palette and numeric spacing scale intact. For a company token package that adds its own color, shadow, easing, font family or weight, `space.*`, `radius.*`, `font.size.*`, `font.leading.*` or `font.letter-spacing.*` tokens, pass `--tailwind ./todae-tailwind.css` to `todae-tokens build` and import the generated file in place of `@tounsoo/todae/tailwind.css`.
 
 To map only a few tokens by hand instead, write a `@theme inline` block yourself:
 

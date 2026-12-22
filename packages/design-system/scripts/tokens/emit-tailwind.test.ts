@@ -4,7 +4,7 @@ import { buildCompanyTokens } from './build.ts';
 import { emitTailwindTheme } from './emit-tailwind.ts';
 
 describe('emitTailwindTheme', () => {
-  it('maps core, appearance, density and motion tokens into Tailwind v4 @theme inline variables', () => {
+  it('maps semantic color, density spacing, radius, typography, shadow and core easing tokens into @theme inline', () => {
     const css = emitTailwindTheme([
       { path: 'color.gray.900', type: 'color', layer: 'core' },
       { path: 'color.accent.default', type: 'color', layer: 'appearance' },
@@ -21,7 +21,6 @@ describe('emitTailwindTheme', () => {
       { path: 'font.letter-spacing.default', type: 'dimension', layer: 'core' },
       { path: 'shadow.none', type: 'shadow', layer: 'core' },
       { path: 'motion.easing.enter', type: 'cubicBezier', layer: 'core' },
-      // Skipped built-in contract / non-Tailwind tokens:
       { path: 'button.primary.bg.default', type: 'color', layer: 'contract' },
       { path: 'dialog.motion.easing.enter', type: 'linearEasing', layer: 'motion' },
       { path: 'border.width', type: 'dimension', layer: 'core' },
@@ -32,8 +31,6 @@ describe('emitTailwindTheme', () => {
     expect(css).toContain('@theme inline {');
     expect(css).toContain('  --color-accent-default: var(--todae-color-accent-default);');
     expect(css).toContain('  --color-fg-muted: var(--todae-color-fg-muted);');
-    expect(css).toContain('  --color-gray-900: var(--todae-color-gray-900);');
-    expect(css).toContain('  --spacing-4: var(--todae-space-4);');
     expect(css).toContain('  --spacing-control-x: var(--todae-space-control-x);');
     expect(css).toContain('  --radius-md: var(--todae-radius-md);');
     expect(css).toContain('  --font-sans: var(--todae-font-family-sans);');
@@ -44,18 +41,18 @@ describe('emitTailwindTheme', () => {
     expect(css).toContain('  --shadow-none: var(--todae-shadow-none);');
     expect(css).toContain('  --ease-enter: var(--todae-motion-easing-enter);');
 
-    // Deduplicated across contexts:
     expect(css.match(/--color-accent-default:/g)).toHaveLength(1);
     expect(css.match(/--spacing-control-x:/g)).toHaveLength(1);
 
-    // Built-in component contract and non-theme tokens are excluded:
+    expect(css).not.toContain('--color-gray-900');
+    expect(css).not.toContain('--spacing-4');
     expect(css).not.toContain('button-primary-bg-default');
     expect(css).not.toContain('dialog-motion-easing-enter');
     expect(css).not.toContain('border-width');
     expect(css).not.toContain('opacity-12');
   });
 
-  it('includes company-owned color, shadow, font and easing tokens while excluding built-in contracts', () => {
+  it('includes company-owned color, shadow, font, easing and space tokens while excluding built-in contracts', () => {
     const css = emitTailwindTheme(
       [
         { path: 'brand.ink', type: 'color', layer: 'contract' },
@@ -63,15 +60,17 @@ describe('emitTailwindTheme', () => {
         { path: 'brand.display', type: 'fontFamily', layer: 'contract' },
         { path: 'brand.heavy', type: 'fontWeight', layer: 'contract' },
         { path: 'brand.spring', type: 'linearEasing', layer: 'contract' },
+        { path: 'space.hero', type: 'dimension', layer: 'core' },
         { path: 'button.primary.bg.default', type: 'color', layer: 'contract' },
       ],
-      new Set(['brand.ink', 'brand.elevation', 'brand.display', 'brand.heavy', 'brand.spring']),
+      new Set(['brand.ink', 'brand.elevation', 'brand.display', 'brand.heavy', 'brand.spring', 'space.hero']),
     );
     expect(css).toContain('  --color-brand-ink: var(--todae-brand-ink);');
     expect(css).toContain('  --shadow-brand-elevation: var(--todae-brand-elevation);');
     expect(css).toContain('  --font-brand-display: var(--todae-brand-display);');
     expect(css).toContain('  --font-weight-brand-heavy: var(--todae-brand-heavy);');
     expect(css).toContain('  --ease-brand-spring: var(--todae-brand-spring);');
+    expect(css).toContain('  --spacing-hero: var(--todae-space-hero);');
     expect(css).not.toContain('button-primary-bg-default');
   });
 
@@ -87,7 +86,7 @@ describe('emitTailwindTheme', () => {
     ).toThrow(/--color-brand-ink.*Rename one token/);
   });
 
-  it('omits tailwind by default in buildCompanyTokens and excludes overridden built-in contracts and alias packs on Fernway', async () => {
+  it('omits tailwind by default in buildCompanyTokens and excludes raw core primitives, overridden contracts and alias packs on Fernway', async () => {
     const resolver = join(import.meta.dirname, '../../../../examples/fernway/tokens/resolver.json');
     const base = join(import.meta.dirname, '../../tokens');
     const withoutTailwind = await buildCompanyTokens({ resolver, base });
@@ -97,6 +96,9 @@ describe('emitTailwindTheme', () => {
     expect(withTailwind.tailwind).toBeDefined();
     expect(withTailwind.tailwind).toContain('  --color-accent-default: var(--todae-color-accent-default);');
     expect(withTailwind.tailwind).toContain('  --spacing-control-x: var(--todae-space-control-x);');
+    expect(withTailwind.tailwind).not.toContain('--color-gray-500');
+    expect(withTailwind.tailwind).not.toContain('--color-red-500');
+    expect(withTailwind.tailwind).not.toContain('--spacing-4');
     expect(withTailwind.tailwind).not.toContain('--shadow-card-shadow');
     expect(withTailwind.tailwind).not.toContain('--font-text-label-font-family');
     expect(withTailwind.tailwind).not.toContain('--color-button-soft-');

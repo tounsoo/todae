@@ -100,11 +100,9 @@ export async function buildCompanyTokens(options: {
     : emitCss(company, { layer: COMPANY_LAYER, preamble: COMPANY_PREAMBLE, aliases: aliasGroups(merged), inherited });
   const ownPaths = new Set(own.map((token) => token.path));
   const upstreamPaths = new Set(upstreamTokens.map((token) => token.path));
-  // Company tokens for Tailwind exclude overrides of Todae's built-in contracts
-  // and alias-modifier packs (such as a new button variant).
   const companyThemePaths = new Set(
     company
-      .filter((entry) => !entry.extension.alias)
+      .filter((entry) => !entry.extension.alias && entry.extension.layer !== 'motion')
       .flatMap(entryTokens)
       .map((token) => token.path)
       .filter((path) => !upstreamPaths.has(path)),

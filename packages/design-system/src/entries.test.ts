@@ -136,6 +136,8 @@ describe('package entries', () => {
     expect(css).toContain('  --color-accent-default: var(--todae-color-accent-default);');
     expect(css).toContain('  --spacing-control-x: var(--todae-space-control-x);');
     expect(css).toContain('  --radius-md: var(--todae-radius-md);');
+    expect(css).not.toContain('--color-red-500');
+    expect(css).not.toContain('--spacing-4');
     expect(css).not.toContain('--todae-button-primary-bg-default');
   });
 });

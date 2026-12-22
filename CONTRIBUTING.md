@@ -67,7 +67,7 @@ The docs site compiles the package from source, but the docs unit tests and the 
 pnpm build:ds
 ```
 
-The build writes `packages/design-system/dist/index.js`, `index.d.ts`, `todae.css` and `tailwind.css`. The CSS file declares `@layer todae.reset, todae.base, todae.components` and includes the generated token variables.
+The build writes `packages/design-system/dist/index.js`, `index.d.ts`, `todae.css` and `tailwind.css`. `todae.css` declares `@layer todae.reset, todae.base, todae.components` and includes the generated token variables.
 
 To rebuild the package while you edit it:
 
