@@ -18,7 +18,7 @@ function verify(code: string, preset: 'recommended' | 'rsc' = 'recommended') {
           parserOptions: { ecmaFeatures: { jsx: true } },
         },
       },
-      todaeEslint.configs[preset] as Linter.Config,
+      todaeEslint.configs[preset],
     ],
     'Example.tsx',
   );

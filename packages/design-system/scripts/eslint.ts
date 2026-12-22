@@ -307,33 +307,37 @@ type ReturnedRenderNode =
   | { kind: 'intrinsic'; tag: string; node: AstNode }
   | { kind: 'fragment'; node: AstNode };
 
-function collectReturnedRenderNodes(expr: AstNode | null | undefined, found: ReturnedRenderNode[]): void {
+function visitExprBranches(expr: AstNode | null | undefined, onLeaf: (node: AstNode) => void): void {
   const inner = unwrapExpr(expr);
   if (!inner) return;
-  if (inner.type === 'JSXElement') {
-    const opening = inner.openingElement as AstNode | undefined;
-    const name = opening?.name as AstNode | undefined;
-    if (name && name.type === 'JSXIdentifier') {
-      const raw = String(name.name);
-      if (/^[a-z]/.test(raw)) found.push({ kind: 'intrinsic', tag: raw, node: inner });
-    }
-    return;
-  }
-  if (inner.type === 'JSXFragment') {
-    found.push({ kind: 'fragment', node: inner });
-    return;
-  }
   if (inner.type === 'ConditionalExpression') {
-    collectReturnedRenderNodes(inner.consequent as AstNode | undefined, found);
-    collectReturnedRenderNodes(inner.alternate as AstNode | undefined, found);
+    visitExprBranches(inner.consequent as AstNode | undefined, onLeaf);
+    visitExprBranches(inner.alternate as AstNode | undefined, onLeaf);
     return;
   }
   if (inner.type === 'LogicalExpression') {
     if (inner.operator === '||' || inner.operator === '??') {
-      collectReturnedRenderNodes(inner.left as AstNode | undefined, found);
+      visitExprBranches(inner.left as AstNode | undefined, onLeaf);
     }
-    collectReturnedRenderNodes(inner.right as AstNode | undefined, found);
+    visitExprBranches(inner.right as AstNode | undefined, onLeaf);
+    return;
   }
+  onLeaf(inner);
+}
+
+function collectReturnedRenderNodes(expr: AstNode | null | undefined, found: ReturnedRenderNode[]): void {
+  visitExprBranches(expr, (inner) => {
+    if (inner.type === 'JSXElement') {
+      const opening = inner.openingElement as AstNode | undefined;
+      const name = opening?.name as AstNode | undefined;
+      if (name && name.type === 'JSXIdentifier') {
+        const raw = String(name.name);
+        if (/^[a-z]/.test(raw)) found.push({ kind: 'intrinsic', tag: raw, node: inner });
+      }
+    } else if (inner.type === 'JSXFragment') {
+      found.push({ kind: 'fragment', node: inner });
+    }
+  });
 }
 
 function returnedRenderNodes(fnNode: AstNode): ReturnedRenderNode[] {
@@ -370,49 +374,38 @@ function returnedRenderNodes(fnNode: AstNode): ReturnedRenderNode[] {
 
 function inspectRenderExpr(
   context: RuleContext,
-  attr: AstNode,
   expr: AstNode | null | undefined,
   fullName: string,
   targetKind: RenderTargetKind,
 ): void {
-  const inner = unwrapExpr(expr);
-  if (!inner) return;
-  if (inner.type === 'ConditionalExpression') {
-    inspectRenderExpr(context, attr, inner.consequent as AstNode | undefined, fullName, targetKind);
-    inspectRenderExpr(context, attr, inner.alternate as AstNode | undefined, fullName, targetKind);
-    return;
-  }
-  if (inner.type === 'LogicalExpression') {
-    if (inner.operator === '||' || inner.operator === '??') {
-      inspectRenderExpr(context, attr, inner.left as AstNode | undefined, fullName, targetKind);
+  visitExprBranches(expr, (inner) => {
+    if (inner.type === 'JSXElement' || inner.type === 'JSXFragment' || inner.type === 'Literal' || inner.type === 'TemplateLiteral') {
+      context.report({ node: inner, messageId: 'notFunction', data: { part: fullName } });
+      return;
     }
-    inspectRenderExpr(context, attr, inner.right as AstNode | undefined, fullName, targetKind);
-    return;
-  }
-  if (inner.type === 'JSXElement' || inner.type === 'JSXFragment' || inner.type === 'Literal' || inner.type === 'TemplateLiteral') {
-    context.report({ node: inner, messageId: 'notFunction', data: { part: fullName } });
-    return;
-  }
-  if (inner.type !== 'ArrowFunctionExpression' && inner.type !== 'FunctionExpression') return;
+    if (inner.type !== 'ArrowFunctionExpression' && inner.type !== 'FunctionExpression') return;
 
-  for (const returned of returnedRenderNodes(inner)) {
-    if (returned.kind === 'fragment') {
-      context.report({ node: returned.node, messageId: 'invalidFragment', data: { part: fullName } });
-    } else if (targetKind === 'button' && returned.tag !== 'a' && returned.tag !== 'button') {
-      context.report({ node: returned.node, messageId: 'invalidButtonTarget', data: { part: fullName, tag: returned.tag } });
-    } else if (targetKind === 'link' && returned.tag !== 'a') {
-      context.report({ node: returned.node, messageId: 'invalidLinkTarget', data: { part: fullName, tag: returned.tag } });
+    for (const returned of returnedRenderNodes(inner)) {
+      if (returned.kind === 'fragment') {
+        context.report({ node: returned.node, messageId: 'invalidFragment', data: { part: fullName } });
+      } else if (targetKind === 'button' && returned.tag !== 'a' && returned.tag !== 'button') {
+        context.report({ node: returned.node, messageId: 'invalidButtonTarget', data: { part: fullName, tag: returned.tag } });
+      } else if (targetKind === 'link' && returned.tag !== 'a') {
+        context.report({ node: returned.node, messageId: 'invalidLinkTarget', data: { part: fullName, tag: returned.tag } });
+      }
     }
-  }
+  });
 }
 
 function hasUseClientDirective(program: AstNode): boolean {
   const body = Array.isArray(program.body) ? (program.body as AstNode[]) : [];
   for (const stmt of body) {
     if (stmt.type !== 'ExpressionStatement') break;
-    const expr = stmt.expression as AstNode | undefined;
-    if (!expr || expr.type !== 'Literal' || typeof expr.value !== 'string') break;
-    if (expr.value === 'use client') return true;
+    if (typeof stmt.directive === 'string') {
+      if (stmt.directive === 'use client') return true;
+      continue;
+    }
+    break;
   }
   return false;
 }
@@ -477,7 +470,7 @@ const noInvalidRenderProp: TodaeEslintRule = {
         continue;
       }
       if (value.type !== 'JSXExpressionContainer') continue;
-      inspectRenderExpr(context, attr, value.expression as AstNode | undefined, fullName, targetKind);
+      inspectRenderExpr(context, value.expression as AstNode | undefined, fullName, targetKind);
     }
   }),
 };
