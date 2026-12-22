@@ -20,8 +20,9 @@ export function workerFiles(includes, docs) {
   });
 }
 
-export function buildWorker({ docs, out, includes }) {
+export function buildWorker({ docs, out, includes, origin = undefined }) {
   const config = JSON.parse(readFileSync(join(docs, 'wrangler.jsonc'), 'utf8'));
+  const docsOrigin = origin ?? process.env.DOCS_ORIGIN ?? config.vars?.DOCS_ORIGIN ?? 'https://todae.omsoo.design';
   const scratch = mkdtempSync(join(tmpdir(), 'todae-worker-'));
   try {
     const bundleConfig = join(scratch, 'wrangler.json');
@@ -32,6 +33,9 @@ export function buildWorker({ docs, out, includes }) {
         main: join(docs, 'worker', 'index.ts'),
         compatibility_date: config.compatibility_date,
         compatibility_flags: config.compatibility_flags,
+        define: {
+          'process.env.DOCS_ORIGIN': JSON.stringify(docsOrigin),
+        },
       }),
     );
     rmSync(out, { recursive: true, force: true });

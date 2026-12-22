@@ -8,7 +8,12 @@ import { MCP_FILES } from '../lib/mcpFiles.mjs';
 import { RELEASE } from '../lib/version';
 
 const docs = join(import.meta.dirname, '..');
+const WORKER_ORIGIN = 'https://todae.omsoo.design';
+const priorOrigin = process.env.DOCS_ORIGIN;
+process.env.DOCS_ORIGIN = WORKER_ORIGIN;
 const next = await import('../app/api/[transport]/route');
+if (priorOrigin === undefined) delete process.env.DOCS_ORIGIN;
+else process.env.DOCS_ORIGIN = priorOrigin;
 const ACME = join(docs, '..', '..', 'packages', 'design-system', 'scripts', '__fixtures__', 'acme');
 const METHOD_NOT_ALLOWED = '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}';
 const SECURITY = {
@@ -157,7 +162,7 @@ describe('the todae Worker', () => {
     expect(fromWorker).toEqual(fromNext);
   });
 
-  it('reads pages, examples and the changelog as the Next route does', async () => {
+  it('reads pages, examples and the changelog as the Next route does, with production docsUrl links', async () => {
     for (const body of [
       call('get_docs_page', { name: 'button' }),
       call('get_example', { page: 'button', file: 'ButtonVariants.tsx' }),
@@ -165,6 +170,9 @@ describe('the todae Worker', () => {
       call('get_contrast_pairs', {}),
     ]) {
       const { fromWorker, fromNext } = await both(body);
+      const serialized = JSON.stringify(fromWorker);
+      expect(serialized, body.params.name).not.toContain('http://localhost:3000');
+      if (body.params.name === 'get_docs_page') expect(serialized).toContain(`${WORKER_ORIGIN}/button`);
       expect(fromWorker, body.params.name).toEqual(fromNext);
     }
   });

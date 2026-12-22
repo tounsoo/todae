@@ -4,7 +4,14 @@ import styles from './Text.module.css';
 
 export type TextHeading = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 export type TextAs = 'p' | 'span' | 'strong' | TextHeading;
-export type TextVariant = 'label';
+/**
+ * Text variants. A company that adds a role declares it here too:
+ * `declare module '@tounsoo/todae' { interface TextVariants { caption: true } }`.
+ */
+export interface TextVariants {
+  label: true;
+}
+export type TextVariant = keyof TextVariants;
 export type TextTone = 'default' | 'muted' | 'accent';
 export type TextWeight = 'regular' | 'medium' | 'bold';
 
@@ -51,7 +58,7 @@ function Root({ as: Tag = DEFAULT_AS, variant, tone, weight, lines, className, s
     className,
   );
   const ownStyle = clamp === undefined ? style : ({ ...style, '--_lines': clamp } as CSSProperties);
-  return <Tag {...domProps} ref={ref as Ref<HTMLParagraphElement>} className={classes} style={ownStyle} />;
+  return <Tag {...domProps} data-variant={variant} ref={ref as Ref<HTMLParagraphElement>} className={classes} style={ownStyle} />;
 }
 
 function omitLegacySize(props: TextRootProps): TextRootProps {

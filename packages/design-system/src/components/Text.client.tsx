@@ -16,7 +16,7 @@ import { composeHandlers, useComposedRefs } from '../internal/props.js';
 import { clampLines, DEFAULT_AS, Text as ServerText, type TextRootProps as ServerTextRootProps } from './Text.js';
 import { Tooltip } from './Tooltip.js';
 
-export type { TextAs, TextHeading, TextTone, TextVariant, TextWeight } from './Text.js';
+export type { TextAs, TextHeading, TextTone, TextVariant, TextVariants, TextWeight } from './Text.js';
 
 export type TextRootProps = ServerTextRootProps & { tooltip?: boolean };
 
