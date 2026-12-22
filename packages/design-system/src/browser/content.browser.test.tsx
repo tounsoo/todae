@@ -625,6 +625,28 @@ describe('content parts in a browser', () => {
     expect(style('rule').borderTopColor).not.toBe(style('plain-rule').borderTopColor);
   });
 
+  it('stretches a vertical Separator.Root across a row with an inline border', async () => {
+    render(
+      <Themed>
+        <Stack.Root direction="row" align="center">
+          <span>Account</span>
+          <Separator.Root orientation="vertical" data-testid="vrule" />
+          <span>Billing</span>
+        </Stack.Root>
+      </Themed>,
+    );
+    const rule = screen.getByTestId('vrule');
+    const style = getComputedStyle(rule);
+    const box = rule.getBoundingClientRect();
+    expect(rule.getAttribute('aria-orientation')).toBe('vertical');
+    expect(style.borderTopStyle).toBe('none');
+    expect(style.borderLeftStyle).toBe('solid');
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.width).toBeLessThanOrEqual(4);
+    expect(box.height).toBeGreaterThanOrEqual(16);
+    expect(await violations()).toEqual([]);
+  });
+
   it('draws the breadcrumb glyph between items only, and colors badges and cards from tokens', () => {
     render(
       <Themed>

@@ -21,7 +21,7 @@ export {
 export { categoryTone, CATEGORY_TONES, type CategoryTone } from './components/tone.js';
 export { Link, type LinkRootProps, type LinkRenderProps } from './components/Link.js';
 export { Disclosure, type DisclosureRootProps, type DisclosureSummaryProps } from './components/Disclosure.client.js';
-export { Separator, type SeparatorRootProps } from './components/Separator.js';
+export { Separator, type SeparatorOrientation, type SeparatorRootProps } from './components/Separator.js';
 export { Prose, type ProseRootProps } from './components/Prose.js';
 export { ScrollArea, type ScrollAreaAxis, type ScrollAreaRootProps } from './components/ScrollArea.js';
 export { Table, type TableBodyProps, type TableCaptionProps, type TableCellProps, type TableFootProps, type TableHeadProps, type TableHeaderCellProps, type TableRootProps, type TableRowProps, type TableSortButtonProps, type TableSort } from './components/Table.client.js';

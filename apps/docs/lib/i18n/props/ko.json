@@ -3620,5 +3620,11 @@
       "en": "Says when two selections are the same, so a selection built anew on each move renders only when it changes. Default `Object.is`.",
       "ko": "두 선택이 같은지 알려 주어, 움직일 때마다 새로 만드는 선택도 바뀔 때만 다시 렌더링되게 합니다. 기본값은 `Object.is`입니다."
     }
+  },
+  "Separator.Root": {
+    "orientation": {
+      "en": "Direction the rule runs. Vertical sets aria-orientation=\"vertical\" and stretches across a flex or grid row.",
+      "ko": "구분선의 방향입니다. vertical이면 aria-orientation=\"vertical\"을 설정하고 flex나 grid 행 높이에 맞춰 늘어납니다."
+    }
   }
 }

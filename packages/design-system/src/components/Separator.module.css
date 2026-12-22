@@ -6,4 +6,15 @@
     border: 0;
     border-block-start: var(--todae-separator-thickness) solid var(--todae-separator-color);
   }
+
+  .root[data-orientation='vertical'] {
+    flex: none;
+    align-self: stretch;
+    inline-size: 0;
+    block-size: auto;
+    margin-block: 0;
+    margin-inline: var(--todae-separator-space);
+    border-block-start: 0;
+    border-inline-start: var(--todae-separator-thickness) solid var(--todae-separator-color);
+  }
 }
