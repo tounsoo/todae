@@ -1228,12 +1228,17 @@ table {
 
 .pg-file-input {
   inline-size: 100%;
-  padding: 0.5rem 0.625rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.625rem;
   border: var(--todae-border-width) solid var(--todae-color-border-default);
   border-radius: var(--todae-radius-md);
   background: var(--todae-color-bg-canvas);
   color: var(--todae-color-fg-default);
   font-size: 0.875rem;
+}
+
+.pg-file-input[aria-invalid='true'] {
+  border-color: var(--todae-color-danger-default);
 }
 
 .pg-file-input:focus-visible {

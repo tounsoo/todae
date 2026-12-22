@@ -95,15 +95,31 @@ describe('unzipFiles', () => {
     expect(await unzipFiles(zipFiles(files))).toEqual(files);
   });
 
-  it('inflates deflate-compressed archives', async () => {
+  it('inflates deflate-compressed archives including bit-3 data descriptors', async () => {
     const archive = makeDeflatedZip('tokens/resolver.json', '{"name":"deflated","version":"2025.10"}\n');
     expect(await unzipFiles(archive)).toEqual({ 'tokens/resolver.json': '{"name":"deflated","version":"2025.10"}\n' });
+
+    const withDescriptor = new Uint8Array(archive);
+    const view = new DataView(withDescriptor.buffer);
+    view.setUint16(6, 0x0808, true);
+    view.setUint32(14, 0, true);
+    view.setUint32(18, 0, true);
+    view.setUint32(22, 0, true);
+    expect(await unzipFiles(withDescriptor)).toEqual({
+      'tokens/resolver.json': '{"name":"deflated","version":"2025.10"}\n',
+    });
   });
 
-  it('rejects malformed archives and bad CRCs', async () => {
+  it('rejects malformed, encrypted, traversal, and bad-CRC archives', async () => {
     await expect(unzipFiles(new Uint8Array([1, 2, 3]))).rejects.toThrow('Not a valid ZIP archive.');
     const corrupted = zipFiles({ 'a.txt': 'hello' });
     corrupted[35] = (corrupted[35] ?? 0) ^ 0xff;
     await expect(unzipFiles(corrupted)).rejects.toThrow('integrity check failed');
+    await expect(unzipFiles(zipFiles({ '../escape.json': '{}' }))).rejects.toThrow('Unsafe ZIP entry path');
+    const encrypted = zipFiles({ 'a.txt': 'hello' });
+    const eView = new DataView(encrypted.buffer);
+    const centralAt = eView.getUint32(encrypted.length - 6, true);
+    eView.setUint16(centralAt + 8, 0x0801, true);
+    await expect(unzipFiles(encrypted)).rejects.toThrow('Encrypted ZIP archives');
   });
 });

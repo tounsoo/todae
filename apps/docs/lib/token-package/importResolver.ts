@@ -155,7 +155,7 @@ function coerceOverrideValue(key: ThemeOverrideKey, value: unknown): ThemeOverri
     if (value.unit === 'rem') remValue = value.value;
     else if (value.unit === 'px') remValue = Number((value.value / 16).toFixed(4));
     else return null;
-    if (!key.endsWith('letter-spacing') && remValue < 0) return null;
+    if (!key.split('.').includes('letter-spacing') && remValue < 0) return null;
     const out: ThemeDimensionValue = { value: remValue, unit: 'rem' };
     return out;
   }
@@ -178,7 +178,7 @@ function coerceOverrideValue(key: ThemeOverrideKey, value: unknown): ThemeOverri
     return null;
   }
   if (type === 'linearEasing') {
-    return normalizeLinearEasing(value) ?? normalizeCubicBezier(value);
+    return normalizeLinearEasing(value);
   }
   if (type === 'fontFamily') {
     if (Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'string' && FONT_FAMILY.test(item))) {
@@ -215,29 +215,65 @@ function flattenTokens(node: unknown, prefix: string, inheritedType: string | un
   }
 }
 
+function pickCatalogRow(rows: readonly CatalogRow[], side: Side): CatalogRow | undefined {
+  return (
+    rows.find((item) => item.context === side) ??
+    rows.find((item) => item.context === null) ??
+    rows.find((item) => item.context === 'comfortable') ??
+    rows.find((item) => item.context === 'standard') ??
+    rows[0]
+  );
+}
+
+function resolvePathValue(
+  targetPath: string,
+  side: Side,
+  sideTokens: Map<string, RawToken>,
+  byPath: Map<string, CatalogRow[]>,
+  byVar: Map<string, string>,
+  referencedHelpers: Set<string>,
+  stack: Set<string>,
+): unknown {
+  if (stack.size > MAX_DEPTH || stack.has(targetPath)) return undefined;
+  if (!OVERRIDE_KEYS.has(targetPath) && sideTokens.has(targetPath)) referencedHelpers.add(targetPath);
+
+  const nextStack = new Set(stack);
+  nextStack.add(targetPath);
+
+  const local = sideTokens.get(targetPath);
+  if (local) {
+    return unwindValue(local.value, side, sideTokens, byPath, byVar, referencedHelpers, nextStack);
+  }
+  return catalogFallbackValue(targetPath, side, sideTokens, byPath, byVar, referencedHelpers, nextStack);
+}
+
 function catalogFallbackValue(
   path: string,
   side: Side,
+  sideTokens: Map<string, RawToken>,
   byPath: Map<string, CatalogRow[]>,
   byVar: Map<string, string>,
-  depth = 0,
+  referencedHelpers: Set<string>,
+  stack: Set<string>,
 ): unknown {
-  if (depth > MAX_DEPTH) return undefined;
+  if (stack.size > MAX_DEPTH) return undefined;
   const rows = byPath.get(path);
   if (!rows || rows.length === 0) return undefined;
-  const row = rows.find((item) => item.context === side) ?? rows.find((item) => item.context === null) ?? rows[0];
+  const row = pickCatalogRow(rows, side);
   if (!row) return undefined;
   if (row.ref) {
     const targetVar = CSS_VAR.exec(row.cssValue);
-    if (targetVar) return catalogFallbackValue(row.ref, side, byPath, byVar, depth + 1);
+    if (targetVar) return resolvePathValue(row.ref, side, sideTokens, byPath, byVar, referencedHelpers, stack);
     const relative = RELATIVE_OKLCH.exec(row.cssValue);
     if (relative) {
       const originPath = byVar.get(relative[1] as string);
-      const origin = originPath ? catalogFallbackValue(originPath, side, byPath, byVar, depth + 1) : undefined;
+      const origin = originPath
+        ? resolvePathValue(originPath, side, sideTokens, byPath, byVar, referencedHelpers, stack)
+        : undefined;
       if (isColorValue(origin)) {
         const alphaVar = relative[2] ? byVar.get(relative[2]) : undefined;
         const alpha = alphaVar
-          ? catalogFallbackValue(alphaVar, side, byPath, byVar, depth + 1)
+          ? resolvePathValue(alphaVar, side, sideTokens, byPath, byVar, referencedHelpers, stack)
           : Number(relative[3]);
         if (isFiniteNumber(alpha)) {
           return { colorSpace: 'oklch', components: [...origin.components], alpha };
@@ -285,19 +321,7 @@ function resolveRefTarget(
     if (curly) targetPath = curly[1] as string;
   }
   if (!targetPath) return undefined;
-  if (stack.has(targetPath)) return undefined;
-  if (!OVERRIDE_KEYS.has(targetPath) && sideTokens.has(targetPath)) referencedHelpers.add(targetPath);
-
-  const nextStack = new Set(stack);
-  nextStack.add(targetPath);
-
-  let resolved: unknown;
-  const local = sideTokens.get(targetPath);
-  if (local) {
-    resolved = unwindValue(local.value, side, sideTokens, byPath, byVar, referencedHelpers, nextStack);
-  } else {
-    resolved = catalogFallbackValue(targetPath, side, byPath, byVar);
-  }
+  const resolved = resolvePathValue(targetPath, side, sideTokens, byPath, byVar, referencedHelpers, stack);
   if (resolved === undefined) return undefined;
   if (!subField) return resolved;
   if (subField === 'alpha' && isRecord(resolved)) return resolved.alpha ?? 1;
@@ -419,11 +443,10 @@ function importOverrideObject(doc: Record<string, unknown>): ImportedTheme {
   const skipped = new Set<string>();
   const applied = new Set<string>();
 
-  for (const [side, source, target] of [
-    ['light', rawLight, light],
-    ['dark', rawDark, dark],
+  for (const [source, target] of [
+    [rawLight, light],
+    [rawDark, dark],
   ] as const) {
-    void side;
     for (const [path, raw] of Object.entries(source)) {
       if (!OVERRIDE_KEYS.has(path)) {
         skipped.add(path);
@@ -459,7 +482,17 @@ function importResolverDocument(
   const modifiers = isRecord(doc.modifiers) ? doc.modifiers : {};
   const lightTokens = new Map<string, RawToken>();
   const darkTokens = new Map<string, RawToken>();
+  const appearancePaths = new Set<string>();
   const missingFiles = new Set<string>();
+
+  const collectShared = (sources: unknown) => {
+    const batch = new Map<string, RawToken>();
+    collectSources(sources, baseDir, normalizedFiles, batch, missingFiles);
+    for (const [k, v] of batch) {
+      lightTokens.set(k, v);
+      darkTokens.set(k, v);
+    }
+  };
 
   const order: string[] = [];
   if (Array.isArray(doc.resolutionOrder)) {
@@ -475,54 +508,36 @@ function importResolverDocument(
     if (ref.startsWith('#/sets/')) {
       const name = ref.slice('#/sets/'.length);
       const set = sets[name];
-      if (!isRecord(set)) continue;
-      const setTokens = new Map<string, RawToken>();
-      collectSources(set.sources, baseDir, normalizedFiles, setTokens, missingFiles);
-      for (const [k, v] of setTokens) {
-        lightTokens.set(k, v);
-        darkTokens.set(k, v);
-      }
+      if (isRecord(set)) collectShared(set.sources);
     } else if (ref.startsWith('#/modifiers/')) {
       const name = ref.slice('#/modifiers/'.length);
       const mod = modifiers[name];
       if (!isRecord(mod) || !isRecord(mod.contexts)) continue;
       if (name === 'appearance') {
-        collectSources(mod.contexts.light, baseDir, normalizedFiles, lightTokens, missingFiles);
-        collectSources(mod.contexts.dark, baseDir, normalizedFiles, darkTokens, missingFiles);
-      } else if (name === 'motion') {
+        const lightBatch = new Map<string, RawToken>();
+        const darkBatch = new Map<string, RawToken>();
+        collectSources(mod.contexts.light, baseDir, normalizedFiles, lightBatch, missingFiles);
+        collectSources(mod.contexts.dark, baseDir, normalizedFiles, darkBatch, missingFiles);
+        for (const [k, v] of lightBatch) {
+          lightTokens.set(k, v);
+          appearancePaths.add(k);
+        }
+        for (const [k, v] of darkBatch) {
+          darkTokens.set(k, v);
+          appearancePaths.add(k);
+        }
+      } else if (name === 'motion' || name === 'density') {
+        const fallbackKey = name === 'motion' ? 'standard' : 'comfortable';
         const defaultContext =
           typeof mod.default === 'string' && mod.contexts[mod.default]
             ? mod.contexts[mod.default]
-            : mod.contexts.standard;
-        const motionTokens = new Map<string, RawToken>();
-        collectSources(defaultContext, baseDir, normalizedFiles, motionTokens, missingFiles);
-        for (const [k, v] of motionTokens) {
-          lightTokens.set(k, v);
-          darkTokens.set(k, v);
-        }
-      } else if (name === 'density') {
-        const defaultContext =
-          typeof mod.default === 'string' && mod.contexts[mod.default]
-            ? mod.contexts[mod.default]
-            : mod.contexts.comfortable;
-        const densityTokens = new Map<string, RawToken>();
-        collectSources(defaultContext, baseDir, normalizedFiles, densityTokens, missingFiles);
-        for (const [k, v] of densityTokens) {
-          lightTokens.set(k, v);
-          darkTokens.set(k, v);
-        }
+            : mod.contexts[fallbackKey];
+        collectShared(defaultContext);
       } else if (
         name === 'buttonVariant' ||
         (isRecord(mod.$extensions) && isRecord(mod.$extensions['dev.todae']) && mod.$extensions['dev.todae'].alias === true)
       ) {
-        const aliasTokens = new Map<string, RawToken>();
-        for (const sources of Object.values(mod.contexts)) {
-          collectSources(sources, baseDir, normalizedFiles, aliasTokens, missingFiles);
-        }
-        for (const [k, v] of aliasTokens) {
-          lightTokens.set(k, v);
-          darkTokens.set(k, v);
-        }
+        for (const sources of Object.values(mod.contexts)) collectShared(sources);
       }
     }
   }
@@ -563,7 +578,7 @@ function importResolverDocument(
     }
     if (splitPrefix) {
       for (const [path, raw] of merged) {
-        if (!path.startsWith(splitPrefix)) continue;
+        if (!appearancePaths.has(path) || !path.startsWith(splitPrefix)) continue;
         const base = path.slice(splitPrefix.length);
         if (!OVERRIDE_KEYS.has(base) || !merged.has(base)) continue;
         const key = base as ThemeOverrideKey;
@@ -572,6 +587,7 @@ function importResolverDocument(
         if (coerced !== null) {
           target[key] = coerced;
           applied.add(base);
+          skipped.delete(base);
           referencedHelpers.add(path);
         }
       }
@@ -590,6 +606,12 @@ function importResolverDocument(
     skippedTokens: [...skipped].sort(),
     missingFiles: [...missingFiles].sort(),
   };
+}
+
+function isMetadataFile(path: string): boolean {
+  const segments = path.split('/');
+  const base = segments[segments.length - 1] ?? '';
+  return segments.includes('__MACOSX') || base.startsWith('._');
 }
 
 export function importThemeFromJson(text: string, catalog: readonly CatalogRow[] = []): ImportedTheme {
@@ -613,7 +635,7 @@ export function importThemeFromFiles(
   const normalized = new Map<string, string>();
   for (const [rawPath, content] of Object.entries(files)) {
     const path = normalizePath(rawPath);
-    if (path) normalized.set(path, content);
+    if (path && !isMetadataFile(path)) normalized.set(path, content);
   }
   const jsonPaths = [...normalized.keys()].filter((path) => path.toLowerCase().endsWith('.json'));
   if (jsonPaths.length === 0) throw new Error('No JSON files were found.');

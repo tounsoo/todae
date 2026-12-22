@@ -135,22 +135,32 @@ async function inflateRaw(compressed: Uint8Array, maxBytes: number): Promise<Uin
   return out;
 }
 
+function isUnsafeZipPath(name: string): boolean {
+  if (!name || name.includes('\0') || name.startsWith('/') || name.startsWith('\\')) return true;
+  return name.replaceAll('\\', '/').split('/').includes('..');
+}
+
 export async function unzipFiles(bytes: Uint8Array): Promise<Record<string, string>> {
   if (bytes.length < 22) throw new Error('Not a valid ZIP archive.');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const eocd = findEocd(bytes, view);
   if (eocd === -1) throw new Error('Not a valid ZIP archive.');
+  if (view.getUint16(eocd + 4, true) !== 0 || view.getUint16(eocd + 6, true) !== 0) {
+    throw new Error('Multi-disk ZIP archives are not supported.');
+  }
   const count = view.getUint16(eocd + 10, true);
   if (count > MAX_ZIP_ENTRIES) throw new Error('ZIP archive contains too many entries.');
   let at = view.getUint32(eocd + 16, true);
   const decoder = new TextDecoder('utf-8', { fatal: false });
-  const out: Record<string, string> = {};
+  const out = Object.create(null) as Record<string, string>;
   let totalDecoded = 0;
 
   for (let i = 0; i < count; i++) {
     if (at + 46 > bytes.length || view.getUint32(at, true) !== CENTRAL_SIG) {
       throw new Error('ZIP central directory is malformed.');
     }
+    const flags = view.getUint16(at + 8, true);
+    if ((flags & 1) !== 0) throw new Error('Encrypted ZIP archives are not supported.');
     const method = view.getUint16(at + 10, true);
     const expectedCrc = view.getUint32(at + 16, true);
     const compressedSize = view.getUint32(at + 20, true);
@@ -164,7 +174,8 @@ export async function unzipFiles(bytes: Uint8Array): Promise<Record<string, stri
     }
     const name = decoder.decode(bytes.subarray(at + 46, at + 46 + nameLength));
     at += 46 + nameLength + extraLength + commentLength;
-    if (name.endsWith('/')) continue;
+    if (isUnsafeZipPath(name)) throw new Error(`Unsafe ZIP entry path "${name}".`);
+    if (name.endsWith('/') || name.endsWith('\\')) continue;
 
     if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== LOCAL_SIG) {
       throw new Error(`ZIP local header for "${name}" is malformed.`);
@@ -195,4 +206,3 @@ export async function unzipFiles(bytes: Uint8Array): Promise<Record<string, stri
   }
   return out;
 }
-

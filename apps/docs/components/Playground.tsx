@@ -35,6 +35,7 @@ import {
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
+import type { ImportedTheme } from '../lib/token-package/importResolver';
 import { packageNameProblem } from '../lib/token-package/packageName';
 import { TODAE_STRINGS } from '../lib/i18n/todaeStrings';
 import { MOTION_CHOICES, withMotion, type MotionChoice } from './playground/motion';
@@ -340,6 +341,7 @@ export function Playground({ locale }: { locale: Locale }) {
   const importErrorId = useId();
   const packageNameRef = useRef<HTMLInputElement>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
+  const importPasteRef = useRef<HTMLTextAreaElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [appearance, setAppearance] = useState<Appearance>('system');
   const [density, setDensity] = useState<Density>('comfortable');
@@ -350,7 +352,8 @@ export function Playground({ locale }: { locale: Locale }) {
   const [direction, setDirection] = useState<Direction>('ltr');
   const [layer, setLayer] = useState<Layer>('semantic');
   const [filter, setFilter] = useState('');
-  const [presetId, setPresetId] = useState(PRESETS[0]?.id ?? 'graphite');
+  const [presetId, setPresetId] = useState<string | null>(PRESETS[0]?.id ?? 'graphite');
+  const [importedName, setImportedName] = useState<string | null>(null);
   // Edits belong to the appearance they were made in, like a preset's own two sets.
   const [edits, setEdits] = useState<Record<'light' | 'dark', ThemeOverride>>(NO_EDITS);
   const [computed, setComputed] = useState<Partial<Record<ThemeOverrideKey, string>>>({});
@@ -363,7 +366,7 @@ export function Playground({ locale }: { locale: Locale }) {
   }, [data, toaster]);
   const Rail = narrow ? 'div' : 'aside';
   const resolved = useResolvedAppearance(appearance);
-  const preset = PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0];
+  const preset = presetId === null ? undefined : (PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0]);
   const presetFor = (mode: 'light' | 'dark') => withMotion(preset?.[mode] ?? {}, motion);
   // The motion replay's Opt-in motion switch. While it is on, the opt-in motions are in the copied JSON too.
   const [optIn, setOptIn] = useState(false);
@@ -399,7 +402,10 @@ export function Playground({ locale }: { locale: Locale }) {
 
   // The package name follows the preset until the reader types one.
   const [typedPackageName, setTypedPackageName] = useState<string | null>(null);
-  const packageName = typedPackageName ?? `${preset?.id ?? 'theme'}-tokens`;
+  const defaultPackageBase = importedName ?? preset?.id ?? 'theme';
+  const defaultPackageCandidate = defaultPackageBase.endsWith('-tokens') ? defaultPackageBase : `${defaultPackageBase}-tokens`;
+  const packageName =
+    typedPackageName ?? (packageNameProblem(defaultPackageCandidate) === null ? defaultPackageCandidate : 'theme-tokens');
   const packageNameError = packageNameProblem(packageName);
   const packageNameInvalid = packageNameError !== null;
 
@@ -407,33 +413,29 @@ export function Playground({ locale }: { locale: Locale }) {
   const [downloaded, setDownloaded] = useState<{ json: string; packageName: string; status: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
-  const [importError, setImportError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<{ source: 'file' | 'paste'; message: string } | null>(null);
   const [imported, setImported] = useState<{ json: string; status: string } | null>(null);
 
-  function applyImportedTheme(result: {
-    light: ThemeOverride;
-    dark: ThemeOverride;
-    name?: string;
-    appliedCount: number;
-    skippedTokens: string[];
-    missingFiles: string[];
-  }) {
-    if (result.appliedCount === 0 && result.missingFiles.length > 0) {
-      setImportError(t.importMissingFiles.replace('{files}', result.missingFiles.join(', ')));
+  function failImport(source: 'file' | 'paste', message: string) {
+    setImportError({ source, message });
+    if (source === 'file') importFileRef.current?.focus();
+    else importPasteRef.current?.focus();
+  }
+
+  function applyImportedTheme(result: ImportedTheme, source: 'file' | 'paste') {
+    if (result.missingFiles.length > 0) {
+      failImport(source, t.importMissingFiles.replace('{files}', result.missingFiles.join(', ')));
       return;
     }
-    if (result.appliedCount === 0 && result.skippedTokens.length > 0) {
-      setImportError(t.importEmpty);
+    if (result.appliedCount === 0) {
+      failImport(source, t.importEmpty);
       return;
     }
-    setPresetId('graphite');
+    setPresetId(null);
+    setImportedName(result.name ?? null);
     setMotion('preset');
     setOptIn(false);
     setEdits({ light: result.light, dark: result.dark });
-    if (result.name) {
-      const candidate = `${result.name}-tokens`;
-      if (packageNameProblem(candidate) === null) setTypedPackageName(candidate);
-    }
     const status =
       result.skippedTokens.length > 0
         ? (result.appliedCount === 1 ? t.importedOneWithSkipped : t.importedWithSkipped)
@@ -464,9 +466,9 @@ export function Playground({ locale }: { locale: Locale }) {
               ),
             ),
           );
-      applyImportedTheme(result);
+      applyImportedTheme(result, 'file');
     } catch {
-      setImportError(t.importFailed);
+      failImport('file', t.importFailed);
     } finally {
       if (importFileRef.current) importFileRef.current.value = '';
     }
@@ -475,15 +477,15 @@ export function Playground({ locale }: { locale: Locale }) {
   async function handleImportPaste() {
     const trimmed = importText.trim();
     if (!trimmed) {
-      setImportError(t.importEmpty);
+      failImport('paste', t.importEmpty);
       return;
     }
     setImportError(null);
     try {
       const { importPlaygroundJson } = await import('./playground/tokenPackage');
-      applyImportedTheme(importPlaygroundJson(trimmed));
+      applyImportedTheme(importPlaygroundJson(trimmed), 'paste');
     } catch {
-      setImportError(t.importFailed);
+      failImport('paste', t.importFailed);
     }
   }
 
@@ -504,8 +506,14 @@ export function Playground({ locale }: { locale: Locale }) {
     try {
       // Loaded on demand: the package reads Todae's whole token catalog.
       const { playgroundPackage } = await import('./playground/tokenPackage');
-      const name = preset?.id ?? 'theme';
-      const result = playgroundPackage({ name, presetName: preset?.name ?? name, packageName, light: exportLight, dark: exportDark });
+      const name = importedName ?? preset?.id ?? 'theme';
+      const result = playgroundPackage({
+        name,
+        presetName: importedName ?? preset?.name ?? name,
+        packageName,
+        light: exportLight,
+        dark: exportDark,
+      });
       const url = URL.createObjectURL(new Blob([result.zip as BlobPart], { type: 'application/zip' }));
       const link = document.createElement('a');
       link.href = url;
@@ -557,7 +565,7 @@ export function Playground({ locale }: { locale: Locale }) {
                 {paths.length === 0 ? <p className="pg-empty">{t.noMatch}</p> : null}
                 {paths.map((path) => (
                   <TokenField
-                    key={`${presetId}:${resolved}:${motion}:${path}`}
+                    key={`${presetId ?? 'imported'}:${resolved}:${motion}:${path}`}
                     path={path}
                     value={valueFor(path)}
                     edited={edits[resolved][path] !== undefined}
@@ -597,7 +605,16 @@ export function Playground({ locale }: { locale: Locale }) {
 
   const actions = (
     <div className="pg-actions">
-      <Button.Root variant="secondary" onClick={() => setEdits(NO_EDITS)}>
+      <Button.Root
+        variant="secondary"
+        onClick={() => {
+          setEdits(NO_EDITS);
+          if (presetId === null) {
+            setPresetId(PRESETS[0]?.id ?? 'graphite');
+            setImportedName(null);
+          }
+        }}
+      >
         {t.reset}
       </Button.Root>
       <Button.Root onClick={exportOverrides}>{t.export}</Button.Root>
@@ -649,10 +666,11 @@ export function Playground({ locale }: { locale: Locale }) {
                 key={candidate.id}
                 preset={candidate}
                 appearance={resolved}
-                selected={candidate.id === preset?.id}
+                selected={candidate.id === presetId}
                 // A new preset starts clean, so its tokens show instead of earlier edits.
                 onSelect={() => {
                   setPresetId(candidate.id);
+                  setImportedName(null);
                   setEdits(NO_EDITS);
                 }}
               />
@@ -733,7 +751,7 @@ export function Playground({ locale }: { locale: Locale }) {
           overrides={overrides}
           dir={direction}
           data-density={density}
-          data-preset={presetId}
+          data-preset={presetId ?? 'imported'}
         >
           {/* The preview is a product in the reader's language, so Todae's own text is too. */}
           <StringsProvider strings={TODAE_STRINGS[locale]}>
@@ -817,6 +835,7 @@ export function Playground({ locale }: { locale: Locale }) {
       ) : null}
       <Dialog.Root
         open={importOpen}
+        initialFocusRef={importFileRef}
         onOpenChange={(next) => {
           setImportOpen(next);
           if (!next) setImportError(null);
@@ -827,7 +846,7 @@ export function Playground({ locale }: { locale: Locale }) {
           <Dialog.Close aria-label={DICTIONARIES[locale].closeMenu} />
         </Dialog.Header>
         <Dialog.Description>{t.importLead}</Dialog.Description>
-        <div className="pg-import-body">
+        <Dialog.Body className="pg-import-body">
           <div className="pg-file-field">
             <Label.Root htmlFor={importFileId}>{t.importFiles}</Label.Root>
             <input
@@ -837,6 +856,8 @@ export function Playground({ locale }: { locale: Locale }) {
               type="file"
               accept=".json,.zip,application/json,application/zip"
               multiple
+              aria-invalid={importError?.source === 'file' || undefined}
+              aria-describedby={importError?.source === 'file' ? importErrorId : undefined}
               onChange={(event) => void handleImportFiles(event.target.files)}
             />
           </div>
@@ -844,23 +865,28 @@ export function Playground({ locale }: { locale: Locale }) {
             <Label.Root htmlFor={importPasteId}>{t.importPaste}</Label.Root>
             <Field.Root
               id={importPasteId}
-              invalid={importError !== null}
-              aria-describedby={importError ? importErrorId : undefined}
+              invalid={importError?.source === 'paste'}
+              aria-describedby={importError?.source === 'paste' ? importErrorId : undefined}
             >
               <Field.Textarea
+                ref={importPasteRef}
                 rows={6}
                 spellCheck={false}
                 placeholder={t.importPlaceholder}
                 value={importText}
                 onChange={(event) => {
                   setImportText(event.target.value);
-                  if (importError) setImportError(null);
+                  if (importError?.source === 'paste') setImportError(null);
                 }}
               />
             </Field.Root>
-            {importError ? <ErrorMessage.Root id={importErrorId}>{importError}</ErrorMessage.Root> : null}
           </Field.Group>
-        </div>
+          {importError ? (
+            <ErrorMessage.Root id={importErrorId} role="alert">
+              {importError.message}
+            </ErrorMessage.Root>
+          ) : null}
+        </Dialog.Body>
         <Dialog.Footer>
           <Dialog.Close variant="secondary">{t.importCancel}</Dialog.Close>
           <Button.Root onClick={() => void handleImportPaste()}>{t.importApply}</Button.Root>

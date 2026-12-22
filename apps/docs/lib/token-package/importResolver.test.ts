@@ -96,10 +96,8 @@ describe('importThemeFromJson', () => {
 });
 
 describe('importThemeFromFiles', () => {
-  it('round-trips exported Playground token package ZIPs for presets including split tokens', async () => {
-    for (const id of ['porcelain', 'acid', 'riso', 'anvil'] as const) {
-      const preset = PRESETS.find((candidate) => candidate.id === id);
-      if (!preset) throw new Error(`missing preset ${id}`);
+  it('round-trips exported Playground token package ZIPs for every preset including split tokens', async () => {
+    for (const preset of PRESETS.filter((candidate) => candidate.id !== 'graphite')) {
       const pkg = playgroundPackage({
         name: preset.id,
         presetName: preset.name,
@@ -108,14 +106,14 @@ describe('importThemeFromFiles', () => {
       });
       const files = await unzipFiles(pkg.zip);
       const imported = importThemeFromFiles(files, rows);
-      expect(imported.name, id).toBe(preset.id);
-      expect(imported.missingFiles, id).toEqual([]);
-      expect(imported.skippedTokens, id).toEqual([]);
+      expect(imported.name, preset.id).toBe(preset.id);
+      expect(imported.missingFiles, preset.id).toEqual([]);
+      expect(imported.skippedTokens, preset.id).toEqual([]);
       for (const [key, value] of Object.entries(preset.light)) {
-        expect(imported.light[key as keyof typeof imported.light], `${id}.light.${key}`).toEqual(value);
+        expect(imported.light[key as keyof typeof imported.light], `${preset.id}.light.${key}`).toEqual(value);
       }
-      expect(imported.dark['color.accent.default'], `${id}.dark.accent`).toEqual(preset.dark['color.accent.default']);
-      expect(imported.dark['color.bg.canvas'], `${id}.dark.canvas`).toEqual(preset.dark['color.bg.canvas']);
+      expect(imported.dark['color.accent.default'], `${preset.id}.dark.accent`).toEqual(preset.dark['color.accent.default']);
+      expect(imported.dark['color.bg.canvas'], `${preset.id}.dark.canvas`).toEqual(preset.dark['color.bg.canvas']);
     }
   });
 
@@ -180,5 +178,53 @@ describe('importThemeFromFiles', () => {
     expect(imported.light['color.accent.default']).toBeUndefined();
     expect(imported.dark['color.accent.default']).toEqual({ colorSpace: 'oklch', components: [0.8, 0.1, 150] });
     expect(imported.skippedTokens).toContain('color.accent.default');
+  });
+
+  it('propagates company overrides through catalog aliases, picks comfortable density, accepts negative font.letter-spacing.default, and ignores macOS AppleDouble files', () => {
+    const imported = importThemeFromFiles(
+      {
+        '__MACOSX/._theme.json': 'binary-junk',
+        'resolver.json': JSON.stringify({
+          name: 'acme',
+          version: '2025.10',
+          sets: {
+            core: {
+              sources: [
+                {
+                  font: {
+                    'letter-spacing': { default: { $type: 'dimension', $value: { value: -0.02, unit: 'rem' } } },
+                  },
+                  color: {
+                    gray: { 900: { $type: 'color', $value: { colorSpace: 'oklch', components: [0.22, 0.04, 155] } } },
+                  },
+                },
+              ],
+            },
+            contract: {
+              sources: [
+                {
+                  card: {
+                    border: { $type: 'color', $value: { $ref: '#/color/fg/default/$value' } },
+                    padding: { $type: 'dimension', $value: { $ref: '#/space/control/x/$value' } },
+                  },
+                },
+              ],
+            },
+          },
+          resolutionOrder: [{ $ref: '#/sets/core' }, { $ref: '#/sets/contract' }],
+        }),
+      },
+      rows,
+    );
+    expect(imported.light['font.letter-spacing.default']).toEqual({ value: -0.02, unit: 'rem' });
+    expect(imported.light['card.border']).toEqual({ colorSpace: 'oklch', components: [0.22, 0.04, 155] });
+    expect(imported.light['card.padding']).toEqual({ value: 0.75, unit: 'rem' });
+
+    const singleWithMacOs = importThemeFromFiles({
+      '__MACOSX/._overrides.json': 'junk',
+      'overrides.json': JSON.stringify({ 'radius.md': { value: 0.5, unit: 'rem' } }),
+    });
+    expect(singleWithMacOs.appliedCount).toBe(1);
+    expect(singleWithMacOs.light['radius.md']).toEqual({ value: 0.5, unit: 'rem' });
   });
 });
