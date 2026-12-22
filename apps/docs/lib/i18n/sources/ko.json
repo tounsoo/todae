@@ -604,8 +604,8 @@
   },
   "platform": {
     "(top)": "37a947c8e5fd",
-    "# Native platform": "fcf7813317c8",
-    "## What Safari and Firefox do differently": "fb68583b26df",
+    "# Native platform": "596ea18cd332",
+    "## What Safari and Firefox do differently": "286d0ac6e39f",
     "(section order)": "838d852d6965"
   },
   "popover": {
@@ -1013,7 +1013,7 @@
   "toggle-group": {
     "(top)": "4e7975a0c134",
     "# ToggleGroup": "2fe698e95751",
-    "## Segmented look": "304a3bbe7fae",
+    "## Segmented look": "6ca93592ed27",
     "## Accessible composition": "dc7693b6a613",
     "## When to use": "7f754185d7b0",
     "## Props": "862a7b077e89",
@@ -1052,7 +1052,7 @@
   },
   "tooltip": {
     "(top)": "2a983f89762f",
-    "# Tooltip": "2e758459aed0",
+    "# Tooltip": "34647a213736",
     "## Warm-up": "e6ccde403145",
     "## Examples": "01670f737427",
     "## What goes where": "91a9e7b39130",

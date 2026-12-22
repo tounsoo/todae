@@ -143,6 +143,7 @@ describe('useTooltip exports', () => {
         '../internal/domId.js',
         './anchorName.js',
         './cssTime.js',
+        './popoverOrigin.js',
         './tooltipIntent.js',
         './tooltipWarmth.js',
         './tooltipWire.js',

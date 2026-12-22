@@ -483,4 +483,26 @@ describe('Tooltip controlled harness', () => {
     advance(300);
     expect(screen.getByRole('tooltip')).toBeTruthy();
   });
+
+  it('clears --_origin when a mounted interactive tooltip closes and reopens warm', () => {
+    render(<InteractiveTip />);
+    const trigger = screen.getByRole('button', { name: 'Hint' });
+    const panel = document.querySelector('[data-surface="panel"]') as HTMLElement;
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 120, 60, 32));
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(80, 70, 100, 40));
+
+    // Cold open aims --_origin at the trigger-facing edge.
+    fireEvent.pointerEnter(trigger);
+    advance(300);
+    expect(panel.style.getPropertyValue('--_origin')).toBe('center bottom');
+
+    // Close and reopen warm inside skipDelay: panel stays mounted and must clear --_origin.
+    fireEvent.pointerLeave(trigger);
+    advance(100);
+    expect(panel.style.getPropertyValue('--_origin')).toBe('');
+
+    fireEvent.pointerEnter(trigger);
+    expect(panel.hasAttribute('data-todae-warm')).toBe(true);
+    expect(panel.style.getPropertyValue('--_origin')).toBe('');
+  });
 });

@@ -4522,6 +4522,14 @@
       "type": "shadow"
     },
     {
+      "path": "togglegroup.motion.duration",
+      "type": "duration"
+    },
+    {
+      "path": "togglegroup.motion.easing",
+      "type": "cubicBezier"
+    },
+    {
       "path": "togglegroup.padding",
       "type": "dimension"
     },
@@ -4580,6 +4588,10 @@
     {
       "path": "tooltip.motion.offset",
       "type": "dimension"
+    },
+    {
+      "path": "tooltip.motion.scale",
+      "type": "number"
     },
     {
       "path": "tooltip.offset",
