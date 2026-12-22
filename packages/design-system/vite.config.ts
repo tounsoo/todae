@@ -25,13 +25,14 @@ const stringEntries = listEntries('./src/strings');
 
 const entries: Record<string, string> = {
   index: src('index.ts'),
+  field: src('field.ts'),
   'test-setup': src('test-setup.ts'),
   ...Object.fromEntries(serverEntries.map((name) => [name, src(`server/${name}.ts`)])),
   ...Object.fromEntries(stringEntries.map((name) => [`strings/${name}`, src(`strings/${name}.ts`)])),
 };
 
 function emitPackageCss(): Plugin {
-  const styledEntryFiles = new Set([entries.index, ...serverEntries.map((name) => entries[name]!)]);
+  const styledEntryFiles = new Set([entries.index, entries.field, ...serverEntries.map((name) => entries[name]!)]);
   return {
     name: 'emit-package-css',
     transform(code, id) {
@@ -98,7 +99,7 @@ export default defineConfig({
       output: {
         // Rollup drops module-level directives when bundling, so the client
         // boundary is written onto the main entry chunk itself.
-        banner: (chunk) => (chunk.isEntry && chunk.name === 'index' ? "'use client';" : ''),
+        banner: (chunk) => (chunk.isEntry && (chunk.name === 'index' || chunk.name === 'field') ? "'use client';" : ''),
         chunkFileNames: 'chunks/[name]-[hash].js',
       },
     },

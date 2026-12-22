@@ -22,6 +22,7 @@
     "jsx": "preserve",
     "paths": {
       "@tounsoo/todae": ["../../packages/design-system/src/index.ts"],
+      "@tounsoo/todae/field": ["../../packages/design-system/src/field.ts"],
       "@tounsoo/todae/stack": ["../../packages/design-system/src/server/stack.ts"],
       "@tounsoo/todae/text": ["../../packages/design-system/src/server/text.ts"],
       "@tounsoo/todae/label": ["../../packages/design-system/src/server/label.ts"],

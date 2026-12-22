@@ -119,6 +119,18 @@ import { Search } from 'lucide-react';
 </Field.Root>
 ```
 
+## 서브패스 임포트
+
+`@tounsoo/todae`의 `Field`는 모든 입력 파트를 하나의 네임스페이스 객체로 묶어 내보냅니다. 화면에서 일부 파트(예: `Field.Root`와 `Field.TextInput`)만 쓴다면 `@tounsoo/todae/field` 서브패스를 네임스페이스로 임포트하세요. JSX를 바꾸지 않고도 쓰지 않는 `DateInput`, `NumberInput`, `OneTimeCode` 같은 컨트롤을 번들러가 제외할 수 있습니다.
+
+```tsx
+import * as Field from '@tounsoo/todae/field';
+
+<Field.Root aria-label="Email">
+  <Field.TextInput type="email" />
+</Field.Root>
+```
+
 ## 접근성을 지키는 조합
 
 **Todae가 맡는 것:** `Field.Root`는 자신의 `id`, `name`, `aria-label`, `aria-labelledby`, `aria-describedby`를 입력에 넘깁니다. 다른 ARIA props는 셸 `div`에 남습니다. 입력은 Root나 바깥 [Fieldset](/fieldset)에서 네이티브 `disabled`와 `aria-invalid`를 받습니다. 셸을 누르면 입력에 포커스가 가고, 입력이 focus-visible인 동안 셸이 포커스 링을 그립니다. 장식용 `Field.Icon`은 `aria-hidden`입니다. `maxLength`가 있으면 `Field.Counter`가 한도를 입력의 설명에 더하고, 20자 남았을 때부터 남은 글자 수를 알립니다.

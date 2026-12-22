@@ -61,10 +61,16 @@ type PackageMetadata = {
   renderTargets: Map<string, RenderTargetKind>;
   serverEntryByComponent: Map<string, string>;
   componentModules: Set<string>;
+  namespaceModules: Map<string, string>;
+};
+
+type ImportBinding = {
+  canonical: string;
+  prefixParts: string[];
 };
 
 type ImportTracker = {
-  named: Map<string, string>;
+  named: Map<string, ImportBinding>;
   namespaces: Set<string>;
 };
 
@@ -151,12 +157,14 @@ function loadPackageMetadata(): PackageMetadata {
 
   const serverEntryByComponent = new Map<string, string>();
   const componentModules = new Set<string>(['@tounsoo/todae']);
+  const namespaceModules = new Map<string, string>();
   for (const [key, target] of Object.entries(pkg.exports ?? {})) {
     if (!key.startsWith('./')) continue;
     const typesTarget = typeof target === 'object' && target !== null ? target.types : undefined;
-    if (typeof typesTarget === 'string' && typesTarget.startsWith('./dist/server/')) {
-      const slug = key.slice(2);
-      const subpath = `@tounsoo/todae/${slug}`;
+    if (typeof typesTarget !== 'string') continue;
+    const slug = key.slice(2);
+    const subpath = `@tounsoo/todae/${slug}`;
+    if (typesTarget.startsWith('./dist/server/')) {
       componentModules.add(subpath);
       serverEntryByComponent.set(slugToPascal(slug), subpath);
       if (slug === 'badge') {
@@ -164,6 +172,11 @@ function loadPackageMetadata(): PackageMetadata {
         serverEntryByComponent.set('CATEGORY_TONES', subpath);
       } else if (slug === 'pagination') {
         serverEntryByComponent.set('paginationRange', subpath);
+      }
+    } else if (!typesTarget.startsWith('./dist/scripts/') && !typesTarget.startsWith('./dist/strings/')) {
+      const ns = slugToPascal(slug);
+      if (namespaces.has(ns)) {
+        namespaceModules.set(subpath, ns);
       }
     }
   }
@@ -175,6 +188,7 @@ function loadPackageMetadata(): PackageMetadata {
     renderTargets,
     serverEntryByComponent,
     componentModules,
+    namespaceModules,
   };
   return cachedMeta;
 }
@@ -186,19 +200,44 @@ function importedSpecifierName(imported: AstNode | undefined): string | undefine
   return undefined;
 }
 
-function recordTodaeImports(node: AstNode, tracker: ImportTracker, componentModules: Set<string>): void {
+function recordTodaeImports(
+  node: AstNode,
+  tracker: ImportTracker,
+  componentModules: Set<string>,
+  namespaceModules: Map<string, string>,
+): void {
   if (node.importKind === 'type') return;
   const sourceNode = node.source as AstNode | undefined;
   if (!sourceNode || sourceNode.type !== 'Literal' || typeof sourceNode.value !== 'string') return;
-  if (!componentModules.has(sourceNode.value)) return;
   const specifiers = Array.isArray(node.specifiers) ? (node.specifiers as AstNode[]) : [];
+  const moduleNamespace = namespaceModules.get(sourceNode.value);
+  if (moduleNamespace) {
+    for (const spec of specifiers) {
+      if (spec.importKind === 'type') continue;
+      if (spec.type === 'ImportSpecifier') {
+        const importedName = importedSpecifierName(spec.imported as AstNode | undefined);
+        const local = spec.local as AstNode | undefined;
+        const localName = local?.type === 'Identifier' ? String(local.name) : undefined;
+        if (importedName && localName) {
+          tracker.named.set(localName, { canonical: moduleNamespace, prefixParts: [importedName] });
+        }
+      } else if (spec.type === 'ImportNamespaceSpecifier') {
+        const local = spec.local as AstNode | undefined;
+        if (local?.type === 'Identifier') {
+          tracker.named.set(String(local.name), { canonical: moduleNamespace, prefixParts: [] });
+        }
+      }
+    }
+    return;
+  }
+  if (!componentModules.has(sourceNode.value)) return;
   for (const spec of specifiers) {
     if (spec.importKind === 'type') continue;
     if (spec.type === 'ImportSpecifier') {
       const importedName = importedSpecifierName(spec.imported as AstNode | undefined);
       const local = spec.local as AstNode | undefined;
       const localName = local?.type === 'Identifier' ? String(local.name) : undefined;
-      if (importedName && localName) tracker.named.set(localName, importedName);
+      if (importedName && localName) tracker.named.set(localName, { canonical: importedName, prefixParts: [] });
     } else if (spec.type === 'ImportNamespaceSpecifier') {
       const local = spec.local as AstNode | undefined;
       if (local?.type === 'Identifier') tracker.namespaces.add(String(local.name));
@@ -216,8 +255,8 @@ function resolveJsxName(
 } | null {
   if (nameNode.type === 'JSXIdentifier') {
     const localRoot = String(nameNode.name);
-    const canonical = tracker.named.get(localRoot);
-    return canonical ? { localDisplay: localRoot, canonical, parts: [] } : null;
+    const binding = tracker.named.get(localRoot);
+    return binding ? { localDisplay: localRoot, canonical: binding.canonical, parts: [...binding.prefixParts] } : null;
   }
   if (nameNode.type === 'JSXMemberExpression') {
     const segments: string[] = [];
@@ -235,8 +274,10 @@ function resolveJsxName(
       if (!canonical) return null;
       return { localDisplay: `${localRoot}.${canonical}`, canonical, parts: segments.slice(1) };
     }
-    const canonical = tracker.named.get(localRoot);
-    return canonical ? { localDisplay: localRoot, canonical, parts: segments } : null;
+    const binding = tracker.named.get(localRoot);
+    return binding
+      ? { localDisplay: localRoot, canonical: binding.canonical, parts: [...binding.prefixParts, ...segments] }
+      : null;
   }
   return null;
 }
@@ -264,7 +305,7 @@ function createTodaeJsxRule(
     const tracker: ImportTracker = { named: new Map(), namespaces: new Set() };
     return {
       ImportDeclaration(node) {
-        recordTodaeImports(node, tracker, meta.componentModules);
+        recordTodaeImports(node, tracker, meta.componentModules, meta.namespaceModules);
       },
       JSXOpeningElement(node) {
         const resolved = resolveJsxName(node.name as AstNode, tracker);
