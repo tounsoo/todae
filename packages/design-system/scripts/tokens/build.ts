@@ -4,6 +4,7 @@ import { dirname, join, relative } from 'node:path';
 import { formatTokenApiSnapshot, tokenApiSnapshot } from './api.ts';
 import { validateContrast } from './contrast.ts';
 import { emitCss } from './emit-css.ts';
+import { emitTailwindTheme } from './emit-tailwind.ts';
 import { checkGraph } from './graph.ts';
 import { atomicWrite } from './io.ts';
 import { loadResolver, mergeEntries, resolveEntries } from './resolver.ts';
@@ -64,6 +65,8 @@ export type CompanyTokensResult = {
   json: string;
   /** Public token API snapshot: one entry per path and its DTCG type. */
   api: string;
+  /** Tailwind CSS v4 `@theme inline` block mapping foundation and company tokens. */
+  tailwind: string;
   /** `THEME_OVERRIDE_TYPES` for the company's tokens, for ThemeProvider `overrideTypes`. */
   overrideTypes: string;
   tokens: EntryToken[];
@@ -108,6 +111,7 @@ export async function buildCompanyTokens(options: { resolver: string; base?: str
     css,
     json: emitCatalog(all),
     api: formatTokenApiSnapshot(tokenApiSnapshot(all)),
+    tailwind: emitTailwindTheme(all, ownPaths),
     overrideTypes,
     tokens: all,
   };
