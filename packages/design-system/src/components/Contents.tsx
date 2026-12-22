@@ -225,11 +225,11 @@ function followSections(
   resizes.observe(targets[0]!.parentElement ?? targets[0]!);
   const scrollerResizes = new ResizeObserver(measureSoon);
   let watchedBox: Element | null = null;
+  let measuredHeight = -1;
+  let viewRoot: Element | Document | null = null;
   const measure = () => {
-    for (const observer of passed) observer.disconnect();
-    view?.disconnect();
-    scroller = scrollerOf(targets[0]!);
-    const box = scroller ?? doc.documentElement;
+    const nextScroller = scrollerOf(targets[0]!);
+    const box = nextScroller ?? doc.documentElement;
     if (box !== watchedBox) {
       scrollerResizes.disconnect();
       scrollerResizes.observe(box);
@@ -237,10 +237,18 @@ function followSections(
     }
     const height = box.clientHeight;
     const padding = pixels(getComputedStyle(box).scrollPaddingBlockStart, height);
-    sections = targets.map((el) => ({
+    const nextSections = targets.map((el) => ({
       el,
       line: padding + pixels(getComputedStyle(el).scrollMarginBlockStart, height),
     }));
+    const sameLines =
+      nextSections.length === sections.length &&
+      nextSections.every((section, index) => section.line === sections[index]!.line);
+    if (passed.length > 0 && nextScroller === scroller && height === measuredHeight && sameLines) return;
+    scroller = nextScroller;
+    measuredHeight = height;
+    sections = nextSections;
+    for (const observer of passed) observer.disconnect();
     const byLine = new Map<number, IntersectionObserver>();
     for (const { el, line } of sections) {
       let observer = byLine.get(line);
@@ -254,17 +262,22 @@ function followSections(
       observer.observe(el);
     }
     passed = [...byLine.values()];
-    view = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) pickSeen = true;
-          else if (pickSeen) release();
-        }
-      },
-      { root: scroller ?? doc },
-    );
-    const target = targets.find((el) => el.id === picked.current);
-    if (target) view.observe(target);
+    const nextRoot = scroller ?? doc;
+    if (!view || nextRoot !== viewRoot) {
+      view?.disconnect();
+      viewRoot = nextRoot;
+      view = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) pickSeen = true;
+            else if (pickSeen) release();
+          }
+        },
+        { root: nextRoot },
+      );
+      const target = targets.find((el) => el.id === picked.current);
+      if (target) view.observe(target);
+    }
   };
   measure();
   win.addEventListener('resize', measureSoon);

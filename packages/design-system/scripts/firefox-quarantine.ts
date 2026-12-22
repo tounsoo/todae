@@ -29,12 +29,6 @@ export interface QuarantineEntry {
  */
 export const firefoxQuarantine: readonly QuarantineEntry[] = [
   {
-    file: 'src/browser/contents.browser.test.tsx',
-    test: 'Contents in a browser > drops a pick once its section has been in view and leaves it',
-    issue: ISSUE,
-    reason: 'Intermittent: the pick is not dropped when the box scrolls back to the top.',
-  },
-  {
     file: 'src/browser/motion.browser.test.tsx',
     test: 'A tip opened during an overlay enter motion > stays by its trigger while a Drawer at start slides in, rtl',
     issue: ISSUE,
