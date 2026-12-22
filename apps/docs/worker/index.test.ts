@@ -152,7 +152,7 @@ describe('the todae Worker', () => {
 
   it('lists the same tools as the Next route', async () => {
     const { fromWorker, fromNext } = await both({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
-    expect((fromWorker.result as { tools: unknown[] }).tools).toHaveLength(15);
+    expect((fromWorker.result as { tools: unknown[] }).tools).toHaveLength(16);
     expect(fromWorker).toEqual(fromNext);
   });
 
@@ -168,6 +168,7 @@ describe('the todae Worker', () => {
       call('get_example', { page: 'button', file: 'ButtonVariants.tsx' }),
       call('get_changes', { from: '0.1.0' }),
       call('get_contrast_pairs', {}),
+      call('check_usage', { code: '<Button>Save</Button>' }),
     ]) {
       const { fromWorker, fromNext } = await both(body);
       const serialized = JSON.stringify(fromWorker);
