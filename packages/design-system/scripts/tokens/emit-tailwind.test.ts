@@ -1,4 +1,6 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { buildCompanyTokens } from './build.ts';
 import { emitTailwindTheme } from './emit-tailwind.ts';
 
 describe('emitTailwindTheme', () => {
@@ -73,7 +75,7 @@ describe('emitTailwindTheme', () => {
     expect(css).not.toContain('button-primary-bg-default');
   });
 
-  it('rejects two distinct token paths that map to the same Tailwind theme variable', () => {
+  it('rejects two distinct token paths that map to the same Tailwind theme variable with an actionable fix', () => {
     expect(() =>
       emitTailwindTheme(
         [
@@ -82,6 +84,21 @@ describe('emitTailwindTheme', () => {
         ],
         new Set(['brand.ink']),
       ),
-    ).toThrow(/--color-brand-ink/);
+    ).toThrow(/--color-brand-ink.*Rename one token/);
+  });
+
+  it('omits tailwind by default in buildCompanyTokens and excludes overridden built-in contracts and alias packs on Fernway', async () => {
+    const resolver = join(import.meta.dirname, '../../../../examples/fernway/tokens/resolver.json');
+    const base = join(import.meta.dirname, '../../tokens');
+    const withoutTailwind = await buildCompanyTokens({ resolver, base });
+    expect(withoutTailwind.tailwind).toBeUndefined();
+
+    const withTailwind = await buildCompanyTokens({ resolver, base, tailwind: true });
+    expect(withTailwind.tailwind).toBeDefined();
+    expect(withTailwind.tailwind).toContain('  --color-accent-default: var(--todae-color-accent-default);');
+    expect(withTailwind.tailwind).toContain('  --spacing-control-x: var(--todae-space-control-x);');
+    expect(withTailwind.tailwind).not.toContain('--shadow-card-shadow');
+    expect(withTailwind.tailwind).not.toContain('--font-text-label-font-family');
+    expect(withTailwind.tailwind).not.toContain('--color-button-soft-');
   });
 });

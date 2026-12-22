@@ -88,13 +88,14 @@ async function runBuild(argv: string[]): Promise<void> {
     resolver: values.resolver,
     ...(values.base ? { base: resolve(values.base) } : {}),
     ...(values.scope === undefined ? {} : { scope: values.scope }),
+    ...(values.tailwind ? { tailwind: true } : {}),
   });
   const outputs: [string, string][] = [
     [resolve(values.css), result.css],
     [resolve(values.catalog), result.json],
     [resolve(values.types), result.overrideTypes],
     ...(values.api ? [[resolve(values.api), result.api] as [string, string]] : []),
-    ...(values.tailwind ? [[resolve(values.tailwind), result.tailwind] as [string, string]] : []),
+    ...(values.tailwind && result.tailwind !== undefined ? [[resolve(values.tailwind), result.tailwind] as [string, string]] : []),
   ];
   await writeOrCheck(outputs, values.check, 'todae-tokens --check');
   if (!values.check) process.stdout.write(`Wrote ${outputs.map(([file]) => relative(process.cwd(), file)).join(', ')}\n`);

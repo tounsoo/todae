@@ -65,8 +65,8 @@ export type CompanyTokensResult = {
   json: string;
   /** Public token API snapshot: one entry per path and its DTCG type. */
   api: string;
-  /** Tailwind CSS v4 `@theme inline` block mapping foundation and company tokens. */
-  tailwind: string;
+  /** Tailwind CSS v4 `@theme inline` block, present when `tailwind: true` is passed. */
+  tailwind?: string;
   /** `THEME_OVERRIDE_TYPES` for the company's tokens, for ThemeProvider `overrideTypes`. */
   overrideTypes: string;
   tokens: EntryToken[];
@@ -79,20 +79,36 @@ export type CompanyTokensResult = {
  * the company's tokens for the elements `scope` matches, so several themes can
  * share a page.
  */
-export async function buildCompanyTokens(options: { resolver: string; base?: string; scope?: string }): Promise<CompanyTokensResult> {
+export async function buildCompanyTokens(options: {
+  resolver: string;
+  base?: string;
+  scope?: string;
+  tailwind?: boolean;
+}): Promise<CompanyTokensResult> {
   if (options.scope !== undefined) parseScope(options.scope);
   const upstream = await resolveEntries(options.base ?? todaeTokensRoot());
   const extra = await loadResolver(options.resolver, upstream);
   const { merged, company, inherited } = mergeEntries(upstream, extra);
   validateEntries(merged);
+  const upstreamTokens = upstream.flatMap(entryTokens);
   const own = company.flatMap(entryTokens);
-  const all = settleDescriptions(checkGraph(merged), [own, upstream.flatMap(entryTokens)]);
-  validateContrast(merged, new Set(upstream.flatMap(entryTokens)));
+  const all = settleDescriptions(checkGraph(merged), [own, upstreamTokens]);
+  validateContrast(merged, new Set(upstreamTokens));
   const { scope } = options;
   const css = scope !== undefined
     ? emitCss(merged, { layer: COMPANY_LAYER, preamble: COMPANY_PREAMBLE, scope })
     : emitCss(company, { layer: COMPANY_LAYER, preamble: COMPANY_PREAMBLE, aliases: aliasGroups(merged), inherited });
   const ownPaths = new Set(own.map((token) => token.path));
+  const upstreamPaths = new Set(upstreamTokens.map((token) => token.path));
+  // Company tokens for Tailwind exclude overrides of Todae's built-in contracts
+  // and alias-modifier packs (such as a new button variant).
+  const companyThemePaths = new Set(
+    company
+      .filter((entry) => !entry.extension.alias)
+      .flatMap(entryTokens)
+      .map((token) => token.path)
+      .filter((path) => !upstreamPaths.has(path)),
+  );
   const types = new Map<string, string>();
   for (const token of all) {
     if (!ownPaths.has(token.path)) continue;
@@ -111,7 +127,7 @@ export async function buildCompanyTokens(options: { resolver: string; base?: str
     css,
     json: emitCatalog(all),
     api: formatTokenApiSnapshot(tokenApiSnapshot(all)),
-    tailwind: emitTailwindTheme(all, ownPaths),
+    ...(options.tailwind ? { tailwind: emitTailwindTheme(all, companyThemePaths) } : {}),
     overrideTypes,
     tokens: all,
   };

@@ -95,7 +95,7 @@ It writes three files:
 - `tokens.catalog.json`: Todae's and the company's tokens together.
 - `todae-theme.types.ts`: `THEME_OVERRIDE_TYPES` for the company's keys, for `ThemeProvider`.
 
-`--css`, `--catalog` and `--types` change the output paths. Pass `--api <file>` to also write a compact `{ path, type }` snapshot for API checks, and `--tailwind <file>` to emit a Tailwind CSS v4 `@theme inline` block covering Todae's foundation tokens and your company tokens. Add `--check` in CI to fail when the outputs are missing or out of date. The same build is a function, `buildCompanyTokens` from `@tounsoo/todae/tokens-builder`.
+`--css`, `--catalog` and `--types` change the output paths. Pass `--api <file>` to also write a compact `{ path, type }` snapshot for API checks, and `--tailwind <file>` to emit a Tailwind CSS v4 `@theme inline` block for Todae's color, spacing, radius, typography, shadow and easing tokens plus company-added color, shadow, font and easing tokens. Add `--check` in CI to fail when the outputs are missing or out of date. The same build is a function, `buildCompanyTokens` from `@tounsoo/todae/tokens-builder`.
 
 The build runs every check Todae's own build runs: path format, reference cycles, layer order, light and dark parity, and APCA contrast. The contrast pairs in Todae's resolver apply to the company's colors too, so a brand accent that fails them fails the build. See the Contrast section of [Tokens](/tokens) for the pairs and how to change a minimum.
 
