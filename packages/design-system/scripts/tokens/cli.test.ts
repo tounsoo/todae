@@ -369,7 +369,48 @@ describe('todae-tokens CLI subcommands', () => {
 
     expect(typeof tokensBuilder.checkTokenApi).toBe('function');
     expect(typeof tokensBuilder.reportTokenConsumers).toBe('function');
+    expect(typeof tokensBuilder.exportFigmaVariables).toBe('function');
     expect('parseTokenApiSnapshot' in tokensBuilder).toBe(false);
     expect('buildReport' in tokensBuilder).toBe(false);
+  });
+
+  it('writes and checks --figma Variables JSON with company tokens and aliases', async () => {
+    const { pkg } = await initCompanyRepo();
+    await writeBrand(pkg, {
+      ink: { $type: 'color', $value: { $ref: '#/color/gray/900/$value' } },
+      pad: { $type: 'dimension', $value: { value: 1.5, unit: 'rem' } },
+    });
+
+    const args = [
+      'build',
+      '--resolver',
+      'tokens/resolver.json',
+      '--base',
+      tokensDir,
+      '--css',
+      'src/theme/todae-theme.css',
+      '--catalog',
+      'src/theme/tokens.catalog.json',
+      '--types',
+      'src/theme/todae-theme.types.ts',
+      '--figma',
+      'src/theme/figma-variables.json',
+    ];
+    const build = runBin(pkg, args);
+    expect(build.status, build.stderr).toBe(0);
+    expect(runBin(pkg, [...args, '--check']).status).toBe(0);
+
+    const figma = JSON.parse(await readFile(join(pkg, 'src', 'theme', 'figma-variables.json'), 'utf8')) as {
+      version: number;
+      collections: Array<{ name: string }>;
+      variables: Array<{ id: string; name: string; valuesByMode: Record<string, unknown> }>;
+    };
+    expect(figma.version).toBe(1);
+    expect(figma.collections.map((c) => c.name)).toContain('appearance');
+    const ink = figma.variables.find((v) => v.id === 'var:brand.ink');
+    expect(ink?.name).toBe('brand/ink');
+    expect(ink?.valuesByMode['mode:contract:default']).toEqual({ type: 'VARIABLE_ALIAS', id: 'var:color.gray.900' });
+    const pad = figma.variables.find((v) => v.id === 'var:brand.pad');
+    expect(pad?.valuesByMode['mode:contract:default']).toBe(24);
   });
 });

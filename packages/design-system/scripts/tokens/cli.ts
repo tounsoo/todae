@@ -29,6 +29,7 @@ Options:
   --types <file>     ThemeProvider overrideTypes module (default: todae-theme.types.ts)
   --api <file>       Optional public token API snapshot output (path + type only)
   --tailwind <file>  Optional Tailwind CSS v4 @theme inline output
+  --figma <file>     Optional Figma Variables JSON output (collections, modes, aliases)
   --base <dir>       Todae tokens directory (default: the installed package's)
   --scope <selector> Apply the theme only inside elements that match the
                      selector, such as ".brand-acme", instead of the whole page
@@ -73,6 +74,7 @@ async function runBuild(argv: string[]): Promise<void> {
       types: { type: 'string', default: 'todae-theme.types.ts' },
       api: { type: 'string' },
       tailwind: { type: 'string' },
+      figma: { type: 'string' },
       base: { type: 'string' },
       scope: { type: 'string' },
       check: { type: 'boolean', default: false },
@@ -89,6 +91,7 @@ async function runBuild(argv: string[]): Promise<void> {
     ...(values.base ? { base: resolve(values.base) } : {}),
     ...(values.scope === undefined ? {} : { scope: values.scope }),
     ...(values.tailwind ? { tailwind: true } : {}),
+    ...(values.figma ? { figma: true } : {}),
   });
   const outputs: [string, string][] = [
     [resolve(values.css), result.css],
@@ -96,6 +99,7 @@ async function runBuild(argv: string[]): Promise<void> {
     [resolve(values.types), result.overrideTypes],
     ...(values.api ? [[resolve(values.api), result.api] as [string, string]] : []),
     ...(values.tailwind && result.tailwind !== undefined ? [[resolve(values.tailwind), result.tailwind] as [string, string]] : []),
+    ...(values.figma && result.figma !== undefined ? [[resolve(values.figma), result.figma] as [string, string]] : []),
   ];
   await writeOrCheck(outputs, values.check, 'todae-tokens --check');
   if (!values.check) process.stdout.write(`Wrote ${outputs.map(([file]) => relative(process.cwd(), file)).join(', ')}\n`);
