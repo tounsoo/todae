@@ -3,6 +3,7 @@ import { createMcpHandler } from 'mcp-handler';
 import { z } from 'zod';
 import { BUILD_TIMEOUT_MS, MAX_BYTES, MAX_FILES, baseContrast, buildTokenFiles, resumeBuild, type TokensRunner } from './build';
 import { VERSION_RE, getChanges } from './changes';
+import { MAX_SNIPPET_CHARS, checkUsage } from './checkUsage';
 import { GUIDE_TOPICS, getGuide } from './guides';
 import { getRecipe, listRecipes } from './recipes';
 import { presentScaffold, scaffoldDesignSystem } from './scaffold';
@@ -274,6 +275,21 @@ function registerTools(server: McpServer, run: TokensRunner | undefined) {
     async ({ offset: from, ...options }) => {
       try {
         return ok(getChanges({ ...options, offset: from ?? 0 }));
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+  server.tool(
+    'check_usage',
+    'Validate a TypeScript/JSX snippet, a CSS snippet, or both against @tounsoo/todae\'s component schema and token catalog before shipping code. Catches non-existent package imports (pointing recipes such as DataTable or Combobox to get_recipe), bare namespace renders such as <Button>, unknown compound parts such as <Tooltip.Trigger> or <Field.Input>, renamed form props (isDisabled, isInvalid, error), <Field.TextInput type="number"> and type="hidden", invalid Button.Root render elements, unlabeled icon-only buttons, unknown --todae-* CSS variables, @theme without inline referencing --todae-*, and Tailwind CSS imports without a preceding @layer order. Returns issues with line numbers, fixes and follow-up calls.',
+    {
+      code: z.string().max(MAX_SNIPPET_CHARS).optional(),
+      css: z.string().max(MAX_SNIPPET_CHARS).optional(),
+    },
+    async ({ code, css }) => {
+      try {
+        return ok(checkUsage({ ...(code !== undefined ? { code } : {}), ...(css !== undefined ? { css } : {}) }));
       } catch (error) {
         return fail(error);
       }

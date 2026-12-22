@@ -107,6 +107,10 @@ Upgrading:
 
 - `get_changes`: the changelog entries of each release after `from`, the installed version, such as `0.2.0`, up to `to`, or the latest release when you leave it out. Releases come oldest first, each with its breaking changes apart from the rest. Before 1.0, a minor release is the breaking one.
 
+Checking code:
+
+- `check_usage`: validates a JSX/TSX snippet (`code`), a CSS snippet (`css`), or both against `@tounsoo/todae`'s component schema and built-in token catalog. Reports unknown imports (pointing recipe names such as `DataTable` or `Combobox` to `get_recipe`), bare namespace tags such as `<Button>`, invented parts such as `<Tooltip.Trigger>` or `<Field.Input>`, form prop naming mistakes (`isDisabled`, `isInvalid`, `error`), `<Field.TextInput type="number">` or `type="hidden"`, invalid `<Button.Root render={...}>` targets, icon-only `<Button.Root>` missing an accessible label, unknown `--todae-*` CSS variables, `@theme` blocks missing `inline`, and missing Tailwind v4 `@layer` order. Nothing is stored.
+
 ## Build a design system with an agent
 
 Ask your agent for the design system you want, for example:
