@@ -4,7 +4,7 @@
  * are exact counts, so they compare against any record.
  */
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { metric, type CaseResult } from './record.ts';
@@ -32,7 +32,7 @@ export const BUNDLE_IMPORTS = [
 
 const gzip = (bytes: Uint8Array) => gzipSync(bytes, { level: 9 }).length;
 
-async function size(entry: string, code: string): Promise<{ min: number; gzip: number }> {
+async function size(alias: Record<string, string>, code: string): Promise<{ min: number; gzip: number }> {
   const result = await build({
     stdin: { contents: code, resolveDir: process.cwd(), loader: 'js' },
     bundle: true,
@@ -42,7 +42,7 @@ async function size(entry: string, code: string): Promise<{ min: number; gzip: n
     platform: 'browser',
     define: { 'process.env.NODE_ENV': '"production"' },
     external: ['react', 'react-dom', 'react/*', 'react-dom/*'],
-    alias: { '@tounsoo/todae': entry },
+    alias,
     logLevel: 'silent',
   });
   const file = result.outputFiles[0];
@@ -70,17 +70,31 @@ function message(error: unknown): string {
 
 /** Measures each import against the built package in `todaeDir` (a folder with `dist/`). */
 export async function measureBundles(todaeDir: string, imports: readonly string[] = BUNDLE_IMPORTS): Promise<CaseResult[]> {
-  const entry = join(todaeDir, 'dist', 'index.js');
+  const root = resolve(todaeDir);
+  const entry = join(root, 'dist', 'index.js');
+  const fieldEntry = join(root, 'dist', 'field.js');
+  const alias = { '@tounsoo/todae': entry, '@tounsoo/todae/field': fieldEntry };
   const results: CaseResult[] = [];
-  results.push(sizeCase('bundle/everything', 'Every export', await size(entry, `import * as T from '@tounsoo/todae'; console.log(T);`)));
+  results.push(sizeCase('bundle/everything', 'Every export', await size(alias, `import * as T from '@tounsoo/todae'; console.log(T);`)));
   for (const name of imports) {
     try {
-      results.push(sizeCase(`bundle/${name}`, `import { ${name} }`, await size(entry, `import { ${name} } from '@tounsoo/todae'; console.log(${name});`)));
+      results.push(sizeCase(`bundle/${name}`, `import { ${name} }`, await size(alias, `import { ${name} } from '@tounsoo/todae'; console.log(${name});`)));
     } catch (error) {
       results.push({ id: `bundle/${name}`, title: `import { ${name} }`, metrics: {}, error: message(error) });
     }
   }
-  const css = await readFile(join(todaeDir, 'dist', 'todae.css'));
+  try {
+    results.push(
+      sizeCase(
+        'bundle/field-text-input',
+        '@tounsoo/todae/field (Root + TextInput)',
+        await size(alias, `import * as Field from '@tounsoo/todae/field'; console.log(Field.Root, Field.TextInput);`),
+      ),
+    );
+  } catch (error) {
+    results.push({ id: 'bundle/field-text-input', title: '@tounsoo/todae/field (Root + TextInput)', metrics: {}, error: message(error) });
+  }
+  const css = await readFile(join(root, 'dist', 'todae.css'));
   results.push(sizeCase('bundle/todae.css', 'todae.css', { min: css.length, gzip: gzip(css) }));
   return results;
 }

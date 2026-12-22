@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "bench": "node --experimental-strip-types --no-warnings=ExperimentalWarning src/cli.ts",
+    "budget": "node --experimental-strip-types --no-warnings=ExperimentalWarning src/budget-cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
