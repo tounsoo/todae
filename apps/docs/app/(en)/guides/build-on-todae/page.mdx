@@ -296,3 +296,18 @@ To keep your own ref alongside one a hook gives you, combine them with `composeR
 Restyle through tokens first. A class on a part works for layout, but colors and spacing set through tokens follow appearance and density, and a class does not.
 
 For jsdom unit tests of your wrapped components, import `@tounsoo/todae/test-setup` in your test setup file to install the `<dialog>`, Popover API, `inert`, `PointerEvent`, `getAnimations`, `animate`, `checkVisibility`, `getComputedStyle`, `CSS.supports` and `matchMedia` polyfills Todae relies on.
+
+## Linting usage
+
+`@tounsoo/todae/eslint` exports a dependency-free ESLint v9+ flat-config plugin for apps and company design systems built on Todae (with or without Tailwind CSS):
+
+```js
+import todae from '@tounsoo/todae/eslint';
+
+export default [
+  todae.configs.recommended,
+];
+```
+
+- `todae.configs.recommended` enables `todae/no-bare-namespace` (catches `<Button>` instead of `<Button.Root>`), `todae/no-invalid-render-prop` (requires a render function returning an appropriate element on `render`-prop parts), `todae/no-field-typed-input` (catches `<Field.TextInput type="number"|"date"|"time"|"datetime-local"|"hidden">`), and `todae/prop-naming` (enforces `disabled` and `invalid`).
+- `todae.configs.rsc` adds `todae/prefer-server-entry` as a warning so files without `'use client'` import server-safe components from subpaths such as `@tounsoo/todae/stack` instead of the client barrel.

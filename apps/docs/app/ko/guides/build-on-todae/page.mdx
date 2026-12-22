@@ -296,3 +296,18 @@ function AcmeOption({ className, ...props }: OptionListOptionProps) {
 먼저 토큰으로 스타일을 바꾸세요. 파트에 클래스를 붙이는 것은 레이아웃에는 괜찮지만, 토큰으로 설정한 색상과 간격은 appearance와 density를 따르고 클래스는 그렇지 않습니다.
 
 감싼 컴포넌트를 jsdom 단위 테스트로 검증할 때는 테스트 셋업 파일에서 `@tounsoo/todae/test-setup`을 불러오면 Todae가 쓰는 `<dialog>`, Popover API, `inert`, `PointerEvent`, `getAnimations`, `animate`, `checkVisibility`, `getComputedStyle`, `CSS.supports`, `matchMedia` 폴리필이 함께 설치됩니다.
+
+## 사용 규칙 린트
+
+`@tounsoo/todae/eslint`는 Todae 위에 만든 앱과 회사 디자인 시스템에서 쓸 수 있는 의존성 없는 ESLint v9+ flat-config 플러그인을 제공합니다(Tailwind CSS 사용 여부와 무관하게 동작합니다).
+
+```js
+import todae from '@tounsoo/todae/eslint';
+
+export default [
+  todae.configs.recommended,
+];
+```
+
+- `todae.configs.recommended`는 `todae/no-bare-namespace`(`<Button.Root>` 대신 `<Button>`을 쓴 경우), `todae/no-invalid-render-prop`(`render` prop을 받는 파트에 함수가 아닌 값이나 잘못된 요소를 넘긴 경우), `todae/no-field-typed-input`(`<Field.TextInput type="number"|"date"|"time"|"datetime-local"|"hidden">`), `todae/prop-naming`(`disabled`와 `invalid` 이름 규칙)을 켭니다.
+- `todae.configs.rsc`는 여기에 `todae/prefer-server-entry` 경고를 더해 `'use client'`가 없는 파일에서 클라이언트 배럴 대신 `@tounsoo/todae/stack` 같은 서버 안전 서브경로를 쓰도록 안내합니다.

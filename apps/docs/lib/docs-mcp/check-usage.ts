@@ -83,7 +83,7 @@ const SERVER_SUBPATH_EXTRA_EXPORTS: Readonly<Record<string, readonly string[]>> 
   pagination: ['paginationRange'],
 };
 
-const UTILITY_SUBPATHS = new Set(['test-setup', 'tokens-builder']);
+const UTILITY_SUBPATHS = new Set(['test-setup', 'tokens-builder', 'eslint']);
 
 const EXTENSIBLE_ENUM_PROPS = new Set([
   'Button.Root.variant',

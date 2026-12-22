@@ -360,5 +360,10 @@ describe('checkUsage', () => {
       const cssCheck = checkUsage({ css: chunk.map((v) => `.t{color:var(${v})}`).join('\n') });
       expect(cssCheck.issues).toEqual([]);
     }
+
+    const eslintImport = checkUsage({
+      code: `import todae from '@tounsoo/todae/eslint';\nexport default [todae.configs.recommended];`,
+    });
+    expect(eslintImport.issues).toEqual([]);
   });
 });
