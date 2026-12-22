@@ -1,0 +1,73 @@
+import DiffReviewExample from '../../../../examples/recipes/diff-review/DiffReviewExample';
+
+export const description = 'A recipe for an agentic diff and patch review view: hunk keyboard navigation, per-hunk and per-file accept or reject in Toolbar, CodeBlock, and useAnnouncer.';
+
+# Diff review
+
+A recipe, not a package namespace. An agentic diff review composes [Card](/card), [Toolbar](/toolbar), [Button](/button), [Badge](/badge), [Code and Kbd](/code), and [useAnnouncer](/utilities/use-announcer) so reviewers can step through proposed hunks by keyboard and accept or reject changes per hunk, per file, or across the whole patch. How patches are parsed, merged, or written back to disk belongs to your product. There is no `DiffViewer.*` export.
+
+Step between hunks with the toolbar buttons or `J` / `K` inside the review region, toggle individual hunks, or accept and reject a whole file.
+
+<Example of={DiffReviewExample} block />
+
+## Hunk keyboard navigation
+
+Keep one flat array of hunks (`ALL_HUNKS`) across every file so `Previous hunk`, `Next hunk`, and scoped `J` / `K` keys move continuously across file boundaries. Give each hunk header `tabIndex={-1}` so jumping moves focus directly to the hunk's title and scrolls it into view without adding extra `Tab` stops. Sync `activeIndex` from both `onFocusCapture` and hunk actions or pointer interaction so clicking a button inside another hunk keeps `activeIndex` accurate even in browsers that do not focus a clicked button.
+
+```tsx
+const focusHunk = (nextIndex: number) => {
+  if (nextIndex < 0 || nextIndex >= ALL_HUNKS.length) return;
+  const hunk = ALL_HUNKS[nextIndex]!;
+  setActiveIndex(nextIndex);
+  const node = hunkTitleRefs.current.get(hunk.id);
+  if (node) {
+    node.focus();
+    if (typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  const status = DECISION_LABELS[decisions[hunk.id] ?? 'pending'].toLowerCase();
+  announce(`Hunk ${nextIndex + 1} of ${ALL_HUNKS.length}, ${hunk.filePath}, ${status}`);
+};
+```
+
+## Toggle vs action buttons in toolbars
+
+Use Todae's toggle `Button.Root` (`pressed` + `onPressedChange`) for per-hunk `Accept` and `Reject` decisions so `aria-pressed` communicates the active choice and clicking an active button returns the hunk to `Pending`. For one-shot bulk actions (`Accept file`, `Reject file`, `Reset all`) and boundary navigation (`Previous hunk`, `Next hunk`), use `aria-disabled` instead of native `disabled`: `Button.Root` ignores clicks while `aria-disabled` is set, and `Toolbar.Root` keeps arrow-key focus on the button rather than dropping focus to `document.body`.
+
+```tsx
+<Toolbar.Root aria-label={`Hunk ${hunkIndex + 1} in ${file.path}`}>
+  <Button.Root
+    variant="secondary"
+    pressed={decision === 'accepted'}
+    onPressedChange={(pressed) => decideHunk(hunk, pressed ? 'accepted' : 'pending')}
+  >
+    Accept
+  </Button.Root>
+  <Button.Root
+    variant="secondary"
+    pressed={decision === 'rejected'}
+    onPressedChange={(pressed) => decideHunk(hunk, pressed ? 'rejected' : 'pending')}
+  >
+    Reject
+  </Button.Root>
+</Toolbar.Root>
+```
+
+## Semantic diff lines without color-only cues
+
+Render added lines in `<ins>` and removed lines in `<del>` inside `CodeBlock.Root`, keeping the literal `+` and `-` prefix characters in the text content so color is never the sole indicator. Pair semantic status tokens (`--todae-color-status-success-*`, `--todae-color-status-critical-*`) with distinct `border-inline-start` cues under `@media (forced-colors: active)` so additions, removals, and the active hunk stay clear in High Contrast mode.
+
+## Accessible composition
+
+**Todae handles:** `Toolbar.Root` single-tab-stop arrow navigation and `Toolbar.Separator` grouping. `Button.Root` `aria-pressed` toggle state, `aria-disabled` click blocking without removing focusability, and focus rings. `CodeBlock.Root` horizontal overflow styling, `Badge.Root` tone styling, `Kbd.Root` key-cap styling, and `useAnnouncer` polite status announcements.
+
+**You supply:** The patch model and hunk list, unique `aria-label` names for the outer review region, each `Toolbar.Root`, and each scrollable `CodeBlock.Root` (`tabIndex={0}` + `role="region"`), `<ins>` / `<del>` markup with literal `+` / `-` prefixes, scoped `J` / `K` handling that ignores editable controls and modifier keys, `tabIndex={-1}` hunk anchors for programmatic focus, and `@media (forced-colors: active)` borders for custom diff line classes.
+
+**Watch for:** Using native `disabled` on `Accept all`, `Reject file`, or `Reset file` buttons inside `Toolbar.Root`, which ejects keyboard focus when the button disables itself on click. Clipping a focusable `CodeBlock.Root`'s focus ring inside an `overflow: hidden` wrapper instead of using an inset focus ring or unclipped corners. Binding `J` / `K` globally on `window` instead of scoping to the review region, which breaks typing in search bars or chat composers elsewhere on the page. Showing added and removed lines through background tints alone without `+` / `-` text prefixes or forced-colors borders.
+
+## When to use
+
+**When:** Reviewing AI-generated code patches, config edits, or migration diffs where a user accepts or rejects individual hunks or files before applying changes.
+
+**When not:** Free-form code editing, syntax-aware AST merge conflicts, or inline comment threads across thousands of lines → a dedicated code editor or full pull-request diff viewer. Approving a single tool call with JSON input/output → [Tool call](/recipes/tool-call).
