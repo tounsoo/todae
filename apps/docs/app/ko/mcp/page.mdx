@@ -129,6 +129,16 @@ slug를 모르는 에이전트는 검색한 다음 한 섹션을 읽고, 그다�
 
 에이전트는 `node_modules/@tounsoo/todae/package.json`이나 lockfile에서 설치된 버전을 찾고(내 `package.json`의 `^0.2.0` 같은 범위가 아니라), 그 버전으로 `get_changes`를 호출한 뒤, 릴리스마다 호환성을 깨는 변경을 순서대로 처리할 수 있습니다.
 
+## 에이전트 스킬
+
+MCP 서버와 함께 Todae의 간결한 소비자용 Agent Skill을 설치하면, 에이전트가 Todae의 조합 규칙, Tailwind v4 `@layer` / `@theme inline` 설정, 토큰 레이어링 흐름을 처음부터 알고 작업할 수 있습니다.
+
+```sh
+npx skills add tounsoo/todae
+```
+
+같은 스킬이 npm 패키지 안의 `@tounsoo/todae/SKILL.md`(`node_modules/@tounsoo/todae/dist/SKILL.md`)에도 들어 있습니다.
+
 ## 제한
 
 `build_tokens`와 `scaffold_design_system`은 토큰 파일을 서버의 임시 폴더에 쓰고, 호출이 끝나면 그 폴더를 지웁니다. `build_tokens`는 파일을 최대 64개, 모두 합쳐 512 KB까지 받으며, 한 요청 안의 `build_tokens` 호출은 이 한도를 함께 나눠 씁니다. `check_usage`는 조각(`code`, `css` 각각)마다 최대 50,000자까지 받습니다. 2 MB보다 큰 요청 본문은 거부됩니다. 이 한도는 보낸 본문 그대로를 세므로, 큰 파일은 들여쓰기 없이 압축된 JSON으로 보내세요. 한 요청은 도구를 최대 4번 호출할 수 있고, 256단계까지만 중첩할 수 있으며, `build_tokens` 파일 밖에는 배열 항목과 객체 멤버를 모두 합쳐 2,048개까지 담을 수 있고, 그곳의 객체 키는 128자를 넘을 수 없습니다. 다른 도구를 호출할 때 인수에는 항목과 멤버를 1,024개까지 담을 수 있습니다. 한 요청 안의 호출은 이 한도를 함께 나눠 쓰며, `build_tokens`와 다른 도구를 섞은 요청에는 1,024개 한도가 적용됩니다. 너무 오래 걸리는 빌드는 중단되며(Vercel에서는 10초 뒤, Cloudflare Worker에서는 Worker의 CPU 한도에서 중단되고 요청 전체가 실패합니다), 서버가 다른 빌드로 바쁠 때 온 호출에는 다시 시도하라고 알려 줍니다.

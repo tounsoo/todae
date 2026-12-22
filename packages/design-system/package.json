@@ -150,6 +150,7 @@
       "types": "./dist/test-setup.d.ts",
       "default": "./dist/test-setup.js"
     },
+    "./SKILL.md": "./dist/SKILL.md",
     "./package.json": "./package.json"
   },
   "files": [

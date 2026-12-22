@@ -51,12 +51,14 @@ In Next.js, the main entry is a client module: a Server Component can render the
 - `@tounsoo/todae/strings/ko`: Korean strings for `StringsProvider`.
 - `@tounsoo/todae/tokens.json`: the token catalog.
 - `@tounsoo/todae/schema/components.json`: each component's parts and props.
+- `@tounsoo/todae/SKILL.md`: the concise consumer Agent Skill for coding agents.
 - The `todae-tokens` CLI and `@tounsoo/todae/tokens-builder`: build a company's tokens on top of Todae's, check their public token API across commits (`api-check`), and report files that read changed tokens (`consumers`). See [Build on Todae](https://todae.omsoo.design/guides/build-on-todae).
 
 ## For AI agents
 
 An agent writing code with Todae can start here, since this README is also in `node_modules/@tounsoo/todae`.
 
+- **Agent skill:** Install the official consumer skill with `npx skills add tounsoo/todae`, or read `node_modules/@tounsoo/todae/dist/SKILL.md` (`@tounsoo/todae/SKILL.md`) for concise composition, Tailwind v4 layer, and token-layering rules.
 - **MCP server:** `https://todae.omsoo.design/api/mcp` looks up Todae's components, recipes, tokens and the changes between releases, with no sign-in. In Claude Code, run `claude mcp add --transport http todae https://todae.omsoo.design/api/mcp`. Before writing code with a component, read its docs in steps. Call `search_docs` with the task in ordinary words, or skip it when you know the component's or hook's name, such as `Tooltip` or `useTooltip`. Then call `get_docs_page` with a hit's `ref` or that name: it returns the page, or an outline when the page is long, and each example as a stub with its file name. It inlines the example source only when you pass `includeCode: true`. Then call `get_example` with the page slug and a stub's file name to get that example's code, which shows how the parts and hooks fit together. [MCP server](https://todae.omsoo.design/mcp) covers other clients and lists every tool.
 - **Props for the installed version:** `@tounsoo/todae/schema/components.json` lists each part, hook and helper with its props. The MCP server describes the latest release, and on 0.x a minor release can break the API, so the installed schema wins where the two differ. The server's `get_changes` tool lists the breaking changes from the installed version to the latest.
 

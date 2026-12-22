@@ -56,6 +56,11 @@ function emitPackageCss(): Plugin {
         readFileSync(fileURLToPath(new URL('./tokens/tokens.generated.json', import.meta.url)), 'utf8'),
       ) as { tokens: TailwindToken[] };
       this.emitFile({ type: 'asset', fileName: 'tailwind.css', source: emitTailwindTheme(catalog.tokens) });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'SKILL.md',
+        source: readFileSync(fileURLToPath(new URL('../../skills/todae/SKILL.md', import.meta.url)), 'utf8'),
+      });
     },
   };
 }
