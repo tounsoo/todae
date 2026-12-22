@@ -11,7 +11,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 describe('checkUsage', () => {
   it('passes valid Todae TSX and CSS with zero issues', () => {
     const code = `
-      import { Alert, Button, Field, Label, ThemeProvider, Toast, Tooltip, useTooltip } from '@tounsoo/todae';
+      import { Alert, Button, Drawer, Field, Label, Link, Tabs, ThemeProvider, Toast, Tooltip, useTooltip } from '@tounsoo/todae';
       import { Stack } from '@tounsoo/todae/stack';
       import { ko } from '@tounsoo/todae/strings/ko';
 
@@ -24,6 +24,10 @@ describe('checkUsage', () => {
             <Stack.Root gap="normal">
               <p>Don't touch this apostrophe in JSX text.</p>
               <Alert.Root tone="critical">Heads up</Alert.Root>
+              <Drawer.Root side="end">Panel</Drawer.Root>
+              <Tabs.Root>
+                <Tabs.Tab value="general">General</Tabs.Tab>
+              </Tabs.Root>
               <Field.Root invalid>
                 <Label.Root>Amount</Label.Root>
                 <Field.NumberInput placeholder="a > b" />
@@ -43,6 +47,7 @@ describe('checkUsage', () => {
               >
                 Docs
               </Button.Root>
+              <Link.Root render={(props) => <a {...props} href="/about" />}>About</Link.Root>
               <Toast.Action variant="acme-outline">Undo</Toast.Action>
               <Tooltip.Root {...tip.getTooltipProps()}>Hint {String(ready)} {ko.close}</Tooltip.Root>
             </Stack.Root>
@@ -165,9 +170,24 @@ describe('checkUsage', () => {
     );
   });
 
-  it('catches prop naming, provider & part closed enum values, Field rules, and Button/Toast.Action render & label rules', () => {
+  it('catches prop naming, double- and single-quoted closed enums, required props, composition rules, and render props across all render-prop parts', () => {
     const code = `
-      import { Alert, Button, Card, Field, Steps, ThemeProvider, Toast } from '@tounsoo/todae';
+      import {
+        Alert,
+        Button,
+        Card,
+        Dialog,
+        Drawer,
+        Drilldown,
+        Field,
+        Link,
+        OptionList,
+        Popover,
+        Steps,
+        Tabs,
+        ThemeProvider,
+        Toast,
+      } from '@tounsoo/todae';
 
       export function Bad() {
         return (
@@ -175,10 +195,16 @@ describe('checkUsage', () => {
             <p>Don't stop scanning after apostrophes!</p>
             <Card.Root isDisabled />
             <Alert.Root tone="error">Wrong tone</Alert.Root>
+            <Drawer.Root side="left">Single-quoted enum</Drawer.Root>
+            <Dialog.Root role="modal">Single-quoted enum</Dialog.Root>
+            <Tabs.Tab>Missing value</Tabs.Tab>
+            <OptionList.Option>Missing value</OptionList.Option>
             <Field.Root role="button" isDisabled isInvalid error>
+              <Field.Icon side="start">*</Field.Icon>
               <Field.TextInput placeholder="a > b" type="number" />
               <Field.TextInput type="date" />
               <Field.TextInput type="hidden" />
+              <Popover.Root {...{}}>Nested popover</Popover.Root>
             </Field.Root>
             <Steps.Item error />
             <Button.Root render="a">String target</Button.Root>
@@ -186,6 +212,8 @@ describe('checkUsage', () => {
             <Button.Root render={(<a href="/x" />)}>Paren element</Button.Root>
             <Button.Root render={(props) => <div {...props}>Don't break brace scan</div>}>Div target</Button.Root>
             <Toast.Action render={<a href="/x" />}>Toast element</Toast.Action>
+            <Drilldown.Trigger value="next" render={(props) => <span {...props} />}>Span target</Drilldown.Trigger>
+            <Link.Root render={(props) => <button {...props} />}>Button in link</Link.Root>
             <Button.Root>
               <Button.Icon><svg /></Button.Icon>
             </Button.Root>
@@ -198,25 +226,27 @@ describe('checkUsage', () => {
     expect(result.ok).toBe(false);
     const rules = result.issues.map((i) => i.rule);
     expect(rules).toContain('invalid-prop-value');
+    expect(rules).toContain('missing-required-prop');
     expect(rules).toContain('field-role-button');
+    expect(rules).toContain('field-adornment-side');
+    expect(rules).toContain('field-popover-nesting');
     expect(rules).toContain('prop-naming');
     expect(rules).toContain('field-number-type');
     expect(rules).toContain('field-hidden-type');
-    expect(rules).toContain('invalid-button-render');
+    expect(rules).toContain('invalid-render-prop');
     expect(rules).toContain('icon-button-label');
 
-    // Non-dotted ThemeProvider appearance enum is validated.
     expect(result.issues.some((i) => i.message.includes('ThemeProvider appearance="midnight"'))).toBe(true);
-    // Card.Root has no `disabled` prop, so isDisabled should not fire on it.
+    expect(result.issues.some((i) => i.message.includes('Drawer.Root side="left"'))).toBe(true);
+    expect(result.issues.some((i) => i.message.includes('Dialog.Root role="modal"'))).toBe(true);
+    expect(result.issues.some((i) => i.message.includes('Tabs.Tab') && i.rule === 'missing-required-prop')).toBe(true);
+    expect(result.issues.some((i) => i.message.includes('OptionList.Option') && i.rule === 'missing-required-prop')).toBe(true);
     expect(result.issues.filter((i) => i.message.includes('Card.Root'))).toEqual([]);
-    // Steps.Item genuinely declares `error`, so it must not be flagged.
     expect(result.issues.filter((i) => i.message.includes('Steps.Item'))).toEqual([]);
-    // All 5 invalid render usages (string, expr string, paren element, div with apostrophe, Toast.Action element) are caught.
-    expect(result.issues.filter((i) => i.rule === 'invalid-button-render')).toHaveLength(5);
-    // Field.TextInput type="hidden" recommends useField().getValueInputProps.
+    expect(result.issues.filter((i) => i.rule === 'invalid-render-prop')).toHaveLength(7);
+
     const hiddenIssue = result.issues.find((i) => i.rule === 'field-hidden-type');
     expect(hiddenIssue?.fix).toContain('getValueInputProps');
-    // Field.TextInput type="date" points to Field.DateInput.
     const dateIssue = result.issues.find((i) => i.message.includes('type="date"'));
     expect(dateIssue?.fix).toContain('Field.DateInput');
   });
@@ -307,7 +337,6 @@ describe('checkUsage', () => {
     expect(runtimeExports.length).toBeGreaterThan(50);
     expect(runtimeExports.filter((name) => !schemaExports.has(name))).toEqual([]);
 
-    // Sync CSS variables declared in tokens.generated.css
     const generatedCss = readFileSync(resolve(ROOT, 'packages/design-system/src/styles/tokens.generated.css'), 'utf8');
     const declaredVars = [...new Set([...generatedCss.matchAll(/(--todae-[a-z0-9-]+)\s*:/g)].map((m) => m[1]!))];
     expect(declaredVars.length).toBeGreaterThan(200);

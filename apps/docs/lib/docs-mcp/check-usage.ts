@@ -25,10 +25,13 @@ export type UsageRule =
   | 'unknown-part'
   | 'prop-naming'
   | 'invalid-prop-value'
+  | 'missing-required-prop'
   | 'field-number-type'
   | 'field-hidden-type'
   | 'field-role-button'
-  | 'invalid-button-render'
+  | 'field-adornment-side'
+  | 'field-popover-nesting'
+  | 'invalid-render-prop'
   | 'icon-button-label'
   | 'unknown-token-var'
   | 'tailwind-theme-inline'
@@ -62,10 +65,6 @@ export type CheckUsageInput = {
   offset?: number;
 };
 
-/**
- * Runtime constant exports from `@tounsoo/todae` that have no entry in
- * `schema/components.json`. Tested against `packages/design-system/src/index.ts`.
- */
 export const EXTRA_VALUE_EXPORTS = [
   'CATEGORY_TONES',
   'CHIP_COMMIT_KEYS',
@@ -78,16 +77,13 @@ export const EXTRA_VALUE_EXPORTS = [
   'THEME_OVERRIDE_TYPE_NAMES',
 ] as const;
 
-/** Extra helper exports re-exported alongside the component on specific server subpaths. */
 const SERVER_SUBPATH_EXTRA_EXPORTS: Readonly<Record<string, readonly string[]>> = {
   badge: ['categoryTone', 'CATEGORY_TONES'],
   pagination: ['paginationRange'],
 };
 
-/** Non-component JS subpaths that do not export components from the main barrel. */
 const UTILITY_SUBPATHS = new Set(['test-setup', 'tokens-builder']);
 
-/** Props whose string-literal union can be extended by a company's module augmentation (`declare module '@tounsoo/todae'`). */
 const EXTENSIBLE_ENUM_PROPS = new Set([
   'Button.Root.variant',
   'DensityProvider.density',
@@ -96,10 +92,23 @@ const EXTENSIBLE_ENUM_PROPS = new Set([
   'Toast.Action.variant',
 ]);
 
-/** Anchor custom properties declared by Todae's own stylesheets outside `tokens.json`. */
+const UNCONTROLLED_VALUE_PARTS = new Set([
+  'Field.DateInput',
+  'Field.DateRangeInput',
+  'Field.DateTimeInput',
+  'Field.NumberInput',
+  'Field.OneTimeCode',
+  'Field.Select',
+  'Field.Textarea',
+  'Field.TextInput',
+  'Field.TimeInput',
+  'OptionList.Root',
+]);
+
 const EXTRA_CSS_VARS = ['--todae-popover-anchor', '--todae-tooltip-anchor'] as const;
 
-const STRING_UNION_RE = /^"[^"]+"(?:\s*\|\s*"[^"]+")*$/;
+const STRING_UNION_RE = /^(?:"[^"]+"|'[^']+')(\s*\|\s*(?:"[^"]+"|'[^']+'))*$/;
+const RECIPE_PREFIX = 'recipes/';
 
 const FIELD_TYPED_INPUT_SUGGESTIONS: Readonly<Record<string, { part: string; docs: string }>> = {
   date: { part: 'Field.DateInput', docs: 'field/date-input' },
@@ -107,18 +116,24 @@ const FIELD_TYPED_INPUT_SUGGESTIONS: Readonly<Record<string, { part: string; doc
   'datetime-local': { part: 'Field.DateTimeInput', docs: 'field/date-time-input' },
 };
 
-const BUTTON_RENDER_PARTS = new Set(['Button.Root', 'Toast.Action']);
+type RenderTargetKind = 'button' | 'link' | 'any';
 
 type SchemaIndex = {
   namespaces: Map<string, string[]>;
   partsByName: Map<string, ComponentMeta>;
   closedEnums: Map<string, Map<string, readonly string[]>>;
+  renderTargets: Map<string, RenderTargetKind>;
   allExports: Set<string>;
   allExportNames: string[];
   serverSubpaths: Map<string, readonly string[]>;
   localeSubpaths: Map<string, string>;
   exportToSubpath: Map<string, string>;
   recipeByNormalized: Map<string, string>;
+};
+
+type CodeCheckContext = {
+  index: SchemaIndex;
+  recorded: RecordedIssue[];
 };
 
 let cachedSchema: SchemaIndex | null = null;
@@ -159,7 +174,14 @@ function readPackageSubpaths(): {
 function parseClosedStringUnion(typeText: string): string[] | null {
   const trimmed = typeText.trim();
   if (!STRING_UNION_RE.test(trimmed)) return null;
-  return [...trimmed.matchAll(/"([^"]+)"/g)].map((m) => m[1]!);
+  return [...trimmed.matchAll(/"([^"]+)"|'([^']+)'/g)].map((m) => (m[1] ?? m[2])!);
+}
+
+function renderTargetKindOf(propType: string): RenderTargetKind | null {
+  if (!propType.includes('=>')) return null;
+  if (propType.includes('ButtonRenderProps')) return 'button';
+  if (propType.includes('ComponentPropsWithRef<"a">') || propType.includes("ComponentPropsWithRef<'a'>")) return 'link';
+  return 'any';
 }
 
 function schemaIndex(): SchemaIndex {
@@ -167,6 +189,7 @@ function schemaIndex(): SchemaIndex {
   const namespaces = new Map<string, string[]>();
   const partsByName = new Map<string, ComponentMeta>();
   const closedEnums = new Map<string, Map<string, readonly string[]>>();
+  const renderTargets = new Map<string, RenderTargetKind>();
   const allExports = new Set<string>(EXTRA_VALUE_EXPORTS);
 
   for (const item of listComponentMeta()) {
@@ -184,6 +207,10 @@ function schemaIndex(): SchemaIndex {
 
     const partEnums = new Map<string, readonly string[]>();
     for (const prop of item.props) {
+      if (prop.name === 'render') {
+        const targetKind = renderTargetKindOf(prop.type);
+        if (targetKind) renderTargets.set(item.name, targetKind);
+      }
       if (EXTENSIBLE_ENUM_PROPS.has(`${item.name}.${prop.name}`)) continue;
       const values = parseClosedStringUnion(prop.type);
       if (values) partEnums.set(prop.name, values);
@@ -201,8 +228,8 @@ function schemaIndex(): SchemaIndex {
 
   const recipeByNormalized = new Map<string, string>();
   for (const page of allPages()) {
-    if (!page.slug.startsWith('recipes/')) continue;
-    const raw = page.slug.slice('recipes/'.length);
+    if (!page.slug.startsWith(RECIPE_PREFIX)) continue;
+    const raw = page.slug.slice(RECIPE_PREFIX.length);
     recipeByNormalized.set(raw.replaceAll('-', '').toLowerCase(), page.slug);
     recipeByNormalized.set(page.title.replace(/[^a-z0-9]/gi, '').toLowerCase(), page.slug);
   }
@@ -211,6 +238,7 @@ function schemaIndex(): SchemaIndex {
     namespaces,
     partsByName,
     closedEnums,
+    renderTargets,
     allExports,
     allExportNames: [...allExports].sort(),
     serverSubpaths,
@@ -245,15 +273,31 @@ function recipeSlugFor(name: string, index: SchemaIndex): string | undefined {
   return index.recipeByNormalized.get(normalized);
 }
 
-function checkImports(noComments: string, index: SchemaIndex, recorded: RecordedIssue[]): {
+function pushRecipeIssue(recorded: RecordedIssue[], line: number, recipeSlug: string, message: string): void {
+  const recipeName = recipeSlug.slice(RECIPE_PREFIX.length);
+  recorded.push({
+    issue: {
+      severity: 'error',
+      rule: 'unknown-import',
+      source: 'code',
+      line,
+      message,
+      fix: `Call get_recipe({ name: "${recipeName}" }) and copy the recipe into your codebase.`,
+      docs: recipeSlug,
+    },
+    hint: { kind: 'recipe', slug: recipeName },
+  });
+}
+
+function checkImports(noComments: string, ctx: CodeCheckContext): {
   importedMap: Map<string, string>;
   hasTodaeValueImport: boolean;
 } {
+  const { index, recorded } = ctx;
   const importedMap = new Map<string, string>();
   let hasTodaeValueImport = false;
   const validSubpaths = [...index.serverSubpaths.keys(), ...index.localeSubpaths.keys()];
 
-  // Catch invalid default imports (`import Button from '@tounsoo/todae'`).
   const defaultImportRe = /\bimport\s+(type\s+)?([A-Za-z_$][\w$]*)(?:\s*,\s*\{[^}]*\})?\s+from\s+['"]@tounsoo\/todae(?:\/([^'"]*))?['"]/g;
   for (const match of noComments.matchAll(defaultImportRe)) {
     if (match[1]) continue;
@@ -363,19 +407,7 @@ function checkImports(noComments: string, index: SchemaIndex, recorded: Recorded
 
       const recipe = recipeSlugFor(imported, index);
       if (recipe) {
-        const recipeName = recipe.slice('recipes/'.length);
-        recorded.push({
-          issue: {
-            severity: 'error',
-            rule: 'unknown-import',
-            source: 'code',
-            line,
-            message: `"${imported}" is a recipe, not an export of @tounsoo/todae.`,
-            fix: `Call get_recipe({ name: "${recipeName}" }) and copy the recipe into your codebase.`,
-            docs: recipe,
-          },
-          hint: { kind: 'recipe', slug: recipeName },
-        });
+        pushRecipeIssue(recorded, line, recipe, `"${imported}" is a recipe, not an export of @tounsoo/todae.`);
         continue;
       }
 
@@ -426,60 +458,70 @@ function unknownPartFix(namespace: string, part: string, index: SchemaIndex): { 
   };
 }
 
-function checkButtonRender(fullName: string, attr: ParsedAttr, line: number, recorded: RecordedIssue[]): void {
-  const docsSlug = fullName === 'Toast.Action' ? 'toast' : 'button';
+function docsSlugForComponent(canonical: string): string {
+  return canonical.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+function pushRenderError(recorded: RecordedIssue[], line: number, docsSlug: string, message: string, fix: string): void {
+  recorded.push({
+    issue: {
+      severity: 'error',
+      rule: 'invalid-render-prop',
+      source: 'code',
+      line,
+      message,
+      fix,
+      docs: docsSlug,
+    },
+    hint: { kind: 'docs', slug: docsSlug },
+  });
+}
+
+function checkRenderProp(
+  fullName: string,
+  canonical: string,
+  targetKind: RenderTargetKind,
+  attr: ParsedAttr,
+  line: number,
+  recorded: RecordedIssue[],
+): void {
+  const docsSlug = docsSlugForComponent(canonical);
+  const fnFix = 'Pass a render function such as `render={(props) => <a {...props} href="..." />}`.';
+
   if (attr.kind === 'string' || attr.isStaticString) {
-    recorded.push({
-      issue: {
-        severity: 'error',
-        rule: 'invalid-button-render',
-        source: 'code',
-        line,
-        message: `${fullName} render expects a function \`(props) => ReactElement\`, not a string.`,
-        fix: 'Pass a render function such as `render={(props) => <a {...props} href="..." />}`.',
-        docs: docsSlug,
-      },
-      hint: { kind: 'docs', slug: docsSlug },
-    });
+    pushRenderError(recorded, line, docsSlug, `${fullName} render expects a function \`(props) => ReactElement\`, not a string.`, fnFix);
     return;
   }
-
   if (attr.kind !== 'expression' || !attr.rawValue) return;
+
   let trimmed = attr.rawValue.trim();
   while (trimmed.startsWith('(') && trimmed.endsWith(')')) {
     trimmed = trimmed.slice(1, -1).trim();
   }
-
   if (/^<\s*[A-Za-z]/.test(trimmed)) {
-    recorded.push({
-      issue: {
-        severity: 'error',
-        rule: 'invalid-button-render',
-        source: 'code',
-        line,
-        message: `${fullName} render expects a function \`(props) => ReactElement\`, not a JSX element.`,
-        fix: 'Pass a render function such as `render={(props) => <a {...props} href="..." />}`.',
-        docs: docsSlug,
-      },
-      hint: { kind: 'docs', slug: docsSlug },
-    });
+    pushRenderError(recorded, line, docsSlug, `${fullName} render expects a function \`(props) => ReactElement\`, not a JSX element.`, fnFix);
     return;
   }
 
   const tag = returnedIntrinsicTag(attr.rawValue);
-  if (tag && tag !== 'a' && tag !== 'button') {
-    recorded.push({
-      issue: {
-        severity: 'error',
-        rule: 'invalid-button-render',
-        source: 'code',
-        line,
-        message: `<${fullName} render={…}> returning <${tag}> cannot carry button semantics on <${tag}>.`,
-        fix: 'Return an <a> or <button> element (or a router link component that renders <a>) from the render function and spread the props argument onto it.',
-        docs: docsSlug,
-      },
-      hint: { kind: 'docs', slug: docsSlug },
-    });
+  if (!tag) return;
+
+  if (targetKind === 'button' && tag !== 'a' && tag !== 'button') {
+    pushRenderError(
+      recorded,
+      line,
+      docsSlug,
+      `<${fullName} render={…}> returning <${tag}> cannot carry button semantics on <${tag}>.`,
+      'Return an <a> or <button> element (or a router link component that renders <a>) from the render function and spread the props argument onto it.',
+    );
+  } else if (targetKind === 'link' && tag !== 'a') {
+    pushRenderError(
+      recorded,
+      line,
+      docsSlug,
+      `<${fullName} render={…}> returning <${tag}> cannot carry link semantics on <${tag}>.`,
+      'Return an <a> element (or a router link component that renders <a>) from the render function and spread the props argument onto it.',
+    );
   }
 }
 
@@ -497,10 +539,11 @@ function isIconOnlyButtonBody(body: string, buttonTagName: string): boolean {
 function resolveTagMeta(
   tag: ScannedJsxTag,
   canonical: string,
-  index: SchemaIndex,
-  recorded: RecordedIssue[],
+  ctx: CodeCheckContext,
 ): { fullName: string; meta: ComponentMeta } | null {
+  const { index, recorded } = ctx;
   const rawName = tag.rootName;
+
   if (tag.parts.length === 0) {
     if (index.namespaces.has(canonical)) {
       const parts = index.namespaces.get(canonical) ?? [];
@@ -566,16 +609,96 @@ function resolveTagMeta(
   return { fullName, meta };
 }
 
+function canonicalAncestors(ancestors: readonly string[], importedMap: Map<string, string>): string[] {
+  return ancestors.map((name) => {
+    const dot = name.indexOf('.');
+    if (dot === -1) return importedMap.get(name) ?? name;
+    const head = name.slice(0, dot);
+    return `${importedMap.get(head) ?? head}${name.slice(dot)}`;
+  });
+}
+
+function checkCompositionNesting(
+  tag: ScannedJsxTag,
+  fullName: string,
+  ancestors: readonly string[],
+  recorded: RecordedIssue[],
+): void {
+  if (fullName === 'Popover.Root' && ancestors.includes('Field.Root')) {
+    recorded.push({
+      issue: {
+        severity: 'error',
+        rule: 'field-popover-nesting',
+        source: 'code',
+        line: tag.line,
+        message: '<Popover.Root> is nested inside <Field.Root>.',
+        fix: 'Render <Popover.Root> as a sibling next to <Field.Root>; neither wraps the other.',
+        docs: 'composition',
+      },
+      hint: { kind: 'guide', topic: 'composition' },
+    });
+  } else if (fullName === 'Field.Root' && ancestors.includes('Popover.Root')) {
+    recorded.push({
+      issue: {
+        severity: 'error',
+        rule: 'field-popover-nesting',
+        source: 'code',
+        line: tag.line,
+        message: '<Field.Root> is nested inside <Popover.Root>.',
+        fix: 'Render <Field.Root> and <Popover.Root> as siblings; neither wraps the other.',
+        docs: 'composition',
+      },
+      hint: { kind: 'guide', topic: 'composition' },
+    });
+  }
+}
+
+function checkMissingRequiredProps(
+  tag: ScannedJsxTag,
+  canonical: string,
+  fullName: string,
+  meta: ComponentMeta,
+  ancestors: readonly string[],
+  recorded: RecordedIssue[],
+): void {
+  if (tag.hasSpread) return;
+  const present = new Set(tag.attrs.map((attr) => attr.name));
+  const insideFieldContainer = ancestors.includes('Field.Group') || ancestors.includes('Field.Root');
+
+  for (const prop of meta.props) {
+    if (!prop.required || prop.name === 'children') continue;
+    if (present.has(prop.name)) continue;
+    if (prop.name === 'value' && (present.has('defaultValue') || UNCONTROLLED_VALUE_PARTS.has(fullName))) continue;
+    if (prop.name === 'onValueChange' && UNCONTROLLED_VALUE_PARTS.has(fullName)) continue;
+    if ((fullName === 'Label.Root' && prop.name === 'htmlFor') || (fullName === 'Description.Root' && prop.name === 'id')) {
+      if (insideFieldContainer) continue;
+    }
+
+    recorded.push({
+      issue: {
+        severity: 'error',
+        rule: 'missing-required-prop',
+        source: 'code',
+        line: tag.line,
+        message: `<${fullName}> is missing required prop "${prop.name}".`,
+        fix: `Pass ${prop.name}={…} (type: ${prop.type}) on <${fullName}>.`,
+      },
+      hint: { kind: 'component', name: canonical },
+    });
+  }
+}
+
 function checkTagAttributes(
   tag: ScannedJsxTag,
   canonical: string,
   fullName: string,
   meta: ComponentMeta,
-  index: SchemaIndex,
-  recorded: RecordedIssue[],
+  ctx: CodeCheckContext,
 ): void {
+  const { index, recorded } = ctx;
   const declaredProps = new Set(meta.props.map((prop) => prop.name));
   const closedEnums = index.closedEnums.get(fullName);
+  const renderKind = index.renderTargets.get(fullName);
 
   for (const attr of tag.attrs) {
     if (attr.name === 'isDisabled' && !declaredProps.has('isDisabled') && declaredProps.has('disabled')) {
@@ -604,6 +727,22 @@ function checkTagAttributes(
           fix: `Rename ${attr.name} to invalid.`,
         },
         hint: { kind: 'component', name: canonical },
+      });
+      continue;
+    }
+
+    if ((fullName === 'Field.Icon' || fullName === 'Field.Affix') && attr.name === 'side') {
+      recorded.push({
+        issue: {
+          severity: 'error',
+          rule: 'field-adornment-side',
+          source: 'code',
+          line: tag.line,
+          message: `<${fullName}> takes no "side" prop.`,
+          fix: 'Adornments follow DOM order inside <Field.Root>; place <Field.Icon> or <Field.Affix> before or after the input instead of passing side.',
+          docs: 'composition',
+        },
+        hint: { kind: 'guide', topic: 'composition' },
       });
       continue;
     }
@@ -673,8 +812,8 @@ function checkTagAttributes(
       }
     }
 
-    if (BUTTON_RENDER_PARTS.has(fullName) && attr.name === 'render') {
-      checkButtonRender(fullName, attr, tag.line, recorded);
+    if (renderKind && attr.name === 'render') {
+      checkRenderProp(fullName, canonical, renderKind, attr, tag.line, recorded);
       continue;
     }
 
@@ -695,42 +834,33 @@ function checkTagAttributes(
   }
 }
 
-function checkCode(code: string, index: SchemaIndex, recorded: RecordedIssue[]): void {
+function checkCode(code: string, ctx: CodeCheckContext): void {
+  const { index, recorded } = ctx;
   const noComments = stripJsComments(code);
-  const { importedMap, hasTodaeValueImport } = checkImports(noComments, index, recorded);
+  const { importedMap, hasTodaeValueImport } = checkImports(noComments, ctx);
   const tags = scanJsxTags(code);
 
   for (const tag of tags) {
     const rawName = tag.rootName;
     const canonical = hasTodaeValueImport ? importedMap.get(rawName) : index.allExports.has(rawName) ? rawName : undefined;
     if (!canonical) {
-      // Catch unimported recipe namespaces like `<Combobox.Root />` or `<DataTable />`.
       if (!hasTodaeValueImport || !importedMap.has(rawName)) {
         const recipe = recipeSlugFor(rawName, index);
         if (recipe) {
-          const recipeName = recipe.slice('recipes/'.length);
           const tagLabel = tag.parts.length > 0 ? `<${rawName}.${tag.parts.join('.')}>` : `<${rawName}>`;
-          recorded.push({
-            issue: {
-              severity: 'error',
-              rule: 'unknown-import',
-              source: 'code',
-              line: tag.line,
-              message: `${tagLabel} refers to a Todae recipe ("${rawName}"), not a package export.`,
-              fix: `Call get_recipe({ name: "${recipeName}" }) and copy the recipe into your codebase.`,
-              docs: recipe,
-            },
-            hint: { kind: 'recipe', slug: recipeName },
-          });
+          pushRecipeIssue(recorded, tag.line, recipe, `${tagLabel} refers to a Todae recipe ("${rawName}"), not a package export.`);
         }
       }
       continue;
     }
 
-    const resolved = resolveTagMeta(tag, canonical, index, recorded);
+    const resolved = resolveTagMeta(tag, canonical, ctx);
     if (!resolved) continue;
 
-    checkTagAttributes(tag, canonical, resolved.fullName, resolved.meta, index, recorded);
+    const ancestors = canonicalAncestors(tag.ancestors, importedMap);
+    checkCompositionNesting(tag, resolved.fullName, ancestors, recorded);
+    checkTagAttributes(tag, canonical, resolved.fullName, resolved.meta, ctx);
+    checkMissingRequiredProps(tag, canonical, resolved.fullName, resolved.meta, ancestors, recorded);
 
     if (resolved.fullName === 'Button.Root' && !tag.selfClosing && !tag.hasSpread && tag.childrenSource !== undefined) {
       const hasLabel = tag.attrs.some((attr) => attr.name === 'aria-label' || attr.name === 'aria-labelledby');
@@ -760,22 +890,23 @@ function closestCssVars(name: string, known: readonly string[]): string[] {
 
 const TAILWIND_IMPORT_RE = /@import\s+(?:url\(\s*)?['"]tailwindcss['"]\s*\)?/;
 const TODAE_CSS_IMPORT_RE = /@import\s+(?:url\(\s*)?['"]@tounsoo\/todae\/(?:dist\/)?todae\.css['"]\s*\)?/;
-const EITHER_IMPORT_RE = /@import\s+(?:url\(\s*)?['"](?:tailwindcss|@tounsoo\/todae\/(?:dist\/)?todae\.css)['"]\s*\)?/;
 
 function checkCss(css: string, recorded: RecordedIssue[]): void {
   const clean = stripCssComments(css);
   const { set: knownVars, list: knownVarList } = cssVarIndex();
 
-  if (TAILWIND_IMPORT_RE.test(clean) && TODAE_CSS_IMPORT_RE.test(clean)) {
+  const tailwindMatch = TAILWIND_IMPORT_RE.exec(clean);
+  const todaeCssMatch = TODAE_CSS_IMPORT_RE.exec(clean);
+  if (tailwindMatch && todaeCssMatch) {
     const layerOrder = /@layer\s+[^;{]*\bbase\b[^;{]*\btodae\b[^;{]*\butilities\b[^;{]*;/.exec(clean);
-    const firstImport = EITHER_IMPORT_RE.exec(clean);
-    if (!layerOrder || (firstImport && layerOrder.index > firstImport.index)) {
+    const firstImportIndex = Math.min(tailwindMatch.index, todaeCssMatch.index);
+    if (!layerOrder || layerOrder.index > firstImportIndex) {
       recorded.push({
         issue: {
           severity: 'warning',
           rule: 'tailwind-layer-order',
           source: 'css',
-          line: lineAt(clean, firstImport?.index ?? 0),
+          line: lineAt(clean, firstImportIndex),
           message: 'Tailwind CSS and @tounsoo/todae/todae.css are imported without a preceding @layer order putting base before todae before utilities.',
           fix: 'Put `@layer theme, base, todae, components, utilities;` before the @import statements.',
           docs: 'guides/css-layers',
@@ -902,7 +1033,7 @@ export function checkUsage(input: CheckUsageInput) {
 
   const index = schemaIndex();
   const recorded: RecordedIssue[] = [];
-  if (code) checkCode(code, index, recorded);
+  if (code) checkCode(code, { index, recorded });
   if (css) checkCss(css, recorded);
 
   const errors = recorded.filter((entry) => entry.issue.severity === 'error').length;

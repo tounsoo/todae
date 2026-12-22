@@ -1,33 +1,27 @@
 export type ParsedAttr = {
   name: string;
-  /** How the attribute value was written in JSX. */
   kind: 'boolean' | 'string' | 'expression';
-  /** Unquoted string literal value (for string attrs or `{ 'literal' }` expressions), or trimmed expression source. */
   rawValue: string | undefined;
-  /** True when `rawValue` is a static string literal (either `prop="x"` or `prop={'x'}`). */
   isStaticString: boolean;
 };
 
 export type ScannedJsxTag = {
-  /** Leading identifier before the first dot, e.g. `Button` or `Field`. */
   rootName: string;
-  /** Remaining dot-separated segments, e.g. `['Root']` or `['Button', 'Root']`, empty for bare `<Button>`. */
   parts: readonly string[];
-  /** 1-based line number of the opening `<`. */
   line: number;
-  /** Attributes parsed from the opening tag. */
   attrs: readonly ParsedAttr[];
-  /** Whether the opening tag contained `{...spread}`. */
   hasSpread: boolean;
-  /** True for `<Tag />`. */
   selfClosing: boolean;
-  /** Raw source slice between `>` and matching `</Tag>`, when non-self-closing and matched. */
   childrenSource: string | undefined;
+  ancestors: readonly string[];
 };
 
 const VOID_HTML_TAGS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
 ]);
+
+const FRAGMENT_FRAME = Symbol('fragment');
+type FrameName = string | typeof FRAGMENT_FRAME;
 
 export function lineAt(source: string, index: number): number {
   let line = 1;
@@ -72,10 +66,6 @@ function skipQuoted(source: string, start: number, quote: '"' | "'" | '`'): numb
   return source.length;
 }
 
-/**
- * If `source[i]` begins a JS comment or quoted string, returns `{ kind, end }`;
- * otherwise `null`. Centralizes lexical dispatch across scanner loops.
- */
 function matchJsToken(source: string, i: number, allowBacktick = true): { kind: 'comment' | 'string'; end: number } | null {
   const ch = source[i];
   const next = source[i + 1];
@@ -87,10 +77,6 @@ function matchJsToken(source: string, i: number, allowBacktick = true): { kind: 
   return null;
 }
 
-/**
- * Replaces JS `//` and `/* ... *\/` comments with spaces while preserving
- * line numbers and keeping quoted strings intact.
- */
 export function stripJsComments(source: string): string {
   let out = '';
   let i = 0;
@@ -107,7 +93,6 @@ export function stripJsComments(source: string): string {
   return out;
 }
 
-/** Replaces CSS `/* ... *\/` comments with spaces while preserving line numbers. */
 export function stripCssComments(source: string): string {
   let out = '';
   let i = 0;
@@ -155,9 +140,11 @@ type OpenTagBounds = {
   attrEnd: number;
   tagEnd: number;
   selfClosing: boolean;
+  exprRanges: Array<{ start: number; end: number }>;
 };
 
 function scanOpenTagBounds(source: string, attrStart: number): OpenTagBounds | null {
+  const exprRanges: Array<{ start: number; end: number }> = [];
   let i = attrStart;
   while (i < source.length) {
     const token = matchJsToken(source, i, false);
@@ -167,65 +154,94 @@ function scanOpenTagBounds(source: string, attrStart: number): OpenTagBounds | n
     }
     const ch = source[i]!;
     if (ch === '{') {
-      i = findMatchingBrace(source, i) + 1;
+      const close = findMatchingBrace(source, i);
+      exprRanges.push({ start: i + 1, end: close });
+      i = close + 1;
       continue;
     }
     if (ch === '/' && source[i + 1] === '>') {
-      return { attrStart, attrEnd: i, tagEnd: i + 1, selfClosing: true };
+      return { attrStart, attrEnd: i, tagEnd: i + 1, selfClosing: true, exprRanges };
     }
     if (ch === '>') {
-      return { attrStart, attrEnd: i, tagEnd: i, selfClosing: false };
+      return { attrStart, attrEnd: i, tagEnd: i, selfClosing: false, exprRanges };
     }
     i += 1;
   }
   return null;
 }
 
-/**
- * Given the index of an opening `{`, returns the index of its matching `}`
- * (or `source.length` if unbalanced), tracking nested braces, strings, comments
- * and embedded JSX children so apostrophes in JSX text (`<div>Don't</div>`) do
- * not swallow closing braces.
- */
-export function findMatchingBrace(source: string, openIndex: number): number {
-  let i = openIndex + 1;
-  let depth = 1;
-  const jsxStack: string[] = [];
+type OpenFrame = {
+  fullName: FrameName;
+  bodyStart: number;
+  tag?: ScannedJsxTag;
+};
 
-  while (i < source.length && depth > 0) {
+type WalkOptions = {
+  stopAtBraceClose: boolean;
+  collect?: ScannedJsxTag[];
+  outerAncestors?: readonly string[];
+};
+
+function walkJsxRegion(source: string, start: number, end: number, options: WalkOptions): number {
+  const jsxStack: OpenFrame[] = [];
+  let braceDepth = options.stopAtBraceClose ? 1 : 0;
+  let i = start;
+
+  const currentAncestors = (): string[] => {
+    const list = options.outerAncestors ? [...options.outerAncestors] : [];
+    for (const frame of jsxStack) {
+      if (typeof frame.fullName === 'string' && /^[A-Z]/.test(frame.fullName)) {
+        list.push(frame.fullName);
+      }
+    }
+    return list;
+  };
+
+  while (i < end) {
     const inJsxChildren = jsxStack.length > 0;
     const ch = source[i]!;
 
     if (!inJsxChildren) {
       const token = matchJsToken(source, i);
       if (token) {
-        i = token.end;
+        i = Math.min(end, token.end);
         continue;
       }
-      if (ch === '{') {
-        depth += 1;
-        i += 1;
-        continue;
-      }
-      if (ch === '}') {
-        depth -= 1;
-        if (depth === 0) return i;
-        i += 1;
-        continue;
+      if (options.stopAtBraceClose) {
+        if (ch === '{') {
+          braceDepth += 1;
+          i += 1;
+          continue;
+        }
+        if (ch === '}') {
+          braceDepth -= 1;
+          if (braceDepth === 0) return i;
+          i += 1;
+          continue;
+        }
       }
     } else if (ch === '{') {
-      i = findMatchingBrace(source, i) + 1;
+      const close = Math.min(end, findMatchingBrace(source, i));
+      if (options.collect) {
+        walkJsxRegion(source, i + 1, close, {
+          stopAtBraceClose: false,
+          collect: options.collect,
+          outerAncestors: currentAncestors(),
+        });
+      }
+      i = close + 1;
       continue;
     }
 
     if (ch === '<') {
       if (source[i + 1] === '/') {
-        const closeMatch = source.slice(i).match(/^<\/\s*([A-Za-z_$][\w$.]*)?\s*>/);
+        const closeMatch = source.slice(i, end).match(/^<\/\s*([A-Za-z_$][\w$.]*)?\s*>/);
         if (closeMatch) {
-          const closeName = closeMatch[1] ?? '';
+          const closeName: FrameName = closeMatch[1] ?? FRAGMENT_FRAME;
           for (let k = jsxStack.length - 1; k >= 0; k -= 1) {
-            if (jsxStack[k] === closeName) {
-              jsxStack.splice(k);
+            if (jsxStack[k]!.fullName === closeName) {
+              const popped = jsxStack.splice(k)[0]!;
+              if (popped.tag) popped.tag.childrenSource = source.slice(popped.bodyStart, i);
               break;
             }
           }
@@ -233,18 +249,51 @@ export function findMatchingBrace(source: string, openIndex: number): number {
           continue;
         }
       }
+
       if (source[i + 1] === '>') {
-        jsxStack.push('');
+        jsxStack.push({ fullName: FRAGMENT_FRAME, bodyStart: i + 2 });
         i += 2;
         continue;
       }
+
       if (inJsxChildren || isLikelyJsxStart(source, i)) {
-        const openMatch = source.slice(i).match(/^<([A-Za-z_$][\w$]*(?:\.[A-Za-z0-9_$]+)*)(?=[\s/>])/);
+        const openMatch = source.slice(i, end).match(/^<([A-Za-z_$][\w$]*(?:\.[A-Za-z0-9_$]+)*)(?=[\s/>])/);
         if (openMatch) {
           const fullName = openMatch[1]!;
           const bounds = scanOpenTagBounds(source, i + openMatch[0].length);
-          if (bounds) {
-            if (!bounds.selfClosing && !VOID_HTML_TAGS.has(fullName)) jsxStack.push(fullName);
+          if (bounds && bounds.tagEnd < end) {
+            let recorded: ScannedJsxTag | undefined;
+            const ancestors = options.collect ? currentAncestors() : [];
+            if (options.collect && /^[A-Z]/.test(fullName)) {
+              const [rootName, ...parts] = fullName.split('.');
+              const { attrs, hasSpread } = parseAttributes(source.slice(bounds.attrStart, bounds.attrEnd));
+              recorded = {
+                rootName: rootName!,
+                parts,
+                line: lineAt(source, i),
+                attrs,
+                hasSpread,
+                selfClosing: bounds.selfClosing,
+                childrenSource: undefined,
+                ancestors,
+              };
+              options.collect.push(recorded);
+            }
+
+            if (options.collect) {
+              const attrAncestors = /^[A-Z]/.test(fullName) ? [...ancestors, fullName] : ancestors;
+              for (const range of bounds.exprRanges) {
+                walkJsxRegion(source, range.start, Math.min(bounds.attrEnd, range.end), {
+                  stopAtBraceClose: false,
+                  collect: options.collect,
+                  outerAncestors: attrAncestors,
+                });
+              }
+            }
+
+            if (!bounds.selfClosing && !VOID_HTML_TAGS.has(fullName)) {
+              jsxStack.push({ fullName, bodyStart: bounds.tagEnd + 1, tag: recorded });
+            }
             i = bounds.tagEnd + 1;
             continue;
           }
@@ -254,7 +303,12 @@ export function findMatchingBrace(source: string, openIndex: number): number {
 
     i += 1;
   }
-  return source.length;
+
+  return end;
+}
+
+export function findMatchingBrace(source: string, openIndex: number): number {
+  return walkJsxRegion(source, openIndex + 1, source.length, { stopAtBraceClose: true });
 }
 
 function unquoteStaticString(expr: string): string | undefined {
@@ -327,130 +381,14 @@ export function parseAttributes(attrSource: string): { attrs: ParsedAttr[]; hasS
   return { attrs, hasSpread };
 }
 
-type OpenFrame = {
-  fullName: string;
-  bodyStart: number;
-  tag?: ScannedJsxTag;
-};
-
-/**
- * Scans JSX opening tags across a TSX/JSX snippet without tripping on
- * comments, JS string literals, JSX text apostrophes (`<p>Don't</p>`),
- * `>` inside quoted attribute strings (`placeholder="a > b"`), or TS generics.
- */
 export function scanJsxTags(source: string): ScannedJsxTag[] {
   const tags: ScannedJsxTag[] = [];
-
-  function scanRegion(start: number, end: number): void {
-    const jsxStack: OpenFrame[] = [];
-    let i = start;
-
-    while (i < end) {
-      const inJsxChildren = jsxStack.length > 0;
-      const ch = source[i]!;
-
-      if (!inJsxChildren) {
-        const token = matchJsToken(source, i);
-        if (token) {
-          i = Math.min(end, token.end);
-          continue;
-        }
-      } else if (ch === '{') {
-        const close = Math.min(end, findMatchingBrace(source, i));
-        scanRegion(i + 1, close);
-        i = close + 1;
-        continue;
-      }
-
-      if (ch === '<') {
-        if (source[i + 1] === '/') {
-          const closeMatch = source.slice(i, end).match(/^<\/\s*([A-Za-z_$][\w$.]*)?\s*>/);
-          if (closeMatch) {
-            const closeName = closeMatch[1] ?? '';
-            for (let k = jsxStack.length - 1; k >= 0; k -= 1) {
-              if (jsxStack[k]!.fullName === closeName) {
-                const popped = jsxStack.splice(k)[0]!;
-                if (popped.tag) popped.tag.childrenSource = source.slice(popped.bodyStart, i);
-                break;
-              }
-            }
-            i += closeMatch[0].length;
-            continue;
-          }
-        }
-
-        if (source[i + 1] === '>') {
-          jsxStack.push({ fullName: '', bodyStart: i + 2 });
-          i += 2;
-          continue;
-        }
-
-        if (inJsxChildren || isLikelyJsxStart(source, i)) {
-          const openMatch = source.slice(i, end).match(/^<([A-Za-z_$][\w$]*(?:\.[A-Za-z0-9_$]+)*)(?=[\s/>])/);
-          if (openMatch) {
-            const fullName = openMatch[1]!;
-            const bounds = scanOpenTagBounds(source, i + openMatch[0].length);
-            if (bounds && bounds.tagEnd < end) {
-              const attrSlice = source.slice(bounds.attrStart, bounds.attrEnd);
-              let recorded: ScannedJsxTag | undefined;
-              if (/^[A-Z]/.test(fullName)) {
-                const [rootName, ...parts] = fullName.split('.');
-                const { attrs, hasSpread } = parseAttributes(attrSlice);
-                recorded = {
-                  rootName: rootName!,
-                  parts,
-                  line: lineAt(source, i),
-                  attrs,
-                  hasSpread,
-                  selfClosing: bounds.selfClosing,
-                  childrenSource: undefined,
-                };
-                tags.push(recorded);
-              }
-
-              // Also scan inside `{...}` attribute expressions so nested JSX (e.g. render props) is checked.
-              let ai = bounds.attrStart;
-              while (ai < bounds.attrEnd) {
-                const token = matchJsToken(source, ai, false);
-                if (token) {
-                  ai = token.end;
-                  continue;
-                }
-                if (source[ai] === '{') {
-                  const aclose = Math.min(bounds.attrEnd, findMatchingBrace(source, ai));
-                  scanRegion(ai + 1, aclose);
-                  ai = aclose + 1;
-                  continue;
-                }
-                ai += 1;
-              }
-
-              if (!bounds.selfClosing && !VOID_HTML_TAGS.has(fullName)) {
-                jsxStack.push({ fullName, bodyStart: bounds.tagEnd + 1, tag: recorded });
-              }
-              i = bounds.tagEnd + 1;
-              continue;
-            }
-          }
-        }
-      }
-
-      i += 1;
-    }
-  }
-
-  scanRegion(0, source.length);
+  walkJsxRegion(source, 0, source.length, { stopAtBraceClose: false, collect: tags });
   return tags;
 }
 
-/**
- * Returns the leading intrinsic HTML tag name (e.g. `div`, `a`, `button`) returned
- * by a render function expression `(props) => ...` or `function(props) { return ... }`,
- * ignoring nested arrow functions inside a block body.
- */
 export function returnedIntrinsicTag(fnSource: string): string | undefined {
   const clean = stripJsComments(fnSource).trim();
-  // Locate the top-level `=>` or `function(...) {` body.
   let parenDepth = 0;
   let braceDepth = 0;
   let bodyStart = -1;
@@ -498,7 +436,6 @@ export function returnedIntrinsicTag(fnSource: string): string | undefined {
 
   if (!isBlock) return unwrapLeadingTag(clean.slice(bodyStart));
 
-  // Inside a block body, find top-level `return` statements (ignoring nested functions/blocks).
   let depth = 0;
   for (let i = bodyStart; i < clean.length; i += 1) {
     const token = matchJsToken(clean, i);
