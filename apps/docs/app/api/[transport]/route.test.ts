@@ -286,4 +286,16 @@ describe('docs MCP route', () => {
     const over = await send(JSON.stringify(call(38, 'build_tokens', { files: { ...files, 'b.json': `${files['b.json']} ` } })));
     expect(over.status).toBe(400);
   });
+
+  it('checks JSX and CSS snippets through check_usage', async () => {
+    const text = await post(
+      call(52, 'check_usage', {
+        code: `import { Tooltip } from '@tounsoo/todae'; export const x = <Tooltip.Trigger />;`,
+        css: `@theme { --color-a: var(--todae-color-accent); }`,
+      }),
+    );
+    expect(text).toContain('unknown-part');
+    expect(text).toContain('tailwind-theme-inline');
+    expect(text).toContain('unknown-token-var');
+  });
 });

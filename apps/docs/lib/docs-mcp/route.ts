@@ -3,6 +3,7 @@ import { createMcpHandler } from 'mcp-handler';
 import { z } from 'zod';
 import { BUILD_TIMEOUT_MS, MAX_BYTES, MAX_FILES, baseContrast, buildTokenFiles, resumeBuild, type TokensRunner } from './build';
 import { VERSION_RE, getChanges } from './changes';
+import { MAX_SNIPPET_CHARS, checkUsage } from './check-usage';
 import { GUIDE_TOPICS, getGuide } from './guides';
 import { getRecipe, listRecipes } from './recipes';
 import { presentScaffold, scaffoldDesignSystem } from './scaffold';
@@ -274,6 +275,28 @@ function registerTools(server: McpServer, run: TokensRunner | undefined) {
     async ({ offset: from, ...options }) => {
       try {
         return ok(getChanges({ ...options, offset: from ?? 0 }));
+      } catch (error) {
+        return fail(error);
+      }
+    },
+  );
+  server.tool(
+    'check_usage',
+    'Validate a TypeScript/JSX snippet, a CSS snippet, or both against @tounsoo/todae\'s component schema, composition rules and token catalog before shipping code. Catches non-existent imports, default imports and invalid subpaths (pointing recipes such as DataTable or Combobox to get_recipe), bare namespace renders such as <Button>, nested namespaces such as <Field.Button.Root>, unknown compound parts such as <Tooltip.Trigger> or <Field.Input>, renamed form props (isDisabled, isInvalid, error), missing required props, invalid enum prop values, <Field.Root role="button">, <Label.Root>/<Description.Root>/<ErrorMessage.Root> nested inside <Field.Root>, <Field.Icon>/<Field.Affix> side props, <Field.Root>/<Popover.Root> nesting, <Field.TextInput type="number"> and type="hidden", invalid render functions or targets across render-prop parts, unlabeled icon-only buttons, unknown --todae-* CSS variables, @theme without inline referencing --todae-*, and Tailwind CSS imports without a preceding @layer order putting base before todae before utilities. Returns issues with line numbers, fixes and follow-up calls. Pass cursor.offset with the same snippets to page a long issue list.',
+    {
+      code: z.string().max(MAX_SNIPPET_CHARS).optional(),
+      css: z.string().max(MAX_SNIPPET_CHARS).optional(),
+      offset,
+    },
+    async ({ code, css, offset: from }) => {
+      try {
+        return ok(
+          checkUsage({
+            ...(code !== undefined ? { code } : {}),
+            ...(css !== undefined ? { css } : {}),
+            ...(from !== undefined ? { offset: from } : {}),
+          }),
+        );
       } catch (error) {
         return fail(error);
       }
