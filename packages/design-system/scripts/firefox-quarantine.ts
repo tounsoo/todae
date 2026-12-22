@@ -29,12 +29,6 @@ export interface QuarantineEntry {
  */
 export const firefoxQuarantine: readonly QuarantineEntry[] = [
   {
-    file: 'src/browser/mentions.browser.test.tsx',
-    test: 'useMentions in a browser > draws a token behind its own text, wrapped and scrolled like the textarea',
-    issue: ISSUE,
-    reason: 'Intermittent: the highlight layer keeps its scroll offset after the textarea scrolls back to the top.',
-  },
-  {
     file: 'src/browser/contents.browser.test.tsx',
     test: 'Contents in a browser > drops a pick once its section has been in view and leaves it',
     issue: ISSUE,

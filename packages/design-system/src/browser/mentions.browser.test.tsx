@@ -124,10 +124,14 @@ describe('useMentions in a browser', () => {
     // The same lines: the text wraps at the same places and fills the same height.
     expect(el.scrollHeight).toBeGreaterThan(el.clientHeight);
     expect(layer.scrollHeight).toBe(el.scrollHeight);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    expect(el.scrollTop).toBeGreaterThan(0);
+    expect(layer.scrollTop).toBe(el.scrollTop);
     await act(async () => {
       el.scrollTop = 0;
       el.dispatchEvent(new Event('scroll'));
     });
+    expect(el.scrollTop).toBe(0);
     expect(layer.scrollTop).toBe(0);
     await act(async () => {
       el.scrollTop = el.scrollHeight;
