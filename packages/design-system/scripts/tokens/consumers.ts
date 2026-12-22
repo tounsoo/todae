@@ -254,11 +254,25 @@ export function affectedVars(changes: Change[], reverse: Map<CssVar, CssVar[]>):
   return new Map([...nodes].map(([cssVar, node]) => [cssVar, { via: node.via, sources: [...node.sources].sort() }]));
 }
 
-function componentName(file: string): string | null {
+function normalizeDir(dir: string): string {
+  return dir.replaceAll('\\', '/').replace(/^\/+|\/+$/g, '');
+}
+
+function componentName(file: string, componentsDir?: string): string | null {
   const normalized = file.replaceAll('\\', '/');
-  const marker = '/src/components/';
-  const at = normalized.indexOf(marker);
-  const rest = at >= 0 ? normalized.slice(at + marker.length) : normalized.startsWith('src/components/') ? normalized.slice('src/components/'.length) : null;
+  let rest: string | null = null;
+  if (componentsDir !== undefined) {
+    const dir = normalizeDir(componentsDir);
+    if (dir === '') {
+      rest = normalized.includes('/') ? null : normalized;
+    } else if (normalized.startsWith(`${dir}/`)) {
+      rest = normalized.slice(dir.length + 1);
+    }
+  } else {
+    const marker = '/src/components/';
+    const at = normalized.indexOf(marker);
+    rest = at >= 0 ? normalized.slice(at + marker.length) : normalized.startsWith('src/components/') ? normalized.slice('src/components/'.length) : null;
+  }
   if (rest === null || rest.includes('/')) return null;
   const sheet = rest.endsWith('.module.css');
   const view = rest.endsWith('.tsx') && !rest.endsWith('.test.tsx');
@@ -267,9 +281,10 @@ function componentName(file: string): string | null {
   return stem || null;
 }
 
-function displayPath(file: string): string {
+function displayPath(file: string, stripPrefix = 'packages/design-system/'): string {
   const normalized = file.replaceAll('\\', '/');
-  const prefix = 'packages/design-system/';
+  if (!stripPrefix) return normalized;
+  const prefix = stripPrefix.endsWith('/') ? stripPrefix : `${stripPrefix}/`;
   return normalized.startsWith(prefix) ? normalized.slice(prefix.length) : normalized;
 }
 
@@ -302,11 +317,21 @@ function indexPaths(base: Snapshot, head: Snapshot): Map<CssVar, string> {
 
 type Hit = { component: string | null; file: string; vars: Set<CssVar> };
 
-function collectHits(files: ConsumerFile[], affected: Report['affected'], include: (cssVar: CssVar) => boolean): Map<string, Hit> {
+type PathOptions = {
+  componentsDir?: string;
+  stripPrefix?: string;
+};
+
+function collectHits(
+  files: ConsumerFile[],
+  affected: Report['affected'],
+  include: (cssVar: CssVar) => boolean,
+  options: PathOptions,
+): Map<string, Hit> {
   const hits = new Map<string, Hit>();
   for (const file of files) {
-    const component = componentName(file.path);
-    const shown = displayPath(file.path);
+    const component = componentName(file.path, options.componentsDir);
+    const shown = displayPath(file.path, options.stripPrefix);
     const key = component ?? shown;
     for (const cssVar of readsOf(file.path, file.source)) {
       if (!affected.has(cssVar) || !include(cssVar)) continue;
@@ -326,23 +351,30 @@ function toConsumers(hits: Map<string, Hit>): Report['consumers'] {
   return consumers;
 }
 
-export function buildReport(input: { base: Snapshot; head: Snapshot; files: ConsumerFile[] }): Report {
+export function buildReport(input: {
+  base: Snapshot;
+  head: Snapshot;
+  files: ConsumerFile[];
+  componentsDir?: string;
+  stripPrefix?: string;
+}): Report {
+  const pathOptions: PathOptions = { componentsDir: input.componentsDir, stripPrefix: input.stripPrefix };
   const changes = diffSnapshots(input.base, input.head);
   const affected = affectedVars(changes, dependents(input.head, input.base));
   const paths = indexPaths(input.base, input.head);
   const removed = new Set(changes.filter((change) => change.kind === 'removed').map((change) => change.cssVar));
   const headFiles = input.files.filter((file) => file.tree !== 'base');
   const baseFiles = input.files.filter((file) => file.tree === 'base');
-  const hits = collectHits(headFiles, affected, () => true);
+  const hits = collectHits(headFiles, affected, () => true, pathOptions);
   if (removed.size > 0) {
-    for (const [key, hit] of collectHits(baseFiles, affected, (cssVar) => removed.has(cssVar))) {
+    for (const [key, hit] of collectHits(baseFiles, affected, (cssVar) => removed.has(cssVar), pathOptions)) {
       const existing = hits.get(key);
       if (!existing) hits.set(key, hit);
       else for (const cssVar of hit.vars) existing.vars.add(cssVar);
     }
   }
   const stillRead: StillRead[] = [];
-  for (const [key, hit] of collectHits(headFiles, affected, (cssVar) => removed.has(cssVar))) {
+  for (const [key, hit] of collectHits(headFiles, affected, (cssVar) => removed.has(cssVar), pathOptions)) {
     for (const cssVar of [...hit.vars].sort()) {
       stillRead.push({
         path: paths.get(cssVar) ?? key,
@@ -393,7 +425,7 @@ function componentReads(change: Change, report: Report): boolean {
   return false;
 }
 
-export function renderMarkdown(report: Report, ends: { base: string; head: string; baseMissing?: boolean }): string {
+export function renderMarkdown(report: Report, ends: { base: string; head: string; baseMissing?: boolean; catalog?: string }): string {
   if (report.changes.length === 0) return 'No token values changed.';
   const components = [...report.consumers.values()]
     .filter((entry) => entry.component !== null)
@@ -410,7 +442,7 @@ export function renderMarkdown(report: Report, ends: { base: string; head: strin
   ].join(' ');
   const lines = ['## Token consumers', ''];
   if (ends.baseMissing) {
-    lines.push('Base has no `tokens.generated.json`. Every head token is treated as added.', '');
+    lines.push(`Base has no \`${ends.catalog ?? 'tokens.generated.json'}\`. Every head token is treated as added.`, '');
   }
   lines.push(summary, '');
   lines.push('| Changed token | Kind | Contexts |', '| --- | --- | --- |');

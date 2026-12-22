@@ -56,6 +56,8 @@ export type CompanyTokensResult = {
   css: string;
   /** Catalog of Todae's and the company's tokens together. */
   json: string;
+  /** Public token API snapshot: one entry per path and its DTCG type. */
+  api: string;
   /** `THEME_OVERRIDE_TYPES` for the company's tokens, for ThemeProvider `overrideTypes`. */
   overrideTypes: string;
   tokens: EntryToken[];
@@ -96,7 +98,13 @@ export async function buildCompanyTokens(options: { resolver: string; base?: str
     '} as const;',
     '',
   ].join('\n');
-  return { css, json: emitCatalog(all), overrideTypes, tokens: all };
+  return {
+    css,
+    json: emitCatalog(all),
+    api: formatTokenApiSnapshot(tokenApiSnapshot(all)),
+    overrideTypes,
+    tokens: all,
+  };
 }
 
 export async function buildTokens(options: { check?: boolean; root?: string } = {}): Promise<BuildTokensResult> {
