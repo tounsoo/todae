@@ -1,21 +1,15 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { capturePointer } from '../internal/pointerCapture.js';
+import { rubberBand } from '../internal/rubberBand.js';
 import { reducedMotion } from './useOverlayPresence.js';
 import { useRefElement } from './useRefElement.js';
+
+export { rubberBand };
 
 export type SheetSnap = 'mid' | 'full';
 
 /** Maximum rubber-band overdrag past a snap boundary, in CSS pixels. */
 const OVERDRAG_LIMIT_PX = 36;
-
-/**
- * Asymptotic rubber-band damping for pulling `overshoot` pixels past a boundary.
- * Starts at 0.55x pointer travel and approaches `limit` smoothly without a hard stop.
- */
-export function rubberBand(overshoot: number, limit: number): number {
-  if (overshoot <= 0 || limit <= 0) return 0;
-  return (overshoot * limit * 0.55) / (overshoot * 0.55 + limit);
-}
 
 export type DragBounds = {
   /** Lowest height the sheet drags to freely (0 when dismissible, else lowest snap height). */

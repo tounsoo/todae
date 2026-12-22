@@ -1497,3 +1497,91 @@ describe.each(['bottom-end', 'top-end'] as const)('Tooltip on a stacked toast pl
     await expectTipAbove(close);
   });
 });
+
+describe('Toast swipe-to-dismiss', () => {
+  function drag(target: Element, points: Array<[number, number]>, pointerId = 7) {
+    const [x0, y0] = points[0]!;
+    target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId, button: 0, clientX: x0, clientY: y0 }));
+    for (const [x, y] of points.slice(1)) {
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId, button: 0, clientX: x, clientY: y }));
+    }
+    const [xn, yn] = points[points.length - 1]!;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId, button: 0, clientX: xn, clientY: yn }));
+  }
+
+  it('moves by layout without CSS transforms while swiping, snaps back on a short drag, and dismisses past threshold', async () => {
+    const toaster = createToaster({ duration: Infinity });
+    render(
+      <Themed>
+        <Region toaster={toaster} />
+      </Themed>,
+    );
+    act(() => void toaster.add({ title: 'Swipeable' }));
+    const title = await screen.findByText('Swipeable');
+    const item = title.closest('li') as HTMLLIElement;
+    const card = item.firstElementChild as HTMLElement;
+    const before = item.getBoundingClientRect();
+
+    // Drag down slightly: moves by layout (no transform) and marks data-swiping.
+    act(() => {
+      card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 100 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 120 }));
+    });
+    expect(item.hasAttribute('data-swiping')).toBe(true);
+    expect(getComputedStyle(item).transform).toBe('none');
+    expect(item.getBoundingClientRect().top).toBeGreaterThan(before.top + 10);
+
+    // Release short of threshold: snaps back without dismissing.
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 120 }));
+    });
+    expect(item.hasAttribute('data-swiping')).toBe(false);
+    expect(toaster.getSnapshot()[0]?.open).toBe(true);
+
+    // Drag past threshold: dismisses the toast.
+    act(() => {
+      drag(card, [
+        [100, 100],
+        [100, 210],
+      ]);
+    });
+    await waitFor(() => expect(toaster.getSnapshot()[0]?.open ?? false).toBe(false));
+  });
+
+  it('follows RTL inline-end swipe direction without transforms', async () => {
+    const toaster = createToaster({ duration: Infinity });
+    render(
+      <div dir="rtl">
+        <Themed>
+          <Toast.Region toaster={toaster} swipeDirection="end">
+            {(toast) => (
+              <Toast.Root>
+                <Toast.Title>{toast.title}</Toast.Title>
+              </Toast.Root>
+            )}
+          </Toast.Region>
+        </Themed>
+      </div>,
+    );
+    act(() => void toaster.add({ title: 'RTL swipe' }));
+    const title = await screen.findByText('RTL swipe');
+    const item = title.closest('li') as HTMLLIElement;
+    const card = item.firstElementChild as HTMLElement;
+    const before = item.getBoundingClientRect();
+
+    // In RTL, inline-end is physical left (-dx).
+    act(() => {
+      card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, button: 0, clientX: 200, clientY: 100 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 2, button: 0, clientX: 170, clientY: 100 }));
+    });
+    expect(item.hasAttribute('data-swiping')).toBe(true);
+    expect(getComputedStyle(item).transform).toBe('none');
+    expect(item.getBoundingClientRect().left).toBeLessThan(before.left - 20);
+
+    act(() => {
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 2, button: 0, clientX: 90, clientY: 100 }));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2, button: 0, clientX: 90, clientY: 100 }));
+    });
+    await waitFor(() => expect(toaster.getSnapshot()[0]?.open ?? false).toBe(false));
+  });
+});

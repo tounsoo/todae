@@ -67,6 +67,8 @@ export function useRegionPointer(
   // Whether the last press on the region was a tap's, for a click that
   // doesn't say which pointer made it.
   const tapFrom = useRef(false);
+  // Timestamp until which a trailing click from an armed swipe must not tap-expand.
+  const quietTapUntil = useRef(0);
 
   const syncHovered = useCallback(() => {
     const section = sectionRef.current;
@@ -159,6 +161,10 @@ export function useRegionPointer(
     onClickCapture: alongside(theirs.onClickCapture, (event: ReactMouseEvent<HTMLElement>) => {
       const tapPressed = tapFrom.current;
       tapFrom.current = false;
+      if (performance.now() < quietTapUntil.current) {
+        quietTapUntil.current = 0;
+        return;
+      }
       if (isTap(event, tapPressed, hoverIds.current)) setTapped(true);
     }),
     // A key press is the last press now, so a later click isn't a tap's.
@@ -169,6 +175,7 @@ export function useRegionPointer(
 
   const cancelTap = useCallback(() => {
     tapFrom.current = false;
+    quietTapUntil.current = performance.now() + 400;
   }, []);
 
   return { spread: hovered || tapped, pressed, syncHovered, cancelTap, handlers };

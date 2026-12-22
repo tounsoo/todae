@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { capturePointer } from '../internal/pointerCapture.js';
-import { rubberBand } from '../overlay/useSnapDrag.js';
+import { rubberBand } from '../internal/rubberBand.js';
 import { reducedMotion } from '../overlay/useOverlayPresence.js';
 import type { ToastPlacement } from './Toast.js';
 
@@ -72,6 +72,7 @@ export function useToastSwipe({
   direction,
   placement,
   enabled,
+  active,
   onDismiss,
   onSwipeStart,
   onSwipeEnd,
@@ -80,6 +81,8 @@ export function useToastSwipe({
   direction: ToastSwipeDirection;
   placement: ToastPlacement;
   enabled: boolean;
+  /** Whether a new swipe can begin (false while exiting, while keeping click suppression alive). */
+  active: boolean;
   onDismiss: () => void;
   onSwipeStart: () => void;
   onSwipeEnd: () => void;
@@ -87,9 +90,11 @@ export function useToastSwipe({
   const onDismissRef = useRef(onDismiss);
   const onStartRef = useRef(onSwipeStart);
   const onEndRef = useRef(onSwipeEnd);
+  const activeRef = useRef(active);
   onDismissRef.current = onDismiss;
   onStartRef.current = onSwipeStart;
   onEndRef.current = onSwipeEnd;
+  activeRef.current = active;
 
   useEffect(() => {
     const el = itemRef.current;
@@ -131,7 +136,7 @@ export function useToastSwipe({
     }
 
     function onPointerDown(event: PointerEvent) {
-      if (event.button !== 0 || pointerId != null || dismissed) return;
+      if (!activeRef.current || event.button !== 0 || pointerId != null || dismissed) return;
       quietUntil = 0;
       const target = event.target;
       if (!(target instanceof Element)) return;

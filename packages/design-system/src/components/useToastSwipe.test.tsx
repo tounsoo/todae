@@ -189,9 +189,38 @@ describe('Toast swipe-to-dismiss', () => {
       front.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 6, pointerType: 'touch', clientX: 100, clientY: 100 }));
       window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 6, pointerType: 'touch', clientX: 100, clientY: 120 }));
       window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 6, pointerType: 'touch', clientX: 100, clientY: 120 }));
-      front.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      front.dispatchEvent(new PointerEvent('click', { bubbles: true, detail: 1, pointerId: 6, pointerType: 'touch' }));
     });
     expect(region.hasAttribute('data-expanded')).toBe(false);
+  });
+
+  it('still suppresses a trailing click after a dismissing swipe sets open=false', async () => {
+    const onCardClick = vi.fn();
+    const toaster = createToaster({ duration: Infinity });
+    render(
+      <Toast.Region toaster={toaster} placement="bottom-end">
+        {(toast) => (
+          <Toast.Root onClick={onCardClick}>
+            <Toast.Title>{toast.title}</Toast.Title>
+          </Toast.Root>
+        )}
+      </Toast.Region>,
+    );
+    await flushHost();
+    act(() => void toaster.add({ id: 't1', title: 'Dismissing' }));
+
+    const title = screen.getByText('Dismissing');
+    act(() => {
+      title.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 8, pointerType: 'touch', clientX: 100, clientY: 100 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 8, pointerType: 'touch', clientX: 100, clientY: 220 }));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 8, pointerType: 'touch', clientX: 100, clientY: 220 }));
+    });
+    expect(toaster.getSnapshot().find((t) => t.id === 't1')?.open).toBe(false);
+    // Trailing touch click after open flipped to false must still be swallowed.
+    act(() => {
+      title.dispatchEvent(new PointerEvent('click', { bubbles: true, detail: 1, pointerId: 8, pointerType: 'touch' }));
+    });
+    expect(onCardClick).not.toHaveBeenCalled();
   });
 
   it('disables opposite-direction overdrag under prefers-reduced-motion', async () => {

@@ -1,5 +1,5 @@
 ---
-"@tounsoo/todae": minor
+"@tounsoo/todae": patch
 ---
 
-Add asymptotic rubber-band overdrag to `BottomSheet` (both above the top snap point and below the bottom snap point when `dismissOnDrag={false}`) and pointer swipe-to-dismiss (`swipeDirection`) with opposite-direction damping to `Toast.Region`.
+Add asymptotic rubber-band overdrag to `BottomSheet` and pointer swipe-to-dismiss (`swipeDirection`) to `Toast.Region`.

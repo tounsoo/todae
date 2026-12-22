@@ -27,7 +27,7 @@ import type { Toaster, ToastRecord, ToastTone } from './toaster.js';
 import { isKeyboardFocus, useRegionFocus } from './useRegionFocus.js';
 import { useRegionPointer } from './useRegionPointer.js';
 import { useStackMeasure } from './useStackMeasure.js';
-import { useToastSwipe, type ToastSwipeDirection } from './useToastSwipe.js';
+import { resolveSwipeDirection, useToastSwipe, type ToastSwipeDirection } from './useToastSwipe.js';
 import styles from './Toast.module.css';
 
 export { matchesHotkey } from '../hooks/hotkey.js';
@@ -201,7 +201,8 @@ function ToastItem<T extends object>({
     itemRef,
     direction: swipeDirection,
     placement,
-    enabled: swipeable && open,
+    enabled: swipeable,
+    active: open,
     onDismiss: dismiss,
     onSwipeStart,
     onSwipeEnd,
@@ -319,12 +320,7 @@ function Region<T extends object = object>({
   const listRef = useStackMeasure(shownKey);
   const pageHidden = usePageHidden(homeRef);
   const expanded = pointer.spread || focus.focused;
-  const swipeAxis =
-    swipeDirection === 'none'
-      ? undefined
-      : swipeDirection === 'start' || swipeDirection === 'end'
-        ? 'x'
-        : 'y';
+  const swipeAxis = resolveSwipeDirection(swipeDirection, placement, false)?.axis;
 
   // A toast dismissed while it waited never showed, so it has no exit motion.
   useEffect(() => {
