@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,8 +64,8 @@ type StylelintResult = {
     disabledRanges?: Record<string, DisabledRange[]>;
     disabledWarnings?: Array<{ rule: string; line: number }>;
     quiet?: boolean;
-    ruleSeverities?: Record<string, 'error' | 'warning'>;
-    customMessages?: Record<string, string>;
+    ruleSeverities?: Record<string, unknown>;
+    customMessages?: Record<string, unknown>;
     customUrls?: Record<string, string>;
     config?: {
       defaultSeverity?: 'error' | 'warning';
@@ -79,6 +79,7 @@ type StylelintResult = {
 type StylelintRuleFn = {
   (primary: unknown, secondary?: Record<string, unknown>): (root: PostcssRoot, result: StylelintResult) => void;
   ruleName: string;
+  messages: Record<string, string | ((...args: string[]) => string)>;
 };
 
 /** Minimal Stylelint plugin shape with zero runtime dependency on `stylelint`. */
@@ -122,9 +123,11 @@ export type TodaeStylelintOptions = {
 
 /** Stylelint configuration object returned by {@link createConfig} and the default export. */
 export type TodaeStylelintConfig = {
-  plugins: readonly TodaeStylelintPlugin[];
-  rules: Record<string, boolean | readonly [boolean, Record<string, unknown>]>;
+  plugins: TodaeStylelintPlugin[];
+  rules: Record<string, boolean | [boolean, Record<string, unknown>]>;
 };
+
+type ValueMode = 'font-size' | 'radius' | 'spacing' | 'line-width' | 'shadow' | 'background' | 'color';
 
 type ValueToken =
   | { type: 'word'; value: string; sourceIndex: number }
@@ -194,11 +197,12 @@ const OUTLINE_RE = /^var\(--todae-(?:focus-ring-width|chip-ring-width)\)\s+solid
 const OUTLINE_OFFSET_RE =
   /^(?:var\(--todae-(?:focus-ring-offset|chip-ring-offset)\)|calc\(-1\s*\*\s*var\(--todae-focus-ring-width\)\))$/;
 
-const TAILWIND_IMPORT_RE = /^(?:url\(\s*)?['"]tailwindcss['"]\s*\)?(?:\s|$)/i;
-const TODAE_CSS_IMPORT_RE = /^(?:url\(\s*)?['"]@tounsoo\/todae\/(?:dist\/)?todae\.css['"]\s*\)?(?:\s|$)/i;
+const TAILWIND_IMPORT_RE = /^(?:url\(\s*(?:['"]tailwindcss['"]|tailwindcss)\s*\)|['"]tailwindcss['"])(?:\s|$)/i;
+const TODAE_CSS_IMPORT_RE =
+  /^(?:url\(\s*(?:['"]@tounsoo\/todae\/(?:dist\/)?todae\.css['"]|@tounsoo\/todae\/(?:dist\/)?todae\.css)\s*\)|['"]@tounsoo\/todae\/(?:dist\/)?todae\.css['"])(?:\s|$)/i;
 
 let cachedBuiltinVars: Set<string> | null = null;
-const cachedCatalogFiles = new Map<string, Set<string>>();
+const cachedCatalogFiles = new Map<string, { mtimeMs: number; size: number; vars: Set<string> }>();
 
 function findPackageRoot(): string {
   let dir = dirname(fileURLToPath(import.meta.url));
@@ -216,23 +220,31 @@ function findPackageRoot(): string {
 }
 
 function addCatalogRows(target: Set<string>, rows: readonly TodaeTokenCatalogRow[]): void {
+  const aliasRoots = new Set<string>(['button']);
   for (const row of rows) {
     if (typeof row.cssVar === 'string' && row.cssVar.startsWith('--')) {
       target.add(row.cssVar);
     }
-    if (
-      row.entry?.kind === 'modifier' &&
-      row.entry.name === 'buttonVariant' &&
-      typeof row.entry.context === 'string' &&
-      typeof row.path === 'string'
-    ) {
-      const prefix = `button.${row.entry.context}.`;
-      if (row.path.startsWith(prefix)) {
-        target.add(`--todae-button-${row.path.slice(prefix.length).replaceAll('.', '-')}`);
+    if (row.entry?.kind === 'modifier' && typeof row.entry.context === 'string' && typeof row.path === 'string') {
+      const dot = row.path.indexOf('.');
+      if (dot > 0) {
+        const root = row.path.slice(0, dot);
+        const prefix = `${root}.${row.entry.context}.`;
+        if (row.path.startsWith(prefix)) {
+          aliasRoots.add(root);
+          target.add(`--todae-${root}-${row.path.slice(prefix.length).replaceAll('.', '-')}`);
+        }
       }
     }
-    if (typeof row.path === 'string' && row.path.startsWith('button.base.')) {
-      target.add(`--todae-button-${row.path.slice('button.base.'.length).replaceAll('.', '-')}`);
+  }
+  for (const row of rows) {
+    if (typeof row.path !== 'string') continue;
+    const dot = row.path.indexOf('.');
+    if (dot <= 0) continue;
+    const root = row.path.slice(0, dot);
+    const basePrefix = `${root}.base.`;
+    if (aliasRoots.has(root) && row.path.startsWith(basePrefix)) {
+      target.add(`--todae-${root}-${row.path.slice(basePrefix.length).replaceAll('.', '-')}`);
     }
   }
 }
@@ -252,11 +264,12 @@ function loadExtraCatalogVars(catalog: unknown): Set<string> {
   if (!catalog) return vars;
   if (typeof catalog === 'string') {
     const abs = resolve(catalog);
+    const stat = statSync(abs);
     const cached = cachedCatalogFiles.get(abs);
-    if (cached) return cached;
+    if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) return cached.vars;
     const parsed = JSON.parse(readFileSync(abs, 'utf8')) as TodaeTokenCatalog;
     addCatalogRows(vars, parsed.tokens ?? []);
-    cachedCatalogFiles.set(abs, vars);
+    cachedCatalogFiles.set(abs, { mtimeMs: stat.mtimeMs, size: stat.size, vars });
     return vars;
   }
   if (Array.isArray(catalog)) {
@@ -271,6 +284,11 @@ function loadExtraCatalogVars(catalog: unknown): Set<string> {
   return vars;
 }
 
+function resolveSeverity(raw: unknown, fallback: 'error' | 'warning'): 'error' | 'warning' {
+  const value = typeof raw === 'function' ? (raw as () => unknown)() : raw;
+  return value === 'warning' || value === 'error' ? value : fallback;
+}
+
 function reportProblem(problem: {
   result: StylelintResult;
   ruleName: string;
@@ -278,7 +296,7 @@ function reportProblem(problem: {
   message: string;
   index?: number;
   endIndex?: number;
-  severity?: 'error' | 'warning';
+  severity?: unknown;
 }): void {
   const { result, ruleName, node, index, endIndex } = problem;
   const meta = result.stylelint;
@@ -289,11 +307,11 @@ function reportProblem(problem: {
         : node.rangeBy({})
       : undefined;
   const line = range?.start?.line ?? node.source?.start?.line ?? 1;
-  const severity =
-    problem.severity ??
-    meta?.ruleSeverities?.[ruleName] ??
-    meta?.config?.defaultSeverity ??
-    'error';
+  const defaultSeverity = meta?.config?.defaultSeverity ?? 'error';
+  const severity = resolveSeverity(
+    problem.severity !== undefined ? problem.severity : meta?.ruleSeverities?.[ruleName],
+    defaultSeverity,
+  );
 
   if (meta?.quiet && severity === 'warning') return;
 
@@ -318,7 +336,8 @@ function reportProblem(problem: {
   }
 
   const customMessage = meta?.customMessages?.[ruleName];
-  const baseMessage = typeof customMessage === 'string' ? customMessage : problem.message;
+  const resolvedCustom = typeof customMessage === 'function' ? (customMessage as () => unknown)() : customMessage;
+  const baseMessage = typeof resolvedCustom === 'string' ? resolvedCustom : problem.message;
   const text = baseMessage.endsWith(`(${ruleName})`) ? baseMessage : `${baseMessage} (${ruleName})`;
 
   const warnOptions: Record<string, unknown> = {
@@ -339,8 +358,8 @@ function reportProblem(problem: {
   result.warn(text, warnOptions);
 }
 
-function severityOf(secondary: Record<string, unknown> | undefined): 'error' | 'warning' | undefined {
-  return secondary?.severity === 'warning' || secondary?.severity === 'error' ? secondary.severity : undefined;
+function valueOffsetOf(decl: PostcssDecl): number {
+  return decl.prop.length + (decl.raws?.between?.length ?? 2);
 }
 
 function insideAtRule(node: PostcssNode, predicate: (atRule: PostcssAtRule) => boolean): boolean {
@@ -355,7 +374,10 @@ function insideAtRule(node: PostcssNode, predicate: (atRule: PostcssAtRule) => b
 function insideForcedColors(node: PostcssNode): boolean {
   return insideAtRule(
     node,
-    (atRule) => atRule.name.toLowerCase() === 'media' && `@media ${atRule.params}`.toLowerCase().includes('@media (forced-colors: active)'),
+    (atRule) =>
+      atRule.name.toLowerCase() === 'media' &&
+      /\(\s*forced-colors\s*:\s*active\s*\)/i.test(atRule.params) &&
+      !/\bnot\s+\(\s*forced-colors\s*:\s*active\s*\)/i.test(atRule.params),
   );
 }
 
@@ -455,7 +477,7 @@ function isShadow(prop: string): boolean {
   return prop === 'box-shadow' || prop === 'text-shadow';
 }
 
-function modeOf(prop: string): string | null {
+function modeOf(prop: string): ValueMode | null {
   const lower = prop.toLowerCase();
   if (lower.startsWith('--')) return null;
   if (lower === 'font-size' || lower === 'font') return 'font-size';
@@ -517,284 +539,338 @@ function closestVars(target: string, known: readonly string[]): string[] {
 
 function mentionsDisabled(selector: string): boolean {
   const withoutNegation = selector.replace(/:not\((?:[^()]|\([^()]*\))*\)/gi, '');
-  const withoutFalseAttr = withoutNegation.replace(/\[(?:aria|data)-disabled\s*=\s*['"]?false['"]?\]/gi, '');
+  const withoutFalseAttr = withoutNegation.replace(/\[(?:aria|data)-disabled\s*=\s*['"]?false['"]?(?:\s+[is])?\s*\]/gi, '');
   return /\bdisabled\b/i.test(withoutFalseAttr);
 }
 
-function createPlugin(ruleName: string, impl: (primary: unknown, secondary?: Record<string, unknown>) => (root: PostcssRoot, result: StylelintResult) => void): TodaeStylelintPlugin {
-  const rule: StylelintRuleFn = Object.assign(impl, { ruleName });
+function createPlugin(
+  ruleName: string,
+  messages: Record<string, string | ((...args: string[]) => string)>,
+  impl: (primary: unknown, secondary?: Record<string, unknown>) => (root: PostcssRoot, result: StylelintResult) => void,
+): TodaeStylelintPlugin {
+  const rule: StylelintRuleFn = Object.assign(impl, { ruleName, messages });
   return { ruleName, rule };
 }
 
 const NO_RAW_VALUE = 'todae/no-raw-value';
-const noRawValuePlugin = createPlugin(NO_RAW_VALUE, (primary, secondary) => (root, result) => {
-  if (!primary) return;
-  const extraAllowed = new Set<string>(
-    Array.isArray(secondary?.allowValues)
-      ? (secondary.allowValues as unknown[]).filter((v): v is string => typeof v === 'string').map((v) => v.toLowerCase())
-      : [],
-  );
-  const severity = severityOf(secondary);
+const noRawValuePlugin = createPlugin(
+  NO_RAW_VALUE,
+  {
+    rejected: (kind: string, raw: string) =>
+      `Unexpected raw ${kind} "${raw}". Use a token, var(--todae-…) or a theme custom property.`,
+  },
+  (primary, secondary) => (root, result) => {
+    if (!primary) return;
+    const extraAllowed = new Set<string>(
+      Array.isArray(secondary?.allowValues)
+        ? (secondary.allowValues as unknown[]).filter((v): v is string => typeof v === 'string').map((v) => v.toLowerCase())
+        : [],
+    );
 
-  root.walkDecls((decl) => {
-    if (insideThemeBlock(decl)) return;
-    const mode = modeOf(decl.prop);
-    if (!mode) return;
-    const propLower = decl.prop.toLowerCase();
-    const inForcedColors = insideForcedColors(decl);
-    const valueOffset = decl.prop.length + (decl.raws?.between?.length ?? 2);
+    root.walkDecls((decl) => {
+      if (insideThemeBlock(decl)) return;
+      const mode = modeOf(decl.prop);
+      if (!mode) return;
+      const propLower = decl.prop.toLowerCase();
+      const inForcedColors = insideForcedColors(decl);
+      const valueOffset = valueOffsetOf(decl);
 
-    const flag = (raw: string, colorish: boolean, sourceIndex: number): void => {
-      const kind = colorish ? 'color' : mode;
-      const index = valueOffset + sourceIndex;
-      reportProblem({
-        result,
-        ruleName: NO_RAW_VALUE,
-        node: decl,
-        message: `Unexpected raw ${kind} "${raw}". Use a token, var(--todae-…) or a theme custom property.`,
-        index,
-        endIndex: index + raw.length,
-        severity,
-      });
-    };
+      const flag = (raw: string, colorish: boolean, sourceIndex: number): void => {
+        const kind = colorish ? 'color' : mode;
+        const index = valueOffset + sourceIndex;
+        reportProblem({
+          result,
+          ruleName: NO_RAW_VALUE,
+          node: decl,
+          message: `Unexpected raw ${kind} "${raw}". Use a token, var(--todae-…) or a theme custom property.`,
+          index,
+          endIndex: index + raw.length,
+          severity: secondary?.severity,
+        });
+      };
 
-    const walk = (nodes: ValueToken[], inColorFn: boolean, inMath: boolean): void => {
-      for (const node of nodes) {
-        if (node.type === 'function') {
-          const name = node.value.toLowerCase();
-          if (name === 'url') continue;
-          if (name === 'var') {
-            walk(varFallback(node.nodes), inColorFn, inMath);
+      const walk = (nodes: ValueToken[], inColorFn: boolean, inMath: boolean): void => {
+        for (const node of nodes) {
+          if (node.type === 'function') {
+            const name = node.value.toLowerCase();
+            if (name === 'url') continue;
+            if (name === 'var') {
+              walk(varFallback(node.nodes), inColorFn, inMath);
+              continue;
+            }
+            walk(node.nodes, inColorFn || COLOR_FNS.has(name), inMath || MATH_FNS.has(name));
             continue;
           }
-          walk(node.nodes, inColorFn || COLOR_FNS.has(name), inMath || MATH_FNS.has(name));
-          continue;
-        }
-        if (node.type !== 'word') continue;
-        const raw = node.value;
-        const lower = raw.toLowerCase();
-        if (BASE_ALLOWED_VALUES.has(lower) || extraAllowed.has(lower) || SYSTEM_COLORS.has(lower)) continue;
-        if (lower === '50%' && isRadius(propLower)) continue;
-        if (lower === '1px' && inForcedColors && isHairline(propLower)) continue;
+          if (node.type !== 'word') continue;
+          const raw = node.value;
+          const lower = raw.toLowerCase();
+          if (BASE_ALLOWED_VALUES.has(lower) || extraAllowed.has(lower) || SYSTEM_COLORS.has(lower)) continue;
+          if (lower === '50%' && isRadius(propLower)) continue;
+          if (lower === '1px' && inForcedColors && isHairline(propLower)) continue;
 
-        const colorish = isHex(raw) || NAMED_COLORS.has(lower);
-        const numeric = isNumeric(raw);
-        if (numeric && inMath && isPlainNumber(raw)) continue;
-        if (numeric && inColorFn && isPercent(raw)) continue;
+          const colorish = isHex(raw) || NAMED_COLORS.has(lower);
+          const numeric = isNumeric(raw);
+          if (numeric && inMath && isPlainNumber(raw)) continue;
+          if (numeric && inColorFn && isPercent(raw)) continue;
 
-        const colorContext = mode === 'color' || mode === 'background' || mode === 'line-width' || mode === 'shadow' || inColorFn;
-        if (colorish && colorContext) {
-          flag(raw, true, node.sourceIndex);
-          continue;
+          const colorContext = mode === 'color' || mode === 'background' || mode === 'line-width' || mode === 'shadow' || inColorFn;
+          if (colorish && colorContext) {
+            flag(raw, true, node.sourceIndex);
+            continue;
+          }
+          if (!numeric) continue;
+          if (inColorFn && mode !== 'spacing' && mode !== 'radius' && mode !== 'font-size') {
+            flag(raw, true, node.sourceIndex);
+            continue;
+          }
+          if (mode === 'background' || mode === 'shadow') continue;
+          if (mode === 'color' && !inColorFn) continue;
+          flag(raw, false, node.sourceIndex);
         }
-        if (!numeric) continue;
-        if (inColorFn && mode !== 'spacing' && mode !== 'radius' && mode !== 'font-size') {
-          flag(raw, true, node.sourceIndex);
-          continue;
-        }
-        if (mode === 'background' || mode === 'shadow') continue;
-        if (mode === 'color' && !inColorFn) continue;
-        flag(raw, false, node.sourceIndex);
-      }
-    };
+      };
 
-    walk(parseCssValue(decl.value), false, false);
-  });
-});
+      walk(parseCssValue(decl.value), false, false);
+    });
+  },
+);
 
 const DISABLED_STATE = 'todae/disabled-state';
-const disabledStatePlugin = createPlugin(DISABLED_STATE, (primary, secondary) => (root, result) => {
-  if (!primary) return;
-  const severity = severityOf(secondary);
+const disabledStatePlugin = createPlugin(
+  DISABLED_STATE,
+  {
+    opacity:
+      'Unexpected opacity on a disabled state. Set color, background-color, and border-color from disabled tokens instead.',
+    cursor: (value: string) => `Unexpected cursor "${value}" on a disabled state. Use not-allowed or inherit.`,
+  },
+  (primary, secondary) => (root, result) => {
+    if (!primary) return;
 
-  root.walkRules((ruleNode) => {
-    if (!mentionsDisabled(ruleNode.selector)) return;
-    ruleNode.each((child) => {
-      if (child.type !== 'decl') return;
-      const decl = child as PostcssDecl;
-      const prop = decl.prop.toLowerCase();
-      if (prop === 'opacity') {
+    root.walkRules((ruleNode) => {
+      if (!mentionsDisabled(ruleNode.selector)) return;
+      ruleNode.each((child) => {
+        if (child.type !== 'decl') return;
+        const decl = child as PostcssDecl;
+        const prop = decl.prop.toLowerCase();
+        if (prop === 'opacity') {
+          reportProblem({
+            result,
+            ruleName: DISABLED_STATE,
+            node: decl,
+            message:
+              'Unexpected opacity on a disabled state. Set color, background-color, and border-color from disabled tokens instead.',
+            index: 0,
+            endIndex: decl.prop.length,
+            severity: secondary?.severity,
+          });
+          return;
+        }
+        if (prop !== 'cursor') return;
+        const value = decl.important ? `${decl.value} !important` : decl.value;
+        const normalized = value.trim().toLowerCase();
+        if (normalized === 'not-allowed' || normalized === 'inherit') return;
+        const valueStart = valueOffsetOf(decl);
         reportProblem({
           result,
           ruleName: DISABLED_STATE,
           node: decl,
-          message:
-            'Unexpected opacity on a disabled state. Set color, background-color, and border-color from disabled tokens instead.',
-          index: 0,
-          endIndex: decl.prop.length,
-          severity,
+          message: `Unexpected cursor "${value}" on a disabled state. Use not-allowed or inherit.`,
+          index: valueStart,
+          endIndex: valueStart + decl.value.length,
+          severity: secondary?.severity,
         });
-        return;
-      }
-      if (prop !== 'cursor') return;
-      const value = decl.important ? `${decl.value} !important` : decl.value;
-      const normalized = value.trim().toLowerCase();
-      if (normalized === 'not-allowed' || normalized === 'inherit') return;
-      const valueStart = decl.prop.length + (decl.raws?.between?.length ?? 2);
-      reportProblem({
-        result,
-        ruleName: DISABLED_STATE,
-        node: decl,
-        message: `Unexpected cursor "${value}" on a disabled state. Use not-allowed or inherit.`,
-        index: valueStart,
-        endIndex: valueStart + decl.value.length,
-        severity,
       });
     });
-  });
-});
+  },
+);
 
 const FOCUS_RING_TOKEN = 'todae/focus-ring-token';
-const focusRingTokenPlugin = createPlugin(FOCUS_RING_TOKEN, (primary, secondary) => (root, result) => {
-  if (!primary) return;
-  const severity = severityOf(secondary);
-  const exceptions: TodaeOutlineException[] = Array.isArray(secondary?.outlineExceptions)
-    ? (secondary.outlineExceptions as unknown[]).filter(
-        (item): item is TodaeOutlineException =>
-          Boolean(item) &&
-          typeof item === 'object' &&
-          typeof (item as TodaeOutlineException).file === 'string' &&
-          typeof (item as TodaeOutlineException).value === 'string',
-      )
-    : [];
-  const file = fileNameOf(root);
+const focusRingTokenPlugin = createPlugin(
+  FOCUS_RING_TOKEN,
+  {
+    rejected: (prop: string, value: string) =>
+      `Unexpected ${prop} "${value}". A focus ring uses var(--todae-focus-ring-*) or var(--todae-chip-ring-*) tokens.`,
+  },
+  (primary, secondary) => (root, result) => {
+    if (!primary) return;
+    const exceptions: TodaeOutlineException[] = Array.isArray(secondary?.outlineExceptions)
+      ? (secondary.outlineExceptions as unknown[]).filter(
+          (item): item is TodaeOutlineException =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            typeof (item as TodaeOutlineException).file === 'string' &&
+            typeof (item as TodaeOutlineException).value === 'string',
+        )
+      : [];
+    const file = fileNameOf(root);
 
-  root.walkDecls((decl) => {
-    if (insideThemeBlock(decl)) return;
-    const prop = decl.prop.toLowerCase();
-    const trimmed = decl.value.trim();
-    if (prop === 'outline') {
-      if (trimmed.toLowerCase() === 'none' || trimmed === '0') return;
-      if (exceptions.some((item) => item.file === file && item.value === trimmed)) return;
-      if (OUTLINE_RE.test(trimmed)) return;
-    } else if (prop === 'outline-offset') {
-      if (OUTLINE_OFFSET_RE.test(trimmed)) return;
-    } else {
-      return;
-    }
+    root.walkDecls((decl) => {
+      if (insideThemeBlock(decl)) return;
+      const prop = decl.prop.toLowerCase();
+      const trimmed = decl.value.trim();
+      if (prop === 'outline') {
+        if (trimmed.toLowerCase() === 'none' || trimmed === '0') return;
+        if (exceptions.some((item) => item.file === file && item.value === trimmed)) return;
+        if (OUTLINE_RE.test(trimmed)) return;
+      } else if (prop === 'outline-offset') {
+        if (OUTLINE_OFFSET_RE.test(trimmed)) return;
+      } else {
+        return;
+      }
 
-    const valueStart = decl.prop.length + (decl.raws?.between?.length ?? 2);
-    reportProblem({
-      result,
-      ruleName: FOCUS_RING_TOKEN,
-      node: decl,
-      message: `Unexpected ${decl.prop} "${decl.value}". A focus ring uses var(--todae-focus-ring-*) or var(--todae-chip-ring-*) tokens.`,
-      index: valueStart,
-      endIndex: valueStart + decl.value.length,
-      severity,
-    });
-  });
-});
-
-const KNOWN_TOKEN_VAR = 'todae/known-token-var';
-const knownTokenVarPlugin = createPlugin(KNOWN_TOKEN_VAR, (primary, secondary) => (root, result) => {
-  if (!primary) return;
-  const severity = severityOf(secondary);
-  const known = new Set<string>(loadBuiltinVars());
-  for (const extra of loadExtraCatalogVars(secondary?.catalog)) known.add(extra);
-  let sortedKnown: string[] | null = null;
-  const knownList = (): string[] => {
-    if (!sortedKnown) sortedKnown = [...known].sort();
-    return sortedKnown;
-  };
-
-  root.walkDecls((decl) => {
-    const checkVar = (name: string, index: number): void => {
-      if (known.has(name)) return;
-      const near = closestVars(name, knownList());
-      const hint = near.length > 0 ? ` Did you mean ${near.join(', ')}?` : '';
+      const valueStart = valueOffsetOf(decl);
       reportProblem({
         result,
-        ruleName: KNOWN_TOKEN_VAR,
+        ruleName: FOCUS_RING_TOKEN,
         node: decl,
-        message: `Unknown Todae token variable "${name}".${hint}`,
-        index,
-        endIndex: index + name.length,
-        severity,
+        message: `Unexpected ${decl.prop} "${decl.value}". A focus ring uses var(--todae-focus-ring-*) or var(--todae-chip-ring-*) tokens.`,
+        index: valueStart,
+        endIndex: valueStart + decl.value.length,
+        severity: secondary?.severity,
       });
+    });
+  },
+);
+
+const KNOWN_TOKEN_VAR = 'todae/known-token-var';
+const knownTokenVarPlugin = createPlugin(
+  KNOWN_TOKEN_VAR,
+  {
+    unknown: (name: string) => `Unknown Todae token variable "${name}".`,
+  },
+  (primary, secondary) => (root, result) => {
+    if (!primary) return;
+    const known = new Set<string>(loadBuiltinVars());
+    for (const extra of loadExtraCatalogVars(secondary?.catalog)) known.add(extra);
+    let sortedKnown: string[] | null = null;
+    const knownList = (): string[] => {
+      if (!sortedKnown) sortedKnown = [...known].sort();
+      return sortedKnown;
     };
 
-    if (/^--todae-[a-z0-9-]+$/i.test(decl.prop)) {
-      checkVar(decl.prop, 0);
-    }
+    root.walkDecls((decl) => {
+      const checkVar = (name: string, index: number): void => {
+        if (known.has(name)) return;
+        const near = closestVars(name.toLowerCase(), knownList());
+        const hint = near.length > 0 ? ` Did you mean ${near.join(', ')}?` : '';
+        reportProblem({
+          result,
+          ruleName: KNOWN_TOKEN_VAR,
+          node: decl,
+          message: `Unknown Todae token variable "${name}".${hint}`,
+          index,
+          endIndex: index + name.length,
+          severity: secondary?.severity,
+        });
+      };
 
-    const valueOffset = decl.prop.length + (decl.raws?.between?.length ?? 2);
-    for (const match of decl.value.matchAll(/--todae-[a-z0-9-]+/g)) {
-      checkVar(match[0], valueOffset + (match.index ?? 0));
-    }
-  });
-});
+      if (/^--todae-/i.test(decl.prop)) {
+        checkVar(decl.prop, 0);
+      }
+
+      const valueOffset = valueOffsetOf(decl);
+      const walkValue = (tokens: ValueToken[]): void => {
+        for (const token of tokens) {
+          if (token.type === 'function') {
+            if (token.value.toLowerCase() === 'url') continue;
+            walkValue(token.nodes);
+            continue;
+          }
+          if (token.type === 'word' && /^--todae-/i.test(token.value)) {
+            checkVar(token.value, valueOffset + token.sourceIndex);
+          }
+        }
+      };
+      walkValue(parseCssValue(decl.value));
+    });
+  },
+);
 
 const TAILWIND_LAYER_ORDER = 'todae/tailwind-layer-order';
-const tailwindLayerOrderPlugin = createPlugin(TAILWIND_LAYER_ORDER, (primary, secondary) => (root, result) => {
-  if (!primary) return;
-  const severity = severityOf(secondary);
+const tailwindLayerOrderPlugin = createPlugin(
+  TAILWIND_LAYER_ORDER,
+  {
+    missingLayerOrder:
+      'Tailwind CSS and @tounsoo/todae/todae.css are imported without a preceding @layer statement putting base before todae before utilities. Add `@layer theme, base, todae, components, utilities;` before the @import statements.',
+    nonInlineTheme:
+      '@theme without inline evaluates var(--todae-*) on :root and breaks appearance, density, and ThemeProvider switching. Use `@theme inline` or import `@tounsoo/todae/tailwind.css`.',
+  },
+  (primary, secondary) => (root, result) => {
+    if (!primary) return;
 
-  let tailwindImport: { node: PostcssAtRule; order: number } | null = null;
-  let todaeImport: { node: PostcssAtRule; order: number } | null = null;
-  let validLayerOrder: number | null = null;
-  let seq = 0;
+    let tailwindImport: { node: PostcssAtRule; order: number } | null = null;
+    let todaeImport: { node: PostcssAtRule; order: number } | null = null;
+    const layerEntries: Array<{ names: string[]; order: number }> = [];
+    let seq = 0;
 
-  root.walkAtRules((atRule) => {
-    const order = seq;
-    seq += 1;
-    const name = atRule.name.toLowerCase();
-    const params = atRule.params.trim();
+    root.walkAtRules((atRule) => {
+      const order = seq;
+      seq += 1;
+      const name = atRule.name.toLowerCase();
+      const params = atRule.params.trim();
 
-    if (name === 'layer' && !atRule.nodes) {
-      const names = params.split(',').map((item) => item.trim());
-      const baseIdx = names.indexOf('base');
-      const todaeIdx = names.indexOf('todae');
-      const utilitiesIdx = names.indexOf('utilities');
-      if (baseIdx >= 0 && todaeIdx > baseIdx && utilitiesIdx > todaeIdx && validLayerOrder === null) {
-        validLayerOrder = order;
+      if (name === 'layer' && atRule.parent === root) {
+        const names = params
+          .split(',')
+          .map((item) => item.trim().split('.')[0]?.trim() ?? '')
+          .filter(Boolean);
+        if (names.length > 0) layerEntries.push({ names, order });
+        return;
       }
-      return;
-    }
 
-    if (name === 'import') {
-      if (!tailwindImport && TAILWIND_IMPORT_RE.test(params)) {
-        tailwindImport = { node: atRule, order };
-      } else if (!todaeImport && TODAE_CSS_IMPORT_RE.test(params)) {
-        todaeImport = { node: atRule, order };
+      if (name === 'import') {
+        if (!tailwindImport && TAILWIND_IMPORT_RE.test(params)) {
+          tailwindImport = { node: atRule, order };
+        } else if (!todaeImport && TODAE_CSS_IMPORT_RE.test(params)) {
+          todaeImport = { node: atRule, order };
+        }
+        return;
       }
-      return;
-    }
 
-    if (name === 'theme' && atRule.nodes && !/\binline\b/i.test(params)) {
-      let referencesTodae = false;
-      atRule.walkDecls((decl) => {
-        if (/var\(\s*--todae-/.test(decl.value)) referencesTodae = true;
-      });
-      if (referencesTodae) {
+      if (name === 'theme' && atRule.nodes && !/\binline\b/i.test(params)) {
+        let referencesTodae = false;
+        atRule.walkDecls((decl) => {
+          if (/var\(\s*--todae-/.test(decl.value)) referencesTodae = true;
+        });
+        if (referencesTodae) {
+          reportProblem({
+            result,
+            ruleName: TAILWIND_LAYER_ORDER,
+            node: atRule,
+            message:
+              '@theme without inline evaluates var(--todae-*) on :root and breaks appearance, density, and ThemeProvider switching. Use `@theme inline` or import `@tounsoo/todae/tailwind.css`.',
+            severity: secondary?.severity,
+          });
+        }
+      }
+    });
+
+    if (tailwindImport && todaeImport) {
+      const tw = tailwindImport as { node: PostcssAtRule; order: number };
+      const td = todaeImport as { node: PostcssAtRule; order: number };
+      const firstImport = tw.order < td.order ? tw : td;
+      const declaredLayers: string[] = [];
+      for (const entry of layerEntries) {
+        if (entry.order > firstImport.order) break;
+        for (const layerName of entry.names) {
+          if (!declaredLayers.includes(layerName)) declaredLayers.push(layerName);
+        }
+      }
+      const baseIdx = declaredLayers.indexOf('base');
+      const todaeIdx = declaredLayers.indexOf('todae');
+      const utilitiesIdx = declaredLayers.indexOf('utilities');
+      if (baseIdx < 0 || todaeIdx <= baseIdx || utilitiesIdx <= todaeIdx) {
         reportProblem({
           result,
           ruleName: TAILWIND_LAYER_ORDER,
-          node: atRule,
+          node: firstImport.node,
           message:
-            '@theme without inline evaluates var(--todae-*) on :root and breaks appearance, density, and ThemeProvider switching. Use `@theme inline` or import `@tounsoo/todae/tailwind.css`.',
-          severity,
+            'Tailwind CSS and @tounsoo/todae/todae.css are imported without a preceding @layer statement putting base before todae before utilities. Add `@layer theme, base, todae, components, utilities;` before the @import statements.',
+          severity: secondary?.severity,
         });
       }
     }
-  });
-
-  if (tailwindImport && todaeImport) {
-    const tw = tailwindImport as { node: PostcssAtRule; order: number };
-    const td = todaeImport as { node: PostcssAtRule; order: number };
-    const firstImport = tw.order < td.order ? tw : td;
-    if (validLayerOrder === null || validLayerOrder > firstImport.order) {
-      reportProblem({
-        result,
-        ruleName: TAILWIND_LAYER_ORDER,
-        node: firstImport.node,
-        message:
-          'Tailwind CSS and @tounsoo/todae/todae.css are imported without a preceding @layer statement putting base before todae before utilities. Add `@layer theme, base, todae, components, utilities;` before the @import statements.',
-        severity,
-      });
-    }
-  }
-});
+  },
+);
 
 /** Dependency-free Stylelint plugins exported from `@tounsoo/todae/stylelint`. */
 export const plugins: readonly TodaeStylelintPlugin[] = [
@@ -808,7 +884,7 @@ export const plugins: readonly TodaeStylelintPlugin[] = [
 /** Builds a Stylelint config parameterized with a company token catalog and optional exceptions. */
 export function createConfig(options: TodaeStylelintOptions = {}): TodaeStylelintConfig {
   return {
-    plugins,
+    plugins: [...plugins],
     rules: {
       [NO_RAW_VALUE]: options.allowValues?.length ? [true, { allowValues: [...options.allowValues] }] : true,
       [DISABLED_STATE]: true,

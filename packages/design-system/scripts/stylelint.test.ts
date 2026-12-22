@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import stylelint from 'stylelint';
 import { afterAll, describe, expect, it } from 'vitest';
-import todaeStylelint, { createConfig, type TodaeStylelintConfig } from './stylelint.ts';
+import todaeStylelint, { createConfig, plugins, type TodaeStylelintConfig } from './stylelint.ts';
 
 const tempDirs: string[] = [];
 
@@ -12,11 +12,11 @@ afterAll(() => {
   for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
 });
 
-async function lint(code: string, config: TodaeStylelintConfig = todaeStylelint, codeFilename = 'Component.module.css') {
+async function lint(code: string, config: stylelint.Config = todaeStylelint, codeFilename = 'Component.module.css') {
   const res = await stylelint.lint({
     code,
     codeFilename,
-    config: config as never,
+    config,
   });
   return {
     errored: res.errored,
@@ -25,10 +25,20 @@ async function lint(code: string, config: TodaeStylelintConfig = todaeStylelint,
 }
 
 describe('@tounsoo/todae/stylelint', () => {
+  it('satisfies Stylelint Config and Plugin types directly and returns fresh plugin arrays', () => {
+    const typedConfig: stylelint.Config = createConfig();
+    const typedPlugin: stylelint.Plugin = plugins[0]!;
+    expect(typedConfig.plugins).toHaveLength(5);
+    expect(typedConfig.plugins).not.toBe(plugins);
+    expect(typedPlugin.ruleName).toBe('todae/no-raw-value');
+  });
+
   it('passes valid tokenized CSS and Tailwind CSS v4 layer setup with zero warnings', async () => {
     const css = `
-      @layer theme, base, todae, components, utilities;
-      @import 'tailwindcss';
+      @layer theme, base;
+      @layer todae;
+      @layer components, utilities;
+      @import url(tailwindcss);
       @import '@tounsoo/todae/todae.css';
       @import '@tounsoo/todae/tailwind.css';
 
@@ -45,6 +55,7 @@ describe('@tounsoo/todae/stylelint', () => {
         border: var(--todae-border-width) solid var(--todae-color-border-default);
         border-radius: 50%;
         gap: calc(var(--todae-space-2) * 2);
+        content: "Use --todae-fake-var in docs text";
       }
 
       .card:focus-visible {
@@ -62,12 +73,12 @@ describe('@tounsoo/todae/stylelint', () => {
         cursor: pointer;
       }
 
-      .card[aria-disabled='false'] {
+      .card[aria-disabled='false' i] {
         opacity: 1;
         cursor: pointer;
       }
 
-      @media (forced-colors: active) {
+      @media screen and (forced-colors:active) {
         .card {
           border: 1px solid ButtonBorder;
           color: ButtonText;
@@ -153,17 +164,28 @@ describe('@tounsoo/todae/stylelint', () => {
     expect(ok.warnings).toEqual([]);
   });
 
-  it('checks --todae-* variables against built-in tokens.generated.css and company catalog options', async () => {
+  it('checks --todae-* variables including underscore/uppercase typos, company alias modifiers, and tokens.generated.css', async () => {
     const bad = `
       .box {
         color: var(--todae-color-fg-defalt);
+        background-color: var(--todae-color-fg-default_hover);
+        border-color: var(--todae-color-fg-Default);
+        --todae-color-fg-default_hover: var(--todae-color-fg-default);
         --todae-space-999: var(--todae-space-4);
       }
     `;
     const res = await lint(bad);
     expect(res.errored).toBe(true);
-    expect(res.warnings.map((w) => w.rule)).toEqual(['todae/known-token-var', 'todae/known-token-var']);
+    expect(res.warnings.map((w) => w.rule)).toEqual([
+      'todae/known-token-var',
+      'todae/known-token-var',
+      'todae/known-token-var',
+      'todae/known-token-var',
+      'todae/known-token-var',
+    ]);
     expect(res.warnings[0]?.text).toContain('--todae-color-fg-default');
+    expect(res.warnings[1]?.text).toContain('--todae-color-fg-default_hover');
+    expect(res.warnings[2]?.text).toContain('--todae-color-fg-Default');
 
     const dir = mkdtempSync(join(tmpdir(), 'todae-stylelint-'));
     tempDirs.push(dir);
@@ -175,17 +197,33 @@ describe('@tounsoo/todae/stylelint', () => {
         tokens: [
           { path: 'brand.ink', cssVar: '--todae-brand-ink' },
           {
-            path: 'button.outline.bg.default',
-            cssVar: '--todae-button-outline-bg-default',
-            entry: { kind: 'modifier', name: 'buttonVariant', context: 'outline' },
+            path: 'banner.promo.bg',
+            cssVar: '--todae-banner-promo-bg',
+            entry: { kind: 'modifier', name: 'bannerVariant', context: 'promo' },
           },
+          { path: 'banner.base.radius', cssVar: '--todae-banner-base-radius' },
         ],
       }),
     );
 
-    const companyCss = `.x { color: var(--todae-brand-ink); background-color: var(--todae-button-bg-default); }`;
+    const companyCss = `
+      .x {
+        color: var(--todae-brand-ink);
+        background-color: var(--todae-banner-bg);
+        border-radius: var(--todae-banner-radius);
+      }
+    `;
     expect((await lint(companyCss, createConfig({ catalog: catalogFile }))).warnings).toEqual([]);
-    expect((await lint(companyCss, createConfig({ catalog: ['--todae-brand-ink'] }))).warnings).toEqual([]);
+    expect((await lint('.x { color: var(--todae-brand-ink); }', createConfig({ catalog: ['--todae-brand-ink'] }))).warnings).toEqual([]);
+
+    writeFileSync(
+      catalogFile,
+      JSON.stringify({
+        version: 1,
+        tokens: [{ path: 'brand.ink', cssVar: '--todae-brand-ink' }, { path: 'brand.fresh', cssVar: '--todae-brand-fresh' }],
+      }),
+    );
+    expect((await lint('.x { color: var(--todae-brand-fresh); }', createConfig({ catalog: catalogFile }))).warnings).toEqual([]);
 
     const generatedCss = readFileSync(join(import.meta.dirname, '../src/styles/tokens.generated.css'), 'utf8');
     const declaredVars = [...new Set([...generatedCss.matchAll(/(--todae-[a-z0-9-]+)\s*:/g)].map((m) => m[1]!))];
@@ -195,7 +233,7 @@ describe('@tounsoo/todae/stylelint', () => {
     expect(builtinCheck.warnings).toEqual([]);
   });
 
-  it('catches Tailwind v4 layer-order mistakes and non-inline @theme blocks referencing --todae-*', async () => {
+  it('enforces first-declaration CSS layer order and @theme inline for Tailwind v4', async () => {
     const missingOrder = `
       @import 'tailwindcss';
       @import '@tounsoo/todae/todae.css';
@@ -204,17 +242,37 @@ describe('@tounsoo/todae/stylelint', () => {
     expect(r1.errored).toBe(true);
     expect(r1.warnings.map((w) => w.rule)).toEqual(['todae/tailwind-layer-order']);
 
+    const wrongFirstOrder = `
+      @layer todae, base, utilities;
+      @layer theme, base, todae, components, utilities;
+      @import 'tailwindcss';
+      @import '@tounsoo/todae/todae.css';
+    `;
+    const r2 = await lint(wrongFirstOrder);
+    expect(r2.errored).toBe(true);
+    expect(r2.warnings.map((w) => w.rule)).toEqual(['todae/tailwind-layer-order']);
+
+    const wrongBlockFirst = `
+      @layer todae { .a { margin: 0; } }
+      @layer theme, base, todae, components, utilities;
+      @import 'tailwindcss';
+      @import '@tounsoo/todae/todae.css';
+    `;
+    const r3 = await lint(wrongBlockFirst);
+    expect(r3.errored).toBe(true);
+    expect(r3.warnings.map((w) => w.rule)).toEqual(['todae/tailwind-layer-order']);
+
     const badTheme = `
       @theme {
         --color-accent: var(--todae-color-accent-default);
       }
     `;
-    const r2 = await lint(badTheme);
-    expect(r2.errored).toBe(true);
-    expect(r2.warnings.map((w) => w.rule)).toEqual(['todae/tailwind-layer-order']);
+    const r4 = await lint(badTheme);
+    expect(r4.errored).toBe(true);
+    expect(r4.warnings.map((w) => w.rule)).toEqual(['todae/tailwind-layer-order']);
   });
 
-  it('supports stylelint-disable comments and warning severity', async () => {
+  it('supports stylelint-disable comments, warning severity, and functional severity/messages', async () => {
     const disabled = `
       /* stylelint-disable-next-line todae/no-raw-value */
       .x { padding: 10px; }
@@ -224,14 +282,15 @@ describe('@tounsoo/todae/stylelint', () => {
     expect(r1.warnings).toEqual([]);
 
     const warningConfig: TodaeStylelintConfig = {
-      plugins: todaeStylelint.plugins,
+      plugins: [...todaeStylelint.plugins],
       rules: {
-        'todae/no-raw-value': [true, { severity: 'warning' }],
+        'todae/no-raw-value': [true, { severity: () => 'warning', message: () => 'Custom raw warning' }],
       },
     };
     const r2 = await lint('.x { padding: 10px; }', warningConfig);
     expect(r2.errored).toBe(false);
     expect(r2.warnings).toHaveLength(1);
     expect(r2.warnings[0]?.severity).toBe('warning');
+    expect(r2.warnings[0]?.text).toContain('Custom raw warning');
   });
 });
