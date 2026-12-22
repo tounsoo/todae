@@ -1,9 +1,10 @@
 import { parseThemeValue, type ThemeOverride, type ThemeOverrideKey } from '@tounsoo/todae';
 import catalog from '@tounsoo/todae/tokens.json';
+import { importThemeFromFiles, importThemeFromJson, type ImportedTheme } from '../../lib/token-package/importResolver';
 import { overridesPackage, type CatalogRow } from '../../lib/token-package/overrides';
 import { BUILD_COMMAND, TOKENS_FOLDER } from '../../lib/token-package/package';
 import { packageNameProblem } from '../../lib/token-package/packageName';
-import { zipFiles } from '../../lib/token-package/zip';
+import { unzipFiles, zipFiles } from '../../lib/token-package/zip';
 import { DOCS_ORIGIN } from '../../lib/origin';
 import { RELEASE } from '../../lib/version';
 
@@ -121,4 +122,17 @@ export function playgroundPackage({ name, presetName, light, dark, packageName =
   // "@acme/tokens" downloads as acme-tokens.zip.
   const fileName = `${packageName.replace(/^@/, '').replace('/', '-')}.zip`;
   return { ...result, archive: files, zip: zipFiles(files), fileName };
+}
+
+export function importPlaygroundJson(text: string): ImportedTheme {
+  return importThemeFromJson(text, (catalog as { tokens: CatalogRow[] }).tokens);
+}
+
+export function importPlaygroundFiles(files: Readonly<Record<string, string>>): ImportedTheme {
+  return importThemeFromFiles(files, (catalog as { tokens: CatalogRow[] }).tokens);
+}
+
+export async function importPlaygroundArchive(bytes: Uint8Array): Promise<ImportedTheme> {
+  const files = await unzipFiles(bytes);
+  return importThemeFromFiles(files, (catalog as { tokens: CatalogRow[] }).tokens);
 }

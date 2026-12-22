@@ -90,3 +90,119 @@ export function zipFiles(files: Record<string, string>): Uint8Array {
   }
   return out;
 }
+
+const EOCD_SIG = 0x06054b50;
+const CENTRAL_SIG = 0x02014b50;
+const LOCAL_SIG = 0x04034b50;
+const MAX_ZIP_ENTRIES = 500;
+const MAX_ZIP_BYTES = 10 * 1024 * 1024;
+
+function findEocd(bytes: Uint8Array, view: DataView): number {
+  const minOffset = Math.max(0, bytes.length - 22 - 65535);
+  for (let pos = bytes.length - 22; pos >= minOffset; pos--) {
+    if (view.getUint32(pos, true) === EOCD_SIG) {
+      const commentLength = view.getUint16(pos + 20, true);
+      if (pos + 22 + commentLength === bytes.length) return pos;
+    }
+  }
+  return -1;
+}
+
+async function inflateRaw(compressed: Uint8Array, maxBytes: number): Promise<Uint8Array> {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('Compressed ZIP archives are not supported in this environment.');
+  }
+  const stream = new Blob([compressed as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error('ZIP archive exceeds the maximum supported size.');
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+function isUnsafeZipPath(name: string): boolean {
+  if (!name || name.includes('\0') || name.startsWith('/') || name.startsWith('\\')) return true;
+  return name.replaceAll('\\', '/').split('/').includes('..');
+}
+
+export async function unzipFiles(bytes: Uint8Array): Promise<Record<string, string>> {
+  if (bytes.length < 22) throw new Error('Not a valid ZIP archive.');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const eocd = findEocd(bytes, view);
+  if (eocd === -1) throw new Error('Not a valid ZIP archive.');
+  if (view.getUint16(eocd + 4, true) !== 0 || view.getUint16(eocd + 6, true) !== 0) {
+    throw new Error('Multi-disk ZIP archives are not supported.');
+  }
+  const count = view.getUint16(eocd + 10, true);
+  if (count > MAX_ZIP_ENTRIES) throw new Error('ZIP archive contains too many entries.');
+  let at = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder('utf-8', { fatal: false });
+  const out = Object.create(null) as Record<string, string>;
+  let totalDecoded = 0;
+
+  for (let i = 0; i < count; i++) {
+    if (at + 46 > bytes.length || view.getUint32(at, true) !== CENTRAL_SIG) {
+      throw new Error('ZIP central directory is malformed.');
+    }
+    const flags = view.getUint16(at + 8, true);
+    if ((flags & 1) !== 0) throw new Error('Encrypted ZIP archives are not supported.');
+    const method = view.getUint16(at + 10, true);
+    const expectedCrc = view.getUint32(at + 16, true);
+    const compressedSize = view.getUint32(at + 20, true);
+    const uncompressedSize = view.getUint32(at + 24, true);
+    const nameLength = view.getUint16(at + 28, true);
+    const extraLength = view.getUint16(at + 30, true);
+    const commentLength = view.getUint16(at + 32, true);
+    const localOffset = view.getUint32(at + 42, true);
+    if (at + 46 + nameLength + extraLength + commentLength > bytes.length) {
+      throw new Error('ZIP entry metadata is truncated.');
+    }
+    const name = decoder.decode(bytes.subarray(at + 46, at + 46 + nameLength));
+    at += 46 + nameLength + extraLength + commentLength;
+    if (isUnsafeZipPath(name)) throw new Error(`Unsafe ZIP entry path "${name}".`);
+    if (name.endsWith('/') || name.endsWith('\\')) continue;
+
+    if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== LOCAL_SIG) {
+      throw new Error(`ZIP local header for "${name}" is malformed.`);
+    }
+    const localNameLength = view.getUint16(localOffset + 26, true);
+    const localExtraLength = view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const dataEnd = dataStart + compressedSize;
+    if (dataEnd > bytes.length) throw new Error(`ZIP data for "${name}" is truncated.`);
+    if (totalDecoded + uncompressedSize > MAX_ZIP_BYTES) {
+      throw new Error('ZIP archive exceeds the maximum supported size.');
+    }
+
+    const rawSlice = bytes.subarray(dataStart, dataEnd);
+    let data: Uint8Array;
+    if (method === 0) {
+      data = rawSlice;
+    } else if (method === 8) {
+      data = await inflateRaw(rawSlice, MAX_ZIP_BYTES - totalDecoded);
+    } else {
+      throw new Error(`Unsupported ZIP compression method (${method}) for "${name}".`);
+    }
+    if (data.byteLength !== uncompressedSize || crc32(data) !== expectedCrc) {
+      throw new Error(`ZIP integrity check failed for "${name}".`);
+    }
+    totalDecoded += data.byteLength;
+    out[name] = decoder.decode(data);
+  }
+  return out;
+}

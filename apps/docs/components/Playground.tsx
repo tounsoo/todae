@@ -6,6 +6,7 @@ import {
   Button,
   Code,
   CodeBlock,
+  Dialog,
   ErrorMessage,
   ColorPicker,
   COMPONENT_OVERRIDE_KEYS,
@@ -34,6 +35,7 @@ import {
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
+import type { ImportedTheme } from '../lib/token-package/importResolver';
 import { packageNameProblem } from '../lib/token-package/packageName';
 import { TODAE_STRINGS } from '../lib/i18n/todaeStrings';
 import { MOTION_CHOICES, withMotion, type MotionChoice } from './playground/motion';
@@ -87,6 +89,31 @@ function ModeToggle<T extends string>({
 }
 
 const NO_EDITS = { light: {}, dark: {} };
+
+function formatExportJson(light: ThemeOverride, dark: ThemeOverride): string {
+  return `${JSON.stringify(JSON.stringify(light) === JSON.stringify(dark) ? light : { light, dark }, null, 2)}\n`;
+}
+
+async function readFileText(file: File): Promise<string> {
+  if (typeof file.text === 'function') return file.text();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('Read failed'));
+    reader.readAsText(file);
+  });
+}
+
+async function readFileBytes(file: File): Promise<Uint8Array> {
+  if (typeof file.arrayBuffer === 'function') return new Uint8Array(await file.arrayBuffer());
+  const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () => reject(reader.error ?? new Error('Read failed'));
+    reader.readAsArrayBuffer(file);
+  });
+  return new Uint8Array(buffer);
+}
 
 const DARK = '(prefers-color-scheme: dark)';
 // Below the width that fits the rail beside the stage, the token editor moves into a sheet.
@@ -309,7 +336,12 @@ export function Playground({ locale }: { locale: Locale }) {
   const codeId = useId();
   const packageNameId = useId();
   const packageNameErrorId = useId();
+  const importFileId = useId();
+  const importPasteId = useId();
+  const importErrorId = useId();
   const packageNameRef = useRef<HTMLInputElement>(null);
+  const importFileRef = useRef<HTMLInputElement>(null);
+  const importPasteRef = useRef<HTMLTextAreaElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [appearance, setAppearance] = useState<Appearance>('system');
   const [density, setDensity] = useState<Density>('comfortable');
@@ -320,7 +352,8 @@ export function Playground({ locale }: { locale: Locale }) {
   const [direction, setDirection] = useState<Direction>('ltr');
   const [layer, setLayer] = useState<Layer>('semantic');
   const [filter, setFilter] = useState('');
-  const [presetId, setPresetId] = useState(PRESETS[0]?.id ?? 'graphite');
+  const [presetId, setPresetId] = useState<string | null>(PRESETS[0]?.id ?? 'graphite');
+  const [importedName, setImportedName] = useState<string | null>(null);
   // Edits belong to the appearance they were made in, like a preset's own two sets.
   const [edits, setEdits] = useState<Record<'light' | 'dark', ThemeOverride>>(NO_EDITS);
   const [computed, setComputed] = useState<Partial<Record<ThemeOverrideKey, string>>>({});
@@ -333,7 +366,7 @@ export function Playground({ locale }: { locale: Locale }) {
   }, [data, toaster]);
   const Rail = narrow ? 'div' : 'aside';
   const resolved = useResolvedAppearance(appearance);
-  const preset = PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0];
+  const preset = presetId === null ? undefined : (PRESETS.find((candidate) => candidate.id === presetId) ?? PRESETS[0]);
   const presetFor = (mode: 'light' | 'dark') => withMotion(preset?.[mode] ?? {}, motion);
   // The motion replay's Opt-in motion switch. While it is on, the opt-in motions are in the copied JSON too.
   const [optIn, setOptIn] = useState(false);
@@ -365,24 +398,101 @@ export function Playground({ locale }: { locale: Locale }) {
   const exportLight = withOptIn(themeFor('light'));
   const exportDark = withOptIn(themeFor('dark'));
   // One flat set when light and dark are the same, such as plain Todae with no edits.
-  const exportJson = `${JSON.stringify(
-    JSON.stringify(exportLight) === JSON.stringify(exportDark) ? exportLight : { light: exportLight, dark: exportDark },
-    null,
-    2,
-  )}\n`;
+  const exportJson = formatExportJson(exportLight, exportDark);
 
   // The package name follows the preset until the reader types one.
   const [typedPackageName, setTypedPackageName] = useState<string | null>(null);
-  const packageName = typedPackageName ?? `${preset?.id ?? 'theme'}-tokens`;
+  const defaultPackageBase = importedName ?? preset?.id ?? 'theme';
+  const defaultPackageCandidate = defaultPackageBase.endsWith('-tokens') ? defaultPackageBase : `${defaultPackageBase}-tokens`;
+  const packageName =
+    typedPackageName ?? (packageNameProblem(defaultPackageCandidate) === null ? defaultPackageCandidate : 'theme-tokens');
   const packageNameError = packageNameProblem(packageName);
   const packageNameInvalid = packageNameError !== null;
 
   // Which theme and package name the last download was for, so its status clears once either changes, like the copy status.
   const [downloaded, setDownloaded] = useState<{ json: string; packageName: string; status: string } | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importError, setImportError] = useState<{ source: 'file' | 'paste'; message: string } | null>(null);
+  const [imported, setImported] = useState<{ json: string; status: string } | null>(null);
+
+  function failImport(source: 'file' | 'paste', message: string) {
+    setImportError({ source, message });
+    if (source === 'file') importFileRef.current?.focus();
+    else importPasteRef.current?.focus();
+  }
+
+  function applyImportedTheme(result: ImportedTheme, source: 'file' | 'paste') {
+    if (result.missingFiles.length > 0) {
+      failImport(source, t.importMissingFiles.replace('{files}', result.missingFiles.join(', ')));
+      return;
+    }
+    if (result.appliedCount === 0) {
+      failImport(source, t.importEmpty);
+      return;
+    }
+    setPresetId(null);
+    setImportedName(result.name ?? null);
+    setMotion('preset');
+    setOptIn(false);
+    setEdits({ light: result.light, dark: result.dark });
+    const status =
+      result.skippedTokens.length > 0
+        ? (result.appliedCount === 1 ? t.importedOneWithSkipped : t.importedWithSkipped)
+            .replace('{count}', String(result.appliedCount))
+            .replace('{skipped}', String(result.skippedTokens.length))
+        : (result.appliedCount === 1 ? t.importedOne : t.imported).replace('{count}', String(result.appliedCount));
+    setDownloaded(null);
+    clipboard.reset();
+    setImported({ json: formatExportJson(result.light, result.dark), status });
+    setImportError(null);
+    setImportText('');
+    setImportOpen(false);
+  }
+
+  async function handleImportFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setImportError(null);
+    try {
+      const { importPlaygroundArchive, importPlaygroundFiles } = await import('./playground/tokenPackage');
+      const files = Array.from(fileList);
+      const archive = files.find((file) => file.name.toLowerCase().endsWith('.zip'));
+      const result = archive
+        ? await importPlaygroundArchive(await readFileBytes(archive))
+        : importPlaygroundFiles(
+            Object.fromEntries(
+              await Promise.all(
+                files.map(async (file) => [file.webkitRelativePath || file.name, await readFileText(file)] as const),
+              ),
+            ),
+          );
+      applyImportedTheme(result, 'file');
+    } catch {
+      failImport('file', t.importFailed);
+    } finally {
+      if (importFileRef.current) importFileRef.current.value = '';
+    }
+  }
+
+  async function handleImportPaste() {
+    const trimmed = importText.trim();
+    if (!trimmed) {
+      failImport('paste', t.importEmpty);
+      return;
+    }
+    setImportError(null);
+    try {
+      const { importPlaygroundJson } = await import('./playground/tokenPackage');
+      applyImportedTheme(importPlaygroundJson(trimmed), 'paste');
+    } catch {
+      failImport('paste', t.importFailed);
+    }
+  }
 
   function exportOverrides() {
     // Whichever export ran last owns the status line.
     setDownloaded(null);
+    setImported(null);
     void clipboard.copy(exportJson);
   }
 
@@ -392,11 +502,18 @@ export function Playground({ locale }: { locale: Locale }) {
       return;
     }
     clipboard.reset();
+    setImported(null);
     try {
       // Loaded on demand: the package reads Todae's whole token catalog.
       const { playgroundPackage } = await import('./playground/tokenPackage');
-      const name = preset?.id ?? 'theme';
-      const result = playgroundPackage({ name, presetName: preset?.name ?? name, packageName, light: exportLight, dark: exportDark });
+      const name = importedName ?? preset?.id ?? 'theme';
+      const result = playgroundPackage({
+        name,
+        presetName: importedName ?? preset?.name ?? name,
+        packageName,
+        light: exportLight,
+        dark: exportDark,
+      });
       const url = URL.createObjectURL(new Blob([result.zip as BlobPart], { type: 'application/zip' }));
       const link = document.createElement('a');
       link.href = url;
@@ -413,7 +530,8 @@ export function Playground({ locale }: { locale: Locale }) {
   // The result shows only for the JSON it was for, so it clears once the theme changes.
   const copyResult = { idle: null, copied: t.copied, failed: t.copyFailed }[clipboard.status];
   const downloadStatus = downloaded?.json === exportJson && downloaded.packageName === packageName ? downloaded.status : null;
-  const exportStatus = clipboard.text === exportJson ? copyResult : downloadStatus;
+  const importStatus = imported?.json === exportJson ? imported.status : null;
+  const exportStatus = clipboard.text === exportJson ? copyResult : (downloadStatus ?? importStatus);
   const exportStatusLine = exportStatus ? <p className="pg-hint">{exportStatus}</p> : null;
   // A sheet left open when the window widens does not come back on its own.
   if (!narrow && sheetOpen) setSheetOpen(false);
@@ -447,7 +565,7 @@ export function Playground({ locale }: { locale: Locale }) {
                 {paths.length === 0 ? <p className="pg-empty">{t.noMatch}</p> : null}
                 {paths.map((path) => (
                   <TokenField
-                    key={`${presetId}:${resolved}:${motion}:${path}`}
+                    key={`${presetId ?? 'imported'}:${resolved}:${motion}:${path}`}
                     path={path}
                     value={valueFor(path)}
                     edited={edits[resolved][path] !== undefined}
@@ -487,7 +605,16 @@ export function Playground({ locale }: { locale: Locale }) {
 
   const actions = (
     <div className="pg-actions">
-      <Button.Root variant="secondary" onClick={() => setEdits(NO_EDITS)}>
+      <Button.Root
+        variant="secondary"
+        onClick={() => {
+          setEdits(NO_EDITS);
+          if (presetId === null) {
+            setPresetId(PRESETS[0]?.id ?? 'graphite');
+            setImportedName(null);
+          }
+        }}
+      >
         {t.reset}
       </Button.Root>
       <Button.Root onClick={exportOverrides}>{t.export}</Button.Root>
@@ -504,9 +631,21 @@ export function Playground({ locale }: { locale: Locale }) {
         <h2 className="pg-heading" id={codeId}>
           {t.code}
         </h2>
-        <Button.Root variant="secondary" onClick={exportOverrides}>
-          {t.copyCode}
-        </Button.Root>
+        <div className="pg-code-actions">
+          <Button.Root
+            variant="secondary"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setImportError(null);
+              setImportOpen(true);
+            }}
+          >
+            {t.importTheme}
+          </Button.Root>
+          <Button.Root variant="secondary" onClick={exportOverrides}>
+            {t.copyCode}
+          </Button.Root>
+        </div>
       </div>
       <CodeBlock.Root className="pg-code" role="region" aria-labelledby={codeId} tabIndex={0}>
         <code>{exportJson}</code>
@@ -527,10 +666,11 @@ export function Playground({ locale }: { locale: Locale }) {
                 key={candidate.id}
                 preset={candidate}
                 appearance={resolved}
-                selected={candidate.id === preset?.id}
+                selected={candidate.id === presetId}
                 // A new preset starts clean, so its tokens show instead of earlier edits.
                 onSelect={() => {
                   setPresetId(candidate.id);
+                  setImportedName(null);
                   setEdits(NO_EDITS);
                 }}
               />
@@ -611,7 +751,7 @@ export function Playground({ locale }: { locale: Locale }) {
           overrides={overrides}
           dir={direction}
           data-density={density}
-          data-preset={presetId}
+          data-preset={presetId ?? 'imported'}
         >
           {/* The preview is a product in the reader's language, so Todae's own text is too. */}
           <StringsProvider strings={TODAE_STRINGS[locale]}>
@@ -693,6 +833,65 @@ export function Playground({ locale }: { locale: Locale }) {
           </BottomSheet.Root>
         </>
       ) : null}
+      <Dialog.Root
+        open={importOpen}
+        initialFocusRef={importFileRef}
+        onOpenChange={(next) => {
+          setImportOpen(next);
+          if (!next) setImportError(null);
+        }}
+      >
+        <Dialog.Header>
+          <Dialog.Title>{t.importTitle}</Dialog.Title>
+          <Dialog.Close aria-label={DICTIONARIES[locale].closeMenu} />
+        </Dialog.Header>
+        <Dialog.Description>{t.importLead}</Dialog.Description>
+        <Dialog.Body className="pg-import-body">
+          <div className="pg-file-field">
+            <Label.Root htmlFor={importFileId}>{t.importFiles}</Label.Root>
+            <input
+              ref={importFileRef}
+              id={importFileId}
+              className="pg-file-input"
+              type="file"
+              accept=".json,.zip,application/json,application/zip"
+              multiple
+              aria-invalid={importError?.source === 'file' || undefined}
+              aria-describedby={importError?.source === 'file' ? importErrorId : undefined}
+              onChange={(event) => void handleImportFiles(event.target.files)}
+            />
+          </div>
+          <Field.Group>
+            <Label.Root htmlFor={importPasteId}>{t.importPaste}</Label.Root>
+            <Field.Root
+              id={importPasteId}
+              invalid={importError?.source === 'paste'}
+              aria-describedby={importError?.source === 'paste' ? importErrorId : undefined}
+            >
+              <Field.Textarea
+                ref={importPasteRef}
+                rows={6}
+                spellCheck={false}
+                placeholder={t.importPlaceholder}
+                value={importText}
+                onChange={(event) => {
+                  setImportText(event.target.value);
+                  if (importError?.source === 'paste') setImportError(null);
+                }}
+              />
+            </Field.Root>
+          </Field.Group>
+          {importError ? (
+            <ErrorMessage.Root id={importErrorId} role="alert">
+              {importError.message}
+            </ErrorMessage.Root>
+          ) : null}
+        </Dialog.Body>
+        <Dialog.Footer>
+          <Dialog.Close variant="secondary">{t.importCancel}</Dialog.Close>
+          <Button.Root onClick={() => void handleImportPaste()}>{t.importApply}</Button.Root>
+        </Dialog.Footer>
+      </Dialog.Root>
     </div>
   );
 }

@@ -377,4 +377,90 @@ describe('Playground', () => {
     fireEvent.click(group.getByRole('button', { name: 'ltr' }));
     expect(stage().getAttribute('dir')).toBe('ltr');
   });
+
+  it('imports pasted override JSON and reports empty or missing resolver files with accessible errors', async () => {
+    const page = within(render(<Playground locale="en" />).container);
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    const dialog = screen.getByRole('dialog', { name: 'Import tokens' });
+    const fileInput = within(dialog).getByLabelText('Files (.zip or .json)') as HTMLInputElement;
+    const textarea = within(dialog).getByLabelText('Or paste JSON');
+
+    fireEvent.change(textarea, { target: { value: '{}' } });
+    await act(async () => fireEvent.click(within(dialog).getByRole('button', { name: 'Apply theme' })));
+    const emptyAlert = await within(dialog).findByRole('alert');
+    expect(emptyAlert.textContent).toBe('No Todae theme overrides were found.');
+    expect(textarea.getAttribute('aria-invalid')).toBe('true');
+    expect(fileInput.getAttribute('aria-invalid')).toBeNull();
+    expect(document.activeElement).toBe(textarea);
+
+    const partialResolver = new File(
+      [
+        JSON.stringify({
+          name: 'partial',
+          version: '2025.10',
+          sets: { core: { sources: [{ $ref: './core.json' }] } },
+          modifiers: { appearance: { contexts: { light: [{ $ref: './appearance/light.json' }], dark: [] } } },
+          resolutionOrder: [{ $ref: '#/sets/core' }, { $ref: '#/modifiers/appearance' }],
+        }),
+      ],
+      'resolver.json',
+      { type: 'application/json' },
+    );
+    const coreFile = new File(
+      [JSON.stringify({ radius: { md: { $type: 'dimension', $value: { value: 0.5, unit: 'rem' } } } })],
+      'core.json',
+      { type: 'application/json' },
+    );
+    await act(async () => fireEvent.change(fileInput, { target: { files: [partialResolver, coreFile] } }));
+    const missingAlert = await within(dialog).findByRole('alert');
+    expect(missingAlert.textContent).toContain('./appearance/light.json');
+    expect(fileInput.getAttribute('aria-invalid')).toBe('true');
+    expect(textarea.getAttribute('aria-invalid')).toBeNull();
+
+    fireEvent.change(textarea, {
+      target: {
+        value: JSON.stringify({
+          light: { 'color.accent.default': { colorSpace: 'oklch', components: [0.45, 0.14, 240] } },
+          dark: { 'color.accent.default': { colorSpace: 'oklch', components: [0.78, 0.12, 240] } },
+        }),
+      },
+    });
+    await act(async () => fireEvent.click(within(dialog).getByRole('button', { name: 'Apply theme' })));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Import tokens' })).toBeNull());
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.45 0.14 240)');
+    expect(await page.findByText('Imported 1 token.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'dark' }));
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.78 0.12 240)');
+
+    fireEvent.click(screen.getByLabelText('Graphite'));
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('');
+  });
+
+  it('round-trips a downloaded token package ZIP through Import and resets package name on preset change', async () => {
+    const { playgroundPackage } = await import('./playground/tokenPackage');
+    const pkg = playgroundPackage({
+      name: 'acme',
+      presetName: 'Acme',
+      light: {
+        'color.accent.default': { colorSpace: 'oklch', components: [0.48, 0.15, 190] },
+        'radius.md': { value: 0.75, unit: 'rem' },
+      },
+      dark: {
+        'color.accent.default': { colorSpace: 'oklch', components: [0.82, 0.11, 190] },
+        'radius.md': { value: 0.75, unit: 'rem' },
+      },
+    });
+    render(<Playground locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    const dialog = screen.getByRole('dialog', { name: 'Import tokens' });
+    const fileInput = within(dialog).getByLabelText('Files (.zip or .json)') as HTMLInputElement;
+    const zipFile = new File([pkg.zip as BlobPart], 'acme-tokens.zip', { type: 'application/zip' });
+    await act(async () => fireEvent.change(fileInput, { target: { files: [zipFile] } }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Import tokens' })).toBeNull());
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).toBe('oklch(0.48 0.15 190)');
+    expect(stage().style.getPropertyValue('--todae-radius-md')).toBe('0.75rem');
+    expect((screen.getByLabelText('Package name') as HTMLInputElement).value).toBe('acme-tokens');
+    fireEvent.click(screen.getByLabelText('Graphite'));
+    expect((screen.getByLabelText('Package name') as HTMLInputElement).value).toBe('graphite-tokens');
+  });
 });
