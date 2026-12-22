@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 describe('diff review recipe example', () => {
-  it('navigates across hunks with toolbar buttons and J/K while focusing hunk titles', () => {
+  it('navigates across hunks with toolbar buttons and J/K (including Caps Lock) while focusing hunk titles', () => {
     render(<DiffReviewExample />);
     const review = screen.getByRole('region', { name: 'Patch review' });
     const prevBtn = screen.getByRole('button', { name: 'Previous hunk' });
@@ -18,31 +18,28 @@ describe('diff review recipe example', () => {
     expect(nextBtn.getAttribute('aria-disabled')).toBeNull();
 
     fireEvent.click(nextBtn);
-    expect(document.activeElement?.textContent).toContain('Hunk 2 of 3');
+    expect(document.activeElement?.textContent).toBe('Hunk 2 of 3 @@ -38,4 +39,4 @@ Pending');
     expect(prevBtn.getAttribute('aria-disabled')).toBeNull();
 
-    fireEvent.keyDown(review, { key: 'j' });
-    expect(document.activeElement?.textContent).toContain('Hunk 3 of 3');
+    fireEvent.keyDown(review, { key: 'J' });
+    expect(document.activeElement?.textContent).toBe('Hunk 3 of 3 @@ -54,3 +54,3 @@ Pending');
     expect(nextBtn.getAttribute('aria-disabled')).toBe('true');
 
-    fireEvent.keyDown(review, { key: 'k' });
+    fireEvent.keyDown(review, { key: 'K' });
     expect(document.activeElement?.textContent).toContain('Hunk 2 of 3');
   });
 
-  it('toggles per-hunk accept/reject with aria-pressed and keeps focus on aria-disabled bulk buttons', () => {
+  it('toggles per-hunk accept/reject with aria-pressed, syncs activeIndex on click, and keeps focus on aria-disabled bulk buttons', () => {
     render(<DiffReviewExample />);
-    const hunkToolbar = screen.getByRole('toolbar', { name: 'Hunk 1 in src/tokens/contrast.ts' });
-    const acceptBtn = within(hunkToolbar).getByRole('button', { name: 'Accept' });
-    const rejectBtn = within(hunkToolbar).getByRole('button', { name: 'Reject' });
+    const hunk3Toolbar = screen.getByRole('toolbar', { name: 'Hunk 3 in src/components/Button.tsx' });
+    const hunk3Accept = within(hunk3Toolbar).getByRole('button', { name: 'Accept' });
+    fireEvent.click(hunk3Accept);
+    expect(hunk3Accept.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Next hunk' }).getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Previous hunk' }).getAttribute('aria-disabled')).toBeNull();
 
-    expect(acceptBtn.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(acceptBtn);
-    expect(acceptBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(rejectBtn.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText('1 of 3 reviewed')).toBeTruthy();
-
-    fireEvent.click(acceptBtn);
-    expect(acceptBtn.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(hunk3Accept);
+    expect(hunk3Accept.getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByText('0 of 3 reviewed')).toBeTruthy();
 
     const acceptAll = screen.getByRole('button', { name: 'Accept all' });

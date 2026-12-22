@@ -12,7 +12,7 @@ Step between hunks with the toolbar buttons or `J` / `K` inside the review regio
 
 ## Hunk keyboard navigation
 
-Keep one flat array of hunks (`ALL_HUNKS`) across every file so `Previous hunk`, `Next hunk`, and scoped `J` / `K` keys move continuously across file boundaries. Give each hunk header `tabIndex={-1}` so jumping moves focus directly to the hunk's title and scrolls it into view without adding extra `Tab` stops. Track `onFocusCapture` on each hunk `<section>` so clicking or tabbing into any hunk keeps `activeIndex` in sync.
+Keep one flat array of hunks (`ALL_HUNKS`) across every file so `Previous hunk`, `Next hunk`, and scoped `J` / `K` keys move continuously across file boundaries. Give each hunk header `tabIndex={-1}` so jumping moves focus directly to the hunk's title and scrolls it into view without adding extra `Tab` stops. Sync `activeIndex` from both `onFocusCapture` and hunk actions or pointer interaction so clicking a button inside another hunk keeps `activeIndex` accurate even in browsers that do not focus a clicked button.
 
 ```tsx
 const focusHunk = (nextIndex: number) => {
@@ -64,7 +64,7 @@ Render added lines in `<ins>` and removed lines in `<del>` inside `CodeBlock.Roo
 
 **You supply:** The patch model and hunk list, unique `aria-label` names for the outer review region, each `Toolbar.Root`, and each scrollable `CodeBlock.Root` (`tabIndex={0}` + `role="region"`), `<ins>` / `<del>` markup with literal `+` / `-` prefixes, scoped `J` / `K` handling that ignores editable controls and modifier keys, `tabIndex={-1}` hunk anchors for programmatic focus, and `@media (forced-colors: active)` borders for custom diff line classes.
 
-**Watch for:** Using native `disabled` on `Accept all`, `Reset file`, or `Next hunk` buttons inside `Toolbar.Root`, which ejects keyboard focus when the button disables itself on click. Binding `J` / `K` globally on `window` instead of scoping to the review region, which breaks typing in search bars or chat composers elsewhere on the page. Showing added and removed lines through background tints alone without `+` / `-` text prefixes or forced-colors borders.
+**Watch for:** Using native `disabled` on `Accept all`, `Reject file`, or `Reset file` buttons inside `Toolbar.Root`, which ejects keyboard focus when the button disables itself on click. Clipping a focusable `CodeBlock.Root`'s focus ring inside an `overflow: hidden` wrapper instead of using an inset focus ring or unclipped corners. Binding `J` / `K` globally on `window` instead of scoping to the review region, which breaks typing in search bars or chat composers elsewhere on the page. Showing added and removed lines through background tints alone without `+` / `-` text prefixes or forced-colors borders.
 
 ## When to use
 

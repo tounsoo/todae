@@ -70,12 +70,12 @@ const FILES: readonly DiffFile[] = [
       {
         id: 'button-1',
         filePath: 'src/components/Button.tsx',
-        range: '@@ -54,4 +54,5 @@',
+        range: '@@ -54,3 +54,3 @@',
         lines: [
           { kind: 'context', text: 'export function isInert(props: ButtonRootProps) {' },
           { kind: 'removed', text: '  return Boolean(props.disabled);' },
           { kind: 'added', text: '  return Boolean(props.disabled || props["aria-disabled"] === true);' },
-          { kind: 'added', text: '}' },
+          { kind: 'context', text: '}' },
         ],
       },
     ],
@@ -95,6 +95,13 @@ const DECISION_LABELS: Record<HunkDecision, string> = {
   accepted: 'Accepted',
   rejected: 'Rejected',
 };
+
+function fileSummary(decisions: readonly HunkDecision[]): { tone: BadgeTone; label: string } {
+  if (decisions.every((state) => state === 'accepted')) return { tone: 'success', label: 'Accepted' };
+  if (decisions.every((state) => state === 'rejected')) return { tone: 'critical', label: 'Rejected' };
+  if (decisions.every((state) => state === 'pending')) return { tone: 'neutral', label: 'Pending' };
+  return { tone: 'info', label: 'Mixed' };
+}
 
 function initialDecisions(): Record<string, HunkDecision> {
   return Object.fromEntries(ALL_HUNKS.map((hunk) => [hunk.id, 'pending' as const]));
@@ -135,8 +142,9 @@ export default function DiffReviewExample() {
   };
 
   const decideHunk = (hunk: DiffHunk, next: HunkDecision) => {
-    setDecisions((prev) => ({ ...prev, [hunk.id]: next }));
     const index = ALL_HUNKS.findIndex((item) => item.id === hunk.id);
+    if (index >= 0) setActiveIndex(index);
+    setDecisions((prev) => ({ ...prev, [hunk.id]: next }));
     announce(`Hunk ${index + 1} in ${hunk.filePath} ${DECISION_LABELS[next].toLowerCase()}`);
   };
 
@@ -146,7 +154,8 @@ export default function DiffReviewExample() {
       for (const hunk of file.hunks) updated[hunk.id] = next;
       return updated;
     });
-    announce(`${file.path}: all ${file.hunks.length} ${file.hunks.length === 1 ? 'hunk' : 'hunks'} ${DECISION_LABELS[next].toLowerCase()}`);
+    const countLabel = file.hunks.length === 1 ? '1 hunk' : `all ${file.hunks.length} hunks`;
+    announce(`${file.path}: ${countLabel} ${DECISION_LABELS[next].toLowerCase()}`);
   };
 
   const decideAll = (next: HunkDecision) => {
@@ -155,12 +164,13 @@ export default function DiffReviewExample() {
   };
 
   const handleReviewKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (isEditableTarget(event.target)) return;
-    if (event.key === 'j' && activeIndex < ALL_HUNKS.length - 1) {
+    const key = event.key.toLowerCase();
+    if (key === 'j' && activeIndex < ALL_HUNKS.length - 1) {
       event.preventDefault();
       focusHunk(activeIndex + 1);
-    } else if (event.key === 'k' && activeIndex > 0) {
+    } else if (key === 'k' && activeIndex > 0) {
       event.preventDefault();
       focusHunk(activeIndex - 1);
     }
@@ -231,20 +241,7 @@ export default function DiffReviewExample() {
           const fileAllAccepted = fileDecisions.every((state) => state === 'accepted');
           const fileAllRejected = fileDecisions.every((state) => state === 'rejected');
           const fileAllPending = fileDecisions.every((state) => state === 'pending');
-          const fileTone: BadgeTone = fileAllAccepted
-            ? 'success'
-            : fileAllRejected
-              ? 'critical'
-              : fileAllPending
-                ? 'neutral'
-                : 'info';
-          const fileLabel = fileAllAccepted
-            ? 'Accepted'
-            : fileAllRejected
-              ? 'Rejected'
-              : fileAllPending
-                ? 'Pending'
-                : 'Mixed';
+          const summary = fileSummary(fileDecisions);
 
           return (
             <Card.Root key={file.path}>
@@ -252,7 +249,7 @@ export default function DiffReviewExample() {
                 <Stack.Root direction="row" gap="condensed" align="center" justify="between" wrap>
                   <Stack.Root direction="row" gap="condensed" align="center" wrap>
                     <Code.Root>{file.path}</Code.Root>
-                    <Badge.Root tone={fileTone}>{fileLabel}</Badge.Root>
+                    <Badge.Root tone={summary.tone}>{summary.label}</Badge.Root>
                   </Stack.Root>
                   <Toolbar.Root aria-label={`Actions for ${file.path}`}>
                     <Button.Root
@@ -294,6 +291,7 @@ export default function DiffReviewExample() {
                         data-active={isActive ? '' : undefined}
                         className={styles.hunk}
                         onFocusCapture={() => setActiveIndex(hunkIndex)}
+                        onPointerDown={() => setActiveIndex(hunkIndex)}
                       >
                         <div className={styles.hunkHeader}>
                           <div
@@ -306,7 +304,9 @@ export default function DiffReviewExample() {
                             className={styles.hunkTitle}
                           >
                             <Text.Root weight="medium">{`Hunk ${hunkIndex + 1} of ${ALL_HUNKS.length}`}</Text.Root>
+                            {' '}
                             <Code.Root>{hunk.range}</Code.Root>
+                            {' '}
                             <Badge.Root tone={DECISION_TONES[decision]}>{DECISION_LABELS[decision]}</Badge.Root>
                           </div>
                           <Toolbar.Root aria-label={`Hunk ${hunkIndex + 1} in ${file.path}`}>

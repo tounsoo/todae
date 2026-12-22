@@ -5,7 +5,6 @@
 .hunk {
   border: var(--todae-border-width) solid var(--todae-color-border-subtle);
   border-radius: var(--todae-radius-md);
-  overflow: hidden;
 }
 
 .hunk[data-active] {
@@ -20,6 +19,8 @@
   gap: var(--todae-space-2);
   padding: var(--todae-space-2) var(--todae-space-3);
   background: var(--todae-color-bg-subtle);
+  border-start-start-radius: calc(var(--todae-radius-md) - var(--todae-border-width));
+  border-start-end-radius: calc(var(--todae-radius-md) - var(--todae-border-width));
   border-block-end: var(--todae-border-width) solid var(--todae-color-border-subtle);
 }
 
@@ -33,14 +34,20 @@
 }
 
 .hunkTitle:focus-visible {
-  outline: var(--todae-focus-ring-width) solid var(--todae-color-accent-default);
+  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
   outline-offset: var(--todae-focus-ring-offset);
 }
 
 .code {
   margin: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 0 0 calc(var(--todae-radius-md) - var(--todae-border-width))
+    calc(var(--todae-radius-md) - var(--todae-border-width));
+}
+
+.code:focus-visible {
+  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
+  outline-offset: calc(-1 * var(--todae-focus-ring-width));
 }
 
 .line,
@@ -69,7 +76,8 @@
     border-color: Highlight;
   }
 
-  .hunkTitle:focus-visible {
+  .hunkTitle:focus-visible,
+  .code:focus-visible {
     outline-color: Highlight;
   }
 

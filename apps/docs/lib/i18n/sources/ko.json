@@ -760,10 +760,10 @@
   "recipes/diff-review": {
     "(top)": "c79b6d6bffe4",
     "# Diff review": "78a83fae5b50",
-    "## Hunk keyboard navigation": "5889b69221c5",
+    "## Hunk keyboard navigation": "2cc19b456725",
     "## Toggle vs action buttons in toolbars": "0513d846d094",
     "## Semantic diff lines without color-only cues": "e6e962b979b7",
-    "## Accessible composition": "1b8a270996fd",
+    "## Accessible composition": "bc44ea076374",
     "## When to use": "2098530da579",
     "(section order)": "0db14ea0348b"
   },

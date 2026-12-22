@@ -12,7 +12,7 @@ export const description = 'Toolbar, CodeBlock, useAnnouncer로 헝크 키보드
 
 ## 헝크 키보드 탐색
 
-모든 파일에 걸친 헝크를 하나의 평탄한 배열(`ALL_HUNKS`)로 두면 `Previous hunk`, `Next hunk` 버튼과 영역 범위 `J` / `K` 키가 파일 경계를 넘어 연속으로 이동합니다. 각 헝크 헤더에 `tabIndex={-1}`을 주면 추가 `Tab` 정지를 늘리지 않으면서도 이동 시 포커스를 해당 헝크 제목으로 바로 옮기고 뷰포트 안으로 스크롤할 수 있습니다. 각 헝크 `<section>`에 `onFocusCapture`를 두어 클릭이나 `Tab`으로 아무 헝크에나 들어가도 `activeIndex`가 항상 동기화되게 하세요.
+모든 파일에 걸친 헝크를 하나의 평탄한 배열(`ALL_HUNKS`)로 두면 `Previous hunk`, `Next hunk` 버튼과 영역 범위 `J` / `K` 키가 파일 경계를 넘어 연속으로 이동합니다. 각 헝크 헤더에 `tabIndex={-1}`을 주면 추가 `Tab` 정지를 늘리지 않으면서도 이동 시 포커스를 해당 헝크 제목으로 바로 옮기고 뷰포트 안으로 스크롤할 수 있습니다. 클릭한 버튼에 포커스를 주지 않는 브라우저에서도 `activeIndex`가 정확히 유지되도록 `onFocusCapture`와 함께 헝크 액션 및 포인터 상호작용에서도 `activeIndex`를 동기화하세요.
 
 ```tsx
 const focusHunk = (nextIndex: number) => {
@@ -64,7 +64,7 @@ const focusHunk = (nextIndex: number) => {
 
 **직접 제공할 것:** 패치 데이터 모델과 헝크 목록, 외부 검토 영역·각 `Toolbar.Root`·스크롤 가능한 각 `CodeBlock.Root`(`tabIndex={0}` + `role="region"`)의 고유한 `aria-label` 이름, `+` / `-` 접두 문자가 포함된 `<ins>` / `<del>` 마크업, 편집 가능한 컨트롤과 보조 키를 무시하는 영역 범위 `J` / `K` 핸들러, 프로그래밍 포커스용 `tabIndex={-1}` 헝크 앵커, 커스텀 diff 줄 클래스의 `@media (forced-colors: active)` 테두리.
 
-**주의할 점:** `Toolbar.Root` 안의 `Accept all`, `Reset file`, `Next hunk` 버튼에 네이티브 `disabled`를 써서 클릭 직후 스스로 비활성화되며 키보드 포커스를 잃는 것. `J` / `K` 단축키를 검토 영역으로 제한하지 않고 `window` 전역에 걸어 페이지 다른 곳의 검색창이나 채팅 입력을 방해하는 것. `+` / `-` 접두 문자나 강제 색상 테두리 없이 배경색만으로 추가·삭제 줄을 표시하는 것.
+**주의할 점:** `Toolbar.Root` 안의 `Accept all`, `Reject file`, `Reset file` 버튼에 네이티브 `disabled`를 써서 클릭 직후 스스로 비활성화되며 키보드 포커스를 잃는 것. 안쪽 포커스 링이나 잘리지 않는 모서리 대신 `overflow: hidden` 래퍼 안에 포커스 가능한 `CodeBlock.Root`를 두어 포커스 링이 잘리는 것. `J` / `K` 단축키를 검토 영역으로 제한하지 않고 `window` 전역에 걸어 페이지 다른 곳의 검색창이나 채팅 입력을 방해하는 것. `+` / `-` 접두 문자나 강제 색상 테두리 없이 배경색만으로 추가·삭제 줄을 표시하는 것.
 
 ## 언제 쓰나요
 
