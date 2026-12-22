@@ -20,6 +20,7 @@ const serverEntries = readdirSync(fileURLToPath(new URL('./src/server', import.m
 
 const entries: Record<string, string> = {
   index: src('index.ts'),
+  'test-setup': src('test-setup.ts'),
   ...Object.fromEntries(serverEntries.map((name) => [name, src(`server/${name}.ts`)])),
 };
 
@@ -28,7 +29,7 @@ function emitPackageCss(): Plugin {
   return {
     name: 'emit-package-css',
     transform(code, id) {
-      if (!entryFiles.has(id)) return;
+      if (!entryFiles.has(id) || id === entries['test-setup']) return;
       // A layer's place is fixed where it is first named, and the bundled CSS
       // starts with whichever entry comes first, so every entry imports the
       // layer order before any component CSS.

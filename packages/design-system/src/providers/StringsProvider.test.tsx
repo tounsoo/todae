@@ -7,6 +7,7 @@ import {
   Breadcrumbs,
   Chip,
   ChipList,
+  DEFAULT_STRINGS,
   Dialog,
   Pagination,
   Splitter,
@@ -19,7 +20,6 @@ import {
 } from '../index.js';
 import { Breadcrumbs as ServerBreadcrumbs } from '../server/breadcrumbs.js';
 import { Pagination as ServerPagination } from '../server/pagination.js';
-import { DEFAULT_STRINGS } from './strings.js';
 import { ChipCount } from '../components/chipCount.js';
 
 afterEach(() => {
@@ -295,5 +295,10 @@ describe('StringsProvider', () => {
     );
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeTruthy();
+  });
+
+  it('exports frozen DEFAULT_STRINGS from the main entry', () => {
+    expect(Object.isFrozen(DEFAULT_STRINGS)).toBe(true);
+    expect(DEFAULT_STRINGS.close).toBe('Close');
   });
 });

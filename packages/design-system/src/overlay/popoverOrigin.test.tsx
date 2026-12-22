@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { memo, useState, type CSSProperties } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Popover } from '../components/Popover.js';
+import { Tooltip } from '../components/Tooltip.js';
 import { usePopover } from '../hooks/usePopover.js';
-import { anchorNamed } from './popoverOrigin.js';
+import { useTooltip } from '../hooks/useTooltip.js';
+import { aimTooltipOrigin, anchorNamed } from './popoverOrigin.js';
 import { useSurfaceClosed } from './surfaceContext.js';
 
 afterEach(() => {
@@ -403,5 +405,42 @@ describe('A Popover opened from code, with nothing to sit by', () => {
     const { rerender } = render(<Bare open />);
     rerender(<Bare open={false} />);
     expect(screen.getByRole('dialog', { name: 'Bare', hidden: true }).hasAttribute('data-todae-unanchored')).toBe(false);
+  });
+});
+
+describe('A Tooltip grows from the edge facing its trigger', () => {
+  it('aims at center bottom above its trigger and center top when flipped below', () => {
+    const tip = document.createElement('span');
+    const anchor = document.createElement('button');
+    document.body.append(anchor, tip);
+
+    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(box(300, 100, 32, 80));
+    vi.spyOn(tip, 'getBoundingClientRect').mockReturnValue(box(260, 110, 28, 60));
+    aimTooltipOrigin(tip, anchor);
+    expect(tip.style.getPropertyValue('--_origin')).toBe('center bottom');
+
+    vi.spyOn(tip, 'getBoundingClientRect').mockReturnValue(box(336, 110, 28, 60));
+    aimTooltipOrigin(tip, anchor);
+    expect(tip.style.getPropertyValue('--_origin')).toBe('center top');
+  });
+
+  it('sets --_origin on cold open through useTooltip', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute('role') === 'tooltip') return box(340, 110, 28, 60);
+      return box(300, 100, 32, 80);
+    });
+    function Harness() {
+      const tip = useTooltip({ defaultOpen: true });
+      return (
+        <>
+          <button type="button" {...tip.getTriggerProps()}>
+            Info
+          </button>
+          <Tooltip.Root {...tip.getTooltipProps()}>Details</Tooltip.Root>
+        </>
+      );
+    }
+    render(<Harness />);
+    expect(screen.getByRole('tooltip', { name: 'Details' }).style.getPropertyValue('--_origin')).toBe('center top');
   });
 });

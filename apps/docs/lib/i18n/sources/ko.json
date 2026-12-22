@@ -41,7 +41,7 @@
   },
   "bottomsheet": {
     "(top)": "e0ed030a127b",
-    "# BottomSheet": "24242a9acb87",
+    "# BottomSheet": "5660bba8231c",
     "## In a combobox": "cd753f0e73ed",
     "## Icons": "57e92e5df1aa",
     "## Accessible composition": "6e6873018815",
@@ -465,8 +465,8 @@
     "## Several themes on one page": "19d0be11b558",
     "## Overrides: CSS or ThemeProvider": "5e4bcff1ffc8",
     "## A worked example": "d64b3c5ea00e",
-    "## Adding a variant or a density": "8f78e0357fb2",
-    "## Wrapping a component": "60f88028be57",
+    "## Adding a variant or a density": "112d4d382cd2",
+    "## Wrapping a component": "b098e7dff620",
     "(section order)": "b3af43e3da52"
   },
   "guides/css-layers": {
@@ -604,8 +604,8 @@
   },
   "platform": {
     "(top)": "37a947c8e5fd",
-    "# Native platform": "fcf7813317c8",
-    "## What Safari and Firefox do differently": "fb68583b26df",
+    "# Native platform": "596ea18cd332",
+    "## What Safari and Firefox do differently": "286d0ac6e39f",
     "(section order)": "838d852d6965"
   },
   "popover": {
@@ -1002,7 +1002,7 @@
     "# Toast": "6eb168f298fa",
     "## Toasts and modal dialogs": "fe09d74b1564",
     "## Layouts": "4168556aa1c7",
-    "## Timing": "0d41a1543a4f",
+    "## Timing": "d60e43f7769f",
     "## Keyboard and screen readers": "a035847bdda4",
     "## Icons": "cd98fd7f28ec",
     "## Accessible composition": "d3c8a6e48baa",
@@ -1013,7 +1013,7 @@
   "toggle-group": {
     "(top)": "4e7975a0c134",
     "# ToggleGroup": "2fe698e95751",
-    "## Segmented look": "304a3bbe7fae",
+    "## Segmented look": "6ca93592ed27",
     "## Accessible composition": "dc7693b6a613",
     "## When to use": "7f754185d7b0",
     "## Props": "862a7b077e89",
@@ -1052,7 +1052,7 @@
   },
   "tooltip": {
     "(top)": "2a983f89762f",
-    "# Tooltip": "2e758459aed0",
+    "# Tooltip": "34647a213736",
     "## Warm-up": "e6ccde403145",
     "## Examples": "01670f737427",
     "## What goes where": "91a9e7b39130",
@@ -1184,7 +1184,7 @@
   },
   "utilities/strings-provider": {
     "(top)": "548a881a988e",
-    "# StringsProvider": "c6ba8986d3ff",
+    "# StringsProvider": "04ad51627dc8",
     "## Strings": "22fc837bbac6",
     "## Accessible composition": "afe1283aa175",
     "## When to use": "d57fe8233a0b",

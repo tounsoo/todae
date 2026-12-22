@@ -4990,7 +4990,7 @@
           "name": "variant",
           "type": "\"label\"",
           "required": false,
-          "description": "The label role for eyebrows, kickers and metadata. It reads text.label.* for its family, size, weight, leading, letter spacing, case and color, and sets font-family, from text.font.family by default. A tone or weight you give wins."
+          "description": "Type role, open to augmentation via TextVariants. Sets data-variant. label is the built-in role for eyebrows, kickers and metadata: it reads text.label.* for its family, size, weight, leading, letter spacing, case and color, and sets font-family, from text.font.family by default. A tone or weight you give wins."
         },
         {
           "name": "tone",
@@ -5266,6 +5266,13 @@
           "required": false,
           "description": "Key that moves focus to the toasts, such as \"F8\" or \"Alt+T\". Modifiers are Alt (or Option), Ctrl, Meta (or Cmd) and Shift. null turns it off.",
           "default": "\"F8\""
+        },
+        {
+          "name": "swipeDirection",
+          "type": "\"auto\" | \"down\" | \"up\" | \"start\" | \"end\" | \"none\"",
+          "required": false,
+          "description": "Direction a pointer swipe dismisses a toast. auto follows placement: bottom-* swipes down and top-* swipes up. none turns swipe off.",
+          "default": "\"auto\""
         },
         {
           "name": "aria-label",

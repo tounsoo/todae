@@ -29,6 +29,7 @@ import { composeHandlers, useComposedRefs, useStableComposedRef } from '../inter
 import { useDomId } from '../internal/domId.js';
 import { anchoredContentStyle, anchorTriggerStyle } from './anchorName.js';
 import { tokenMs } from './cssTime.js';
+import { aimTooltipOrigin, anchorNamed } from './popoverOrigin.js';
 import { useControlledState } from '../hooks/useControlledState.js';
 
 export type { TooltipOpenReason, TooltipWire };
@@ -371,6 +372,19 @@ export function useTooltipInternal<I extends boolean = false>(
     if (count) retainHoverTip();
     else releaseHoverTip(Date.now());
   }, [open, controlledEpoch, warm]);
+
+  // Point the cold-open scale origin at the edge facing the trigger once
+  // Tooltip.Root's usePopoverSync has shown the popover. Warm tips appear at
+  // once without scaling, so clear any stale origin without reading layout.
+  useLayoutEffect(() => {
+    const tip = tooltipRef.current;
+    if (!open || warm) {
+      tip?.style.removeProperty('--_origin');
+      return;
+    }
+    const anchor = triggerRef.current ?? (tip ? anchorNamed(tip, anchorName) : null);
+    if (tip && anchor) aimTooltipOrigin(tip, anchor);
+  }, [anchorName, open, warm]);
 
   useEffect(() => {
     if (!open || !enabled) return;

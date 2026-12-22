@@ -1,8 +1,22 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { capturePointer } from '../internal/pointerCapture.js';
+import { rubberBand } from '../internal/rubberBand.js';
+import { reducedMotion } from './useOverlayPresence.js';
 import { useRefElement } from './useRefElement.js';
 
 export type SheetSnap = 'mid' | 'full';
+
+/** Maximum rubber-band overdrag past a snap boundary, in CSS pixels. */
+const OVERDRAG_LIMIT_PX = 36;
+
+export type DragBounds = {
+  /** Lowest height the sheet drags to freely (0 when dismissible, else lowest snap height). */
+  minHeight?: number;
+  /** Maximum rubber-band travel above `maxHeight` (0 disables overdrag). */
+  upperOverdrag?: number;
+  /** Maximum rubber-band travel below `minHeight` (0 disables overdrag). */
+  lowerOverdrag?: number;
+};
 
 export function dragOrigin(input: {
   fromHandle: boolean;
@@ -14,8 +28,19 @@ export function dragOrigin(input: {
   return null;
 }
 
-export function dragHeight(startHeight: number, pointerDeltaY: number, maxHeight: number): number {
-  return Math.min(Math.max(startHeight - pointerDeltaY, 0), maxHeight);
+export function dragHeight(
+  startHeight: number,
+  pointerDeltaY: number,
+  maxHeight: number,
+  bounds: DragBounds = {},
+): number {
+  const minHeight = bounds.minHeight ?? 0;
+  const upperOverdrag = bounds.upperOverdrag ?? 0;
+  const lowerOverdrag = bounds.lowerOverdrag ?? 0;
+  const raw = startHeight - pointerDeltaY;
+  if (raw > maxHeight) return maxHeight + rubberBand(raw - maxHeight, upperOverdrag);
+  if (raw < minHeight) return Math.max(0, minHeight - rubberBand(minHeight - raw, lowerOverdrag));
+  return raw;
 }
 
 export function resolveRelease(input: {
@@ -119,7 +144,7 @@ export function useSnapDrag({
       }
       surface.style.setProperty('--_drag-height', `${height}px`);
       const heights = sheetHeights(surface);
-      const progress = height >= heights.mid ? 1 : Math.max(0, height / heights.mid);
+      const progress = !dismissRef.current || height >= heights.mid ? 1 : Math.max(0, height / heights.mid);
       surface.style.setProperty('--_scrim-progress', String(progress));
     }
 
@@ -165,7 +190,13 @@ export function useSnapDrag({
       }
       const heights = sheetHeights(surface);
       const maxHeight = pointsRef.current.includes('full') ? heights.full : heights.mid;
-      lastHeight = dragHeight(startHeight, dy, maxHeight);
+      const minSnapHeight = pointsRef.current.includes('mid') ? heights.mid : heights.full;
+      const reduce = reducedMotion();
+      // Stay inside the 100dvh ceiling so max-height never clips the upper stretch.
+      const upperOverdrag = reduce ? 0 : Math.min(OVERDRAG_LIMIT_PX, Math.max(0, window.innerHeight - maxHeight));
+      const minHeight = dismissRef.current ? 0 : minSnapHeight;
+      const lowerOverdrag = reduce || dismissRef.current ? 0 : Math.min(OVERDRAG_LIMIT_PX, minSnapHeight);
+      lastHeight = dragHeight(startHeight, dy, maxHeight, { minHeight, upperOverdrag, lowerOverdrag });
       setDrag(lastHeight, true);
       samples.push({ t: event.timeStamp, y: event.clientY });
       while (samples.length > 1 && event.timeStamp - samples[0]!.t > 100) samples.shift();

@@ -73,7 +73,7 @@ describe('Text', () => {
     expectTypeOf<TextRootProps>().not.toHaveProperty('size');
   });
 
-  it('gives the label role its own class, and adds a tone or weight only when given', () => {
+  it('gives the label role its own class and data-variant, and adds a tone or weight only when given', () => {
     render(
       <>
         <Text.Root variant="label" data-testid="plain">
@@ -85,11 +85,18 @@ describe('Text', () => {
         <Text.Root as="h2" variant="label" data-testid="heading">
           Eyebrow
         </Text.Root>
+        <Text.Root data-testid="body">Body</Text.Root>
       </>,
     );
     expect(classesOf(screen.getByTestId('plain'))).toEqual([styles.root, styles.label]);
+    expect(screen.getByTestId('plain').getAttribute('data-variant')).toBe('label');
     expect(classesOf(screen.getByTestId('set'))).toEqual([styles.root, styles.label, styles.accent, styles.bold]);
     expect(classesOf(screen.getByTestId('heading'))).toEqual([styles.root, styles.heading, styles.label]);
+    expect(screen.getByTestId('body').hasAttribute('data-variant')).toBe(false);
+  });
+
+  it('derives TextVariant from the TextVariants interface companies can augment', () => {
+    expectTypeOf<import('./Text.js').TextVariant>().toEqualTypeOf<keyof import('./Text.js').TextVariants>();
   });
 
   it('orders the sheet so a role replaces the defaults and a given tone or weight wins', () => {

@@ -22,7 +22,8 @@
   },
   "type": "module",
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./dist/test-setup.js"
   ],
   "bin": {
     "todae-tokens": "./dist/scripts/build-tokens.js"
@@ -140,6 +141,10 @@
     "./tokens-builder": {
       "types": "./dist/scripts/tokens-builder.d.ts",
       "default": "./dist/scripts/tokens-builder.js"
+    },
+    "./test-setup": {
+      "types": "./dist/test-setup.d.ts",
+      "default": "./dist/test-setup.js"
     },
     "./package.json": "./package.json"
   },

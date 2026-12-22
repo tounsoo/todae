@@ -35,12 +35,12 @@ const serverEntries = readdirSync(join(import.meta.dirname, 'server'))
   .map((file) => file.slice(0, -'.ts'.length))
   .sort();
 // Exports that are not server entries.
-const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './package.json'];
+const otherExports = ['.', './todae.css', './dist/todae.css', './tailwind.css', './schema/components.json', './tokens.json', './tokens-builder', './test-setup', './package.json'];
 const docsPathMap = (
   JSON.parse(readFileSync(join(import.meta.dirname, '../../../apps/docs/tsconfig.json'), 'utf8')) as { compilerOptions: { paths: Record<string, string[]> } }
 ).compilerOptions.paths;
 const docsPaths = Object.keys(docsPathMap);
-const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder'];
+const docsOther = ['@tounsoo/todae', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/test-setup'];
 
 /** Every file a built module pulls in, following relative imports. */
 function closure(file: string, seen = new Set<string>()): Set<string> {
@@ -167,7 +167,17 @@ describe('tree shaking', () => {
     expect(await bundle(`export { Button } from './index.js';`)).not.toContain('showModal');
   });
 
-  it('marks only stylesheets as having side effects', () => {
-    expect((pkg as { sideEffects?: unknown }).sideEffects).toEqual(['*.css']);
+  it('ships test-setup without CSS, React, or test-runner imports', () => {
+    expect(pkg.exports['./test-setup']).toEqual({ types: './dist/test-setup.d.ts', default: './dist/test-setup.js' });
+    for (const file of closure('test-setup.js')) {
+      const code = read(file);
+      expect(code, file).not.toMatch(/use client/);
+      expect(code, file).not.toMatch(/\.css["']/);
+      expect(code, file).not.toMatch(/from\s+["'](?:react|vitest)/);
+    }
+  });
+
+  it('marks only stylesheets and test-setup as having side effects', () => {
+    expect((pkg as { sideEffects?: unknown }).sideEffects).toEqual(['*.css', './dist/test-setup.js']);
   });
 });

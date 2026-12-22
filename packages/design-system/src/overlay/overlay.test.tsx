@@ -117,6 +117,22 @@ describe('useSnapDrag math', () => {
     expect(dragHeight(400, 400, 736)).toBe(0);
   });
 
+  it('applies asymptotic rubber-band damping past upper and lower bounds', () => {
+    const upperSmall = dragHeight(736, -20, 736, { upperOverdrag: 36 });
+    const upperLarge = dragHeight(736, -400, 736, { upperOverdrag: 36 });
+    expect(upperSmall).toBeGreaterThan(736);
+    expect(upperLarge).toBeGreaterThan(upperSmall);
+    expect(upperLarge).toBeLessThan(736 + 36);
+
+    const lowerSmall = dragHeight(400, 20, 736, { minHeight: 400, lowerOverdrag: 36 });
+    const lowerLarge = dragHeight(400, 400, 736, { minHeight: 400, lowerOverdrag: 36 });
+    expect(lowerSmall).toBeLessThan(400);
+    expect(lowerLarge).toBeLessThan(lowerSmall);
+    expect(lowerLarge).toBeGreaterThan(400 - 36);
+
+    expect(dragHeight(736, -100, 736, { upperOverdrag: 0 })).toBe(736);
+  });
+
   it('resolves dismiss and nearest snap from a table', () => {
     const heights = { mid: 400, full: 800 };
     expect(

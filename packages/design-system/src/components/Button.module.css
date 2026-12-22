@@ -174,8 +174,10 @@
     display: inline-flex;
     align-items: stretch;
     /* The shared border a joined segment pulls across. ToggleGroup spends it
-       so a wrapped line starts on the group's edge. */
+       so a wrapped line starts on the group's edge, and reads the button
+       border width for its sliding active thumb. */
     --_join-outset: max(0px, var(--todae-button-border-width) - var(--_button-join-gap, 0px));
+    --_group-border-width: var(--todae-button-border-width);
   }
 
   /* ToggleGroup sets --_button-join-gap from its gap. At 0 the items share a
