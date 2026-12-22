@@ -4,8 +4,6 @@ import { rubberBand } from '../internal/rubberBand.js';
 import { reducedMotion } from './useOverlayPresence.js';
 import { useRefElement } from './useRefElement.js';
 
-export { rubberBand };
-
 export type SheetSnap = 'mid' | 'full';
 
 /** Maximum rubber-band overdrag past a snap boundary, in CSS pixels. */

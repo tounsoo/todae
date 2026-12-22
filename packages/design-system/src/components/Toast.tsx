@@ -285,8 +285,9 @@ function Region<T extends object = object>({
     setSwipingCount((n) => n + 1);
   }, [cancelTap]);
   const onSwipeEnd = useCallback(() => {
+    cancelTap();
     setSwipingCount((n) => Math.max(0, n - 1));
-  }, []);
+  }, [cancelTap]);
   // Moving the host can take focus or the pointer from under it.
   const onPlace = useCallback(() => {
     syncFocused();

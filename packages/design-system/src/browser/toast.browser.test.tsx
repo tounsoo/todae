@@ -1538,11 +1538,10 @@ describe('Toast swipe-to-dismiss', () => {
     expect(getComputedStyle(item).transform).toBe('none');
     expect(item.getBoundingClientRect().top).toBeGreaterThan(before.top + 15);
 
-    // Hold still past the 100ms velocity window, then release short of threshold:
-    // snaps back without dismissing.
+    // Pause past the 100ms velocity window, then release short of threshold:
+    // stale flick velocity clears and the toast snaps back without dismissing.
     await new Promise((resolve) => setTimeout(resolve, 120));
     act(() => {
-      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 120 }));
       window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 120 }));
     });
     expect(item.hasAttribute('data-swiping')).toBe(false);

@@ -110,7 +110,7 @@ export function useToastSwipe({
     let lastOffset = 0;
     let dismissed = false;
     let quietUntil = 0;
-    const samples: { t: number; v: number }[] = [];
+    const samples: { t: number; pos: number }[] = [];
 
     function writeSwipe(offset: number | null, swiping: boolean) {
       if (!el) return;
@@ -152,7 +152,7 @@ export function useToastSwipe({
       armed = false;
       lastOffset = 0;
       samples.length = 0;
-      samples.push({ t: event.timeStamp, v: resolved.axis === 'x' ? event.clientX : event.clientY });
+      samples.push({ t: event.timeStamp, pos: resolved.axis === 'x' ? event.clientX : event.clientY });
     }
 
     function onPointerMove(event: PointerEvent) {
@@ -176,17 +176,17 @@ export function useToastSwipe({
       const oppositeCap = reducedMotion() ? 0 : OPPOSITE_OVERDRAG_PX;
       lastOffset = swipeOffset(primary, resolved.sign, oppositeCap);
       writeSwipe(lastOffset, true);
-      samples.push({ t: event.timeStamp, v: resolved.axis === 'x' ? event.clientX : event.clientY });
+      samples.push({ t: event.timeStamp, pos: resolved.axis === 'x' ? event.clientX : event.clientY });
       while (samples.length > 1 && event.timeStamp - samples[0]!.t > 100) samples.shift();
     }
 
     function finish(event: PointerEvent, cancelled: boolean) {
       if (event.pointerId !== pointerId) return;
       const wasArmed = armed;
-      const active = resolved;
+      const gesture = resolved;
       pointerId = null;
       armed = false;
-      if (!wasArmed || !active) {
+      if (!wasArmed || !gesture) {
         resolved = null;
         return;
       }
@@ -199,12 +199,13 @@ export function useToastSwipe({
       quietUntil = performance.now() + 400;
       const first = samples[0];
       const last = samples[samples.length - 1];
-      const dt = first && last ? Math.max(1, last.t - first.t) : 1;
-      const velocity = first && last ? (last.v - first.v) / dt : 0;
-      if (shouldDismissSwipe({ offset: lastOffset, sign: active.sign, velocity, size: itemSize })) {
+      const stale = !first || !last || event.timeStamp - last.t > 100;
+      const dt = stale ? 1 : Math.max(1, last.t - first.t);
+      const velocity = stale ? 0 : (last.pos - first.pos) / dt;
+      if (shouldDismissSwipe({ offset: lastOffset, sign: gesture.sign, velocity, size: itemSize })) {
         dismissed = true;
         // Glide past the release point while fading out under data-todae-exiting.
-        const exitOffset = lastOffset + active.sign * (reducedMotion() ? 0 : EXIT_GLIDE_PX);
+        const exitOffset = lastOffset + gesture.sign * (reducedMotion() ? 0 : EXIT_GLIDE_PX);
         writeSwipe(exitOffset, false);
         el!.style.removeProperty('--_swipe-opacity');
         onDismissRef.current();

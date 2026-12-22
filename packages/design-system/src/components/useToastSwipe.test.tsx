@@ -241,4 +241,82 @@ describe('Toast swipe-to-dismiss', () => {
       window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, clientX: 100, clientY: 100 }));
     });
   });
+
+  it('ignores cross-axis drags so page scrolling is not hijacked', async () => {
+    const toaster = mountToast({ placement: 'bottom-end' });
+    await flushHost();
+    act(() => void toaster.add({ id: 't1', title: 'Scroll me' }));
+
+    const title = screen.getByText('Scroll me');
+    const item = title.closest('li') as HTMLLIElement;
+
+    act(() => {
+      title.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 9, clientX: 100, clientY: 100 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 9, clientX: 140, clientY: 102 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 9, clientX: 140, clientY: 220 }));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 9, clientX: 140, clientY: 220 }));
+    });
+    expect(item.hasAttribute('data-swiping')).toBe(false);
+    expect(toaster.getSnapshot().find((t) => t.id === 't1')?.open).toBe(true);
+  });
+
+  it('keeps tap-expand suppressed after a touch swipe held longer than 400ms, then allows a fresh tap', async () => {
+    const toaster = mountToast({ layout: 'stack' });
+    await flushHost();
+    act(() => {
+      toaster.add({ id: 't1', title: 'First' });
+      toaster.add({ id: 't2', title: 'Second' });
+    });
+
+    const front = screen.getByText('Second');
+    const region = front.closest('section') as HTMLElement;
+    let now = 1000;
+    const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => now);
+
+    try {
+      act(() => {
+        front.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 10, pointerType: 'touch', clientX: 100, clientY: 100 }));
+        window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 10, pointerType: 'touch', clientX: 100, clientY: 118 }));
+      });
+      // Hold swipe for 600ms (> 400ms quiet window) before releasing.
+      now = 1600;
+      act(() => {
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 10, pointerType: 'touch', clientX: 100, clientY: 118 }));
+        front.dispatchEvent(new PointerEvent('click', { bubbles: true, detail: 1, pointerId: 10, pointerType: 'touch' }));
+      });
+      expect(region.hasAttribute('data-expanded')).toBe(false);
+
+      // A subsequent real tap within 400ms (even if the swipe produced no click) still expands.
+      now = 1700;
+      act(() => {
+        front.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 11, pointerType: 'touch', clientX: 100, clientY: 100 }));
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 11, pointerType: 'touch', clientX: 100, clientY: 100 }));
+        front.dispatchEvent(new PointerEvent('click', { bubbles: true, detail: 1, pointerId: 11, pointerType: 'touch' }));
+      });
+      expect(region.hasAttribute('data-expanded')).toBe(true);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
+
+  it('zeroes stale flick velocity when held still >100ms before release', async () => {
+    const toaster = mountToast({ placement: 'bottom-end' });
+    await flushHost();
+    act(() => void toaster.add({ id: 't1', title: 'Pause before drop' }));
+
+    const title = screen.getByText('Pause before drop');
+    const down = new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 12, clientX: 100, clientY: 100 });
+    Object.defineProperty(down, 'timeStamp', { value: 100 });
+    const move = new PointerEvent('pointermove', { bubbles: true, pointerId: 12, clientX: 100, clientY: 120 });
+    Object.defineProperty(move, 'timeStamp', { value: 105 });
+    const up = new PointerEvent('pointerup', { bubbles: true, pointerId: 12, clientX: 100, clientY: 120 });
+    Object.defineProperty(up, 'timeStamp', { value: 260 });
+
+    act(() => {
+      title.dispatchEvent(down);
+      window.dispatchEvent(move);
+      window.dispatchEvent(up);
+    });
+    expect(toaster.getSnapshot().find((t) => t.id === 't1')?.open).toBe(true);
+  });
 });

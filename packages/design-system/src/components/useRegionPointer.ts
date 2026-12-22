@@ -152,6 +152,7 @@ export function useRegionPointer(
       setHovered(hoverIds.current.size > 0);
     }),
     onPointerDown: alongside(theirs.onPointerDown, (event: ReactPointerEvent<HTMLElement>) => {
+      quietTapUntil.current = 0;
       const tap = event.pointerType !== 'mouse' && !hoverIds.current.has(event.pointerId);
       tapFrom.current = tap;
       if (!tap) return;

@@ -8,6 +8,7 @@ import { Button } from '../components/Button.js';
 import { Dialog, type DialogCloseReason } from '../components/Dialog.js';
 import { Drawer } from '../components/Drawer.js';
 import { Popover } from '../components/Popover.js';
+import { emulateMedia } from '../test/media.js';
 import { settle } from '../test/settle.js';
 
 function Themed({ children }: { children: ReactNode }) {
@@ -621,6 +622,7 @@ describe('BottomSheet rubber-band overdrag', () => {
     expect(stretched).toBeGreaterThan(restHeight + 5);
     expect(stretched).toBeLessThanOrEqual(window.innerHeight + 0.5);
     window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 100 }));
+    await waitFor(() => expect(Math.abs(dialog.getBoundingClientRect().height - restHeight)).toBeLessThan(2));
 
     // Pull downward below the lowest snap point with dismissOnDrag={false}: resists instead of closing, scrim stays 1.
     handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, button: 0, clientX: 100, clientY: 200 }));
@@ -631,5 +633,31 @@ describe('BottomSheet rubber-band overdrag', () => {
     expect(dialog.style.getPropertyValue('--_scrim-progress')).toBe('1');
     window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2, button: 0, clientX: 100, clientY: 400 }));
     expect(dialog.open).toBe(true);
+    await waitFor(() => expect(Math.abs(dialog.getBoundingClientRect().height - restHeight)).toBeLessThan(2));
+  });
+
+  it('clamps without overdrag under prefers-reduced-motion: reduce', async () => {
+    await emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    try {
+      render(
+        <Themed>
+          <BottomSheet.Root open onOpenChange={() => undefined} snapPoints={['mid']} dismissOnDrag={false}>
+            <BottomSheet.Title>Quiet Sheet</BottomSheet.Title>
+            <p>Body</p>
+          </BottomSheet.Root>
+        </Themed>,
+      );
+      const dialog = screen.getByRole('dialog', { name: 'Quiet Sheet' }) as HTMLDialogElement;
+      await waitFor(() => expect(dialog.hasAttribute('data-entered')).toBe(true));
+      const handle = dialog.querySelector('[data-todae-sheet-drag-handle]') as HTMLElement;
+      const restHeight = dialog.getBoundingClientRect().height;
+
+      handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3, button: 0, clientX: 100, clientY: 300 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 3, button: 0, clientX: 100, clientY: 100 }));
+      expect(Math.abs(dialog.getBoundingClientRect().height - restHeight)).toBeLessThan(1.5);
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 3, button: 0, clientX: 100, clientY: 100 }));
+    } finally {
+      await emulateMedia([]);
+    }
   });
 });
