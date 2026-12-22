@@ -41,6 +41,7 @@ import { TODAE_STRINGS } from '../lib/i18n/todaeStrings';
 import { MOTION_CHOICES, withMotion, type MotionChoice } from './playground/motion';
 import { PRESETS, type ThemePreset } from './playground/presets';
 import { ICON_LIBRARIES } from './iconLibraries';
+import { ContrastPanel } from './playground/ContrastPanel';
 import { MotionStage } from './playground/MotionStage';
 import { optInMotion } from './playground/replay';
 import { Preview, type PreviewToaster } from './playground/Preview';
@@ -715,6 +716,17 @@ export function Playground({ locale }: { locale: Locale }) {
     </section>
   );
 
+  const contrastSection = (
+    <ContrastPanel
+      appearance={resolved}
+      overrides={overrides}
+      copy={t}
+      onApplyFix={(path, value) =>
+        setEdits((prev) => ({ ...prev, [resolved]: { ...prev[resolved], [path]: value } }))
+      }
+    />
+  );
+
   return (
     <div className="playground">
       {/* On narrow screens the controls are in the sheet, so the rail is only the intro, not a landmark. */}
@@ -729,6 +741,7 @@ export function Playground({ locale }: { locale: Locale }) {
             {narrow ? null : (
               <>
                 {themeControls}
+                {contrastSection}
                 {tokenSection}
                 {codePanel}
                 {packageNameField}
@@ -820,6 +833,7 @@ export function Playground({ locale }: { locale: Locale }) {
             </BottomSheet.Header>
             <BottomSheet.Body className="pg-sheet-body">
               {themeControls}
+              {contrastSection}
               {tokenSection}
               {codePanel}
               {packageNameField}

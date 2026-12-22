@@ -1246,6 +1246,104 @@ table {
   outline-offset: var(--todae-focus-ring-offset);
 }
 
+.pg-contrast {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.pg-contrast .pg-heading {
+  margin: 0;
+}
+
+.pg-contrast-status {
+  margin: 0;
+  color: var(--todae-color-fg-muted);
+  font-size: 0.75rem;
+}
+
+.pg-contrast-status:empty {
+  display: none;
+}
+
+.pg-contrast-list {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.pg-contrast-row {
+  display: grid;
+  gap: 0.375rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.625rem;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  background: var(--todae-color-bg-canvas);
+}
+
+.pg-contrast-row:not([data-pass]) {
+  border-color: var(--todae-color-danger-default);
+}
+
+.pg-contrast-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pg-contrast-swatch {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.5rem;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-sm);
+  font-size: 0.75rem;
+  font-weight: var(--todae-font-weight-bold);
+}
+
+.pg-contrast-names {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.pg-contrast-names code {
+  padding: 0;
+  background: none;
+  font-size: 0.75rem;
+}
+
+.pg-contrast-on,
+.pg-contrast-over {
+  color: var(--todae-color-fg-muted);
+  font-size: 0.75rem;
+}
+
+.pg-contrast-score {
+  flex: none;
+  font-family: var(--todae-font-family-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--todae-color-danger-default);
+}
+
+.pg-contrast-score[data-pass] {
+  color: var(--todae-color-fg-muted);
+}
+
+.pg-contrast-fix {
+  display: flex;
+}
+
+.pg-contrast-all-list {
+  margin-block-start: 0.5rem;
+}
+
 /* Narrow screens: the token editor moves into a sheet, so the stage sits
    right under the theme controls. Same breakpoint as NARROW in Playground. */
 @media screen and (width < 64rem) {

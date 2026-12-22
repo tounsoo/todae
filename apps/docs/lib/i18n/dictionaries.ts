@@ -119,6 +119,15 @@ export type Dictionary = {
     | 'importEmpty'
     | 'importMissingFiles'
     | 'importFailed'
+    | 'contrast'
+    | 'contrastAllPass'
+    | 'contrastFailing'
+    | 'contrastOn'
+    | 'contrastMeter'
+    | 'contrastFix'
+    | 'contrastFixLabel'
+    | 'contrastFixed'
+    | 'contrastShowAll'
     | 'stage',
     string
   >;
@@ -280,6 +289,15 @@ const en: Dictionary = {
     importEmpty: 'No Todae theme overrides were found.',
     importMissingFiles: 'Missing referenced files: {files}. Select them together with resolver.json, or upload a .zip package.',
     importFailed: 'Could not read that theme file. Check the JSON and try again.',
+    contrast: 'Contrast (APCA)',
+    contrastAllPass: 'All pass',
+    contrastFailing: '{count} failing',
+    contrastOn: 'on',
+    contrastMeter: '{pair}: Lc {lc}, minimum {min}',
+    contrastFix: 'Fix {path} → L {to}',
+    contrastFixLabel: 'Set {path} lightness from {from} to {to} for Lc {lc}',
+    contrastFixed: 'Set {path} lightness to {to} (Lc {lc}).',
+    contrastShowAll: 'All {count} pairs',
     stage: 'Preview',
   },
   packageNameProblems: {
@@ -452,6 +470,15 @@ const ko: Dictionary = {
     importEmpty: 'Todae 테마 오버라이드를 찾지 못했습니다.',
     importMissingFiles: '참조한 파일이 없습니다: {files}. resolver.json과 함께 고르거나 .zip 패키지를 올리세요.',
     importFailed: '테마 파일을 읽지 못했습니다. JSON을 확인한 뒤 다시 시도하세요.',
+    contrast: '대비 (APCA)',
+    contrastAllPass: '모두 통과',
+    contrastFailing: '{count}개 미달',
+    contrastOn: '/',
+    contrastMeter: '{pair}: Lc {lc}, 최소 {min}',
+    contrastFix: '{path} 자동 보정 → L {to}',
+    contrastFixLabel: '{path} 명도를 {from}에서 {to}(으)로 바꿔 Lc {lc} 달성',
+    contrastFixed: '{path} 명도를 {to}(으)로 맞췄습니다 (Lc {lc}).',
+    contrastShowAll: '전체 {count}개 쌍 보기',
     stage: '미리보기',
   },
   packageNameProblems: {
