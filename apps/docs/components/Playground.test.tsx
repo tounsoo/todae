@@ -273,6 +273,7 @@ describe('Playground', () => {
     expect(preview.queryByRole('dialog', { name: '새 청구서' })).toBeNull();
     expect(screen.getByRole('region', { name: '오버라이드' })).toBeTruthy();
     expect(screen.getByText('모션 (motion)')).toBeTruthy();
+    expect(screen.getByRole('group', { name: '방향 (dir)' })).toBeTruthy();
     // Names Todae writes itself come from StringsProvider.
     expect(preview.getByRole('navigation', { name: '이동 경로' })).toBeTruthy();
     expect(preview.getAllByRole('button', { name: '닫기' })).toHaveLength(2);
@@ -365,5 +366,15 @@ describe('Playground', () => {
     expect(within(stage()).getByText(/set the range to last quarter/)).toBeTruthy();
     expect(copyButton.querySelector('.lucide-check')).toBeNull();
     expect(good.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('switches the preview stage between ltr and rtl', () => {
+    render(<Playground locale="en" />);
+    const group = within(screen.getByRole('group', { name: 'Direction' }));
+    expect(stage().getAttribute('dir')).toBe('ltr');
+    fireEvent.click(group.getByRole('button', { name: 'rtl' }));
+    expect(stage().getAttribute('dir')).toBe('rtl');
+    fireEvent.click(group.getByRole('button', { name: 'ltr' }));
+    expect(stage().getAttribute('dir')).toBe('ltr');
   });
 });

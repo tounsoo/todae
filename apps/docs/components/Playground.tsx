@@ -54,6 +54,37 @@ type Layer = keyof typeof LAYERS;
 const LAYER_NAMES = Object.keys(LAYERS) as Layer[];
 const APPEARANCES = ['system', 'light', 'dark'] as const;
 const DENSITIES = ['compact', 'comfortable', 'spacious'] as const;
+const DIRECTIONS = ['ltr', 'rtl'] as const;
+type Direction = (typeof DIRECTIONS)[number];
+
+function ModeToggle<T extends string>({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  options: readonly T[];
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div>
+      <span className="pg-heading" id={id}>
+        {label}
+      </span>
+      <ToggleGroup.Root aria-labelledby={id} value={value} onValueChange={(next) => next && onChange(next as T)}>
+        {options.map((option) => (
+          <ToggleGroup.Item key={option} value={option} lang="en">
+            {option}
+          </ToggleGroup.Item>
+        ))}
+      </ToggleGroup.Root>
+    </div>
+  );
+}
 
 const NO_EDITS = { light: {}, dark: {} };
 
@@ -286,6 +317,7 @@ export function Playground({ locale }: { locale: Locale }) {
   const [motion, setMotion] = useState<MotionChoice>('preset');
   // Todae's own glyphs, or one of three icon libraries for the preview's icons and glyphs.
   const [iconsId, setIconsId] = useState('todae');
+  const [direction, setDirection] = useState<Direction>('ltr');
   const [layer, setLayer] = useState<Layer>('semantic');
   const [filter, setFilter] = useState('');
   const [presetId, setPresetId] = useState(PRESETS[0]?.id ?? 'graphite');
@@ -508,54 +540,9 @@ export function Playground({ locale }: { locale: Locale }) {
       </fieldset>
 
       <div className="pg-section pg-modes">
-        <div>
-          <span className="pg-heading" id="pg-appearance">
-            {t.appearance}
-          </span>
-          <ToggleGroup.Root
-            aria-labelledby="pg-appearance"
-            value={appearance}
-            onValueChange={(next) => next && setAppearance(next as Appearance)}
-          >
-            {APPEARANCES.map((value) => (
-              <ToggleGroup.Item key={value} value={value} lang="en">
-                {value}
-              </ToggleGroup.Item>
-            ))}
-          </ToggleGroup.Root>
-        </div>
-        <div>
-          <span className="pg-heading" id="pg-density">
-            {t.density}
-          </span>
-          <ToggleGroup.Root
-            aria-labelledby="pg-density"
-            value={density}
-            onValueChange={(next) => next && setDensity(next as Density)}
-          >
-            {DENSITIES.map((value) => (
-              <ToggleGroup.Item key={value} value={value} lang="en">
-                {value}
-              </ToggleGroup.Item>
-            ))}
-          </ToggleGroup.Root>
-        </div>
-        <div>
-          <span className="pg-heading" id="pg-motion">
-            {t.motion}
-          </span>
-          <ToggleGroup.Root
-            aria-labelledby="pg-motion"
-            value={motion}
-            onValueChange={(next) => next && setMotion(next as MotionChoice)}
-          >
-            {MOTION_CHOICES.map((value) => (
-              <ToggleGroup.Item key={value} value={value} lang="en">
-                {value}
-              </ToggleGroup.Item>
-            ))}
-          </ToggleGroup.Root>
-        </div>
+        <ModeToggle id="pg-appearance" label={t.appearance} value={appearance} options={APPEARANCES} onChange={setAppearance} />
+        <ModeToggle id="pg-density" label={t.density} value={density} options={DENSITIES} onChange={setDensity} />
+        <ModeToggle id="pg-motion" label={t.motion} value={motion} options={MOTION_CHOICES} onChange={setMotion} />
         <div>
           <span className="pg-heading" id="pg-icons">
             {t.icons}
@@ -571,6 +558,7 @@ export function Playground({ locale }: { locale: Locale }) {
             ))}
           </ToggleGroup.Root>
         </div>
+        <ModeToggle id="pg-direction" label={t.direction} value={direction} options={DIRECTIONS} onChange={setDirection} />
       </div>
     </>
   );
@@ -621,6 +609,7 @@ export function Playground({ locale }: { locale: Locale }) {
           aria-label={t.stage}
           appearance={appearance}
           overrides={overrides}
+          dir={direction}
           data-density={density}
           data-preset={presetId}
         >
