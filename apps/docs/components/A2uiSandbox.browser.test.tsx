@@ -17,9 +17,14 @@ describe('A2uiSandbox in browser', () => {
     await page.viewport(1280, 900);
     render(
       <Providers>
-        <main>
-          <A2uiSandbox />
-        </main>
+        <div className="layout">
+          <div className="sidebar" aria-hidden="true" />
+          <main>
+            <div className="docs-prose">
+              <A2uiSandbox />
+            </div>
+          </main>
+        </div>
       </Providers>,
     );
     await frame();

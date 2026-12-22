@@ -93,14 +93,14 @@ export function A2uiSandbox() {
   const { source, parsed, lastValidSurfaces } = editorState;
   const baseSurfaces = parsed.ok ? parsed.surfaces : lastValidSurfaces;
   const surfaceTrees = useMemo(
-    () => baseSurfaces.map((surface) => ({ id: surface.id, tree: buildSurfaceTree(surface, MAX_RENDER_NODES) })),
+    () => baseSurfaces.map((surface) => buildSurfaceTree(surface, MAX_RENDER_NODES)),
     [baseSurfaces],
   );
   const activeSurfaces = useMemo(
     () =>
       baseSurfaces.map((surface, index) => ({
         surface: Object.hasOwn(dataOverrides, surface.id) ? { ...surface, data: dataOverrides[surface.id] } : surface,
-        tree: surfaceTrees[index]?.tree ?? null,
+        tree: surfaceTrees[index] ?? null,
       })),
     [baseSurfaces, surfaceTrees, dataOverrides],
   );

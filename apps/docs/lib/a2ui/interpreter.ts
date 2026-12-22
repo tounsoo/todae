@@ -6,8 +6,6 @@ export type A2uiComponent = {
   [key: string]: unknown;
 };
 
-export type A2uiChildRef = string | { id: string; basePath?: string };
-
 export type A2uiSurfaceState = {
   id: string;
   catalogId: string;
