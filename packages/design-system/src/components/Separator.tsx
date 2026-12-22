@@ -7,7 +7,7 @@ export type SeparatorOrientation = 'horizontal' | 'vertical';
 
 /** A native `hr`, the thematic break between groups of content. It keeps the separator role. */
 export type SeparatorRootProps = ComponentPropsWithRef<'hr'> & {
-  /** Direction the rule runs. Default: `"horizontal"`. */
+  /** Direction the rule runs. Vertical sets `aria-orientation="vertical"` and stretches across a flex or grid row. Default: `"horizontal"`. */
   orientation?: SeparatorOrientation;
 };
 

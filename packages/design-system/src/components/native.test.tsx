@@ -159,5 +159,8 @@ describe('native element components', () => {
     rerender(<Separator.Root orientation="horizontal" data-testid="sep" />);
     expect(sep.hasAttribute('data-orientation')).toBe(false);
     expect(sep.hasAttribute('aria-orientation')).toBe(false);
+    rerender(<Separator.Root orientation="vertical" aria-orientation="horizontal" data-testid="sep" />);
+    expect(sep.getAttribute('data-orientation')).toBe('vertical');
+    expect(sep.getAttribute('aria-orientation')).toBe('horizontal');
   });
 });
