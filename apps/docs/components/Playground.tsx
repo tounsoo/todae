@@ -32,7 +32,7 @@ import {
   type ThemeOverride,
   type ThemeOverrideKey,
 } from '@tounsoo/todae';
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import type { ImportedTheme } from '../lib/token-package/importResolver';
@@ -41,6 +41,7 @@ import { TODAE_STRINGS } from '../lib/i18n/todaeStrings';
 import { MOTION_CHOICES, withMotion, type MotionChoice } from './playground/motion';
 import { PRESETS, type ThemePreset } from './playground/presets';
 import { ICON_LIBRARIES } from './iconLibraries';
+import { ContrastPanel } from './playground/ContrastPanel';
 import { MotionStage } from './playground/MotionStage';
 import { optInMotion } from './playground/replay';
 import { Preview, type PreviewToaster } from './playground/Preview';
@@ -374,7 +375,10 @@ export function Playground({ locale }: { locale: Locale }) {
   // Everything the stage applies in one appearance: the preset with its motion, then the edits.
   // The JSON and the token package export the same, so a new kind of setting added here reaches both.
   const themeFor = (side: 'light' | 'dark'): ThemeOverride => ({ ...presetFor(side), ...edits[side] });
-  const overrides = themeFor(resolved);
+  const overrides = useMemo(
+    () => ({ ...withMotion(preset?.[resolved] ?? {}, motion), ...edits[resolved] }),
+    [preset, resolved, motion, edits],
+  );
   const paths = LAYERS[layer].filter((path) => path.includes(filter.trim().toLowerCase()));
   const changed = Object.keys(edits.light).length + Object.keys(edits.dark).length;
 
@@ -715,6 +719,17 @@ export function Playground({ locale }: { locale: Locale }) {
     </section>
   );
 
+  const contrastSection = (
+    <ContrastPanel
+      appearance={resolved}
+      overrides={overrides}
+      copy={t}
+      onApplyFix={(path, value) =>
+        setEdits((prev) => ({ ...prev, [resolved]: { ...prev[resolved], [path]: value } }))
+      }
+    />
+  );
+
   return (
     <div className="playground">
       {/* On narrow screens the controls are in the sheet, so the rail is only the intro, not a landmark. */}
@@ -729,6 +744,7 @@ export function Playground({ locale }: { locale: Locale }) {
             {narrow ? null : (
               <>
                 {themeControls}
+                {contrastSection}
                 {tokenSection}
                 {codePanel}
                 {packageNameField}
@@ -820,6 +836,7 @@ export function Playground({ locale }: { locale: Locale }) {
             </BottomSheet.Header>
             <BottomSheet.Body className="pg-sheet-body">
               {themeControls}
+              {contrastSection}
               {tokenSection}
               {codePanel}
               {packageNameField}

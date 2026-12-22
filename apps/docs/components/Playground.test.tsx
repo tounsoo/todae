@@ -463,4 +463,36 @@ describe('Playground', () => {
     fireEvent.click(screen.getByLabelText('Graphite'));
     expect((screen.getByLabelText('Package name') as HTMLInputElement).value).toBe('graphite-tokens');
   });
+
+  it('shows live APCA contrast gauges and auto-fixes a failing accent lightness with focus and status recovery', async () => {
+    render(<Playground locale="en" />);
+    const contrast = screen.getByRole('region', { name: 'Contrast (APCA)' });
+    expect(await within(contrast).findByText('All pass')).toBeTruthy();
+    const status = within(contrast).getByRole('status');
+    expect(status.textContent).toBe('');
+
+    fireEvent.change(screen.getByLabelText('color.accent.default'), { target: { value: 'oklch(0.88 0.08 165)' } });
+    expect(await within(contrast).findByText(/failing/)).toBeTruthy();
+
+    const fixButton = within(contrast).getAllByRole('button', { name: /^Fix color\.accent\.default → L / })[0]!;
+    fixButton.focus();
+    fireEvent.click(fixButton);
+    expect(await within(contrast).findByText('All pass')).toBeTruthy();
+    expect(stage().style.getPropertyValue('--todae-color-accent-default')).not.toBe('oklch(0.88 0.08 165)');
+    expect(document.activeElement).toBe(within(contrast).getByRole('heading', { name: 'Contrast (APCA)' }));
+    expect(status.textContent).toContain('Set color.accent.default lightness');
+
+    fireEvent.click(screen.getByRole('button', { name: 'dark' }));
+    expect(status.textContent).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'light' }));
+    expect(status.textContent).toBe('');
+
+    fireEvent.change(screen.getByLabelText('color.accent.default'), { target: { value: 'oklch(0.88 0.08 165)' } });
+    const fixAgain = within(contrast).getAllByRole('button', { name: /^Fix color\.accent\.default → L / })[0]!;
+    fireEvent.click(fixAgain);
+    expect(status.textContent).toContain('Set color.accent.default lightness');
+
+    fireEvent.change(screen.getByLabelText('color.fg.muted'), { target: { value: 'oklch(0.45 0 0)' } });
+    expect(status.textContent).toBe('');
+  });
 });
