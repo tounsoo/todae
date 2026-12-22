@@ -244,7 +244,7 @@ declare module '@tounsoo/todae' {
 }
 ```
 
-`<Button.Root variant="outline">`, `<Text.Root variant="caption">` (which renders `data-variant="caption"`), `<DensityProvider density="roomy">` and, for a `brisk` context of the `motion` modifier, `<MotionProvider motion="brisk">` now type check and pick up the new tokens. For jsdom unit tests of your wrapped components, import `@tounsoo/todae/test-setup` in your test setup file to install the `<dialog>`, Popover API, `inert`, `PointerEvent`, `checkVisibility`, `getComputedStyle`, `CSS.supports` and `matchMedia` polyfills Todae relies on.
+`<Button.Root variant="outline">`, `<DensityProvider density="roomy">` and, for a `brisk` context of the `motion` modifier, `<MotionProvider motion="brisk">` now type check and pick up the new tokens. `<Text.Root variant="caption">` type checks and emits `data-variant="caption"` for your own CSS (built-in text tokens apply only to `variant="label"` unless you add a modifier).
 
 ## Wrapping a component
 
@@ -274,3 +274,5 @@ function AcmeOption({ className, ...props }: OptionListOptionProps) {
 To keep your own ref alongside one a hook gives you, combine them with `composeRefs`.
 
 Restyle through tokens first. A class on a part works for layout, but colors and spacing set through tokens follow appearance and density, and a class does not.
+
+For jsdom unit tests of your wrapped components, import `@tounsoo/todae/test-setup` in your test setup file to install the `<dialog>`, Popover API, `inert`, `PointerEvent`, `getAnimations`, `animate`, `checkVisibility`, `getComputedStyle`, `CSS.supports` and `matchMedia` polyfills Todae relies on.

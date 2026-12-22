@@ -23,7 +23,7 @@ export function workerFiles(includes, docs) {
 
 export function buildWorker({ docs, out, includes }) {
   const config = JSON.parse(readFileSync(join(docs, 'wrangler.jsonc'), 'utf8'));
-  const docsOrigin = process.env.DOCS_ORIGIN?.trim() || DEFAULT_DOCS_ORIGIN;
+  const docsOrigin = process.env.DOCS_ORIGIN?.trim().replace(/\/+$/, '') || DEFAULT_DOCS_ORIGIN;
   const scratch = mkdtempSync(join(tmpdir(), 'todae-worker-'));
   try {
     const bundleConfig = join(scratch, 'wrangler.json');

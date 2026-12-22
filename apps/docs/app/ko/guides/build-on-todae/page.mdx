@@ -244,7 +244,7 @@ declare module '@tounsoo/todae' {
 }
 ```
 
-이제 `<Button.Root variant="outline">`, `data-variant="caption"`을 렌더링하는 `<Text.Root variant="caption">`, `<DensityProvider density="roomy">`, 그리고 `motion` 모디파이어에 `brisk` 컨텍스트를 둔 경우 `<MotionProvider motion="brisk">`가 타입 검사를 통과하고 새 토큰을 사용합니다. 감싼 컴포넌트를 jsdom 단위 테스트로 검증할 때는 테스트 셋업 파일에서 `@tounsoo/todae/test-setup`을 불러오면 Todae가 쓰는 `<dialog>`, Popover API, `inert`, `PointerEvent`, `checkVisibility`, `getComputedStyle`, `CSS.supports`, `matchMedia` 폴리필이 함께 설치됩니다.
+이제 `<Button.Root variant="outline">`, `<DensityProvider density="roomy">`, 그리고 `motion` 모디파이어에 `brisk` 컨텍스트를 둔 경우 `<MotionProvider motion="brisk">`가 타입 검사를 통과하고 새 토큰을 사용합니다. `<Text.Root variant="caption">`은 타입 검사를 통과하고 직접 작성한 CSS에서 쓸 수 있도록 `data-variant="caption"`을 렌더링합니다(기본 텍스트 토큰은 모디파이어를 추가하지 않는 한 `variant="label"`에만 적용됩니다).
 
 ## 컴포넌트 감싸기
 
@@ -274,3 +274,5 @@ function AcmeOption({ className, ...props }: OptionListOptionProps) {
 훅이 주는 ref와 함께 자신의 ref도 유지하려면 `composeRefs`로 합치세요.
 
 먼저 토큰으로 스타일을 바꾸세요. 파트에 클래스를 붙이는 것은 레이아웃에는 괜찮지만, 토큰으로 설정한 색상과 간격은 appearance와 density를 따르고 클래스는 그렇지 않습니다.
+
+감싼 컴포넌트를 jsdom 단위 테스트로 검증할 때는 테스트 셋업 파일에서 `@tounsoo/todae/test-setup`을 불러오면 Todae가 쓰는 `<dialog>`, Popover API, `inert`, `PointerEvent`, `getAnimations`, `animate`, `checkVisibility`, `getComputedStyle`, `CSS.supports`, `matchMedia` 폴리필이 함께 설치됩니다.

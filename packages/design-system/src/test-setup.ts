@@ -1,8 +1,9 @@
 /**
  * Runner-agnostic jsdom polyfills for the browser APIs Todae relies on:
  * `<dialog>`, `inert`, `PointerEvent`, Popover API (`showPopover`, `hidePopover`,
- * `togglePopover`), `getAnimations`, `animate`, `checkVisibility`, `CSS.supports`
- * and `window.matchMedia`.
+ * `togglePopover`), `getAnimations`, `animate`, `checkVisibility`,
+ * `getComputedStyle` pseudo-element tolerance, `CSS.supports` and
+ * `window.matchMedia`.
  *
  * Importing `@tounsoo/todae/test-setup` installs them automatically, or call
  * `setupTestEnv()` explicitly.
@@ -113,6 +114,7 @@ function polyfillRendering(): void {
 
 let computedStyleInstalled = false;
 
+// jsdom throws "Not implemented" when getComputedStyle is called with a pseudo-element argument.
 function polyfillComputedStyle(): void {
   if (typeof window === 'undefined' || computedStyleInstalled) return;
   computedStyleInstalled = true;
