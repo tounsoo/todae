@@ -4321,7 +4321,15 @@
     {
       "name": "Separator.Root",
       "description": "A native hr drawn from the separator tokens. It keeps the separator role; takes native hr attributes.",
-      "props": []
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "description": "Direction the rule runs. Vertical sets aria-orientation=\"vertical\" and stretches across a flex or grid row.",
+          "default": "\"horizontal\""
+        }
+      ]
     },
     {
       "name": "Skeleton.Root",

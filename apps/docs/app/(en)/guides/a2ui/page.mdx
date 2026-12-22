@@ -38,7 +38,7 @@ Send the same id in each of these places.
     <tr><td>Card</td><td><code>Card.Root</code></td><td>One <code>child</code>. Card takes any number of children, so render that one child inside it.</td></tr>
     <tr><td>Tabs</td><td><code>Tabs.Root</code></td><td><code>tabs</code> is <code>title</code> plus <code>child</code>. Render <code>Tabs.List</code>, <code>Tabs.Tab</code>, and <code>Tabs.Panel</code>, paired by <code>value</code>. The catalog has no selected tab. The app holds it, starting at the first tab.</td></tr>
     <tr><td>Modal</td><td><code>Dialog.Root</code></td><td><code>trigger</code> and <code>content</code> are child ids. Dialog has no trigger part. Render the trigger and set <code>open</code> from a click on a wrapper around it. Put <code>content</code> in <code>Dialog.Body</code>, and include <code>Dialog.Close</code>.</td></tr>
-    <tr><td>Divider</td><td><code>Separator.Root</code></td><td><code>axis</code> is <code>horizontal</code> (default) or <code>vertical</code>. Separator is an <code>hr</code> and has no orientation. A vertical rule is the app's border.</td></tr>
+    <tr><td>Divider</td><td><code>Separator.Root</code></td><td><code>axis</code> maps directly to <code>orientation</code> (<code>horizontal</code> by default, or <code>vertical</code>).</td></tr>
     <tr><td>Button</td><td><code>Button.Root</code></td><td><code>child</code> is the label component, rendered inside the button. <code>action</code> resolves to a function. Call it from <code>onClick</code>. <code>variant</code> <code>primary</code> is <code>primary</code>, <code>borderless</code> is <code>ghost</code>, and <code>default</code> is <code>secondary</code>.</td></tr>
     <tr><td>TextField</td><td><code>Field</code></td><td><code>label</code> is <code>Label.Root</code>, which requires <code>htmlFor</code>. <code>value</code> is a string, and the binder adds <code>setValue</code>. <code>shortText</code> is <code>Field.TextInput</code>. <code>obscured</code> is <code>type="password"</code>. <code>longText</code> is <code>Field.Textarea</code>. <code>number</code> is still a string on the wire. Parse it for <code>Field.NumberInput</code> and write the string back. <code>checks</code> set <code>isValid</code>. Pass <code>invalid</code> when that is false.</td></tr>
     <tr><td>CheckBox</td><td><code>Checkbox.Root</code></td><td><code>label</code> is the children. <code>value</code> is boolean. Bind <code>checked</code> and <code>onCheckedChange</code> to <code>setValue</code>.</td></tr>
@@ -189,7 +189,9 @@ const implementations = [
       </>
     );
   }),
-  createComponentImplementation(DividerApi, ({ props }) => <Separator.Root style={grow(props.weight)} />),
+  createComponentImplementation(DividerApi, ({ props }) => (
+    <Separator.Root orientation={props.axis === 'vertical' ? 'vertical' : 'horizontal'} style={grow(props.weight)} />
+  )),
   createComponentImplementation(ButtonApi, ({ props, buildChild }) => (
     <Button.Root variant={props.variant === 'primary' ? 'primary' : props.variant === 'borderless' ? 'ghost' : 'secondary'} onClick={() => props.action()}>
       {renderChild(props.child, buildChild)}
@@ -319,7 +321,7 @@ processor.processMessages([
 
 `a2aMetadata` is `message.metadata` on an A2A message. `mcpInitializeCapabilities` is `params.capabilities` on MCP `initialize`. `mcpCallMeta` is `params._meta` on a stateless `tools/call`. `catalog.id` is the basic catalog id.
 
-`TextField` sets `aria-label` from `label`. A visible label is `Label.Root` with `htmlFor` set to the field id. `number` parses the wire string for `Field.NumberInput` and writes a string back. A filterable `ChoicePicker` is `useCombobox` with `Field`, `OptionList`, and `Popover`, the [combobox](/recipes/combobox) recipe. There is no Combobox export. Unmapped icon names render nothing. A vertical `Divider` renders the same `Separator.Root`. `spaceAround` and `spaceEvenly` pack at the start.
+`TextField` sets `aria-label` from `label`. A visible label is `Label.Root` with `htmlFor` set to the field id. `number` parses the wire string for `Field.NumberInput` and writes a string back. A filterable `ChoicePicker` is `useCombobox` with `Field`, `OptionList`, and `Popover`, the [combobox](/recipes/combobox) recipe. There is no Combobox export. Unmapped icon names render nothing. `spaceAround` and `spaceEvenly` pack at the start.
 
 ## A catalog of your own
 

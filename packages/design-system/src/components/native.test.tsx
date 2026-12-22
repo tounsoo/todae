@@ -147,4 +147,17 @@ describe('native element components', () => {
     );
     expect(screen.getByRole('button', { name: 'Delete draft' })).toBeTruthy();
   });
+
+  it('sets vertical orientation attributes on Separator.Root only when vertical', () => {
+    const { rerender } = render(<Separator.Root data-testid="sep" />);
+    const sep = screen.getByTestId('sep');
+    expect(sep.hasAttribute('data-orientation')).toBe(false);
+    expect(sep.hasAttribute('aria-orientation')).toBe(false);
+    rerender(<Separator.Root orientation="vertical" data-testid="sep" />);
+    expect(sep.getAttribute('data-orientation')).toBe('vertical');
+    expect(sep.getAttribute('aria-orientation')).toBe('vertical');
+    rerender(<Separator.Root orientation="horizontal" data-testid="sep" />);
+    expect(sep.hasAttribute('data-orientation')).toBe(false);
+    expect(sep.hasAttribute('aria-orientation')).toBe(false);
+  });
 });

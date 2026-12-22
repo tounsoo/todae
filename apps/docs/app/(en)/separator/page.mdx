@@ -1,4 +1,5 @@
 import SeparatorBetween from '../../../examples/separator/SeparatorBetween';
+import SeparatorVertical from '../../../examples/separator/SeparatorVertical';
 
 # Separator
 
@@ -6,11 +7,15 @@ import SeparatorBetween from '../../../examples/separator/SeparatorBetween';
 
 <Example of={SeparatorBetween} />
 
-Server Components can import it from `@tounsoo/todae/separator`. Restyle it through `separator.color`, `separator.thickness` and `separator.space`, the margin above and below the rule.
+Pass `orientation="vertical"` to separate content side by side in a flex or grid row. The rule stretches across the row, moves `separator.space` to its inline sides, and sets `aria-orientation="vertical"`.
+
+<Example of={SeparatorVertical} />
+
+Server Components can import it from `@tounsoo/todae/separator`. Restyle it through `separator.color`, `separator.thickness` and `separator.space`, the margin on both sides of the rule.
 
 ## Accessible composition
 
-**Todae handles:** Style only. The native `<hr>` keeps its `separator` role, and Todae draws it from the `separator` tokens. `Menu.Separator` and `Toolbar.Separator` are their own parts, each a `div` with `role="separator"`; `Toolbar.Separator` also sets `aria-orientation` across the toolbar.
+**Todae handles:** Style and orientation. The native `<hr>` keeps its `separator` role, sets `aria-orientation="vertical"` when `orientation="vertical"`, and draws from the `separator` tokens. `Menu.Separator` and `Toolbar.Separator` are their own parts, each a `div` with `role="separator"`; `Toolbar.Separator` also sets `aria-orientation` across the toolbar.
 
 **You supply:** Only the choice of part: `Separator.Root` between groups of content, or the separator part of the [Menu](/menu) or [Toolbar](/toolbar) it sits in.
 
