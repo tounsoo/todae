@@ -89,6 +89,11 @@ describe('exportFigmaVariables', () => {
     expect(byId.get('var:disclosure.ring-radius')?.scopes).toEqual(['CORNER_RADIUS']);
     expect(byId.get('var:stack.gap-condensed')?.scopes).toEqual(['GAP']);
     expect(byId.get('var:separator.thickness')?.scopes).toEqual(['STROKE_FLOAT']);
+    expect(byId.get('var:menu.separator-thickness')?.scopes).toEqual(['STROKE_FLOAT']);
+    expect(byId.get('var:button.base.border-width')?.scopes).toEqual(['STROKE_FLOAT']);
+    expect(byId.get('var:dialog.max-width')?.scopes).toEqual(['WIDTH_HEIGHT']);
+    expect(byId.get('var:menu.min-width')?.scopes).toEqual(['WIDTH_HEIGHT']);
+    expect(byId.get('var:field.code.slot.font-size')?.scopes).toEqual(['FONT_SIZE']);
 
     const fontSans = byId.get('var:font.family.sans')!;
     expect(fontSans.resolvedType).toBe('STRING');
@@ -250,5 +255,97 @@ describe('exportFigmaVariables', () => {
       id: 'var:button.soft.bg.default',
     });
     expect(byId.get('var:button.soft.bg.default')).toBeDefined();
+  });
+
+  it('unwinds 2-hop fallback refs without false cycle errors and skips alias slots with mismatched types', () => {
+    const entries: ResolvedEntry[] = [
+      {
+        kind: 'set',
+        name: 'core',
+        extension: { layer: 'core' },
+        tokens: [
+          {
+            path: 'brand.leaf',
+            type: 'dimension',
+            value: { value: 12, unit: 'px' },
+            ref: null,
+            refs: [],
+            cssVar: '--todae-brand-leaf',
+            cssValue: '12px',
+            layer: 'core',
+            entry: { kind: 'set', name: 'core' },
+          },
+          {
+            path: 'brand.mid',
+            type: 'dimension',
+            value: { $ref: '#/brand/leaf/$value' },
+            ref: 'brand.leaf',
+            refs: [{ path: 'brand.leaf', type: 'dimension', role: 'value' }],
+            cssVar: '--todae-brand-mid',
+            cssValue: 'var(--todae-brand-leaf)',
+            layer: 'core',
+            entry: { kind: 'set', name: 'core' },
+          },
+          {
+            path: 'brand.top',
+            type: 'textTransform',
+            value: { $ref: '#/brand/mid/$value' },
+            ref: 'brand.mid',
+            refs: [{ path: 'brand.mid', type: 'dimension', role: 'value' }],
+            cssVar: '--todae-brand-top',
+            cssValue: 'var(--todae-brand-mid)',
+            layer: 'core',
+            entry: { kind: 'set', name: 'core' },
+          },
+        ],
+      },
+      {
+        kind: 'modifier',
+        name: 'badgeVariant',
+        extension: { layer: 'contract', alias: true },
+        defaultContext: 'a',
+        contexts: new Map([
+          [
+            'a',
+            [
+              {
+                path: 'badge.a.val',
+                type: 'color',
+                value: { colorSpace: 'oklch', components: [0.5, 0, 0] },
+                ref: null,
+                refs: [],
+                cssVar: '--todae-badge-a-val',
+                cssValue: 'oklch(0.5 0 0)',
+                layer: 'contract',
+                context: 'a',
+                entry: { kind: 'modifier', name: 'badgeVariant', context: 'a' },
+              },
+            ],
+          ],
+          [
+            'b',
+            [
+              {
+                path: 'badge.b.val',
+                type: 'dimension',
+                value: { value: 4, unit: 'px' },
+                ref: null,
+                refs: [],
+                cssVar: '--todae-badge-b-val',
+                cssValue: '4px',
+                layer: 'contract',
+                context: 'b',
+                entry: { kind: 'modifier', name: 'badgeVariant', context: 'b' },
+              },
+            ],
+          ],
+        ]),
+      },
+    ];
+
+    const exported = exportFigmaVariables(entries);
+    const top = exported.variables.find((v) => v.id === 'var:brand.top');
+    expect(top?.valuesByMode['mode:core:default']).toBe(12);
+    expect(exported.collections.find((c) => c.name === 'badgeVariant')).toBeUndefined();
   });
 });

@@ -109,8 +109,20 @@ function figmaTypeOf(dtcgType: string): FigmaResolvedType | null {
 
 function isOpacityToken(path: string, dtcgType: string): boolean {
   if (dtcgType !== 'number') return false;
-  const segments = path.split('.');
-  return segments[0] === 'opacity' || segments.includes('opacity');
+  return path.split('.').includes('opacity');
+}
+
+function isStrokeWidthSegment(segment: string): boolean {
+  return (
+    segment === 'border-width' ||
+    segment.endsWith('-border-width') ||
+    segment === 'ring-width' ||
+    segment.endsWith('-ring-width') ||
+    segment === 'stroke-width' ||
+    segment.endsWith('-stroke-width') ||
+    segment === 'thickness' ||
+    segment.endsWith('-thickness')
+  );
 }
 
 function scopesFor(path: string, dtcgType: string): string[] {
@@ -129,7 +141,7 @@ function scopesFor(path: string, dtcgType: string): string[] {
       }
       return ['ALL_FILLS', 'STROKE_COLOR'];
     case 'dimension':
-      if (segments[0] === 'radius' || segments.some((s) => s === 'radius' || s.endsWith('-radius'))) return ['CORNER_RADIUS'];
+      if (segments.some((s) => s === 'radius' || s.endsWith('-radius'))) return ['CORNER_RADIUS'];
       if (
         segments[0] === 'space' ||
         segments.some(
@@ -144,12 +156,12 @@ function scopesFor(path: string, dtcgType: string): string[] {
       ) {
         return ['GAP'];
       }
-      if (path.startsWith('font.size.') || path.endsWith('.font.size')) return ['FONT_SIZE'];
+      if (path.startsWith('font.size.') || path.endsWith('.font.size') || segments.includes('font-size')) return ['FONT_SIZE'];
       if (path.startsWith('font.letter-spacing.') || segments.includes('letter-spacing')) return ['LETTER_SPACING'];
       if (segments.includes('line-height') || segments.includes('leading')) return ['LINE_HEIGHT'];
       if (
         path === 'border.width' ||
-        segments.some((s) => s === 'thickness' || s.endsWith('-width')) ||
+        segments.some(isStrokeWidthSegment) ||
         (segments.includes('ring') && segments.includes('width'))
       ) {
         return ['STROKE_FLOAT'];
@@ -160,7 +172,7 @@ function scopesFor(path: string, dtcgType: string): string[] {
     case 'fontFamily':
       return ['FONT_FAMILY'];
     case 'number':
-      if (path.startsWith('font.leading.') || segments.includes('leading')) return [];
+      if (segments.includes('leading') || segments.includes('line-height')) return [];
       if (isOpacityToken(path, dtcgType)) return ['OPACITY'];
       return ['ALL_SCOPES'];
     default:
@@ -264,7 +276,7 @@ function convertLiteralValue(token: FlatToken, view: Map<string, FlatToken>): Fi
       if (Array.isArray(token.value)) {
         const first = token.value.find((item): item is string => typeof item === 'string' && item.trim().length > 0);
         if (!first) return fail(`figma: fontFamily "${token.path}" must contain at least one font name`);
-        return first;
+        return first.trim();
       }
       if (typeof token.value === 'string' && token.value.trim().length > 0) return token.value.trim();
       return fail(`figma: fontFamily "${token.path}" must be a non-empty string or string[]`);
@@ -294,13 +306,18 @@ function buildDefaultView(entries: readonly ResolvedEntry[]): Map<string, FlatTo
   return view;
 }
 
-function unwindToken(token: FlatToken, view: Map<string, FlatToken>, stack: string[] = []): FlatToken {
-  if (!isRef(token.value)) return token;
+function unwindToken(
+  token: FlatToken,
+  view: Map<string, FlatToken>,
+  originPath = token.path,
+  stack: string[] = [],
+): FlatToken {
+  if (!isRef(token.value)) return { ...token, path: originPath };
   if (stack.includes(token.path)) fail(`figma: token "${token.path}" refers to itself through ${stack.join(' → ')}`);
   const targetPath = pointerToPath(token.value.$ref, `Token "${token.path}"`);
   const target = view.get(targetPath);
   if (!target) fail(`figma: token "${targetPath}" referenced by "${token.path}" does not exist`);
-  return unwindToken({ ...target, path: token.path }, view, [...stack, token.path]);
+  return unwindToken(target, view, originPath, [...stack, token.path]);
 }
 
 function resolveModeValue(
