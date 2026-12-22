@@ -28,11 +28,11 @@ export type FigmaVariableAlias = {
   id: string;
 };
 
-/** Figma Variables resolved primitive value types. */
-export type FigmaResolvedType = 'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN';
+/** Figma Variables resolved primitive value types emitted from Todae tokens. */
+export type FigmaResolvedType = 'COLOR' | 'FLOAT' | 'STRING';
 
 /** Value stored in a Figma variable's `valuesByMode` map. */
-export type FigmaVariableValue = FigmaRgba | number | string | boolean | FigmaVariableAlias;
+export type FigmaVariableValue = FigmaRgba | number | string | FigmaVariableAlias;
 
 /** One Figma Variable Collection (e.g. `core`, `appearance`, `density`, `contract`, `buttonVariant`). */
 export type FigmaVariableCollection = {
@@ -107,6 +107,12 @@ function figmaTypeOf(dtcgType: string): FigmaResolvedType | null {
   }
 }
 
+function isOpacityToken(path: string, dtcgType: string): boolean {
+  if (dtcgType !== 'number') return false;
+  const segments = path.split('.');
+  return segments[0] === 'opacity' || segments.includes('opacity');
+}
+
 function scopesFor(path: string, dtcgType: string): string[] {
   const segments = path.split('.');
   switch (dtcgType) {
@@ -123,15 +129,28 @@ function scopesFor(path: string, dtcgType: string): string[] {
       }
       return ['ALL_FILLS', 'STROKE_COLOR'];
     case 'dimension':
-      if (segments[0] === 'radius' || segments.includes('radius')) return ['CORNER_RADIUS'];
-      if (segments[0] === 'space' || segments.includes('gap') || segments.includes('padding')) return ['GAP'];
+      if (segments[0] === 'radius' || segments.some((s) => s === 'radius' || s.endsWith('-radius'))) return ['CORNER_RADIUS'];
+      if (
+        segments[0] === 'space' ||
+        segments.some(
+          (s) =>
+            s === 'gap' ||
+            s.startsWith('gap-') ||
+            s.endsWith('-gap') ||
+            s === 'padding' ||
+            s.startsWith('padding-') ||
+            s.endsWith('-padding'),
+        )
+      ) {
+        return ['GAP'];
+      }
       if (path.startsWith('font.size.') || path.endsWith('.font.size')) return ['FONT_SIZE'];
       if (path.startsWith('font.letter-spacing.') || segments.includes('letter-spacing')) return ['LETTER_SPACING'];
+      if (segments.includes('line-height') || segments.includes('leading')) return ['LINE_HEIGHT'];
       if (
         path === 'border.width' ||
-        segments.includes('border-width') ||
-        path.endsWith('.ring.width') ||
-        segments.includes('ring-width')
+        segments.some((s) => s === 'thickness' || s.endsWith('-width')) ||
+        (segments.includes('ring') && segments.includes('width'))
       ) {
         return ['STROKE_FLOAT'];
       }
@@ -141,8 +160,8 @@ function scopesFor(path: string, dtcgType: string): string[] {
     case 'fontFamily':
       return ['FONT_FAMILY'];
     case 'number':
-      if (path.startsWith('font.leading.') || segments.includes('leading')) return ['LINE_HEIGHT'];
-      if (segments[0] === 'opacity' || segments.includes('opacity')) return ['OPACITY'];
+      if (path.startsWith('font.leading.') || segments.includes('leading')) return [];
+      if (isOpacityToken(path, dtcgType)) return ['OPACITY'];
       return ['ALL_SCOPES'];
     default:
       return ['ALL_SCOPES'];
@@ -191,8 +210,8 @@ function resolveOklch(
     fail(`figma: color "${path}" must be an OKLCH color object`);
   }
   const channels = value.components.map((component) => {
-    if (typeof component === 'number') return component;
-    if (!isRef(component)) fail(`figma: color "${path}" component must be a number or $ref`);
+    if (isFiniteNumber(component)) return component;
+    if (!isRef(component)) fail(`figma: color "${path}" component must be a finite number or $ref`);
     const ref = parseComponentPointer(component.$ref, `Token "${path}"`);
     const target = view.get(ref.path);
     if (!target) fail(`figma: color "${ref.path}" referenced by "${path}" does not exist`);
@@ -238,6 +257,7 @@ function convertLiteralValue(token: FlatToken, view: Map<string, FlatToken>): Fi
     case 'number':
     case 'fontWeight': {
       if (!isFiniteNumber(token.value)) return fail(`figma: ${token.type} "${token.path}" must be a finite number`);
+      if (isOpacityToken(token.path, token.type)) return round6(clamp01(token.value) * 100);
       return round6(token.value);
     }
     case 'fontFamily': {
@@ -274,6 +294,15 @@ function buildDefaultView(entries: readonly ResolvedEntry[]): Map<string, FlatTo
   return view;
 }
 
+function unwindToken(token: FlatToken, view: Map<string, FlatToken>, stack: string[] = []): FlatToken {
+  if (!isRef(token.value)) return token;
+  if (stack.includes(token.path)) fail(`figma: token "${token.path}" refers to itself through ${stack.join(' → ')}`);
+  const targetPath = pointerToPath(token.value.$ref, `Token "${token.path}"`);
+  const target = view.get(targetPath);
+  if (!target) fail(`figma: token "${targetPath}" referenced by "${token.path}" does not exist`);
+  return unwindToken({ ...target, path: token.path }, view, [...stack, token.path]);
+}
+
 function resolveModeValue(
   token: FlatToken,
   resolvedType: FigmaResolvedType,
@@ -285,11 +314,24 @@ function resolveModeValue(
     if (emittedTypes.get(targetPath) === resolvedType) {
       return { type: 'VARIABLE_ALIAS', id: variableId(targetPath) };
     }
-    const target = view.get(targetPath);
-    if (!target) fail(`figma: token "${targetPath}" referenced by "${token.path}" does not exist`);
-    return convertLiteralValue({ ...target, path: token.path }, view);
+    return convertLiteralValue(unwindToken(token, view), view);
   }
   return convertLiteralValue(token, view);
+}
+
+function allocateUniqueName(preferred: string, used: Set<string>, fallbackSuffix: string): string {
+  if (!used.has(preferred)) {
+    used.add(preferred);
+    return preferred;
+  }
+  let candidate = `${preferred}-${fallbackSuffix}`;
+  let index = 2;
+  while (used.has(candidate)) {
+    candidate = `${preferred}-${fallbackSuffix}-${index}`;
+    index += 1;
+  }
+  used.add(candidate);
+  return candidate;
 }
 
 /**
@@ -333,6 +375,7 @@ export function exportFigmaVariables(
   const setTokensByLayer = new Map<string, Map<string, EntryToken>>();
   const layerOrder: string[] = [];
   const modifierEntries: Array<Extract<ResolvedEntry, { kind: 'modifier' }>> = [];
+  const modifierNames = new Set<string>();
 
   const ensureLayer = (layer: string): Map<string, EntryToken> => {
     let map = setTokensByLayer.get(layer);
@@ -358,8 +401,10 @@ export function exportFigmaVariables(
         }
       }
       modifierEntries.push(entry);
+      modifierNames.add(entry.name);
     } else {
       modifierEntries.push(entry);
+      modifierNames.add(entry.name);
     }
   }
 
@@ -367,14 +412,32 @@ export function exportFigmaVariables(
   const collections: FigmaVariableCollection[] = [];
   const variables: FigmaVariable[] = [];
   const emittedVarIds = new Set<string>();
+  const usedCollectionNames = new Set<string>(modifierNames);
 
-  const emitSingleModeCollection = (name: string, tokensMap: Map<string, EntryToken>): void => {
+  const pushCollection = (
+    name: string,
+    defaultMode: string,
+    modes: Array<{ modeId: string; name: string }>,
+    colVars: FigmaVariable[],
+  ): void => {
+    if (colVars.length === 0) return;
+    collections.push({
+      id: collectionId(name),
+      name,
+      defaultModeId: defaultMode,
+      modes,
+      variableIds: colVars.map((v) => v.id),
+    });
+    variables.push(...colVars);
+  };
+
+  const emitSingleModeCollection = (layer: string, tokensMap: Map<string, EntryToken>): void => {
+    const name = allocateUniqueName(layer, usedCollectionNames, 'base');
     const colId = collectionId(name);
     const defaultMode = modeId(name, 'default');
-    const paths = [...tokensMap.keys()].sort(byCodePoint);
     const colVars: FigmaVariable[] = [];
 
-    for (const path of paths) {
+    for (const path of [...tokensMap.keys()].sort(byCodePoint)) {
       const token = tokensMap.get(path)!;
       const resolvedType = figmaTypeOf(token.type);
       if (!resolvedType) continue;
@@ -394,15 +457,7 @@ export function exportFigmaVariables(
       });
     }
 
-    if (colVars.length === 0) return;
-    collections.push({
-      id: colId,
-      name,
-      defaultModeId: defaultMode,
-      modes: [{ modeId: defaultMode, name: 'default' }],
-      variableIds: colVars.map((v) => v.id),
-    });
-    variables.push(...colVars);
+    pushCollection(name, defaultMode, [{ modeId: defaultMode, name: 'default' }], colVars);
   };
 
   const emitModifierCollection = (entry: Extract<ResolvedEntry, { kind: 'modifier' }>): void => {
@@ -455,15 +510,7 @@ export function exportFigmaVariables(
       });
     }
 
-    if (colVars.length === 0) return;
-    collections.push({
-      id: colId,
-      name,
-      defaultModeId: modeId(name, entry.defaultContext),
-      modes,
-      variableIds: colVars.map((v) => v.id),
-    });
-    variables.push(...colVars);
+    pushCollection(name, modeId(name, entry.defaultContext), modes, colVars);
   };
 
   const emitAliasModifierCollection = (entry: Extract<ResolvedEntry, { kind: 'modifier' }>): void => {
@@ -476,7 +523,7 @@ export function exportFigmaVariables(
 
     const slots = new Map<
       string,
-      { consumePath: string; type: string; resolvedType: FigmaResolvedType; byContext: Map<string, string> }
+      { consumePath: string; type: string; resolvedType: FigmaResolvedType; mismatched: boolean; byContext: Map<string, string> }
     >();
 
     for (const { root } of groups) {
@@ -489,8 +536,10 @@ export function exportFigmaVariables(
           const consumePath = `${root}.${token.path.slice(prefix.length)}`;
           let slot = slots.get(consumePath);
           if (!slot) {
-            slot = { consumePath, type: token.type, resolvedType, byContext: new Map() };
+            slot = { consumePath, type: token.type, resolvedType, mismatched: false, byContext: new Map() };
             slots.set(consumePath, slot);
+          } else if (slot.resolvedType !== resolvedType) {
+            slot.mismatched = true;
           }
           slot.byContext.set(context, token.path);
         }
@@ -500,7 +549,7 @@ export function exportFigmaVariables(
     const colVars: FigmaVariable[] = [];
     for (const consumePath of [...slots.keys()].sort(byCodePoint)) {
       const slot = slots.get(consumePath)!;
-      if (slot.byContext.size !== contextNames.length) continue;
+      if (slot.mismatched || slot.byContext.size !== contextNames.length) continue;
       const id = variableId(consumePath);
       if (emittedVarIds.has(id)) continue;
       emittedVarIds.add(id);
@@ -524,15 +573,7 @@ export function exportFigmaVariables(
       });
     }
 
-    if (colVars.length === 0) return;
-    collections.push({
-      id: colId,
-      name,
-      defaultModeId: modeId(name, entry.defaultContext),
-      modes,
-      variableIds: colVars.map((v) => v.id),
-    });
-    variables.push(...colVars);
+    pushCollection(name, modeId(name, entry.defaultContext), modes, colVars);
   };
 
   const emittedLayers = new Set<string>();
@@ -575,7 +616,6 @@ export function exportFigmaVariables(
   };
 }
 
-/** Serializes {@link exportFigmaVariables} as deterministic pretty-printed JSON. */
 export function emitFigmaVariables(
   entries: readonly ResolvedEntry[],
   descriptions?: ReadonlyMap<string, string>,

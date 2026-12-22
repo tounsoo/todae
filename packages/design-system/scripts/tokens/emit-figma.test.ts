@@ -2,14 +2,21 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildCompanyTokens } from './build.ts';
-import { exportFigmaVariables, type FigmaRgba, type FigmaVariableAlias, type FigmaVariablesExport } from './emit-figma.ts';
+import {
+  emitFigmaVariables,
+  exportFigmaVariables,
+  type FigmaRgba,
+  type FigmaVariableAlias,
+  type FigmaVariablesExport,
+} from './emit-figma.ts';
 import { resolveEntries } from './resolver.ts';
+import type { ResolvedEntry } from './shared.ts';
 
 const tokensDir = join(import.meta.dirname, '../../tokens');
 const fernwayResolver = join(import.meta.dirname, '../../../../examples/fernway/tokens/resolver.json');
 
 describe('exportFigmaVariables', () => {
-  it('exports Todae core, appearance, density, motion, contract, and buttonVariant collections with modes and aliases', async () => {
+  it('exports Todae collections with modes, aliases, Figma opacity/line-height rules, and hyphenated scopes', async () => {
     const entries = await resolveEntries(tokensDir);
     const exported = exportFigmaVariables(entries);
 
@@ -43,22 +50,45 @@ describe('exportFigmaVariables', () => {
     expect(bgCanvas.valuesByMode['mode:appearance:light']).toEqual({ type: 'VARIABLE_ALIAS', id: 'var:color.gray.50' });
     expect(bgCanvas.valuesByMode['mode:appearance:dark']).toEqual({ type: 'VARIABLE_ALIAS', id: 'var:color.gray.950' });
 
-    const scrim = byId.get('var:color.bg.scrim')!;
-    const lightScrim = scrim.valuesByMode['mode:appearance:light'] as FigmaRgba;
-    const darkScrim = scrim.valuesByMode['mode:appearance:dark'] as FigmaRgba;
-    expect(lightScrim.a).toBeGreaterThan(0);
-    expect(lightScrim.a).toBeLessThan(1);
-    expect(darkScrim.a).toBeGreaterThan(0);
-    expect(darkScrim.a).toBeLessThan(1);
+    const transparent = byId.get('var:color.bg.transparent')!;
+    expect((transparent.valuesByMode['mode:appearance:light'] as FigmaRgba).a).toBe(0);
+
+    const accentSoft = byId.get('var:color.accent.soft')!;
+    const lightSoft = accentSoft.valuesByMode['mode:appearance:light'] as FigmaRgba;
+    const darkSoft = accentSoft.valuesByMode['mode:appearance:dark'] as FigmaRgba;
+    expect(lightSoft.a).toBe(0.12);
+    expect(darkSoft.a).toBe(0.12);
+    expect(lightSoft.r).not.toBe(darkSoft.r);
+
+    const opacity8 = byId.get('var:opacity.8')!;
+    expect(opacity8.scopes).toEqual(['OPACITY']);
+    expect(opacity8.valuesByMode['mode:core:default']).toBe(8);
+
+    const leadingDefault = byId.get('var:font.leading.default')!;
+    expect(leadingDefault.scopes).toEqual([]);
+    expect(leadingDefault.valuesByMode['mode:core:default']).toBe(1.5);
 
     const fontSize2 = byId.get('var:font.size.2')!;
     expect(fontSize2.resolvedType).toBe('FLOAT');
     expect(fontSize2.valuesByMode['mode:core:default']).toBe(14);
     expect(fontSize2.scopes).toEqual(['FONT_SIZE']);
 
+    const fontWeightBold = byId.get('var:font.weight.bold')!;
+    expect(fontWeightBold.resolvedType).toBe('FLOAT');
+    expect(fontWeightBold.scopes).toEqual(['FONT_WEIGHT']);
+    expect(fontWeightBold.valuesByMode['mode:core:default']).toBe(600);
+
+    const textTransform = byId.get('var:font.text-transform.default')!;
+    expect(textTransform.resolvedType).toBe('STRING');
+    expect(textTransform.valuesByMode['mode:core:default']).toBe('none');
+
     const borderWidth = byId.get('var:border.width')!;
     expect(borderWidth.valuesByMode['mode:core:default']).toBe(1);
     expect(borderWidth.scopes).toEqual(['STROKE_FLOAT']);
+
+    expect(byId.get('var:disclosure.ring-radius')?.scopes).toEqual(['CORNER_RADIUS']);
+    expect(byId.get('var:stack.gap-condensed')?.scopes).toEqual(['GAP']);
+    expect(byId.get('var:separator.thickness')?.scopes).toEqual(['STROKE_FLOAT']);
 
     const fontSans = byId.get('var:font.family.sans')!;
     expect(fontSans.resolvedType).toBe('STRING');
@@ -90,6 +120,113 @@ describe('exportFigmaVariables', () => {
     expect(exported.skipped.some((s) => s.type === 'shadow')).toBe(true);
     expect(exported.skipped.some((s) => s.type === 'cubicBezier')).toBe(true);
     expect(exported.skipped.some((s) => s.path === 'dialog.motion.easing.enter')).toBe(true);
+
+    expect(emitFigmaVariables(entries)).toBe(emitFigmaVariables(entries));
+  });
+
+  it('disambiguates colliding set-layer and modifier collection names and converts s duration, string fontFamily, and out-of-gamut OKLCH', () => {
+    const entries: ResolvedEntry[] = [
+      {
+        kind: 'set',
+        name: 'brandStatic',
+        extension: { layer: 'appearance' },
+        tokens: [
+          {
+            path: 'brand.vivid',
+            type: 'color',
+            value: { colorSpace: 'oklch', components: [0.85, 0.4, 140] },
+            ref: null,
+            refs: [],
+            cssVar: '--todae-brand-vivid',
+            cssValue: 'oklch(0.85 0.4 140)',
+            layer: 'appearance',
+            entry: { kind: 'set', name: 'brandStatic' },
+          },
+          {
+            path: 'brand.slow',
+            type: 'duration',
+            value: { value: 0.25, unit: 's' },
+            ref: null,
+            refs: [],
+            cssVar: '--todae-brand-slow',
+            cssValue: '0.25s',
+            layer: 'appearance',
+            entry: { kind: 'set', name: 'brandStatic' },
+          },
+          {
+            path: 'brand.font',
+            type: 'fontFamily',
+            value: 'Inter',
+            ref: null,
+            refs: [],
+            cssVar: '--todae-brand-font',
+            cssValue: 'Inter',
+            layer: 'appearance',
+            entry: { kind: 'set', name: 'brandStatic' },
+          },
+        ],
+      },
+      {
+        kind: 'modifier',
+        name: 'appearance',
+        extension: { layer: 'appearance' },
+        defaultContext: 'light',
+        contexts: new Map([
+          [
+            'light',
+            [
+              {
+                path: 'color.ink',
+                type: 'color',
+                value: { colorSpace: 'oklch', components: [0.2, 0, 0] },
+                ref: null,
+                refs: [],
+                cssVar: '--todae-color-ink',
+                cssValue: 'oklch(0.2 0 0)',
+                layer: 'appearance',
+                context: 'light',
+                entry: { kind: 'modifier', name: 'appearance' },
+              },
+            ],
+          ],
+          [
+            'dark',
+            [
+              {
+                path: 'color.ink',
+                type: 'color',
+                value: { colorSpace: 'oklch', components: [0.95, 0, 0] },
+                ref: null,
+                refs: [],
+                cssVar: '--todae-color-ink',
+                cssValue: 'oklch(0.95 0 0)',
+                layer: 'appearance',
+                context: 'dark',
+                entry: { kind: 'modifier', name: 'appearance' },
+              },
+            ],
+          ],
+        ]),
+      },
+    ];
+
+    const exported = exportFigmaVariables(entries);
+    const ids = exported.collections.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(exported.collections.map((c) => c.name)).toEqual(['appearance-base', 'appearance']);
+
+    const byId = new Map(exported.variables.map((v) => [v.id, v]));
+    const vivid = byId.get('var:brand.vivid')!.valuesByMode['mode:appearance-base:default'] as FigmaRgba;
+    expect(vivid.r).toBeGreaterThanOrEqual(0);
+    expect(vivid.r).toBeLessThanOrEqual(1);
+    expect(vivid.g).toBeGreaterThanOrEqual(0);
+    expect(vivid.g).toBeLessThanOrEqual(1);
+    expect(vivid.b).toBeGreaterThanOrEqual(0);
+    expect(vivid.b).toBeLessThanOrEqual(1);
+    expect(vivid.a).toBe(1);
+
+    expect(byId.get('var:brand.slow')!.valuesByMode['mode:appearance-base:default']).toBe(250);
+    expect(byId.get('var:brand.font')!.valuesByMode['mode:appearance-base:default']).toBe('Inter');
   });
 
   it('omits figma by default in buildCompanyTokens and exports Fernway company overrides and soft button variant when figma: true', async () => {
