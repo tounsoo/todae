@@ -460,13 +460,14 @@
     "(top)": "01a8c1793a65",
     "# Build your design system on Todae": "d56cd7be2b75",
     "## Token layers": "8da1564ad546",
-    "## A company resolver": "5e2c31a6e267",
+    "## A company resolver": "5372db670c23",
+    "## Check token changes in CI": "cfb3c7a44e36",
     "## Several themes on one page": "19d0be11b558",
     "## Overrides: CSS or ThemeProvider": "5e4bcff1ffc8",
     "## A worked example": "d64b3c5ea00e",
     "## Adding a variant or a density": "8f78e0357fb2",
     "## Wrapping a component": "60f88028be57",
-    "(section order)": "a15cb9aef477"
+    "(section order)": "b3af43e3da52"
   },
   "guides/css-layers": {
     "# CSS layers": "d902980d0122",

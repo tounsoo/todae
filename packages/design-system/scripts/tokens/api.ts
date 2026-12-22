@@ -32,22 +32,64 @@ export function formatTokenApiSnapshot(snapshot: TokenApiSnapshot): string {
   return `${JSON.stringify({ version: snapshot.version, tokens: snapshot.tokens }, null, 2)}\n`;
 }
 
-/** Parses `tokens/api.json`. Invalid JSON never becomes a snapshot. */
-export function parseTokenApiSnapshot(input: unknown): TokenApiSnapshot {
-  if (!isRecord(input)) fail('tokens/api.json must be a JSON object. Run pnpm tokens and commit tokens/api.json.');
-  if (input.version !== 1) fail('tokens/api.json version must be 1. Run pnpm tokens and commit tokens/api.json.');
-  if (!Array.isArray(input.tokens)) fail('tokens/api.json tokens must be an array. Run pnpm tokens and commit tokens/api.json.');
-  const tokens: TokenApiEntry[] = [];
-  const seen = new Set<string>();
+export type TokenApiFormatOptions = {
+  label?: string;
+  hint?: string;
+};
+
+const DEFAULT_SNAPSHOT_LABEL = 'tokens/api.json';
+const DEFAULT_SNAPSHOT_HINT = 'Run pnpm tokens and commit tokens/api.json.';
+const DEFAULT_APPROVALS_LABEL = 'tokens/api-approved-removals.json';
+
+function withHint(message: string, hint: string | undefined): string {
+  return hint ? `${message} ${hint}` : message;
+}
+
+function parseTokenEntries(input: unknown, label: string, hint: string | undefined): { entries: TokenApiEntry[]; isCatalog: boolean } {
+  if (!isRecord(input)) fail(withHint(`${label} must be a JSON object.`, hint));
+  if (input.version !== 1) fail(withHint(`${label} version must be 1.`, hint));
+  if (!Array.isArray(input.tokens)) fail(withHint(`${label} tokens must be an array.`, hint));
+  let isCatalog = false;
+  const entries: TokenApiEntry[] = [];
   for (const entry of input.tokens) {
     if (!isRecord(entry) || typeof entry.path !== 'string' || typeof entry.type !== 'string') {
-      fail('Each tokens/api.json entry needs a string path and a string type. Run pnpm tokens and commit tokens/api.json.');
+      fail(withHint(`Each ${label} entry needs a string path and a string type.`, hint));
     }
-    if (seen.has(entry.path)) fail(`tokens/api.json lists "${entry.path}" more than once. Run pnpm tokens and commit tokens/api.json.`);
+    if ('context' in entry || 'cssVar' in entry) isCatalog = true;
+    entries.push({ path: entry.path, type: entry.type });
+  }
+  return { entries, isCatalog };
+}
+
+function uniqueEntries(entries: readonly TokenApiEntry[], label: string, hint: string | undefined): TokenApiSnapshot {
+  const seen = new Set<string>();
+  const tokens: TokenApiEntry[] = [];
+  for (const entry of entries) {
+    if (seen.has(entry.path)) fail(withHint(`${label} lists "${entry.path}" more than once.`, hint));
     seen.add(entry.path);
-    tokens.push({ path: entry.path, type: entry.type });
+    tokens.push(entry);
   }
   return { version: 1, tokens };
+}
+
+/** Parses `tokens/api.json`. Invalid JSON never becomes a snapshot. */
+export function parseTokenApiSnapshot(input: unknown, options: TokenApiFormatOptions = {}): TokenApiSnapshot {
+  const label = options.label ?? DEFAULT_SNAPSHOT_LABEL;
+  const hint = options.hint === undefined ? DEFAULT_SNAPSHOT_HINT : options.hint;
+  const { entries } = parseTokenEntries(input, label, hint);
+  return uniqueEntries(entries, label, hint);
+}
+
+/**
+ * Parses either an `api.json` snapshot or a `tokens.catalog.json` file.
+ * A catalog carries per-context rows (`context` / `cssVar`) that collapse to one
+ * type per path through `tokenApiSnapshot`; a plain API snapshot rejects repeated paths.
+ */
+export function parseTokenApiInput(input: unknown, options: TokenApiFormatOptions = {}): TokenApiSnapshot {
+  const label = options.label ?? DEFAULT_SNAPSHOT_LABEL;
+  const hint = options.hint === undefined ? DEFAULT_SNAPSHOT_HINT : options.hint;
+  const { entries, isCatalog } = parseTokenEntries(input, label, hint);
+  return isCatalog ? tokenApiSnapshot(entries) : uniqueEntries(entries, label, hint);
 }
 
 export function emptyTokenApiSnapshot(): TokenApiSnapshot {
@@ -117,33 +159,36 @@ export function emptyTokenApiApprovals(): TokenApiApprovals {
   return EMPTY_APPROVALS;
 }
 
-/** Parses `tokens/api-approved-removals.json`. An empty `approved` note fails. */
-export function parseTokenApiApprovals(input: unknown): TokenApiApprovals {
-  if (!isRecord(input)) fail('tokens/api-approved-removals.json must be a JSON object.');
-  if (input.version !== 1) fail('tokens/api-approved-removals.json version must be 1.');
-  if (!Array.isArray(input.removals)) fail('tokens/api-approved-removals.json removals must be an array.');
+/** Parses an approved-removals JSON file. An empty `approved` note fails. */
+export function parseTokenApiApprovals(input: unknown, options: TokenApiFormatOptions = {}): TokenApiApprovals {
+  const label = options.label ?? DEFAULT_APPROVALS_LABEL;
+  const hint = options.hint === undefined ? APPROVAL_HINT : options.hint;
+  if (!isRecord(input)) fail(`${label} must be a JSON object.`);
+  if (input.version !== 1) fail(`${label} version must be 1.`);
+  if (!Array.isArray(input.removals)) fail(`${label} removals must be an array.`);
   const removals: TokenApiApproval[] = [];
   const seen = new Set<string>();
   for (const entry of input.removals) {
     if (!isRecord(entry) || typeof entry.path !== 'string' || entry.path === '') {
-      fail('Each tokens/api-approved-removals.json entry needs a path.');
+      fail(`Each ${label} entry needs a path.`);
     }
     if (typeof entry.approved !== 'string' || entry.approved.trim() === '') {
-      fail(`tokens/api-approved-removals.json has an empty approval for "${entry.path}". ${APPROVAL_HINT}`);
+      fail(withHint(`${label} has an empty approval for "${entry.path}".`, hint));
     }
-    if (seen.has(entry.path)) fail(`tokens/api-approved-removals.json lists "${entry.path}" more than once.`);
+    if (seen.has(entry.path)) fail(`${label} lists "${entry.path}" more than once.`);
     seen.add(entry.path);
     removals.push({ path: entry.path, approved: entry.approved });
   }
   return { version: 1, removals };
 }
 
-/** Drops breaks whose path Ben approved. Other breaks stay, changeset or not. */
+/** Drops breaks whose path is listed in `approvals`. Other breaks stay, changeset or not. */
 export function withoutApprovals(breaks: readonly TokenApiBreak[], approvals: TokenApiApprovals): TokenApiBreak[] {
   const allowed = new Set(approvals.removals.map((entry) => entry.path));
   return breaks.filter((item) => !allowed.has(item.path));
 }
 
-export function removalFailure(breaks: readonly TokenApiBreak[]): string {
-  return ['Public token API removed or renamed:', ...breaks.map(formatTokenApiBreak), APPROVAL_HINT].join('\n');
+export function removalFailure(breaks: readonly TokenApiBreak[], options: { hint?: string } = {}): string {
+  const hint = options.hint === undefined ? APPROVAL_HINT : options.hint;
+  return ['Public token API removed or renamed:', ...breaks.map(formatTokenApiBreak), ...(hint ? [hint] : [])].join('\n');
 }

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildReport, parseSnapshot, renderMarkdown, readsOf, type Snapshot } from './consumers.ts';
+import { reportTokenConsumers } from './consumers-report.ts';
 
 const script = join(import.meta.dirname, '../token-consumers.ts');
 const catalogPath = join('packages', 'design-system', 'tokens', 'tokens.generated.json');
@@ -333,5 +334,74 @@ describe('token-consumers', () => {
     expect(missing.status).toBe(0);
     expect(missing.stdout).toContain('Token consumer report unavailable:');
     expect(await readFile(summary, 'utf8')).toContain('Token consumer report unavailable:');
+  });
+
+  it('reports consumers for a company repo from a subdirectory and skips generated theme CSS', async () => {
+    const root = await repo();
+    const pkg = join(root, 'packages', 'acme-ui');
+    await mkdir(join(pkg, 'src', 'theme'), { recursive: true });
+    await mkdir(join(pkg, 'src', 'ui'), { recursive: true });
+
+    const commitAcme = async (
+      rows: FixtureRow[],
+      files: { themeCss: string; cardCss: string; extraCss?: string },
+      message: string,
+    ) => {
+      await writeFile(join(pkg, 'src', 'theme', 'tokens.catalog.json'), `${JSON.stringify(catalog(rows), null, 2)}\n`);
+      await writeFile(join(pkg, 'src', 'theme', 'acme-theme.css'), files.themeCss);
+      await writeFile(join(pkg, 'src', 'ui', 'PromoCard.module.css'), files.cardCss);
+      if (files.extraCss !== undefined) {
+        await writeFile(join(pkg, 'src', 'layout.css'), files.extraCss);
+      }
+      git(root, ['add', '.']);
+      git(root, ['commit', '-m', message]);
+      return git(root, ['rev-parse', 'HEAD']).trim();
+    };
+
+    const generatedTheme =
+      '@layer todae.reset, todae.base, todae.components, todae.theme;\n\n@layer todae.theme {\n  :root { --todae-brand-ink: var(--todae-color-accent-default); }\n}\n';
+    const base = await commitAcme(
+      [
+        { path: 'color.accent.default', cssValue: 'oklch(0.4 0.15 250)', context: 'light', layer: 'appearance' },
+        { path: 'brand.ink', cssValue: 'var(--todae-color-accent-default)', layer: 'contract' },
+        { path: 'brand.old', cssValue: 'oklch(0.2 0 0)', layer: 'contract' },
+      ],
+      {
+        themeCss: generatedTheme,
+        cardCss: '.card { color: var(--todae-brand-ink); border-color: var(--todae-brand-old); }\n',
+        extraCss: '.shell { accent-color: var(--todae-color-accent-default); }\n',
+      },
+      'base acme',
+    );
+    const head = await commitAcme(
+      [
+        { path: 'color.accent.default', cssValue: 'oklch(0.5 0.15 250)', context: 'light', layer: 'appearance' },
+        { path: 'brand.ink', cssValue: 'var(--todae-color-accent-default)', layer: 'contract' },
+      ],
+      {
+        themeCss: generatedTheme,
+        cardCss: '.card { color: var(--todae-brand-ink); border-color: var(--todae-brand-old); }\n',
+        extraCss: '.shell { accent-color: var(--todae-color-accent-default); }\n',
+      },
+      'change accent and drop brand.old',
+    );
+
+    const result = reportTokenConsumers({
+      base,
+      head,
+      catalog: 'src/theme/tokens.catalog.json',
+      sources: ['src'],
+      componentsDir: './src/ui',
+      cwd: pkg,
+    });
+    expect(result.markdown).toContain('| PromoCard | `--todae-brand-ink`, `--todae-brand-old` | `color.accent.default` → `brand.ink` |');
+    expect(result.markdown).toContain('Other files: `src/layout.css` (`--todae-color-accent-default`).');
+    expect(result.markdown).not.toContain('acme-theme.css');
+    expect(result.report.stillRead).toEqual([
+      { path: 'brand.old', cssVar: '--todae-brand-old', component: 'PromoCard', file: 'src/ui/PromoCard.module.css' },
+    ]);
+    expect(() => parseSnapshot({ version: 2, tokens: [] }, 'src/theme/tokens.catalog.json')).toThrow(
+      /src\/theme\/tokens\.catalog\.json version must be 1/,
+    );
   });
 });
