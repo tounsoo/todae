@@ -1,0 +1,186 @@
+import { Table } from '@tounsoo/todae/table';
+import { ScrollRegion } from '../../../../components/ScrollRegion';
+
+# Performance
+
+Todae scales to dense pages by measuring layout on reach, sharing observers and listeners across copies, and keeping bundles small.
+
+## Measure on reach, not on render
+
+A page can hold hundreds of buttons and clamped text cells at once. Todae does not attach a `ResizeObserver` or read layout on render to decide whether a label is truncated:
+
+- `Button.Root` checks whether its label is truncated only when the pointer enters or keyboard focus reaches it, and mounts its tooltip engine only when a label is found cut or a named icon-only button is reached.
+- Clamped `Text.Root` (`lines`) listens through one capture `focusin` listener per document and measures only the clamped text inside the focused holder when reached by keyboard or pointer.
+
+In the recorded Chromium benchmark runs (after the one-time document input-modality listeners), mounting 1,000 `Button.Root` instances adds `0` observers and `0` document or window listeners, and mounting 1,000 clamped `Text.Root` instances adds `0` observers and `1` shared document listener.
+
+## Shared observers and listeners
+
+Parts that genuinely need DOM watching share one observer or capture listener per document rather than allocating one per mounted copy:
+
+- Shared mutation and resize registries cover `Field.ChipInput` rows, `Disclosure.Root` open state, `OptionList.Root` options, `ScrollArea.Root` tab stops, and highlighted textareas, while `Field.NumberInput` label watches keep one dedicated `MutationObserver` per document.
+- Shared root capture listeners handle form `reset` and submit holds across controls, and one window listener handles `Toolbar.Root` Tab navigation.
+- Post-commit layout reads run in a read-before-write batch so repeated copies do not trigger interleaved style recalculations.
+
+The counts below come from the recorded Chromium benchmark runs in `apps/bench/records/release-0.10.1.json` (before shared registries) and `apps/bench/records/release-0.11.2.json` (after shared registries), measuring 1,000 mounted copies per component and one full docs billing page (`billing-page/1`). Both runs report `0` leaked observers, `0` leaked listeners, and `0` resize observer loops.
+
+<ScrollRegion>
+<Table.Root>
+  <Table.Head>
+    <Table.Row>
+      <Table.HeaderCell scope="col">Case</Table.HeaderCell>
+      <Table.HeaderCell scope="col">0.10.1 observers / listeners</Table.HeaderCell>
+      <Table.HeaderCell scope="col">0.11.2 observers / listeners</Table.HeaderCell>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`button/1000`</Table.HeaderCell>
+      <Table.Cell>0 observers, 0 listeners</Table.Cell>
+      <Table.Cell>0 observers, 0 listeners</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`text-clamped/1000`</Table.HeaderCell>
+      <Table.Cell>0 observers, 1 document listener</Table.Cell>
+      <Table.Cell>0 observers, 1 document listener</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`field-number-input/1000`</Table.HeaderCell>
+      <Table.Cell>2,001 MutationObservers, 2,000 document listeners</Table.Cell>
+      <Table.Cell>2 MutationObservers, 2 document listeners</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`field-chip-input/1000`</Table.HeaderCell>
+      <Table.Cell>1,000 ResizeObservers</Table.Cell>
+      <Table.Cell>1 ResizeObserver</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`disclosure-closed/1000`</Table.HeaderCell>
+      <Table.Cell>1,000 MutationObservers</Table.Cell>
+      <Table.Cell>1 MutationObserver</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`scroll-area/1000`</Table.HeaderCell>
+      <Table.Cell>1,000 ResizeObservers, 1,000 MutationObservers</Table.Cell>
+      <Table.Cell>1 ResizeObserver, 1 MutationObserver</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`toolbar/1000`</Table.HeaderCell>
+      <Table.Cell>1,000 window listeners</Table.Cell>
+      <Table.Cell>1 window listener</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`menu-closed/1000`</Table.HeaderCell>
+      <Table.Cell>0 observers, 0 listeners</Table.Cell>
+      <Table.Cell>0 observers, 0 listeners</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`popover-closed/1000`</Table.HeaderCell>
+      <Table.Cell>0 observers, 0 listeners</Table.Cell>
+      <Table.Cell>0 observers, 0 listeners</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`billing-page/1`</Table.HeaderCell>
+      <Table.Cell>17 observers, 19 listeners</Table.Cell>
+      <Table.Cell>4 observers, 5 listeners</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.Root>
+</ScrollRegion>
+
+## Bundle sizes and tree-shaking
+
+Every package entry is built as ESM with `"sideEffects": ["*.css", "./dist/test-setup.js"]`, so importing a single component drops unused parts.
+
+- **Server-safe subpaths** (`@tounsoo/todae/badge`, `@tounsoo/todae/stack`, `@tounsoo/todae/text`, and 22 other server entries) carry zero client hooks, zero React contexts, and no `'use client'` boundary.
+- **Field subpath** (`import * as Field from '@tounsoo/todae/field'`): importing `{ Field }` from the main entry bundles every input control behind one namespace object. Switching the import to `@tounsoo/todae/field` keeps the exact same `<Field.*>` JSX while letting esbuild, webpack, and Rollup drop unused controls like `DateInput`, `NumberInput`, and `OneTimeCode`.
+
+The table below shows minified and gzipped sizes measured with esbuild (`React` external, production mode) on `0.13.1`, alongside the gzipped ceilings enforced in the CI Build job by `apps/bench/src/budget.test.ts` (`apps/bench/src/budget.ts`).
+
+<ScrollRegion>
+<Table.Root>
+  <Table.Head>
+    <Table.Row>
+      <Table.HeaderCell scope="col">Import</Table.HeaderCell>
+      <Table.HeaderCell scope="col">Minified</Table.HeaderCell>
+      <Table.HeaderCell scope="col">Gzip</Table.HeaderCell>
+      <Table.HeaderCell scope="col">CI ceiling (gzip)</Table.HeaderCell>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Badge } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>0.69 KiB</Table.Cell>
+      <Table.Cell>0.41 KiB</Table.Cell>
+      <Table.Cell>0.98 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Tooltip } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>6.42 KiB</Table.Cell>
+      <Table.Cell>2.55 KiB</Table.Cell>
+      <Table.Cell>3.42 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import * as Field from '@tounsoo/todae/field'` (`Root` + `TextInput`)</Table.HeaderCell>
+      <Table.Cell>13.49 KiB</Table.Cell>
+      <Table.Cell>5.27 KiB</Table.Cell>
+      <Table.Cell>6.84 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Popover } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>17.80 KiB</Table.Cell>
+      <Table.Cell>6.84 KiB</Table.Cell>
+      <Table.Cell>8.30 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Button } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>26.24 KiB</Table.Cell>
+      <Table.Cell>9.91 KiB</Table.Cell>
+      <Table.Cell>11.72 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Dialog } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>44.84 KiB</Table.Cell>
+      <Table.Cell>16.48 KiB</Table.Cell>
+      <Table.Cell>19.53 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Menu } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>64.78 KiB</Table.Cell>
+      <Table.Cell>23.18 KiB</Table.Cell>
+      <Table.Cell>27.34 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Field } from '@tounsoo/todae'` (all 19 parts)</Table.HeaderCell>
+      <Table.Cell>105.64 KiB</Table.Cell>
+      <Table.Cell>38.07 KiB</Table.Cell>
+      <Table.Cell>43.95 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`@tounsoo/todae/todae.css`</Table.HeaderCell>
+      <Table.Cell>307.00 KiB</Table.Cell>
+      <Table.Cell>39.05 KiB</Table.Cell>
+      <Table.Cell>44.92 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import * as T from '@tounsoo/todae'` (every export)</Table.HeaderCell>
+      <Table.Cell>430.77 KiB</Table.Cell>
+      <Table.Cell>141.26 KiB</Table.Cell>
+      <Table.Cell>161.13 KiB</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.Root>
+</ScrollRegion>
+
+## Run the benchmarks yourself
+
+Bundle budgets run in the CI Build job (`pnpm test` runs `apps/bench/src/budget.test.ts` after `pnpm build:ds`). Browser timings and DOM/observer counts run on demand locally or through the manual **Bench** workflow in GitHub Actions so runner noise does not flake pull requests.
+
+```sh
+pnpm build:ds
+pnpm bundle:check
+
+pnpm bench --cases bundle
+pnpm bench --cases button/1000,field-number-input/1000
+pnpm bench --against main
+```

@@ -1,0 +1,186 @@
+import { Table } from '@tounsoo/todae/table';
+import { ScrollRegion } from '../../../../components/ScrollRegion';
+
+# 성능
+
+Todae는 도달 시점 측정, 공유 옵저버와 리스너, 트리 셰이킹 가능한 번들 구조로 밀도 높은 화면의 비용을 낮춥니다.
+
+## 렌더링이 아니라 도달 시점에 측정합니다
+
+한 페이지에 버튼과 말줄임 텍스트 셀이 수백 개 놓일 수 있습니다. Todae는 레이블이 잘렸는지 확인하려고 렌더링마다 `ResizeObserver`를 붙이거나 레이아웃을 읽지 않습니다.
+
+- `Button.Root`는 포인터가 들어가거나 키보드 포커스가 도달할 때만 레이블이 잘렸는지 확인하며, 실제로 잘렸거나 이름이 있는 아이콘 전용 버튼에 도달했을 때만 툴팁 엔진을 마운트합니다.
+- 줄 수 제한(`lines`)을 건 `Text.Root`는 문서당 하나의 캡처 `focusin` 리스너를 공유하며, 키보드나 포인터가 도달했을 때 포커스된 홀더 안의 잘린 텍스트만 측정합니다.
+
+기록된 Chromium 벤치마크 실행(문서당 한 번 등록되는 입력 방식 리스너 이후)에서 `Button.Root` 1,000개를 마운트해도 추가 옵저버 `0`개, 문서·윈도우 리스너 `0`개이고, 줄 수 제한 `Text.Root` 1,000개도 옵저버 `0`개와 공유 문서 리스너 `1`개만 씁니다.
+
+## 공유 옵저버와 리스너
+
+실제로 DOM 감시가 필요한 파트는 마운트된 복사본마다 새로 만들지 않고 문서당 하나의 옵저버나 캡처 리스너를 공유합니다.
+
+- 공유 변이·크기 레지스트리가 `Field.ChipInput` 줄 수, `Disclosure.Root` 열림 상태, `OptionList.Root` 옵션, `ScrollArea.Root` 탭 정지점, 강조된 textarea를 맡으며, `Field.NumberInput` 레이블 감시는 문서당 하나의 전용 `MutationObserver`를 유지합니다.
+- 공유 루트 캡처 리스너가 컨트롤 전반의 폼 `reset`과 제출 보류를 처리하고, 하나의 윈도우 리스너가 `Toolbar.Root`의 Tab 이동을 처리합니다.
+- 커밋 이후 레이아웃 읽기는 읽기 우선 배치로 묶여 반복된 복사본이 스타일 재계산을 번갈아 일으키지 않습니다.
+
+아래 수치는 `apps/bench/records/release-0.10.1.json`(공유 레지스트리 적용 전)과 `apps/bench/records/release-0.11.2.json`(적용 후)에 기록된 Chromium 벤치마크 결과입니다. 컴포넌트당 1,000개 복사본과 전체 문서 결제 페이지(`billing-page/1`)를 측정했으며, 두 기록 모두 누수된 옵저버 `0`개, 누수된 리스너 `0`개, 리사이즈 옵저버 루프 `0`회입니다.
+
+<ScrollRegion>
+<Table.Root>
+  <Table.Head>
+    <Table.Row>
+      <Table.HeaderCell scope="col">케이스</Table.HeaderCell>
+      <Table.HeaderCell scope="col">0.10.1 옵저버 / 리스너</Table.HeaderCell>
+      <Table.HeaderCell scope="col">0.11.2 옵저버 / 리스너</Table.HeaderCell>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`button/1000`</Table.HeaderCell>
+      <Table.Cell>옵저버 0, 리스너 0</Table.Cell>
+      <Table.Cell>옵저버 0, 리스너 0</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`text-clamped/1000`</Table.HeaderCell>
+      <Table.Cell>옵저버 0, 문서 리스너 1</Table.Cell>
+      <Table.Cell>옵저버 0, 문서 리스너 1</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`field-number-input/1000`</Table.HeaderCell>
+      <Table.Cell>MutationObserver 2,001, 문서 리스너 2,000</Table.Cell>
+      <Table.Cell>MutationObserver 2, 문서 리스너 2</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`field-chip-input/1000`</Table.HeaderCell>
+      <Table.Cell>ResizeObserver 1,000</Table.Cell>
+      <Table.Cell>ResizeObserver 1</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`disclosure-closed/1000`</Table.HeaderCell>
+      <Table.Cell>MutationObserver 1,000</Table.Cell>
+      <Table.Cell>MutationObserver 1</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`scroll-area/1000`</Table.HeaderCell>
+      <Table.Cell>ResizeObserver 1,000, MutationObserver 1,000</Table.Cell>
+      <Table.Cell>ResizeObserver 1, MutationObserver 1</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`toolbar/1000`</Table.HeaderCell>
+      <Table.Cell>윈도우 리스너 1,000</Table.Cell>
+      <Table.Cell>윈도우 리스너 1</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`menu-closed/1000`</Table.HeaderCell>
+      <Table.Cell>옵저버 0, 리스너 0</Table.Cell>
+      <Table.Cell>옵저버 0, 리스너 0</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`popover-closed/1000`</Table.HeaderCell>
+      <Table.Cell>옵저버 0, 리스너 0</Table.Cell>
+      <Table.Cell>옵저버 0, 리스너 0</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`billing-page/1`</Table.HeaderCell>
+      <Table.Cell>옵저버 17, 리스너 19</Table.Cell>
+      <Table.Cell>옵저버 4, 리스너 5</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.Root>
+</ScrollRegion>
+
+## 번들 크기와 트리 셰이킹
+
+모든 패키지 진입점은 `"sideEffects": ["*.css", "./dist/test-setup.js"]` 설정과 함께 ESM으로 빌드되므로, 컴포넌트 하나만 import하면 쓰지 않는 파트는 제외됩니다.
+
+- **서버 안전 서브패스** (`@tounsoo/todae/badge`, `@tounsoo/todae/stack`, `@tounsoo/todae/text` 등 25개 서버 진입점)에는 클라이언트 훅, React 컨텍스트, `'use client'` 경계가 전혀 없습니다.
+- **Field 서브패스** (`import * as Field from '@tounsoo/todae/field'`): 메인 진입점에서 `{ Field }`를 import하면 모든 입력 컨트롤이 하나의 네임스페이스 객체 뒤에 묶입니다. 임포트를 `@tounsoo/todae/field`로 바꾸면 `<Field.*>` JSX는 그대로 유지하면서 esbuild, webpack, Rollup이 쓰지 않는 `DateInput`, `NumberInput`, `OneTimeCode` 등을 제외합니다.
+
+아래 표는 `0.13.1`에서 esbuild(`React` 외부 처리, 프로덕션 모드)로 측정한 최소화·gzip 크기와, CI Build 작업의 `apps/bench/src/budget.test.ts`(`apps/bench/src/budget.ts`)가 강제하는 gzip 상한입니다.
+
+<ScrollRegion>
+<Table.Root>
+  <Table.Head>
+    <Table.Row>
+      <Table.HeaderCell scope="col">임포트</Table.HeaderCell>
+      <Table.HeaderCell scope="col">최소화</Table.HeaderCell>
+      <Table.HeaderCell scope="col">Gzip</Table.HeaderCell>
+      <Table.HeaderCell scope="col">CI 상한 (gzip)</Table.HeaderCell>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Badge } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>0.69 KiB</Table.Cell>
+      <Table.Cell>0.41 KiB</Table.Cell>
+      <Table.Cell>0.98 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Tooltip } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>6.42 KiB</Table.Cell>
+      <Table.Cell>2.55 KiB</Table.Cell>
+      <Table.Cell>3.42 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import * as Field from '@tounsoo/todae/field'` (`Root` + `TextInput`)</Table.HeaderCell>
+      <Table.Cell>13.49 KiB</Table.Cell>
+      <Table.Cell>5.27 KiB</Table.Cell>
+      <Table.Cell>6.84 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Popover } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>17.80 KiB</Table.Cell>
+      <Table.Cell>6.84 KiB</Table.Cell>
+      <Table.Cell>8.30 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Button } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>26.24 KiB</Table.Cell>
+      <Table.Cell>9.91 KiB</Table.Cell>
+      <Table.Cell>11.72 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Dialog } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>44.84 KiB</Table.Cell>
+      <Table.Cell>16.48 KiB</Table.Cell>
+      <Table.Cell>19.53 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Menu } from '@tounsoo/todae'`</Table.HeaderCell>
+      <Table.Cell>64.78 KiB</Table.Cell>
+      <Table.Cell>23.18 KiB</Table.Cell>
+      <Table.Cell>27.34 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import { Field } from '@tounsoo/todae'` (19개 파트 전체)</Table.HeaderCell>
+      <Table.Cell>105.64 KiB</Table.Cell>
+      <Table.Cell>38.07 KiB</Table.Cell>
+      <Table.Cell>43.95 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`@tounsoo/todae/todae.css`</Table.HeaderCell>
+      <Table.Cell>307.00 KiB</Table.Cell>
+      <Table.Cell>39.05 KiB</Table.Cell>
+      <Table.Cell>44.92 KiB</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`import * as T from '@tounsoo/todae'` (전체 내보내기)</Table.HeaderCell>
+      <Table.Cell>430.77 KiB</Table.Cell>
+      <Table.Cell>141.26 KiB</Table.Cell>
+      <Table.Cell>161.13 KiB</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.Root>
+</ScrollRegion>
+
+## 직접 벤치마크 실행하기
+
+번들 예산은 CI Build 작업에서 검사됩니다(`pnpm build:ds` 후 `pnpm test`가 `apps/bench/src/budget.test.ts`를 실행합니다). 브라우저 시간과 DOM·옵저버 수 측정은 러너 편차로 풀 리퀘스트가 흔들리지 않도록 로컬이나 GitHub Actions의 수동 **Bench** 워크플로에서 필요할 때 실행합니다.
+
+```sh
+pnpm build:ds
+pnpm bundle:check
+
+pnpm bench --cases bundle
+pnpm bench --cases button/1000,field-number-input/1000
+pnpm bench --against main
+```

@@ -493,6 +493,15 @@
     "## Next": "c2fb4b48c394",
     "(section order)": "cbf8b3d9a243"
   },
+  "guides/performance": {
+    "(top)": "cc58e6fad9bd",
+    "# Performance": "7a3c7f86d670",
+    "## Measure on reach, not on render": "8419d3995c3e",
+    "## Shared observers and listeners": "fab9e6468fd7",
+    "## Bundle sizes and tree-shaking": "036dd271a626",
+    "## Run the benchmarks yourself": "169065a31e80",
+    "(section order)": "f3ec49b94dcd"
+  },
   "label": {
     "(top)": "76309d296e7b",
     "# Label": "563a0b547527",
@@ -534,7 +543,7 @@
     "### VS Code": "dd718ab95089",
     "### Other clients": "be006917b24d",
     "## Read it in steps": "8289c8f5d2a2",
-    "## Tools": "9fa7f64de444",
+    "## Tools": "24b6199e632c",
     "## Build a design system with an agent": "ac048cff758e",
     "## Upgrade with an agent": "5312b18c2fb2",
     "## Agent skill": "b71941158f7b",

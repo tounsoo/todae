@@ -8,6 +8,7 @@ export const GUIDES = {
   'css-layers': 'guides/css-layers',
   composition: 'composition',
   platform: 'platform',
+  performance: 'guides/performance',
   mcp: 'mcp',
   a2ui: 'guides/a2ui',
 } as const;
