@@ -609,11 +609,13 @@ describe('BottomSheet rubber-band overdrag', () => {
     );
     const dialog = screen.getByRole('dialog', { name: 'Sheet' }) as HTMLDialogElement;
     await waitFor(() => expect(dialog.hasAttribute('data-entered')).toBe(true));
+    const handle = dialog.querySelector('[data-todae-sheet-drag-handle]') as HTMLElement;
+    expect(handle).not.toBeNull();
     const restHeight = dialog.getBoundingClientRect().height;
     expect(restHeight).toBeGreaterThan(0);
 
     // Pull upward past the highest snap point: stretches smoothly above restHeight but stays inside viewport.
-    dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 300 }));
+    handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 300 }));
     window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 100 }));
     const stretched = dialog.getBoundingClientRect().height;
     expect(stretched).toBeGreaterThan(restHeight + 5);
@@ -621,7 +623,7 @@ describe('BottomSheet rubber-band overdrag', () => {
     window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, button: 0, clientX: 100, clientY: 100 }));
 
     // Pull downward below the lowest snap point with dismissOnDrag={false}: resists instead of closing, scrim stays 1.
-    dialog.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, button: 0, clientX: 100, clientY: 200 }));
+    handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, button: 0, clientX: 100, clientY: 200 }));
     window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 2, button: 0, clientX: 100, clientY: 400 }));
     const compressed = dialog.getBoundingClientRect().height;
     expect(compressed).toBeLessThan(restHeight - 5);

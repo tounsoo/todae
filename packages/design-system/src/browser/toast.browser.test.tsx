@@ -1513,7 +1513,13 @@ describe('Toast swipe-to-dismiss', () => {
     const toaster = createToaster({ duration: Infinity });
     render(
       <Themed>
-        <Region toaster={toaster} />
+        <Toast.Region toaster={toaster}>
+          {(toast) => (
+            <Toast.Root>
+              <Toast.Title>{toast.title}</Toast.Title>
+            </Toast.Root>
+          )}
+        </Toast.Region>
       </Themed>,
     );
     act(() => void toaster.add({ title: 'Swipeable' }));
