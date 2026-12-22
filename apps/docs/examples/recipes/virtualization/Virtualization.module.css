@@ -1,0 +1,142 @@
+.optionViewport {
+  overflow-y: auto;
+  max-block-size: 16rem;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  padding: var(--todae-space-1);
+}
+
+.optionSlice {
+  display: flex;
+  flex-direction: column;
+}
+
+.optionRow {
+  block-size: 3.75rem;
+}
+
+.tableViewport {
+  max-block-size: 18rem;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+}
+
+.stickyHead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--todae-color-bg-surface);
+}
+
+.tableRow {
+  block-size: 2.75rem;
+}
+
+.spacerCell {
+  padding: 0;
+  border: 0;
+}
+
+.treeViewport {
+  overflow-y: auto;
+  max-block-size: 16rem;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  padding: var(--todae-space-1);
+}
+
+.treeList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.treeItem {
+  outline: none;
+}
+
+.treeLabel {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--todae-tree-item-gap);
+  block-size: 2.25rem;
+  padding-inline: calc(var(--todae-tree-item-padding-x) + (var(--_level, 1) - 1) * var(--todae-tree-indent))
+    var(--todae-tree-item-padding-x);
+  border-radius: var(--todae-tree-item-radius);
+  background: var(--todae-tree-item-bg-default);
+  color: var(--todae-tree-item-fg-default);
+  font-size: var(--todae-tree-item-font-size);
+  font-weight: var(--todae-tree-item-font-weight);
+  line-height: var(--todae-tree-item-leading);
+  cursor: default;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .treeItem:not([data-selected]) > .treeLabel:hover {
+    background: var(--todae-tree-item-bg-hover);
+  }
+}
+
+.treeItem[data-selected] > .treeLabel {
+  background: var(--todae-tree-item-bg-selected);
+  color: var(--todae-tree-item-fg-selected);
+}
+
+.treeItem:focus-visible > .treeLabel {
+  outline: var(--todae-focus-ring-width) solid var(--todae-tree-item-ring-focus);
+  outline-offset: calc(-1 * var(--todae-focus-ring-width));
+}
+
+@media (forced-colors: active) {
+  .treeItem[data-selected] > .treeLabel {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .treeItem[data-selected] > .treeLabel > .treeChevron {
+    color: HighlightText;
+  }
+
+  .treeItem[data-selected]:focus-visible > .treeLabel {
+    outline-color: HighlightText;
+  }
+}
+
+.treeChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--todae-tree-chevron-size);
+  block-size: var(--todae-tree-chevron-size);
+  color: var(--todae-tree-chevron-fg);
+  flex: none;
+}
+
+.conversationFrame {
+  position: relative;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+}
+
+.conversationViewport {
+  block-size: 18rem;
+}
+
+.conversationContent {
+  gap: 0;
+}
+
+.conversationMessage {
+  box-sizing: border-box;
+  block-size: 5rem;
+  padding-block-end: var(--todae-space-2);
+}
+
+.conversationMessage[data-todae-entering] {
+  animation: none;
+}

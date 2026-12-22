@@ -1,0 +1,160 @@
+import { Table } from '@tounsoo/todae/table';
+import { ScrollRegion } from '../../../../components/ScrollRegion';
+import VirtualizedConversation from '../../../../examples/recipes/virtualization/VirtualizedConversation';
+import VirtualizedOptionList from '../../../../examples/recipes/virtualization/VirtualizedOptionList';
+import VirtualizedTable from '../../../../examples/recipes/virtualization/VirtualizedTable';
+import VirtualizedTree from '../../../../examples/recipes/virtualization/VirtualizedTree';
+
+export const description = 'A recipe for virtualizing large OptionList, Table, Tree, and Conversation views while keeping ARIA counts, keyboard focus, and sticky scroll intact.';
+
+# Virtualization
+
+A recipe, not a package namespace. Todae keeps its parts unopinionated about windowing so you can pair [OptionList](/optionlist), [Table](/table), [Tree](/tree), and [Conversation](/conversation) with any virtualizer (`@tanstack/react-virtual`, `react-window`, or a fixed-row helper) without losing screen-reader counts, keyboard navigation, or sticky-bottom scroll. There is no `VirtualList.*` export.
+
+## What every virtualizer must preserve
+
+When only a slice of rows is mounted in the DOM, browsers cannot infer the real set size or row position from DOM children alone. Each widget needs explicit ARIA metadata and scroll-aware keyboard handling:
+
+<ScrollRegion>
+<Table.Root>
+  <Table.Head>
+    <Table.Row>
+      <Table.HeaderCell scope="col">Widget</Table.HeaderCell>
+      <Table.HeaderCell scope="col">ARIA count attributes</Table.HeaderCell>
+      <Table.HeaderCell scope="col">Focus and keyboard model</Table.HeaderCell>
+      <Table.HeaderCell scope="col">Scroll behavior</Table.HeaderCell>
+    </Table.Row>
+  </Table.Head>
+  <Table.Body>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`OptionList`</Table.HeaderCell>
+      <Table.Cell>`aria-setsize`, `aria-posinset` on each `OptionList.Option`</Table.Cell>
+      <Table.Cell>Focus stays on `OptionList.Root`; `aria-activedescendant` tracks the full dataset</Table.Cell>
+      <Table.Cell>Scroll into view before committing `activeValue` so the target option mounts</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`Table`</Table.HeaderCell>
+      <Table.Cell>`aria-rowcount` on `Table.Root`; `aria-rowindex` on header and data `Table.Row`</Table.Cell>
+      <Table.Cell>Focusable `ScrollArea.Root` around native table semantics; spacers carry `aria-hidden="true"`</Table.Cell>
+      <Table.Cell>Sticky `Table.Head`; reset `scrollTop` to `0` when filters change</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`Tree`</Table.HeaderCell>
+      <Table.Cell>`aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` on flat `treeitem`s</Table.Cell>
+      <Table.Cell>Single mounted `tabIndex={0}` tab stop; scroll and transfer focus in `useLayoutEffect`</Table.Cell>
+      <Table.Cell>Arrow keys and `Home`/`End` traverse the full flattened visible array</Table.Cell>
+    </Table.Row>
+    <Table.Row>
+      <Table.HeaderCell scope="row">`Conversation`</Table.HeaderCell>
+      <Table.Cell>`role="feed"` on `Conversation.Content`; `aria-setsize`, `aria-posinset` on `Message.Root`</Table.Cell>
+      <Table.Cell>Disable `announceMessages` and drive live updates from [useStreamingStatus](/utilities/use-streaming-status)</Table.Cell>
+      <Table.Cell>Spacers inside `Conversation.Content` preserve `Conversation.ScrollButton` and end-following</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.Root>
+</ScrollRegion>
+
+## Shared windowing helper
+
+The four live examples below share a minimal fixed-row helper (`windowing.ts`) so the wiring stays readable with zero extra packages. For variable-height rows or dynamic measurement, swap `computeWindow` and `scrollTopForIndex` for `@tanstack/react-virtual` (`useVirtualizer`) while keeping the exact same ARIA and focus bindings.
+
+```ts
+export type WindowInput = {
+  totalCount: number;
+  itemHeight: number;
+  scrollTop: number;
+  viewportHeight: number;
+  overscan?: number;
+};
+
+export type WindowRange = {
+  start: number;
+  end: number;
+  topOffset: number;
+  bottomOffset: number;
+  totalHeight: number;
+};
+
+export function computeWindow({
+  totalCount,
+  itemHeight,
+  scrollTop,
+  viewportHeight,
+  overscan = 4,
+}: WindowInput): WindowRange {
+  if (totalCount <= 0 || itemHeight <= 0) {
+    return { start: 0, end: 0, topOffset: 0, bottomOffset: 0, totalHeight: 0 };
+  }
+  const totalHeight = totalCount * itemHeight;
+  const safeViewport = Math.max(viewportHeight, itemHeight);
+  const clampedTop = Math.max(0, Math.min(scrollTop, Math.max(0, totalHeight - safeViewport)));
+  const firstVisible = Math.floor(clampedTop / itemHeight);
+  const visibleCount = Math.ceil(safeViewport / itemHeight);
+  const start = Math.max(0, firstVisible - overscan);
+  const end = Math.min(totalCount, firstVisible + visibleCount + overscan);
+  return {
+    start,
+    end,
+    topOffset: start * itemHeight,
+    bottomOffset: Math.max(0, (totalCount - end) * itemHeight),
+    totalHeight,
+  };
+}
+
+export function scrollTopForIndex({
+  index,
+  itemHeight,
+  scrollTop,
+  viewportHeight,
+}: {
+  index: number;
+  itemHeight: number;
+  scrollTop: number;
+  viewportHeight: number;
+}): number {
+  const safeViewport = Math.max(viewportHeight, itemHeight);
+  const itemTop = index * itemHeight;
+  const itemBottom = itemTop + itemHeight;
+  if (itemTop < scrollTop) return itemTop;
+  if (itemBottom > scrollTop + safeViewport) return Math.max(0, itemBottom - safeViewport);
+  return scrollTop;
+}
+```
+
+## Virtualized OptionList
+
+[OptionList](/optionlist) keeps DOM focus on `OptionList.Root` and tracks the highlighted choice with `aria-activedescendant`. Because `OptionList.Root` runs your `onKeyDown` handler first and skips its own DOM-scoped handler when you call `event.preventDefault()`, you can navigate all 1,000 options, scroll the viewport to mount the target option, pass `activeValue` to `OptionList.Root`, and pass `aria-setsize` and `aria-posinset` to every rendered `OptionList.Option`. When pointer scrolling moves `activeIndex` out of the mounted window, resolve `effectiveActiveIndex` to `range.start` so keyboard activation matches `OptionList.Root`'s visible fallback.
+
+<Example of={VirtualizedOptionList} block />
+
+## Virtualized Table
+
+Keep [Table](/table) as a native `<table>` inside a focusable [ScrollArea](/scroll-area) so screen readers preserve column-header and row-header relationships. Put `aria-rowcount={matches.length + 1}` on `Table.Root` (omitting it when no rows match and the empty-state row is shown), `aria-rowindex={1}` on the sticky header row, and `aria-rowindex={index + 2}` on each mounted body row. Give the top and bottom spacer rows `aria-hidden="true"` so assistive technology skips them.
+
+<Example of={VirtualizedTable} block />
+
+## Virtualized Tree
+
+Todae's [Tree](/tree) derives nesting depth, branch state, and [useRovingFocus](/utilities/use-roving-focus) from nested mounted `Tree.Group` elements. To virtualize a thousand-node hierarchy, flatten the currently expanded branches into one array where each entry carries `level`, `setSize`, `posInSet`, and `parentId`, render a windowed `role="tree"` styled with Todae's tree tokens (including a `forced-colors` rule for the selected row), keep at least one mounted item at `tabIndex={0}`, and move DOM focus to newly mounted targets inside `useLayoutEffect`.
+
+<Example of={VirtualizedTree} block />
+
+## Virtualized Conversation
+
+[Conversation](/conversation) follows the end of the thread by observing `Conversation.Viewport` and its inner content wrapper. Place the top and bottom `aria-hidden="true"` spacers inside `Conversation.Content`, zero `Conversation.Content`'s flex `gap` (moving inter-message spacing into each row's fixed stride so spacers never add extra gaps), and disable `[data-todae-entering]` entrance animations on windowed historical rows so scrolling down does not replay arrival motion. Pass `announceMessages={false}` to `Conversation.Root` and pair it with [useStreamingStatus](/utilities/use-streaming-status) so scrolling away from and back to a streaming message never fires duplicate announcements from DOM remounts.
+
+<Example of={VirtualizedConversation} block />
+
+## Accessible composition
+
+**Todae handles:** `OptionList.Root` listbox semantics, `aria-activedescendant` ID resolution, and fallback to a mounted option if pointer scrolling moves the active item off-screen. Native `Table` semantics, captions, and `ScrollArea.Root` keyboard scrolling. `Conversation.Viewport` end-following, `Conversation.ScrollButton` visibility and focus preservation, `useStreamingStatus` throttled live announcements, and `useAnnouncer` polite announcements.
+
+**You supply:** The virtual window calculation (or virtualizer library), `aria-setsize` and `aria-posinset` on windowed options, tree items, and feed articles, `aria-rowcount` and `aria-rowindex` on the table and its rows, `aria-hidden="true"` on every layout spacer, full-dataset keyboard handlers for `OptionList` and flat `tree` views, a guaranteed mounted `tabIndex={0}` in the virtualized tree, `forced-colors` styling for custom selected tree rows, and `announceMessages={false}` on `Conversation.Root` when streaming inside a virtual window.
+
+**Watch for:** Leaving `OptionList.Root`'s default keyboard handler active on a windowed slice, which traps `ArrowDown`, `Home`, and `End` inside the currently mounted rows. Keeping an off-screen `activeIndex` out of sync with `OptionList.Root`'s mounted fallback after pointer scrolling, which activates the wrong option on `Enter` or `Space`. Letting `activeId` scroll out of a virtualized tree without keeping a mounted `tabIndex={0}` fallback, which makes the tree unreachable by `Tab`. Leaving a pending focus ref armed after a boundary keypress in a virtualized tree, which can steal focus back on a later scroll. Omitting `aria-hidden="true"` on spacer `<tr>` or `<li>` nodes, or keeping `aria-rowcount="1"` when an empty-state row is mounted. Keeping `announceMessages={true}` on a virtualized `Conversation.Root`, which re-announces a streaming message every time it scrolls back into the window.
+
+## When to use
+
+**When:** Lists, tables, file trees, or long AI threads with hundreds or thousands of rows where mounting every DOM node slows down scrolling, filtering, or initial render.
+
+**When not:** Fewer than ~100 rows where native rendering or [Pagination](/pagination) is simpler and keeps browser Find-in-page working across every item. Moderate lists of static cards below the fold where CSS `content-visibility: auto` with `contain-intrinsic-size` defers off-screen paint without unmounting DOM nodes. Spreadsheet-style cell editing or column pinning → a dedicated data grid outside Todae's scope.

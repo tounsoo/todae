@@ -167,6 +167,7 @@ export const SITE_GROUPS = [
       ['/recipes/sign-in', 'Sign-in and sign-up'],
       ['/recipes/suggestions', 'Suggestions'],
       ['/recipes/tool-call', 'Tool call'],
+      ['/recipes/virtualization', 'Virtualization'],
       ['/recipes/wizard', 'Wizard'],
     ],
   },
