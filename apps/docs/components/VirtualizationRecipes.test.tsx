@@ -20,7 +20,16 @@ describe('virtualization recipe examples', () => {
     expect(initialOptions[0]?.getAttribute('aria-setsize')).toBe('1000');
     expect(initialOptions[0]?.getAttribute('aria-posinset')).toBe('1');
 
+    Object.defineProperty(listbox, 'scrollHeight', { value: 60000, configurable: true });
+    Object.defineProperty(listbox, 'clientHeight', { value: 256, configurable: true });
+    listbox.style.overflowY = 'auto';
+    listbox.scrollTop = 30000;
     fireEvent.scroll(listbox, { target: { scrollTop: 30000 } });
+    expect(listbox.scrollTop).toBe(30000);
+    const scrolledFallbackId = listbox.getAttribute('aria-activedescendant');
+    expect(scrolledFallbackId).toBeTruthy();
+    expect(Number(document.getElementById(scrolledFallbackId!)?.getAttribute('aria-posinset'))).toBeGreaterThan(400);
+
     fireEvent.keyDown(listbox, { key: 'Enter' });
     const fallbackActiveId = listbox.getAttribute('aria-activedescendant');
     expect(fallbackActiveId).toBeTruthy();

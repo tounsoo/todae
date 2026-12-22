@@ -98,6 +98,10 @@
     color: HighlightText;
   }
 
+  .treeItem[data-selected] > .treeLabel > .treeChevron {
+    color: HighlightText;
+  }
+
   .treeItem[data-selected]:focus-visible > .treeLabel {
     outline-color: HighlightText;
   }

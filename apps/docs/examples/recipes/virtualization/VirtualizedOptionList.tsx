@@ -36,6 +36,7 @@ export default function VirtualizedOptionList() {
   });
 
   const visible = OPTIONS.slice(range.start, range.end);
+  const controlledActive = OPTIONS[activeIndex] ?? OPTIONS[0]!;
   const effectiveActiveIndex =
     activeIndex >= range.start && activeIndex < range.end ? activeIndex : range.start;
   const activeOption = OPTIONS[effectiveActiveIndex] ?? OPTIONS[0]!;
@@ -100,7 +101,7 @@ export default function VirtualizedOptionList() {
           const idx = OPTIONS.findIndex((item) => item.id === next);
           if (idx >= 0) setActiveIndex(idx);
         }}
-        activeValue={activeOption.id}
+        activeValue={controlledActive.id}
         onActiveValueChange={(next) => {
           if (!next) return;
           const idx = OPTIONS.findIndex((item) => item.id === next);
