@@ -60,6 +60,19 @@ function emitPackageCss(): Plugin {
   };
 }
 
+function emitSkillAsset(): Plugin {
+  return {
+    name: 'emit-skill-asset',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'SKILL.md',
+        source: readFileSync(fileURLToPath(new URL('../../skills/todae/SKILL.md', import.meta.url)), 'utf8'),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
   css: {
@@ -67,7 +80,7 @@ export default defineConfig({
       generateScopedName: 'todae_[local]_[hash:hex:6]',
     },
   },
-  plugins: [emitPackageCss()],
+  plugins: [emitPackageCss(), emitSkillAsset()],
   build: {
     lib: {
       entry: entries,

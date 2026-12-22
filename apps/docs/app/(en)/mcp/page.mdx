@@ -129,6 +129,16 @@ Ask your agent to upgrade, for example:
 
 An agent can find the installed version in `node_modules/@tounsoo/todae/package.json` or your lockfile (not the range in your own `package.json`, such as `^0.2.0`), call `get_changes` with it, and work through each release's breaking changes in order.
 
+## Agent skill
+
+Pair the MCP server with Todae's concise consumer Agent Skill so agents start with Todae's composition rules, Tailwind v4 `@layer` / `@theme inline` setup, and token-layering workflow already in context:
+
+```sh
+npx skills add tounsoo/todae
+```
+
+The same skill also ships inside the npm package at `@tounsoo/todae/SKILL.md` (`node_modules/@tounsoo/todae/dist/SKILL.md`).
+
 ## Limits
 
 `build_tokens` and `scaffold_design_system` write the token files to a temporary folder on the server and remove it when the call ends. `build_tokens` takes at most 64 files, 512 KB in all, and the `build_tokens` calls in one request share that. `check_usage` takes at most 50,000 characters per snippet (`code` and `css` separately). A request body over 2 MB is refused. The limit counts the body as sent, so send large files compactly rather than pretty-printed. A request may make at most 4 tool calls, may nest at most 256 levels deep, and may hold at most 2,048 array items and object members outside `build_tokens` files, where no object key may be longer than 128 characters. The arguments of a call to any other tool may hold at most 1,024 items and members. The calls in one request share these limits, and a request that mixes `build_tokens` with other tools gets the 1,024 limit. A build that runs too long is stopped (after 10 seconds on Vercel; on the Cloudflare Worker, at the Worker's CPU limit, which fails the whole request), and a call that arrives while the server is busy with other builds is asked to try again.
