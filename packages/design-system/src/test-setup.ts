@@ -111,6 +111,15 @@ function polyfillRendering(): void {
   };
 }
 
+let computedStyleInstalled = false;
+
+function polyfillComputedStyle(): void {
+  if (typeof window === 'undefined' || computedStyleInstalled) return;
+  computedStyleInstalled = true;
+  const native = window.getComputedStyle.bind(window);
+  window.getComputedStyle = ((element: Element) => native(element)) as typeof window.getComputedStyle;
+}
+
 function polyfillCssSupports(): void {
   const css = globalThis.CSS ?? {};
   if (typeof css.supports === 'function') return;
@@ -139,7 +148,6 @@ let matchMediaInstalled = false;
 
 function polyfillMatchMedia(): void {
   if (typeof window === 'undefined' || matchMediaInstalled) return;
-  if (typeof window.matchMedia === 'function') return;
   matchMediaInstalled = true;
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -184,6 +192,7 @@ export function setupTestEnv(): void {
   polyfillPointerEvent();
   polyfillPopover();
   polyfillRendering();
+  polyfillComputedStyle();
   polyfillCssSupports();
   polyfillMatchMedia();
 }

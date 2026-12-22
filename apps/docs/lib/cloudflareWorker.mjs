@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 export const WORKER_DIR = '.cloudflare/worker';
+export const DEFAULT_DOCS_ORIGIN = 'https://todae.omsoo.design';
 const PACKAGE = '../../packages/design-system/';
 const PACKAGE_LINK = 'node_modules/@tounsoo/todae/';
 
@@ -20,9 +21,9 @@ export function workerFiles(includes, docs) {
   });
 }
 
-export function buildWorker({ docs, out, includes, origin = undefined }) {
+export function buildWorker({ docs, out, includes }) {
   const config = JSON.parse(readFileSync(join(docs, 'wrangler.jsonc'), 'utf8'));
-  const docsOrigin = origin ?? process.env.DOCS_ORIGIN ?? config.vars?.DOCS_ORIGIN ?? 'https://todae.omsoo.design';
+  const docsOrigin = process.env.DOCS_ORIGIN?.trim() || DEFAULT_DOCS_ORIGIN;
   const scratch = mkdtempSync(join(tmpdir(), 'todae-worker-'));
   try {
     const bundleConfig = join(scratch, 'wrangler.json');

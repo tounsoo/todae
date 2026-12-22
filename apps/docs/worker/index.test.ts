@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { unstable_startWorker } from 'wrangler';
-import { buildWorker } from '../lib/cloudflareWorker.mjs';
+import { buildWorker, DEFAULT_DOCS_ORIGIN } from '../lib/cloudflareWorker.mjs';
 import { MCP_FILES } from '../lib/mcpFiles.mjs';
 import { RELEASE } from '../lib/version';
 
 const docs = join(import.meta.dirname, '..');
-const WORKER_ORIGIN = 'https://todae.omsoo.design';
+const WORKER_ORIGIN = DEFAULT_DOCS_ORIGIN;
 const priorOrigin = process.env.DOCS_ORIGIN;
 process.env.DOCS_ORIGIN = WORKER_ORIGIN;
 const next = await import('../app/api/[transport]/route');

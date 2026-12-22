@@ -232,6 +232,9 @@ declare module '@tounsoo/todae' {
   interface ButtonVariants {
     outline: true;
   }
+  interface TextVariants {
+    caption: true;
+  }
   interface Densities {
     roomy: true;
   }
@@ -241,7 +244,7 @@ declare module '@tounsoo/todae' {
 }
 ```
 
-`<Button.Root variant="outline">`, `<DensityProvider density="roomy">` and, for a `brisk` context of the `motion` modifier, `<MotionProvider motion="brisk">` now type check and pick up the new tokens.
+`<Button.Root variant="outline">`, `<Text.Root variant="caption">` (which renders `data-variant="caption"`), `<DensityProvider density="roomy">` and, for a `brisk` context of the `motion` modifier, `<MotionProvider motion="brisk">` now type check and pick up the new tokens. For jsdom unit tests of your wrapped components, import `@tounsoo/todae/test-setup` in your test setup file to install the `<dialog>`, Popover API, `inert`, `PointerEvent`, `checkVisibility`, `getComputedStyle`, `CSS.supports` and `matchMedia` polyfills Todae relies on.
 
 ## Wrapping a component
 

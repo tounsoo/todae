@@ -23,12 +23,8 @@ const REDIRECTS = [
 ];
 
 // Vercel names the project's production domain in every deployment, previews included.
-// Cloudflare Workers Builds sets WORKERS_CI; an explicit DOCS_ORIGIN always wins.
 // `env` inlines it at build, so client components read the same origin as the server.
 const PRODUCTION_HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const DOCS_ORIGIN =
-  process.env.DOCS_ORIGIN ||
-  (PRODUCTION_HOST ? `https://${PRODUCTION_HOST}` : process.env.WORKERS_CI ? 'https://todae.omsoo.design' : '');
 
 // Next stamps the build id into every prerendered page. The commit's id lets a rebuild of the same commit write
 // the same pages. Outside a git checkout, null lets Next pick a random one.
@@ -42,7 +38,7 @@ function commitId() {
 
 const nextConfig = {
   generateBuildId: commitId,
-  env: { DOCS_ORIGIN },
+  env: { DOCS_ORIGIN: PRODUCTION_HOST ? `https://${PRODUCTION_HOST}` : '' },
   // Each locale has its own root layout (app/(en), app/ko), so a 404 needs a page with its own <html>.
   // Lightning CSS compiles Todae's CSS Modules: Next's default compiler leaves the class in
   // Prose.module.css's @scope rule unrenamed. It lowers CSS for the browsers in package.json's browserslist,

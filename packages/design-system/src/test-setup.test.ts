@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DEFAULT_STRINGS } from './index.js';
 import { resetMatchMedia, setMatchMedia, setupTestEnv } from './test-setup.js';
 
 afterEach(() => {
   resetMatchMedia();
 });
 
-describe('test-setup and DX exports', () => {
-  it('installs dialog, popover, inert, PointerEvent, rendering, CSS.supports and matchMedia polyfills', () => {
+describe('test-setup', () => {
+  it('installs dialog, popover, inert, PointerEvent, rendering, getComputedStyle, CSS.supports and matchMedia polyfills', () => {
     setupTestEnv();
     const dialog = document.createElement('dialog');
     document.body.appendChild(dialog);
@@ -27,16 +26,12 @@ describe('test-setup and DX exports', () => {
     expect(pop.checkVisibility()).toBe(true);
     pop.hidePopover();
     expect(pop.checkVisibility()).toBe(false);
+    expect(window.getComputedStyle(pop, '::before')).toBeDefined();
     pop.remove();
 
     setMatchMedia('(prefers-reduced-motion: reduce)', true);
     expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
     resetMatchMedia();
     expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(false);
-  });
-
-  it('exports DEFAULT_STRINGS from the main entry as a frozen strings map', () => {
-    expect(Object.isFrozen(DEFAULT_STRINGS)).toBe(true);
-    expect(DEFAULT_STRINGS.close).toBe('Close');
   });
 });

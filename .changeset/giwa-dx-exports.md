@@ -1,5 +1,5 @@
 ---
-"@tounsoo/todae": minor
+"@tounsoo/todae": patch
 ---
 
-Export `DEFAULT_STRINGS`, make `TextVariants` open for module augmentation (emitting `data-variant` on `Text.Root`), and add the runner-agnostic `@tounsoo/todae/test-setup` jsdom polyfill subpath.
+Export `DEFAULT_STRINGS`, augmentable `TextVariants` (emitting `data-variant` on `Text.Root`), and runner-agnostic jsdom polyfills at `@tounsoo/todae/test-setup`.
