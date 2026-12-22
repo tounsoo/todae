@@ -67,69 +67,69 @@
     --_lift: var(--todae-togglegroup-item-shadow-pressed);
   }
 
-  /* When a brand sets togglegroup.motion.duration (0ms by default), a
-     horizontal single-select group of secondary items draws the pressed
-     surface on one ::before thumb anchored to the pressed item's anchor-name,
-     so switching selection slides the thumb in CSS without JS FLIP. At 0ms
+  /* When a brand sets a non-zero togglegroup.motion.duration (0ms by default),
+     a horizontal single-select segmented group of secondary items draws the
+     pressed surface on one ::before thumb anchored to --_pressed-anchor, so
+     switching selection slides the thumb in CSS without JS FLIP. At 0ms/0s
      each item paints its own pressed state as before. */
   @supports (anchor-name: --todae-toggle) {
-    @container not style(--todae-togglegroup-motion-duration: 0ms) {
+    @container not (style(--todae-togglegroup-motion-duration: 0ms) or style(--todae-togglegroup-motion-duration: 0s)) {
       .horizontal[data-selection='single']:has(> .item[data-button-variant='secondary']) {
         position: relative;
         isolation: isolate;
-      }
 
-      .horizontal[data-selection='single']:has(> .item[data-button-variant='secondary'])::before {
-        content: '';
-        position: absolute;
-        z-index: 0;
-        pointer-events: none;
-        box-sizing: border-box;
-        position-anchor: var(--_pressed-anchor);
-        inset-inline: anchor(start) anchor(end);
-        inset-block: anchor(top) anchor(bottom);
-        background: var(--todae-togglegroup-item-bg-pressed);
-        border: var(--_group-border-width, 0px) solid var(--todae-togglegroup-item-border-pressed);
-        border-radius: var(--todae-togglegroup-item-radius);
-        box-shadow:
-          inset 0 0 0 var(--todae-togglegroup-item-pressed-ring-width) var(--todae-togglegroup-item-fg-pressed),
-          var(--todae-togglegroup-item-shadow-pressed);
-        transition: inset var(--todae-togglegroup-motion-duration) var(--todae-togglegroup-motion-easing);
-      }
-
-      /* Hide the thumb when no enabled secondary item is pressed. */
-      .horizontal[data-selection='single']:not(
-        :has(> .item[data-button-variant='secondary'][aria-pressed='true']:not(:disabled, [aria-disabled='true']))
-      )::before {
-        visibility: hidden;
-      }
-
-      .horizontal[data-selection='single'] > .item[data-button-variant='secondary'] {
-        position: relative;
-        z-index: 1;
-      }
-
-      .horizontal[data-selection='single'] > .item[data-button-variant='secondary']:focus-visible {
-        z-index: 2;
-      }
-
-      /* Let the sliding thumb paint the pressed surface behind the item's label. */
-      .horizontal[data-selection='single'] > .item[data-button-variant='secondary'][aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
-        --_button-bg-pressed: transparent;
-        --_button-border-pressed: transparent;
-        --_button-pressed-ring-width: 0px;
-        --_lift: 0 0 transparent;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .horizontal[data-selection='single']:has(> .item[data-button-variant='secondary'])::before {
-          transition: none;
+        &::before {
+          content: '';
+          position: absolute;
+          z-index: 0;
+          pointer-events: none;
+          box-sizing: border-box;
+          position-anchor: var(--_pressed-anchor);
+          inset-inline: anchor(start) anchor(end);
+          inset-block: anchor(top) anchor(bottom);
+          background: var(--todae-togglegroup-item-bg-pressed);
+          border: var(--_group-border-width, 0px) solid var(--todae-togglegroup-item-border-pressed);
+          border-radius: var(--todae-togglegroup-item-radius);
+          box-shadow:
+            inset 0 0 0 var(--todae-togglegroup-item-pressed-ring-width) var(--todae-togglegroup-item-fg-pressed),
+            var(--todae-togglegroup-item-shadow-pressed);
+          transition: inset var(--todae-togglegroup-motion-duration) var(--todae-togglegroup-motion-easing);
         }
-      }
 
-      @media (forced-colors: active) {
-        .horizontal[data-selection='single']:has(> .item[data-button-variant='secondary'])::before {
-          content: none;
+        /* Hide the thumb when no enabled secondary item is pressed. */
+        &:not(
+          :has(> .item[data-button-variant='secondary'][aria-pressed='true']:not(:disabled, [aria-disabled='true']))
+        )::before {
+          visibility: hidden;
+        }
+
+        & > .item[data-button-variant='secondary'] {
+          position: relative;
+          z-index: 1;
+
+          &:focus-visible {
+            z-index: 2;
+          }
+
+          /* Let the sliding thumb paint the pressed surface behind the item's label. */
+          &[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+            --_button-bg-pressed: transparent;
+            --_button-border-pressed: transparent;
+            --_button-pressed-ring-width: 0px;
+            --_lift: 0 0 transparent;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          &::before {
+            transition: none;
+          }
+        }
+
+        @media (forced-colors: active) {
+          &::before {
+            content: none;
+          }
         }
       }
     }

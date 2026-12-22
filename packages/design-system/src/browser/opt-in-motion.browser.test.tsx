@@ -58,6 +58,24 @@ const props = (el: Element, options?: { subtree?: boolean }) => transitions(el, 
 
 const MOVES = ['transform', 'translate', 'scale', 'rotate'];
 
+/**
+ * Whether this engine answers a container style query, which opt-in token
+ * gates (like button press scale and the ToggleGroup sliding thumb) sit in.
+ */
+function styleQueries(): boolean {
+  const style = document.createElement('style');
+  style.textContent = '@container style(--probe: 1) { [data-probe-child] { order: 7; } }';
+  const host = document.createElement('div');
+  host.style.setProperty('--probe', '1');
+  host.innerHTML = '<span data-probe-child></span>';
+  document.head.append(style);
+  document.body.append(host);
+  const answered = getComputedStyle(host.firstElementChild!).order === '7';
+  style.remove();
+  host.remove();
+  return answered;
+}
+
 /** Samples `read` every frame until nothing has run for a few frames, or two seconds pass. */
 async function sample<T>(read: () => T): Promise<T[]> {
   const out: T[] = [];
@@ -613,24 +631,6 @@ describe('Button press scale (button.base.motion.press.scale)', () => {
 
   const save = () => screen.getByRole('button', { name: 'Save' });
 
-  /**
-   * Whether this engine answers a container style query, which the press scale sits in. One that
-   * doesn't leaves every button still, which is the default's look.
-   */
-  function styleQueries(): boolean {
-    const style = document.createElement('style');
-    style.textContent = '@container style(--probe: 1) { [data-probe-child] { order: 7; } }';
-    const host = document.createElement('div');
-    host.style.setProperty('--probe', '1');
-    host.innerHTML = '<span data-probe-child></span>';
-    document.head.append(style);
-    document.body.append(host);
-    const answered = getComputedStyle(host.firstElementChild!).order === '7';
-    style.remove();
-    host.remove();
-    return answered;
-  }
-
   /** In an engine without style queries a brand's scale never applies: the button holds still, and the test ends. */
   function scales(el: HTMLElement): boolean {
     if (styleQueries()) return true;
@@ -1167,6 +1167,7 @@ describe('Tooltip origin-aware scale (tooltip.motion.scale)', () => {
     fireEvent.pointerEnter(screen.getByRole('button', { name: 'B' }));
     const tip = await screen.findByRole('tooltip', { name: 'Tip B' }, { timeout: 100 });
     expect(tip.hasAttribute('data-todae-warm')).toBe(true);
+    expect(tip.style.getPropertyValue('--_origin')).toBe('');
     await frame();
     expect(props(tip)).toEqual([]);
     expect(getComputedStyle(tip).scale).toBe('none');
@@ -1223,20 +1224,6 @@ describe('ToggleGroup sliding active thumb (togglegroup.motion.duration)', () =>
     };
   }
 
-  function supportsStyleQueries(): boolean {
-    const style = document.createElement('style');
-    style.textContent = '@container style(--tg-probe: 1) { [data-tg-probe] { order: 7; } }';
-    const host = document.createElement('div');
-    host.style.setProperty('--tg-probe', '1');
-    host.innerHTML = '<span data-tg-probe></span>';
-    document.head.append(style);
-    document.body.append(host);
-    const answered = getComputedStyle(host.firstElementChild!).order === '7';
-    style.remove();
-    host.remove();
-    return answered;
-  }
-
   it('is 0ms by default, so no sliding thumb pseudo-element is drawn', () => {
     render(<Segmented />);
     const group = screen.getByRole('group', { name: 'Align' });
@@ -1246,7 +1233,7 @@ describe('ToggleGroup sliding active thumb (togglegroup.motion.duration)', () =>
   it('tracks the pressed item with a sliding ::before thumb when a brand sets togglegroup.motion.duration', async () => {
     render(<Segmented style={optIn} />);
     const group = screen.getByRole('group', { name: 'Align' });
-    if (!supportsStyleQueries() || !CSS.supports('anchor-name', '--todae-toggle')) {
+    if (!styleQueries() || !CSS.supports('anchor-name', '--todae-toggle')) {
       expect(getComputedStyle(group, '::before').content).toBe('none');
       return;
     }
@@ -1276,7 +1263,7 @@ describe('ToggleGroup sliding active thumb (togglegroup.motion.duration)', () =>
     await reduce();
     render(<Segmented style={optIn} />);
     const group = screen.getByRole('group', { name: 'Align' });
-    if (!supportsStyleQueries() || !CSS.supports('anchor-name', '--todae-toggle')) {
+    if (!styleQueries() || !CSS.supports('anchor-name', '--todae-toggle')) {
       expect(getComputedStyle(group, '::before').content).toBe('none');
       return;
     }
