@@ -174,6 +174,28 @@ export type Dictionary = {
     Record<'tabLabels' | 'stepLabels' | 'optionLabels', readonly string[]>;
   /** Accessible names of scrollable code examples and tables, before the nearest heading. */
   regions: Record<'code' | 'table', string>;
+  a2uiSandbox: Record<
+    | 'region'
+    | 'sample'
+    | 'samplesWelcome'
+    | 'samplesDeploy'
+    | 'samplesReview'
+    | 'preset'
+    | 'appearance'
+    | 'density'
+    | 'editor'
+    | 'reset'
+    | 'preview'
+    | 'emptySurface'
+    | 'warnings'
+    | 'actions'
+    | 'actionsEmpty'
+    | 'clearActions'
+    | 'actionRecorded'
+    | 'unknownComponent'
+    | 'cycleDetected',
+    string
+  >;
   /** The button under a long code block that shows the rest of it, and hides it again. */
   codeFold: Record<'show' | 'hide', string>;
   /** Token catalog headings. */
@@ -357,6 +379,27 @@ const en: Dictionary = {
     toast: 'Motion replayed.',
   },
   regions: { code: 'Code example', table: 'Table' },
+  a2uiSandbox: {
+    region: 'Interactive A2UI sandbox',
+    sample: 'Sample surface',
+    samplesWelcome: 'Welcome card',
+    samplesDeploy: 'Release form',
+    samplesReview: 'Tabs and modal',
+    preset: 'Brand preset',
+    appearance: 'Appearance',
+    density: 'Density',
+    editor: 'A2UI v1.0 messages (JSON)',
+    reset: 'Reset',
+    preview: 'Live Todae preview',
+    emptySurface: 'No active surface to render.',
+    warnings: 'Warnings: {list}',
+    actions: 'Action log',
+    actionsEmpty: 'Click a button in the preview to inspect its A2UI action event.',
+    clearActions: 'Clear',
+    actionRecorded: 'Recorded action {name} on surface {surface}.',
+    unknownComponent: 'Unsupported component: {name}',
+    cycleDetected: 'Cycle detected at component "{id}".',
+  },
   codeFold: { show: 'Show all code', hide: 'Show less code' },
   tokensTable: { path: 'Path', context: 'Context', cssVar: 'CSS variable', value: 'Value', ref: 'Ref' },
   propsTable: {
@@ -544,6 +587,27 @@ const ko: Dictionary = {
     toast: '모션을 재생했습니다.',
   },
   regions: { code: '코드 예시', table: '표' },
+  a2uiSandbox: {
+    region: '대화형 A2UI 샌드박스',
+    sample: '예제 표면',
+    samplesWelcome: '환영 카드',
+    samplesDeploy: '배포 폼',
+    samplesReview: '탭과 모달',
+    preset: '브랜드 프리셋',
+    appearance: '외관',
+    density: '밀도',
+    editor: 'A2UI v1.0 메시지 (JSON)',
+    reset: '초기화',
+    preview: 'Todae 실시간 미리보기',
+    emptySurface: '그릴 활성 표면이 없습니다.',
+    warnings: '경고: {list}',
+    actions: '액션 기록',
+    actionsEmpty: '미리보기에서 버튼을 눌러 A2UI 액션 이벤트를 확인합니다.',
+    clearActions: '지우기',
+    actionRecorded: '{surface} 표면에서 {name} 액션을 기록했습니다.',
+    unknownComponent: '지원하지 않는 컴포넌트: {name}',
+    cycleDetected: '"{id}" 컴포넌트에서 순환 참조를 감지했습니다.',
+  },
   codeFold: { show: '코드 전체 보기', hide: '코드 접기' },
   tokensTable: { path: '경로', context: '컨텍스트', cssVar: 'CSS 변수', value: '값', ref: '참조' },
   propsTable: {
