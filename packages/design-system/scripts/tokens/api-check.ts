@@ -128,7 +128,10 @@ export function checkTokenApi(options: CheckTokenApiOptions = {}): CheckTokenApi
   const before = forked === -1 ? commits : commits.slice(0, forked);
   const after = forked === -1 ? [] : commits.slice(forked);
   const removed = [...(before.length > 0 ? auditHistory(`${before[0]}^`, before) : []), ...auditHistory(base, after)];
-  if (!anySeen) fail(`${snapshotLabel} not found in ${base}..${head}. Check --snapshot or commit the generated file.`);
+  if (!anySeen) {
+    const missingHint = options.snapshotHint ?? 'Check --snapshot or commit the generated file.';
+    fail(`${snapshotLabel} not found in ${base}..${head}. ${missingHint}`);
+  }
   const breaks = withoutApprovals(removed, approvalsAt(head));
   return { base, head, snapshot: snapshotPath, breaks };
 }

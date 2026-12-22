@@ -48,6 +48,7 @@ function reportRange(base: string, head: string): string {
     head,
     catalog: CATALOG,
     catalogLabel: 'tokens.generated.json',
+    catalogHint: 'Run pnpm tokens and commit tokens/tokens.generated.json.',
     cwd: root,
     stripPrefix: 'packages/design-system/',
     filter: isConsumerPath,

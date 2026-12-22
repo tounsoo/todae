@@ -11,6 +11,8 @@ export type TokenConsumersOptions = {
   catalog?: string;
   /** Optional display label used in messages (default: `catalog`). */
   catalogLabel?: string;
+  /** Optional hint appended when the catalog is missing at both base and head. */
+  catalogHint?: string;
   /** Directories to scan for CSS/TS/TSX consumers (default: `['.']`). */
   sources?: readonly string[];
   /** Directory whose direct `*.module.css` / `*.tsx` files are grouped as components. */
@@ -104,7 +106,8 @@ export function reportTokenConsumers(options: TokenConsumersOptions = {}): Token
   const baseCatalog = snapshotAt(baseSha, catalogPath, root, catalogLabel);
   const headCatalog = snapshotAt(headSha, catalogPath, root, catalogLabel);
   if (headCatalog.missing && baseCatalog.missing) {
-    fail(`${catalogLabel} not found at ${baseRef} or ${headRef}. Check --catalog or commit the generated file.`);
+    const missingHint = options.catalogHint ?? 'Check --catalog or commit the generated file.';
+    fail(`${catalogLabel} not found at ${baseRef} or ${headRef}. ${missingHint}`);
   }
   const files = loadFiles(headSha, 'head', root, match);
   if (diffSnapshots(baseCatalog.snapshot, headCatalog.snapshot).some((change) => change.kind === 'removed')) {
