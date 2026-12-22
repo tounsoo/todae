@@ -9,12 +9,18 @@ afterEach(() => {
 });
 
 describe('AI workspace recipe example', () => {
-  it('renders split-pane Splitter with Conversation, Tabs, and streaming prompt updates preserving Send focus', () => {
+  it('renders split-pane Splitter with Conversation, Tabs, collapsible restore button, and streaming prompt updates preserving Send focus', () => {
     vi.useFakeTimers();
     render(<AiWorkspaceExample />);
 
-    expect(screen.getByRole('separator', { name: 'Resize chat and artifact panes' })).toBeTruthy();
+    const handle = screen.getByRole('separator', { name: 'Resize chat and artifact panes' });
+    expect(handle).toBeTruthy();
     expect(screen.getByRole('tablist', { name: 'Artifact views' })).toBeTruthy();
+
+    fireEvent.keyDown(handle, { key: 'Enter' });
+    const restoreBtn = screen.getByRole('button', { name: 'Show chat' });
+    fireEvent.click(restoreBtn);
+    expect(screen.queryByRole('button', { name: 'Show chat' })).toBeNull();
 
     const promptInput = screen.getByLabelText('Prompt');
     const sendBtn = screen.getByRole('button', { name: 'Send' });
@@ -45,7 +51,7 @@ describe('AI workspace recipe example', () => {
     const promptInput = screen.getByLabelText('Prompt');
     fireEvent.change(promptInput, { target: { value: 'Keep my draft' } });
 
-    const compactToggle = screen.getByRole('radio', { name: 'Compact (Drilldown)' });
+    const compactToggle = screen.getByRole('button', { name: 'Compact (Drilldown)' });
     fireEvent.click(compactToggle);
     expect(screen.queryByRole('separator', { name: 'Resize chat and artifact panes' })).toBeNull();
     expect((screen.getByLabelText('Prompt') as HTMLTextAreaElement).value).toBe('Keep my draft');

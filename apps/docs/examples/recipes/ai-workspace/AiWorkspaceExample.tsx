@@ -42,6 +42,10 @@ type CheckItem = {
 };
 
 const COMPACT_BREAKPOINT = 640;
+const DEFAULT_PANE_SIZE = 320;
+const MIN_PANE_SIZE = 220;
+const MAX_PANE_SIZE = 480;
+const MIN_ARTIFACT_WIDTH = 220;
 
 const INITIAL_MESSAGES: readonly WorkspaceMessage[] = [
   {
@@ -81,10 +85,12 @@ const INITIAL_CHECKS: readonly CheckItem[] = [
 export default function AiWorkspaceExample() {
   const composerId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastOpenSizeRef = useRef(DEFAULT_PANE_SIZE);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [layoutMode, setLayoutMode] = useState<LayoutMode>('auto');
   const [containerWidth, setContainerWidth] = useState(0);
+  const [paneSize, setPaneSize] = useState(DEFAULT_PANE_SIZE);
   const [drillStack, setDrillStack] = useState<readonly string[]>(['chat']);
   const [activeTab, setActiveTab] = useState<ArtifactTab>('preview');
   const [messages, setMessages] = useState<readonly WorkspaceMessage[]>(INITIAL_MESSAGES);
@@ -119,15 +125,29 @@ export default function AiWorkspaceExample() {
     [],
   );
 
+  const handlePaneSizeChange = (next: number) => {
+    if (next >= MIN_PANE_SIZE) lastOpenSizeRef.current = next;
+    setPaneSize(next);
+  };
+
   const openArtifact = (tab: ArtifactTab) => {
     setActiveTab(tab);
-    if (isCompact) setDrillStack(['chat', 'artifact']);
+    if (isCompact) return;
+    if (containerWidth > 0 && containerWidth - paneSize < MIN_ARTIFACT_WIDTH) {
+      const target = Math.max(MIN_PANE_SIZE, Math.min(DEFAULT_PANE_SIZE, containerWidth - MIN_ARTIFACT_WIDTH));
+      lastOpenSizeRef.current = target;
+      setPaneSize(target);
+    }
+  };
+
+  const restoreChatPane = () => {
+    setPaneSize(Math.max(MIN_PANE_SIZE, lastOpenSizeRef.current));
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const prompt = draft.trim();
-    if (!prompt || streaming) return;
+    if (!prompt || streaming || timerRef.current !== null) return;
     const nextRev = revision + 1;
     const replyId = `m-${nextRev}-reply`;
     setDraft('');
@@ -157,7 +177,7 @@ export default function AiWorkspaceExample() {
   };
 
   const chatPane = (
-    <div className={styles.chatPane}>
+    <div className={styles.pane}>
       <Conversation.Root announceMessages={false} className={styles.conversation}>
         <Conversation.Viewport aria-label="Workspace conversation">
           <Conversation.Content {...streamingStatus.getRegionProps()}>
@@ -166,9 +186,19 @@ export default function AiWorkspaceExample() {
                 <Message.Content>{item.text}</Message.Content>
                 {item.artifactTab && !item.streaming && (
                   <Message.Actions>
-                    <Button.Root variant="ghost" onClick={() => openArtifact(item.artifactTab!)}>
-                      {`Open ${item.artifactTab}`}
-                    </Button.Root>
+                    {isCompact ? (
+                      <Drilldown.Trigger
+                        value="artifact"
+                        variant="ghost"
+                        onClick={() => setActiveTab(item.artifactTab!)}
+                      >
+                        {`Open ${item.artifactTab}`}
+                      </Drilldown.Trigger>
+                    ) : (
+                      <Button.Root variant="ghost" onClick={() => openArtifact(item.artifactTab!)}>
+                        {`Open ${item.artifactTab}`}
+                      </Button.Root>
+                    )}
                   </Message.Actions>
                 )}
               </Message.Root>
@@ -212,7 +242,14 @@ export default function AiWorkspaceExample() {
   );
 
   const artifactPane = (
-    <div className={styles.artifactPane}>
+    <div className={`${styles.pane} ${styles.artifactPane}`}>
+      {!isCompact && paneSize === 0 && (
+        <Stack.Root direction="row" justify="start">
+          <Button.Root variant="secondary" onClick={restoreChatPane}>
+            Show chat
+          </Button.Root>
+        </Stack.Root>
+      )}
       <Tabs.Root value={activeTab} onValueChange={(next) => setActiveTab(next as ArtifactTab)}>
         <Tabs.List aria-label="Artifact views">
           <Tabs.Tab value="preview">Preview</Tabs.Tab>
@@ -261,6 +298,7 @@ export default function AiWorkspaceExample() {
         <Stack.Root direction="row" gap="condensed" align="center" justify="between" wrap>
           <ToggleGroup.Root
             aria-label="Workspace layout"
+            required
             value={layoutMode}
             onValueChange={(next) => {
               if (next) setLayoutMode(next as LayoutMode);
@@ -300,11 +338,11 @@ export default function AiWorkspaceExample() {
                 </Badge.Root>
               </div>
               <div className={styles.compactBody}>
-                <Drilldown.Viewport>
-                  <Drilldown.View value="chat" label="Chat">
+                <Drilldown.Viewport className={styles.compactViewport}>
+                  <Drilldown.View value="chat" label="Chat" className={styles.compactView}>
                     {chatPane}
                   </Drilldown.View>
-                  <Drilldown.View value="artifact" label="Artifact">
+                  <Drilldown.View value="artifact" label="Artifact" className={styles.compactView}>
                     {artifactPane}
                   </Drilldown.View>
                 </Drilldown.Viewport>
@@ -312,7 +350,14 @@ export default function AiWorkspaceExample() {
             </div>
           </Drilldown.Root>
         ) : (
-          <Splitter.Root defaultValue={320} min={220} max={480} collapsible className={styles.frame}>
+          <Splitter.Root
+            value={paneSize}
+            onValueChange={handlePaneSizeChange}
+            min={MIN_PANE_SIZE}
+            max={MAX_PANE_SIZE}
+            collapsible
+            className={styles.frame}
+          >
             <Splitter.Panel>{chatPane}</Splitter.Panel>
             <Splitter.Handle aria-label="Resize chat and artifact panes" />
             <Splitter.Panel>{artifactPane}</Splitter.Panel>

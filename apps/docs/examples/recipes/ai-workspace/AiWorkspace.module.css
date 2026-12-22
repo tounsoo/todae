@@ -2,14 +2,20 @@
   inline-size: 100%;
 }
 
-.frame {
+.frame,
+.compactFrame {
   block-size: 28rem;
   border: var(--todae-border-width) solid var(--todae-color-border-subtle);
   border-radius: var(--todae-radius-md);
   background: var(--todae-color-bg-surface);
 }
 
-.chatPane {
+.compactFrame {
+  display: flex;
+  flex-direction: column;
+}
+
+.pane {
   display: flex;
   flex-direction: column;
   block-size: 100%;
@@ -17,6 +23,10 @@
   padding: var(--todae-space-3);
   gap: var(--todae-space-2);
   box-sizing: border-box;
+}
+
+.artifactPane {
+  overflow-y: auto;
 }
 
 .conversation {
@@ -28,25 +38,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--todae-space-2);
-}
-
-.artifactPane {
-  display: flex;
-  flex-direction: column;
-  block-size: 100%;
-  min-block-size: 0;
-  padding: var(--todae-space-3);
-  gap: var(--todae-space-2);
-  box-sizing: border-box;
-}
-
-.compactFrame {
-  display: flex;
-  flex-direction: column;
-  block-size: 28rem;
-  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
-  border-radius: var(--todae-radius-md);
-  background: var(--todae-color-bg-surface);
 }
 
 .compactHeader {
@@ -62,9 +53,22 @@
 }
 
 .compactBody {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-block-size: 0;
-  overflow-y: auto;
+}
+
+.compactViewport {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.compactView {
+  block-size: 100%;
+  min-block-size: 0;
 }
 
 .code {

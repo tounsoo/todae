@@ -665,8 +665,8 @@
   "recipes/ai-workspace": {
     "(top)": "6d3bef16293d",
     "# AI workspace": "6ac9aa22afcf",
-    "## Split panes with a Drilldown fallback": "219b9cd94d87",
-    "## Streaming status without duplicate announcements": "48448ecf7f6e",
+    "## Split panes with a Drilldown fallback": "eff82a4715aa",
+    "## Streaming status without duplicate announcements": "0dc8255965a2",
     "## Accessible composition": "af86d226352a",
     "## When to use": "3b9c7bae1de8",
     "(section order)": "c6aef46970ba"

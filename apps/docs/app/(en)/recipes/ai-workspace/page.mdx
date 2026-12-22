@@ -12,7 +12,7 @@ Resize the panes with the handle, send a prompt to stream an update, switch arti
 
 ## Split panes with a Drilldown fallback
 
-Lift the conversation, draft prompt, streaming phase, and active artifact tab above the layout boundary so switching between desktop [Splitter](/splitter) and narrow [Drilldown](/drilldown) preserves every bit of state. Measure the workspace container with `ResizeObserver` so the breakpoint responds to the container's own width rather than only the window width.
+Lift the conversation, draft prompt, streaming phase, splitter pane size, and active artifact tab above the layout boundary so switching between desktop [Splitter](/splitter) and narrow [Drilldown](/drilldown) preserves every bit of state, including user-resized widths. Measure the workspace container with `ResizeObserver` so the breakpoint responds to the container's own width rather than only the window width. In compact mode, render message artifact shortcuts as `Drilldown.Trigger` so `Drilldown.Back` and `Escape` return focus to the exact message action that opened the inspector, and stretch `Drilldown.Viewport` / `Drilldown.View` to fill the fixed frame height so `Conversation.Viewport` scrolls internally.
 
 ```tsx
 const isCompact =
@@ -21,13 +21,18 @@ const isCompact =
 
 const openArtifact = (tab: ArtifactTab) => {
   setActiveTab(tab);
-  if (isCompact) setDrillStack(['chat', 'artifact']);
+  if (isCompact) return;
+  if (containerWidth > 0 && containerWidth - paneSize < MIN_ARTIFACT_WIDTH) {
+    const target = Math.max(MIN_PANE_SIZE, Math.min(DEFAULT_PANE_SIZE, containerWidth - MIN_ARTIFACT_WIDTH));
+    lastOpenSizeRef.current = target;
+    setPaneSize(target);
+  }
 };
 ```
 
 ## Streaming status without duplicate announcements
 
-`Conversation.Root` announces `article[aria-busy="true"]` changes by default. When you pair a workspace chat with [useStreamingStatus](/utilities/use-streaming-status) to coordinate milestones or custom status wording, pass `announceMessages={false}` to `Conversation.Root` and spread `streamingStatus.getRegionProps()` onto `Conversation.Content` so screen readers hear each transition once. Keep the `Send` button focusable with `aria-disabled` instead of native `disabled` so submitting never drops keyboard focus.
+`Conversation.Root` announces `article[aria-busy="true"]` changes by default. When you pair a workspace chat with [useStreamingStatus](/utilities/use-streaming-status) to coordinate milestones or custom status wording, pass `announceMessages={false}` to `Conversation.Root` and spread `streamingStatus.getRegionProps()` onto `Conversation.Content` so screen readers hear each transition once. Keep the `Send` button focusable with `aria-disabled` instead of native `disabled` so submitting keeps keyboard focus on the button when the draft clears.
 
 ```tsx
 const streamingStatus = useStreamingStatus({

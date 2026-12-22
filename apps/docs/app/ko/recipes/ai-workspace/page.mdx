@@ -12,7 +12,7 @@ export const description = 'Splitter, Conversation, useStreamingStatus, Tabs 아
 
 ## 분할 패널과 Drilldown 폴백
 
-데스크톱 [Splitter](/splitter)와 좁은 화면 [Drilldown](/drilldown) 사이를 전환해도 상태가 사라지지 않도록 대화 목록, 작성 중인 프롬프트, 스트리밍 단계, 선택된 아티팩트 탭을 레이아웃 경계 위로 끌어올리세요. 창 너비만이 아니라 작업 공간 컨테이너 자체의 너비에 반응하도록 `ResizeObserver`로 컨테이너 크기를 측정하세요.
+데스크톱 [Splitter](/splitter)와 좁은 화면 [Drilldown](/drilldown) 사이를 전환해도 사용자가 조절한 패널 너비를 포함해 상태가 사라지지 않도록 대화 목록, 작성 중인 프롬프트, 스트리밍 단계, 스플리터 너비, 선택된 아티팩트 탭을 레이아웃 경계 위로 끌어올리세요. 창 너비만이 아니라 작업 공간 컨테이너 자체의 너비에 반응하도록 `ResizeObserver`로 컨테이너 크기를 측정하세요. 좁은 화면에서는 메시지의 아티팩트 바로가기를 `Drilldown.Trigger`로 렌더링해 `Drilldown.Back`이나 `Escape` 시 방금 누른 메시지 액션으로 포커스가 돌아오게 하고, `Conversation.Viewport`가 내부에서 스크롤되도록 `Drilldown.Viewport`와 `Drilldown.View`를 고정 프레임 높이에 맞춰 늘리세요.
 
 ```tsx
 const isCompact =
@@ -21,13 +21,18 @@ const isCompact =
 
 const openArtifact = (tab: ArtifactTab) => {
   setActiveTab(tab);
-  if (isCompact) setDrillStack(['chat', 'artifact']);
+  if (isCompact) return;
+  if (containerWidth > 0 && containerWidth - paneSize < MIN_ARTIFACT_WIDTH) {
+    const target = Math.max(MIN_PANE_SIZE, Math.min(DEFAULT_PANE_SIZE, containerWidth - MIN_ARTIFACT_WIDTH));
+    lastOpenSizeRef.current = target;
+    setPaneSize(target);
+  }
 };
 ```
 
 ## 중복 없는 스트리밍 상태 알림
 
-`Conversation.Root`는 기본적으로 `article[aria-busy="true"]` 변화를 알립니다. 단계별 알림이나 맞춤 문구를 위해 [useStreamingStatus](/utilities/use-streaming-status)와 함께 쓸 때는 `Conversation.Root`에 `announceMessages={false}`를 주고 `Conversation.Content`에 `streamingStatus.getRegionProps()`를 펼쳐 스크린 리더가 각 전환을 한 번만 읽게 하세요. 제출 직후 키보드 포커스가 떨어지지 않도록 `Send` 버튼에는 네이티브 `disabled` 대신 `aria-disabled`를 유지하세요.
+`Conversation.Root`는 기본적으로 `article[aria-busy="true"]` 변화를 알립니다. 단계별 알림이나 맞춤 문구를 위해 [useStreamingStatus](/utilities/use-streaming-status)와 함께 쓸 때는 `Conversation.Root`에 `announceMessages={false}`를 주고 `Conversation.Content`에 `streamingStatus.getRegionProps()`를 펼쳐 스크린 리더가 각 전환을 한 번만 읽게 하세요. 입력창이 비워지는 제출 시점에 키보드 포커스가 버튼에 머무르도록 `Send` 버튼에는 네이티브 `disabled` 대신 `aria-disabled`를 유지하세요.
 
 ```tsx
 const streamingStatus = useStreamingStatus({
