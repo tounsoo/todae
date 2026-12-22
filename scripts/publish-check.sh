@@ -18,4 +18,4 @@ fi
 tarball=${tarballs[0]}
 
 pnpm exec publint run "$tarball"
-pnpm exec attw --format ascii --no-emoji --profile esm-only "$tarball" --exclude-entrypoints ./todae.css ./dist/todae.css
+pnpm exec attw --format ascii --no-emoji --profile esm-only "$tarball" --exclude-entrypoints ./todae.css ./dist/todae.css ./tailwind.css

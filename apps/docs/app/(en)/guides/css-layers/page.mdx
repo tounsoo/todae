@@ -69,7 +69,19 @@ Import a company theme from `todae-tokens build`, such as `./todae-theme.css`, r
 
 Preflight then loses to Todae's styles, and utilities such as `bg-red-500` or `px-8` on a part win over Todae's. With Todae ahead of `base`, preflight removes button backgrounds and link underlines; with Todae after `utilities`, a utility on a part loses wherever Todae sets the same property.
 
-To use Todae's tokens in utilities, map them with `@theme inline`:
+To use Todae's foundation tokens in utilities without mapping them by hand, import `@tounsoo/todae/tailwind.css` after Tailwind CSS:
+
+```css
+@layer theme, base, todae, components, utilities;
+
+@import 'tailwindcss';
+@import '@tounsoo/todae/todae.css';
+@import '@tounsoo/todae/tailwind.css';
+```
+
+That stylesheet emits a `@theme inline` block for Todae's semantic colors, density spacing, radius, typography (font family, weight, size, leading and letter-spacing), `shadow.none` and core easing tokens (`--color-accent-default`, `--color-fg-muted`, `--spacing-control-x`, `--radius-md`, `--font-sans`, `--text-3`, `--ease-enter` and the rest), leaving Tailwind's built-in color palette and numeric spacing scale intact. For a company token package that adds its own color, shadow, easing, font family or weight, `space.*`, `radius.*`, `font.size.*`, `font.leading.*` or `font.letter-spacing.*` tokens, pass `--tailwind ./todae-tailwind.css` to `todae-tokens build` and import the generated file in place of `@tounsoo/todae/tailwind.css`.
+
+To map only a few tokens by hand instead, write a `@theme inline` block yourself:
 
 ```css
 @theme inline {
