@@ -366,4 +366,13 @@ describe('Playground', () => {
     expect(copyButton.querySelector('.lucide-check')).toBeNull();
     expect(good.getAttribute('aria-pressed')).toBe('false');
   });
+
+  it('switches the preview stage between ltr and rtl', () => {
+    render(<Playground locale="en" />);
+    expect(stage().getAttribute('dir')).toBe('ltr');
+    fireEvent.click(screen.getByRole('button', { name: 'rtl' }));
+    expect(stage().getAttribute('dir')).toBe('rtl');
+    fireEvent.click(screen.getByRole('button', { name: 'ltr' }));
+    expect(stage().getAttribute('dir')).toBe('ltr');
+  });
 });
