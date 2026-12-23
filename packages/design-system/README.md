@@ -46,6 +46,7 @@ In Next.js, the main entry is a client module: a Server Component can render the
 
 - `@tounsoo/todae`: components, headless hooks and providers.
 - `@tounsoo/todae/<name>`, such as `@tounsoo/todae/stack`: entries that a React Server Component can render.
+- `@tounsoo/todae/field`: tree-shakeable `Field` subpath (`import * as Field from '@tounsoo/todae/field'`) that drops unused input controls.
 - `@tounsoo/todae/todae.css`: the stylesheet, with every token as a CSS custom property.
 - `@tounsoo/todae/tailwind.css`: Tailwind CSS v4 `@theme inline` mappings for Todae's foundation tokens.
 - `@tounsoo/todae/strings/ko`: Korean strings for `StringsProvider`.
@@ -54,7 +55,7 @@ In Next.js, the main entry is a client module: a Server Component can render the
 - `@tounsoo/todae/SKILL.md`: the concise consumer Agent Skill for coding agents.
 - `@tounsoo/todae/eslint`: ESLint flat-config plugin (`recommended` and `rsc` presets) for catching Todae usage mistakes.
 - `@tounsoo/todae/stylelint`: Stylelint plugin and `createConfig` helper parameterized against Todae and company token catalogs.
-- The `todae-tokens` CLI and `@tounsoo/todae/tokens-builder`: build a company's tokens on top of Todae's, check their public token API across commits (`api-check`), and report files that read changed tokens (`consumers`). See [Build on Todae](https://todae.omsoo.design/guides/build-on-todae).
+- The `todae-tokens` CLI and `@tounsoo/todae/tokens-builder`: build a company's tokens on top of Todae's (including `--tailwind` `@theme inline` and `--figma` Figma Variables JSON output), check their public token API across commits (`api-check`), and report files that read changed tokens (`consumers`). See [Build on Todae](https://todae.omsoo.design/guides/build-on-todae).
 
 ## For AI agents
 
