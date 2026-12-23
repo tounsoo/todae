@@ -1,5 +1,33 @@
 # @tounsoo/todae
 
+## 0.13.2
+
+### Patch Changes
+
+- Ship the official consumer Agent Skill (`skills/todae/SKILL.md`, exported at `@tounsoo/todae/SKILL.md`) covering Todae composition rules, Tailwind CSS v4 layer setup, MCP lookup/check workflow, and company token layering. ([#578](https://github.com/tounsoo/todae/pull/578))
+
+- Export `@tounsoo/todae/eslint`, a dependency-free ESLint v9+ flat-config plugin (`recommended` and `rsc` presets) covering `no-bare-namespace`, `no-invalid-render-prop`, `no-field-typed-input`, `prop-naming`, and `prefer-server-entry`. ([#579](https://github.com/tounsoo/todae/pull/579))
+
+- Export `@tounsoo/todae/stylelint`, a dependency-free Stylelint plugin and `createConfig` helper (`no-raw-value`, `disabled-state`, `focus-ring-token`, `known-token-var`, and `tailwind-layer-order`) parameterized against Todae and company token catalogs. ([#580](https://github.com/tounsoo/todae/pull/580))
+
+- Document `@tounsoo/todae/field`, `--tailwind`/`--figma` exports, linting plugins, `useStreamingStatus`, and recent recipes in the package README and shipped `SKILL.md`. ([#597](https://github.com/tounsoo/todae/pull/597))
+
+- Added the `@tounsoo/todae/field` subpath entry so `import * as Field from '@tounsoo/todae/field'` tree-shakes unused `Field` controls while keeping the same `Field.*` JSX. ([#590](https://github.com/tounsoo/todae/pull/590))
+
+- `Contents.Root` now releases a clicked link's current state reliably when its section scrolls out of view. ([#589](https://github.com/tounsoo/todae/pull/589))
+
+- Refresh scroll-edge arrows before and after `revealRing` on `focusin` so focus-driven scrolls update arrow visibility and scroll padding immediately (fixing stale arrows in right-to-left tab lists in Firefox). ([#587](https://github.com/tounsoo/todae/pull/587))
+
+- Add an `orientation` prop (`"horizontal" | "vertical"`, default `"horizontal"`) to `Separator.Root` so a native `<hr>` can draw a vertical rule with `aria-orientation="vertical"` and inline separator spacing. ([#585](https://github.com/tounsoo/todae/pull/585))
+
+- Add `@tounsoo/todae/strings/ko` with Korean strings for `StringsProvider`. ([#574](https://github.com/tounsoo/todae/pull/574))
+
+- Add `--figma <file>` to `todae-tokens build` and export `exportFigmaVariables` from `@tounsoo/todae/tokens-builder` to emit Figma Variables JSON with collections, modes, variable aliases, scopes, and web CSS custom property syntax. ([#581](https://github.com/tounsoo/todae/pull/581))
+
+- Export `@tounsoo/todae/tailwind.css` with Tailwind CSS v4 `@theme inline` mappings for Todae's foundation tokens, and add `--tailwind <file>` to `todae-tokens build` (plus `tailwind` on `CompanyTokensResult`). ([#572](https://github.com/tounsoo/todae/pull/572))
+
+- Added `useStreamingStatus` for throttled, screen-reader-accessible lifecycle and milestone announcements during streaming AI responses and tool calls. ([#593](https://github.com/tounsoo/todae/pull/593))
+
 ## 0.13.1
 
 ### Patch Changes
