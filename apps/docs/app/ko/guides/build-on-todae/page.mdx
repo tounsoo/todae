@@ -136,6 +136,22 @@ npx --no todae-tokens consumers --catalog ./src/theme/tokens.catalog.json --sour
 
 `--source <dir>`을 한 번 이상 넘겨 스캔 범위를 좁힐 수 있고(생성된 테마 CSS, 테스트 파일, 선언 파일은 자동으로 건너뜁니다), `--components <dir>`로 해당 폴더 바로 아래의 `*.module.css`와 `*.tsx`를 Component 표로 묶고, `--summary <file>`로 Markdown 보고서를 작업 요약 파일에 이어 쓰고, `--fail-on-removed`로 삭제된 토큰을 아직 읽는 곳이 있을 때 0이 아닌 코드로 종료하게 할 수 있습니다. 두 검사 모두 `@tounsoo/todae/tokens-builder`의 `checkTokenApi`와 `reportTokenConsumers` 함수로도 쓸 수 있습니다.
 
+## Figma Variables 내보내기
+
+`todae-tokens build`에 `--figma <file>`을 넘기면 테마 CSS와 함께 결정적 Figma Variables JSON 스냅샷을 내보냅니다(CI에서 `--check`와 함께 쓰면 파일이 최신 상태인지 검증합니다).
+
+```sh
+npx --no todae-tokens build --resolver ./tokens/resolver.json --figma ./figma-variables.json
+```
+
+출력 JSON은 `{ version: 1, collections, variables, skipped }` 구조입니다.
+
+- **컬렉션과 모드:** 단일 모드 세트(`core`, `contract`)는 단일 모드 컬렉션이 되고, 모디파이어는 다중 모드 컬렉션(`light`·`dark`의 `appearance`, `density`, `motion`, `buttonVariant` 같은 별칭 모디파이어)이 됩니다.
+- **값과 메타데이터:** OKLCH 색상은 0–1 sRGB RGBA로, `rem` 치수는 픽셀(`1rem = 16px`)로 변환되고, DTCG `$ref` 포인터는 `VARIABLE_ALIAS` 참조가 됩니다. 각 변수에는 Figma 스코프, 설명, 그리고 `var(--todae-…)` 형식의 `codeSyntax.WEB`이 포함됩니다.
+- **건너뛴 토큰:** Figma Variables가 지원하지 않는 복합 `shadow` 값(Figma Effect Styles 사용)과 `cubicBezier` / `linearEasing` 커브는 `reason`과 함께 `skipped` 배열에 기록됩니다.
+
+JavaScript에서는 `buildCompanyTokens`에 `figma: true`를 넘겨 `result.figma`를 읽거나, `@tounsoo/todae/tokens-builder`의 `exportFigmaVariables(entries, descriptions)`를 직접 호출할 수 있습니다.
+
 ## 한 페이지에 여러 테마
 
 테마 CSS는 페이지 전체의 Todae 토큰을 바꿉니다. 하위 브랜드처럼 페이지 일부에 다른 테마를 주려면 그 테마를 `--scope`와 CSS 선택자로 빌드합니다.

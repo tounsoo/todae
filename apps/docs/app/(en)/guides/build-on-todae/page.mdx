@@ -136,6 +136,22 @@ npx --no todae-tokens consumers --catalog ./src/theme/tokens.catalog.json --sour
 
 Pass `--source <dir>` one or more times to limit scanning (generated theme CSS, test files and declaration files are skipped automatically), `--components <dir>` to group direct `*.module.css` and `*.tsx` files into the Component table, `--summary <file>` to append the Markdown report to a job summary, and `--fail-on-removed` to exit non-zero when a removed token is still read. Both checks are also functions, `checkTokenApi` and `reportTokenConsumers` from `@tounsoo/todae/tokens-builder`.
 
+## Export Figma Variables
+
+Pass `--figma <file>` to `todae-tokens build` to emit a deterministic Figma Variables JSON snapshot alongside your theme CSS (combine with `--check` in CI to verify the file stays up to date):
+
+```sh
+npx --no todae-tokens build --resolver ./tokens/resolver.json --figma ./figma-variables.json
+```
+
+The JSON payload has `{ version: 1, collections, variables, skipped }`:
+
+- **Collections and modes:** single-mode sets (`core`, `contract`) become single-mode collections; modifiers become multi-mode collections (`appearance` with `light` and `dark`, `density`, `motion`, and alias modifiers such as `buttonVariant`).
+- **Values and metadata:** OKLCH colors convert to 0–1 sRGB RGBA, `rem` dimensions convert to pixels (`1rem = 16px`), DTCG `$ref` pointers become `VARIABLE_ALIAS` references, and each variable carries Figma scopes, its description, and `codeSyntax.WEB` set to `var(--todae-…)`.
+- **Skipped tokens:** token types Figma Variables does not support—composite `shadow` values (use Figma Effect Styles) and `cubicBezier` / `linearEasing` curves—are listed in `skipped` with a `reason`.
+
+From JavaScript, pass `figma: true` to `buildCompanyTokens` and read `result.figma`, or call `exportFigmaVariables(entries, descriptions)` directly from `@tounsoo/todae/tokens-builder`.
+
 ## Several themes on one page
 
 The theme CSS changes Todae's tokens for the whole page. To give part of a page another theme, such as a sub-brand, build that theme with `--scope` and a CSS selector:

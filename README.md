@@ -60,10 +60,11 @@ In Next.js, the main entry is a client module: a Server Component can render the
 
 ## Build your design system on Todae
 
-- [Build on Todae](https://todae.omsoo.design/guides/build-on-todae) shows how to layer your tokens on Todae's, override them and wrap Todae's components.
+- [Build on Todae](https://todae.omsoo.design/guides/build-on-todae) shows how to layer your tokens on Todae's, export Figma Variables, check token changes in CI, lint usage with `@tounsoo/todae/eslint` and `@tounsoo/todae/stylelint`, and wrap Todae's components.
 - [Tokens](https://todae.omsoo.design/tokens) lists every token Todae ships.
-- [Playground](https://todae.omsoo.design/playground) lets you try a theme and copy it as JSON.
-- [MCP server](https://todae.omsoo.design/mcp) gives AI agents Todae's components, tokens and token build. Connect it at `https://todae.omsoo.design/api/mcp`.
+- [Performance](https://todae.omsoo.design/guides/performance) covers shared observers, tree-shaking with `@tounsoo/todae/field`, and CI bundle budgets.
+- [Playground](https://todae.omsoo.design/playground) lets you import a company `resolver.json`/`.zip`, check live APCA contrast with auto-fixes, compare two brands side by side in LTR or RTL, and export overrides or a token package.
+- [MCP server](https://todae.omsoo.design/mcp) gives AI agents Todae's components, recipes, tokens, `check_usage` validation, and the consumer Agent Skill (`npx skills add tounsoo/todae`). Connect it at `https://todae.omsoo.design/api/mcp`.
 
 The docs are in English and [Korean](https://todae.omsoo.design/ko).
 

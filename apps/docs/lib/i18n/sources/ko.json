@@ -465,13 +465,14 @@
     "## Token layers": "8da1564ad546",
     "## A company resolver": "20746af1cf6a",
     "## Check token changes in CI": "cfb3c7a44e36",
+    "## Export Figma Variables": "20f9c23f4aa6",
     "## Several themes on one page": "19d0be11b558",
     "## Overrides: CSS or ThemeProvider": "5e4bcff1ffc8",
     "## A worked example": "d64b3c5ea00e",
     "## Adding a variant or a density": "112d4d382cd2",
     "## Wrapping a component": "b098e7dff620",
     "## Linting usage": "426c90caadfc",
-    "(section order)": "aa6bed5a9ce7"
+    "(section order)": "c1293afec0b7"
   },
   "guides/css-layers": {
     "# CSS layers": "d902980d0122",
@@ -490,7 +491,7 @@
     "## Wrap the app": "11a9eefa9e4b",
     "## Next.js": "5167641b81a2",
     "## Dates and times": "64f6e1f0ce6a",
-    "## Next": "c2fb4b48c394",
+    "## Next": "eed277223e5d",
     "(section order)": "cbf8b3d9a243"
   },
   "guides/performance": {
