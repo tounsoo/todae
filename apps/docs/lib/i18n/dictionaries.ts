@@ -279,7 +279,7 @@ const en: Dictionary = {
     direction: 'Direction',
     rail: 'Theme controls',
     title: 'Playground',
-    lead: 'Import a resolver.json or pick a preset, check APCA contrast with auto-fixes, compare brands in LTR or RTL, and export overrides or a token package.',
+    lead: 'Start from a preset or import tokens, check APCA contrast, compare brands in LTR/RTL, and export overrides or a package.',
     presets: 'Presets',
     tokens: 'Tokens',
     editTheme: 'Edit theme',
