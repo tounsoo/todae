@@ -150,7 +150,7 @@ The JSON payload has `{ version: 1, collections, variables, skipped }`:
 - **Values and metadata:** OKLCH colors convert to 0–1 sRGB RGBA, `rem` dimensions convert to pixels (`1rem = 16px`), DTCG `$ref` pointers become `VARIABLE_ALIAS` references, and each variable carries Figma scopes, its description, and `codeSyntax.WEB` set to `var(--todae-…)`.
 - **Skipped tokens:** token types Figma Variables does not support—composite `shadow` values (use Figma Effect Styles) and `cubicBezier` / `linearEasing` curves—are listed in `skipped` with a `reason`.
 
-From JavaScript, pass `figma: true` to `buildCompanyTokens` (reads `result.figma`), or call `exportFigmaVariables(entries, descriptions)` directly from `@tounsoo/todae/tokens-builder`.
+From JavaScript, pass `figma: true` to `buildCompanyTokens` and read `result.figma`, or call `exportFigmaVariables(entries, descriptions)` directly from `@tounsoo/todae/tokens-builder`.
 
 ## Several themes on one page
 
