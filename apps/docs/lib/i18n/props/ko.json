@@ -1289,8 +1289,8 @@
   },
   "Menu.ContextTrigger": {
     "onContextOpen": {
-      "en": "Called with the claimed target element right before a context request opens the menu.",
-      "ko": "컨텍스트 요청이 메뉴를 열기 직전에 대상 요소와 함께 호출됩니다."
+      "en": "Called with the claimed target element right before a context request asks to open the menu.",
+      "ko": "컨텍스트 요청이 메뉴 열기를 요청하기 직전에 해당 영역이 처리하는 대상 요소와 함께 호출됩니다."
     },
     "render": {
       "en": "Renders the region as another element, such as a table row or a list item. It receives every prop, ref included, and must pass them on.",

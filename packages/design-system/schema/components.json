@@ -3124,7 +3124,7 @@
           "name": "onContextOpen",
           "type": "(target: Element) => void",
           "required": false,
-          "description": "Called with the claimed target element right before a context request opens the menu."
+          "description": "Called with the claimed target element right before a context request asks to open the menu."
         },
         {
           "name": "render",

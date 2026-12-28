@@ -32,7 +32,7 @@ Key every `Tree.Item` by a stable node `id` rather than its path string so renam
 
 ## Context menu with visible trigger parity
 
-Wrap the tree sidebar in one `Menu.Root` that holds both a visible `Menu.Trigger` in the sidebar header and a `Menu.ContextTrigger` around `Tree.Root`. Pass `onContextOpen` to `Menu.ContextTrigger` so Todae calls it with the claimed target element right before opening on right-click, long press, `Shift+F10`, or `ContextMenu`, letting you sync `selectedId` from `target.closest('[data-node-id]')` without duplicating keyboard checks. Keeping one visible `Menu.Trigger` inside the same `Menu.Root` names `Menu.Content` automatically and gives keyboard-only and iOS touch users full access to every action.
+Wrap the tree sidebar in one `Menu.Root` that holds both a visible `Menu.Trigger` in the sidebar header and a `Menu.ContextTrigger` around `Tree.Root`. Pass `onContextOpen` to `Menu.ContextTrigger` so Todae calls it with the claimed target element right before opening on right-click, long press on Android, `Shift+F10`, or `ContextMenu`, letting you sync `selectedId` from `target.closest('[data-node-id]')` without duplicating keyboard checks. Keeping one visible `Menu.Trigger` inside the same `Menu.Root` names `Menu.Content` automatically and gives keyboard-only and iOS touch users full access to every action.
 
 ```tsx
 <Menu.ContextTrigger

@@ -68,7 +68,7 @@ export type MenuContextTriggerRenderProps = HTMLAttributes<HTMLElement> & {
 
 export type MenuContextTriggerProps = {
   children?: ReactNode;
-  /** Called with the claimed target element right before a context request opens the menu. */
+  /** Called with the claimed target element right before a context request asks to open the menu. */
   onContextOpen?: (target: Element) => void;
   /** Renders the region as another element, such as a table row or a list item. */
   render?: (props: MenuContextTriggerRenderProps) => ReactElement;

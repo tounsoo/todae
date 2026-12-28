@@ -263,8 +263,9 @@ export function searchDocs(query: string, options?: { limit?: number }): SearchH
     if (seen.has(id)) continue;
     // One prop per component, unless the query asked for props, so a how-to is not buried under three props.
     if (row.hit.kind === 'prop' && !wants.has('prop') && row.hit.component) {
-      if (propSeen.has(row.hit.component)) continue;
-      propSeen.add(row.hit.component);
+      const family = row.hit.component.split('.')[0] ?? row.hit.component;
+      if (propSeen.has(family)) continue;
+      propSeen.add(family);
     }
     seen.add(id);
     hits.push(row.hit);

@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 describe('Stack.Root', () => {
   it('renders a span when as="span" for phrasing content inside buttons', () => {
-    const ref = createRef<HTMLElement>();
+    const ref = createRef<HTMLSpanElement>();
     render(
       <button type="button">
         <Stack.Root ref={ref} as="span" direction="row" align="center" gap="condensed">

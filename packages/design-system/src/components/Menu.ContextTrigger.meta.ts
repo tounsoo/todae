@@ -10,7 +10,7 @@ export const meta = {
       type: '(target: Element) => void',
       required: false,
       description:
-        'Called with the claimed target element right before a context request opens the menu.',
+        'Called with the claimed target element right before a context request asks to open the menu.',
     },
     {
       name: 'render',

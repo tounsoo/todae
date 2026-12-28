@@ -1,5 +1,5 @@
 ---
-'@tounsoo/todae': minor
+'@tounsoo/todae': patch
 ---
 
-Add `onContextOpen` to `Menu.ContextTrigger` so region-level context menus can sync the targeted item before opening, ignore modified `ContextMenu` keypresses, and add `as="span"` support to `Stack.Root` for phrasing layout inside native buttons.
+Add `onContextOpen` to `Menu.ContextTrigger`, ignore modified `ContextMenu` keypresses, and allow `as="span"` on `Stack.Root`.
