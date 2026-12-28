@@ -6,6 +6,13 @@ export const meta = {
     'A region whose right click, long press on Android, Shift+F10 or ContextMenu key opens the menu: at the pointer, or below the focused element from the keyboard. Renders a div unless render returns another element.',
   props: [
     {
+      name: 'onContextOpen',
+      type: '(target: Element) => void',
+      required: false,
+      description:
+        'Called with the claimed target element right before a context request opens the menu.',
+    },
+    {
       name: 'render',
       type: '(props: MenuContextTriggerRenderProps) => ReactElement',
       required: false,

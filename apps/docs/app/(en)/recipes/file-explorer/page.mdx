@@ -17,7 +17,9 @@ Key every `Tree.Item` by a stable node `id` rather than its path string so renam
 ```tsx
 <Tree.Item key={node.id} value={node.id} data-node-id={node.id}>
   <Tree.Label>
-    <Tree.Icon>{icon}</Tree.Icon>
+    <Tree.Icon>
+      {node.kind === 'folder' ? <Folder /> : <FileText />}
+    </Tree.Icon>
     {node.name}
   </Tree.Label>
   {node.kind === 'folder' ? (
@@ -30,14 +32,19 @@ Key every `Tree.Item` by a stable node `id` rather than its path string so renam
 
 ## Context menu with visible trigger parity
 
-Wrap the tree sidebar in one `Menu.Root` that holds both a visible `Menu.Trigger` in the sidebar header and a `Menu.ContextTrigger` around `Tree.Root`. Because `Menu.ContextTrigger` composes your `onContextMenu` and `onKeyDown` handlers before opening, inspect `event.target.closest('[data-node-id]')` to sync `selectedId` with the right-clicked or `Shift+F10`-focused item before the menu opens. Keeping one visible `Menu.Trigger` inside the same `Menu.Root` names `Menu.Content` automatically and gives keyboard-only and iOS touch users full access to every action.
+Wrap the tree sidebar in one `Menu.Root` that holds both a visible `Menu.Trigger` in the sidebar header and a `Menu.ContextTrigger` around `Tree.Root`. Pass `onContextOpen` to `Menu.ContextTrigger` so Todae calls it with the claimed target element right before opening on right-click, long press, `Shift+F10`, or `ContextMenu`, letting you sync `selectedId` from `target.closest('[data-node-id]')` without duplicating keyboard checks. Keeping one visible `Menu.Trigger` inside the same `Menu.Root` names `Menu.Content` automatically and gives keyboard-only and iOS touch users full access to every action.
 
-```ts
-const syncContextTarget = (target: EventTarget | null) => {
-  if (!(target instanceof Element)) return;
-  const nodeId = target.closest('[data-node-id]')?.getAttribute('data-node-id');
-  if (nodeId && nodeId !== selectedId) selectNode(nodeId);
-};
+```tsx
+<Menu.ContextTrigger
+  onContextOpen={(target) => {
+    const nodeId = target.closest('[data-node-id]')?.getAttribute('data-node-id');
+    if (nodeId && nodeId !== selectedId) selectNode(nodeId);
+  }}
+>
+  <Tree.Root aria-label="Workspace files" value={selectedId} onValueChange={selectNode}>
+    <TreeBranch nodes={tree} expanded={expanded} />
+  </Tree.Root>
+</Menu.ContextTrigger>
 ```
 
 ## Syncing Breadcrumbs, creation, and deletion focus

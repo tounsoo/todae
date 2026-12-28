@@ -38,7 +38,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
+import { useId, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import styles from './FileExplorer.module.css';
 
 type FileNode = {
@@ -349,25 +349,11 @@ export default function FileExplorerExample() {
     setSidebarWidth(sidebarWidth === 0 ? lastSidebarWidth : 0);
   };
 
-  const syncContextTarget = (target: EventTarget | null) => {
-    if (!(target instanceof Element)) return;
+  const syncContextTarget = (target: Element) => {
     const item = target.closest('[data-node-id]');
     const nodeId = item?.getAttribute('data-node-id');
     if (nodeId && nodeId !== selectedId) {
       selectNode(nodeId);
-    }
-  };
-
-  const handleContextMenu = (event: MouseEvent<HTMLElement>) => {
-    syncContextTarget(event.target);
-  };
-
-  const handleContextKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const isContextKey =
-      event.key === 'ContextMenu' ||
-      (event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey);
-    if (isContextKey) {
-      syncContextTarget(event.target);
     }
   };
 
@@ -500,11 +486,7 @@ export default function FileExplorerExample() {
                 </Menu.Trigger>
               </div>
               <ScrollArea.Root className={styles.paneScroll} aria-label="Workspace tree scroll area">
-                <Menu.ContextTrigger
-                  className={styles.treeWrap}
-                  onContextMenu={handleContextMenu}
-                  onKeyDown={handleContextKeyDown}
-                >
+                <Menu.ContextTrigger className={styles.treeWrap} onContextOpen={syncContextTarget}>
                   {tree.length === 0 ? (
                     <EmptyState.Root>
                       <EmptyState.Title as="h3">No files</EmptyState.Title>
@@ -723,7 +705,7 @@ export default function FileExplorerExample() {
                                 selectNode(child.id);
                               }}
                             >
-                              <span className={styles.childLabel}>
+                              <Stack.Root as="span" direction="row" align="center" gap="condensed">
                                 {child.kind === 'folder' ? (
                                   <Folder aria-hidden="true" />
                                 ) : (
@@ -732,7 +714,7 @@ export default function FileExplorerExample() {
                                 <Text.Root as="span" weight="medium">
                                   {child.name}
                                 </Text.Root>
-                              </span>
+                              </Stack.Root>
                               <Badge.Root tone="neutral">
                                 {child.kind === 'folder'
                                   ? `${child.children.length} ${child.children.length === 1 ? 'item' : 'items'}`

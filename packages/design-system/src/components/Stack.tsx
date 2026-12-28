@@ -6,7 +6,7 @@ export type StackDirection = 'row' | 'column';
 export type StackAlign = 'start' | 'center' | 'end' | 'baseline' | 'stretch';
 export type StackJustify = 'start' | 'center' | 'end' | 'between';
 export type StackGap = 'none' | 'condensed' | 'normal' | 'spacious';
-export type StackAs = 'div' | 'ul' | 'ol' | 'nav' | 'section' | 'header' | 'footer';
+export type StackAs = 'div' | 'span' | 'ul' | 'ol' | 'nav' | 'section' | 'header' | 'footer';
 
 export type StackRootProps = {
   direction?: StackDirection;

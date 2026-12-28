@@ -793,8 +793,8 @@
   "recipes/file-explorer": {
     "(top)": "973765c17918",
     "# File explorer": "84dddfa3049c",
-    "## Keep Tree items free of nested controls": "441bdc9fa7b9",
-    "## Context menu with visible trigger parity": "c0e2ab1c2775",
+    "## Keep Tree items free of nested controls": "abd4268a0ed2",
+    "## Context menu with visible trigger parity": "968abd546a5a",
     "## Syncing Breadcrumbs, creation, and deletion focus": "ea82eb25b3a2",
     "## Accessible composition": "d6fd880b61b1",
     "## When to use": "cbe6bf66524f",

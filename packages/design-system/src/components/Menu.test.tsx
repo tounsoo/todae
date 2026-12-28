@@ -1560,4 +1560,63 @@ describe('Menu motion while it fades', () => {
       expect(menu().style.getPropertyValue('position-anchor')).toBe(byTrigger);
     });
   });
+
+  describe('onContextOpen and modifier checks', () => {
+    it('calls onContextOpen with the target element on right click, Shift+F10, and ContextMenu, and ignores modified ContextMenu or text inputs', () => {
+      const opened: Element[] = [];
+      render(
+        <Menu.Root>
+          <Menu.Trigger>Actions</Menu.Trigger>
+          <Menu.ContextTrigger
+            data-testid="region"
+            onContextOpen={(target) => {
+              opened.push(target);
+            }}
+          >
+            <button type="button">Alpha</button>
+            <button type="button">Beta</button>
+            <input aria-label="Filter" />
+          </Menu.ContextTrigger>
+          <Menu.Content>
+            <Menu.Item>Rename</Menu.Item>
+          </Menu.Content>
+        </Menu.Root>,
+      );
+
+      const alpha = screen.getByRole('button', { name: 'Alpha' });
+      const beta = screen.getByRole('button', { name: 'Beta' });
+      const input = screen.getByRole('textbox', { name: 'Filter' });
+      const menu = screen.getByRole('menu', { hidden: true });
+
+      act(() => {
+        fireEvent.keyDown(alpha, { key: 'ContextMenu', ctrlKey: true });
+        fireEvent.keyDown(alpha, { key: 'ContextMenu', shiftKey: true });
+        fireEvent.contextMenu(input, { button: 2, clientX: 10, clientY: 10 });
+      });
+      expect(opened).toEqual([]);
+      expect(screen.queryByRole('menuitem')).toBeNull();
+
+      act(() => {
+        fireEvent.contextMenu(alpha, { button: 2, clientX: 20, clientY: 20 });
+      });
+      expect(opened).toEqual([alpha]);
+      expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeTruthy();
+
+      act(() => {
+        fireEvent.keyDown(menu, { key: 'Escape' });
+      });
+      act(() => {
+        fireEvent.keyDown(beta, { key: 'F10', shiftKey: true });
+      });
+      expect(opened).toEqual([alpha, beta]);
+
+      act(() => {
+        fireEvent.keyDown(menu, { key: 'Escape' });
+      });
+      act(() => {
+        fireEvent.keyDown(alpha, { key: 'ContextMenu' });
+      });
+      expect(opened).toEqual([alpha, beta, alpha]);
+    });
+  });
 });

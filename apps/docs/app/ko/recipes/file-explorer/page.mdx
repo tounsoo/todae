@@ -17,7 +17,9 @@ export const description = '접이식 Splitter의 Tree, Breadcrumbs 경로, 버�
 ```tsx
 <Tree.Item key={node.id} value={node.id} data-node-id={node.id}>
   <Tree.Label>
-    <Tree.Icon>{icon}</Tree.Icon>
+    <Tree.Icon>
+      {node.kind === 'folder' ? <Folder /> : <FileText />}
+    </Tree.Icon>
     {node.name}
   </Tree.Label>
   {node.kind === 'folder' ? (
@@ -30,14 +32,19 @@ export const description = '접이식 Splitter의 Tree, Breadcrumbs 경로, 버�
 
 ## 보이는 트리거와 짝을 이루는 컨텍스트 메뉴
 
-트리 사이드바를 하나의 `Menu.Root`로 감싸 사이드바 헤더의 보이는 `Menu.Trigger`와 `Tree.Root`를 감싸는 `Menu.ContextTrigger`를 함께 둡니다. `Menu.ContextTrigger`는 메뉴를 열기 전에 전달받은 `onContextMenu`와 `onKeyDown` 핸들러를 먼저 실행하므로 `event.target.closest('[data-node-id]')`를 읽어 우클릭하거나 `Shift+F10`을 누른 항목으로 `selectedId`를 맞춘 뒤 메뉴가 열리게 합니다. 같은 `Menu.Root` 안에 보이는 `Menu.Trigger`를 두면 `Menu.Content`의 이름이 자동으로 연결되고 키보드 전용 사용자와 iOS 터치 사용자도 모든 액션에 접근할 수 있습니다.
+트리 사이드바를 하나의 `Menu.Root`로 감싸 사이드바 헤더의 보이는 `Menu.Trigger`와 `Tree.Root`를 감싸는 `Menu.ContextTrigger`를 함께 둡니다. `Menu.ContextTrigger`에 `onContextOpen`을 넘기면 우클릭, 길게 누르기, `Shift+F10`, `ContextMenu`로 메뉴를 열기 직전에 대상 요소를 전달해 주므로 키보드 검사를 중복 작성하지 않고 `target.closest('[data-node-id]')`로 `selectedId`를 맞출 수 있습니다. 같은 `Menu.Root` 안에 보이는 `Menu.Trigger`를 두면 `Menu.Content`의 이름이 자동으로 연결되고 키보드 전용 사용자와 iOS 터치 사용자도 모든 액션에 접근할 수 있습니다.
 
-```ts
-const syncContextTarget = (target: EventTarget | null) => {
-  if (!(target instanceof Element)) return;
-  const nodeId = target.closest('[data-node-id]')?.getAttribute('data-node-id');
-  if (nodeId && nodeId !== selectedId) selectNode(nodeId);
-};
+```tsx
+<Menu.ContextTrigger
+  onContextOpen={(target) => {
+    const nodeId = target.closest('[data-node-id]')?.getAttribute('data-node-id');
+    if (nodeId && nodeId !== selectedId) selectNode(nodeId);
+  }}
+>
+  <Tree.Root aria-label="Workspace files" value={selectedId} onValueChange={selectNode}>
+    <TreeBranch nodes={tree} expanded={expanded} />
+  </Tree.Root>
+</Menu.ContextTrigger>
 ```
 
 ## Breadcrumbs 동기화와 생성·삭제 후 포커스

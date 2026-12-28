@@ -3121,6 +3121,12 @@
       "description": "A region whose right click, long press on Android, Shift+F10 or ContextMenu key opens the menu: at the pointer, or below the focused element from the keyboard. Renders a div unless render returns another element.",
       "props": [
         {
+          "name": "onContextOpen",
+          "type": "(target: Element) => void",
+          "required": false,
+          "description": "Called with the claimed target element right before a context request opens the menu."
+        },
+        {
           "name": "render",
           "type": "(props: MenuContextTriggerRenderProps) => ReactElement",
           "required": false,
@@ -4586,7 +4592,7 @@
         },
         {
           "name": "as",
-          "type": "\"div\" | \"ul\" | \"ol\" | \"nav\" | \"section\" | \"header\" | \"footer\"",
+          "type": "\"div\" | \"span\" | \"ul\" | \"ol\" | \"nav\" | \"section\" | \"header\" | \"footer\"",
           "required": false,
           "description": "The element to render. A `ul` or `ol` loses its bullets and indent and keeps `role=\"list\"`.",
           "default": "\"div\""
