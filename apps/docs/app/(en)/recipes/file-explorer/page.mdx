@@ -4,7 +4,7 @@ export const description = 'A file explorer recipe: Tree in a collapsible Splitt
 
 # File explorer
 
-A recipe, not a package namespace. A file and workspace explorer composes [Tree](/tree), [Breadcrumbs](/breadcrumbs), [Menu](/menu), [Splitter](/splitter), [ScrollArea](/scroll-area), [Toolbar](/toolbar), [CodeBlock](/code), [Dialog](/dialog), [useInlineEdit](/utilities/use-inline-edit), and [useAnnouncer](/utilities/use-announcer) so users can browse nested folders by keyboard, jump up the path, right-click or open an actions menu on any item, rename in place, create files, and confirm deletes. How files load, save, and sync to disk belongs to your product. There is no `FileExplorer.*` export.
+A recipe, not a package namespace. A file and workspace explorer composes [Tree](/tree), [Breadcrumbs](/breadcrumbs), [Menu](/menu), [Splitter](/splitter), [ScrollArea](/scroll-area), [Toolbar](/toolbar), [CodeBlock](/code), [Dialog](/dialog), [EmptyState](/empty-state), [useInlineEdit](/utilities/use-inline-edit), and [useAnnouncer](/utilities/use-announcer) so users can browse nested folders by keyboard, jump up the path, right-click or open an actions menu on any item, rename in place, create files, and confirm deletes. How files load, save, and sync to disk belongs to your product. There is no `FileExplorer.*` export.
 
 Navigate the tree with arrow keys or typeahead, click a breadcrumb ancestor to move up, right-click or press `Shift+F10` on any item for its context menu, or rename, create, and delete files from the preview header.
 
@@ -32,7 +32,7 @@ Key every `Tree.Item` by a stable node `id` rather than its path string so renam
 
 Wrap the tree sidebar in one `Menu.Root` that holds both a visible `Menu.Trigger` in the sidebar header and a `Menu.ContextTrigger` around `Tree.Root`. Because `Menu.ContextTrigger` composes your `onContextMenu` and `onKeyDown` handlers before opening, inspect `event.target.closest('[data-node-id]')` to sync `selectedId` with the right-clicked or `Shift+F10`-focused item before the menu opens. Keeping one visible `Menu.Trigger` inside the same `Menu.Root` names `Menu.Content` automatically and gives keyboard-only and iOS touch users full access to every action.
 
-```tsx
+```ts
 const syncContextTarget = (target: EventTarget | null) => {
   if (!(target instanceof Element)) return;
   const nodeId = target.closest('[data-node-id]')?.getAttribute('data-node-id');
@@ -42,7 +42,7 @@ const syncContextTarget = (target: EventTarget | null) => {
 
 ## Syncing Breadcrumbs, creation, and deletion focus
 
-Compute the ancestor trail from the tree and render ancestor folders as `Link.Root` inside `Breadcrumbs.Item` while marking the selected node with `current`. Clicking an ancestor selects it and ensures it is expanded in `Tree.Root`. When opening `New file` or `Delete` from a `Menu.Item`, pass `restoreFocusRef` pointing at the visible `Menu.Trigger` on cancel (because the menu item unmounts once the menu closes), and at the preview heading (`tabIndex={-1}`), empty-state restore button, or sidebar toggle button when the sidebar is collapsed after a commit.
+Compute the ancestor trail from the tree and render ancestor folders as `Link.Root` inside `Breadcrumbs.Item` while marking the selected node with `current`. Clicking an ancestor selects it and ensures its ancestor path is expanded in `Tree.Root`. When opening `New file` or `Delete` from a `Menu.Item`, pass `restoreFocusRef` pointing at the visible `Menu.Trigger` on cancel (because the menu item unmounts once the menu closes), and at the preview heading (`tabIndex={-1}`), empty-state restore button, or sidebar toggle button when the sidebar is collapsed after a commit.
 
 ## Accessible composition
 

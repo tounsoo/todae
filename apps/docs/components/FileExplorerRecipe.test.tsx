@@ -8,6 +8,15 @@ afterEach(() => {
   cleanup();
 });
 
+async function flushDialogExit() {
+  act(() => {
+    vi.advanceTimersByTime(300);
+  });
+  await act(async () => {
+    await Promise.resolve();
+  });
+}
+
 describe('File explorer recipe example', () => {
   it('syncs Tree selection with Breadcrumbs, preserves expanded state on inline rename, and validates empty, slash, dot-only, and duplicate names', () => {
     render(<FileExplorerExample />);
@@ -42,7 +51,7 @@ describe('File explorer recipe example', () => {
     expect(screen.getByRole('treeitem', { name: /ui/ }).getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('opens menu via Shift+F10 and visible Menu.Trigger, restores focus on cancel, validates New file, and confirms folder delete', async () => {
+  it('opens menu via Shift+F10, ContextMenu, and Menu.Trigger, restores focus on cancel, validates New file, and deletes nested and root items', async () => {
     vi.useFakeTimers();
     render(<FileExplorerExample />);
 
@@ -59,13 +68,15 @@ describe('File explorer recipe example', () => {
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'New file' }));
     const cancelDialog = screen.getByRole('dialog');
     fireEvent.click(within(cancelDialog).getByRole('button', { name: 'Cancel' }));
-    act(() => {
-      vi.advanceTimersByTime(300);
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
+    await flushDialogExit();
     const menuTrigger = screen.getByRole('button', { name: 'Actions for README.md' });
+    expect(document.activeElement).toBe(menuTrigger);
+
+    fireEvent.keyDown(readmeItem, { key: 'ContextMenu' });
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete' }));
+    const cancelDelete = screen.getByRole('alertdialog');
+    fireEvent.click(within(cancelDelete).getByRole('button', { name: 'Cancel' }));
+    await flushDialogExit();
     expect(document.activeElement).toBe(menuTrigger);
 
     fireEvent.click(menuTrigger);
@@ -83,14 +94,24 @@ describe('File explorer recipe example', () => {
 
     fireEvent.change(nameInput, { target: { value: 'CHANGELOG.md' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create file' }));
-    act(() => {
-      vi.advanceTimersByTime(300);
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
+    await flushDialogExit();
     expect(within(breadcrumbs).getByText('CHANGELOG.md').getAttribute('aria-current')).toBe('page');
     expect(document.activeElement?.textContent).toBe('CHANGELOG.md');
+
+    const buttonItem = screen.getByRole('treeitem', { name: 'Button.tsx' });
+    fireEvent.contextMenu(buttonItem);
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    await flushDialogExit();
+    expect(within(breadcrumbs).getByText('Tree.tsx').getAttribute('aria-current')).toBe('page');
+
+    const treeItem = screen.getByRole('treeitem', { name: 'Tree.tsx' });
+    fireEvent.contextMenu(treeItem);
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    await flushDialogExit();
+    expect(within(breadcrumbs).getByText('components').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByText('Empty folder')).toBeTruthy();
 
     const tokensItem = screen.getByRole('treeitem', { name: /tokens/ });
     fireEvent.contextMenu(tokensItem);
@@ -99,17 +120,12 @@ describe('File explorer recipe example', () => {
     const alertDialog = screen.getByRole('alertdialog');
     expect(within(alertDialog).getByText(/1 nested item/)).toBeTruthy();
     fireEvent.click(within(alertDialog).getByRole('button', { name: 'Delete' }));
-    act(() => {
-      vi.advanceTimersByTime(300);
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
+    await flushDialogExit();
     expect(screen.queryByRole('treeitem', { name: /tokens/ })).toBeNull();
     expect(document.activeElement?.tagName).toBe('H3');
   });
 
-  it('toggles collapsible sidebar, empties workspace keeping Delete aria-disabled, and restores sample files', async () => {
+  it('toggles collapsible sidebar, empties workspace with collapsed focus fallback, and restores sample files', async () => {
     vi.useFakeTimers();
     render(<FileExplorerExample />);
 
@@ -124,24 +140,25 @@ describe('File explorer recipe example', () => {
       fireEvent.contextMenu(screen.getByRole('treeitem', { name: pattern }));
       fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete' }));
       fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
-      act(() => {
-        vi.advanceTimersByTime(300);
-      });
-      await act(async () => {
-        await Promise.resolve();
-      });
+      await flushDialogExit();
     };
 
     await deleteSelectedRoot(/^src/);
     await deleteSelectedRoot(/^tokens/);
-    await deleteSelectedRoot(/^README\.md$/);
 
-    expect(screen.getByText('No files')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide explorer' }));
     const toolbar = screen.getByRole('toolbar', { name: 'Selected item actions' });
+    fireEvent.click(within(toolbar).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    await flushDialogExit();
+
+    const showExplorerBtn = screen.getByRole('button', { name: 'Show explorer' });
+    expect(document.activeElement).toBe(showExplorerBtn);
     expect(within(toolbar).getByRole('button', { name: 'Delete' }).getAttribute('aria-disabled')).toBe('true');
 
+    fireEvent.click(showExplorerBtn);
+    expect(screen.getByText('No files')).toBeTruthy();
     const restoreBtn = screen.getByRole('button', { name: 'Restore sample files' });
-    expect(document.activeElement).toBe(restoreBtn);
     fireEvent.click(restoreBtn);
     expect(screen.getByRole('treeitem', { name: 'README.md' })).toBeTruthy();
   });

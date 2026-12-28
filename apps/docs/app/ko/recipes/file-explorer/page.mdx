@@ -4,9 +4,9 @@ export const description = '접이식 Splitter의 Tree, Breadcrumbs 경로, 버�
 
 # File explorer
 
-패키지 네임스페이스가 아니라 레시피입니다. 파일·작업 공간 탐색기는 [Tree](/tree), [Breadcrumbs](/breadcrumbs), [Menu](/menu), [Splitter](/splitter), [ScrollArea](/scroll-area), [Toolbar](/toolbar), [CodeBlock](/code), [Dialog](/dialog), [useInlineEdit](/utilities/use-inline-edit), [useAnnouncer](/utilities/use-announcer)를 조합해 키보드로 중첩 폴더를 탐색하고, 경로를 거슬러 올라가며, 우클릭이나 액션 메뉴로 항목을 다루고, 제자리 이름 바꾸기·파일 생성·삭제 확인을 수행합니다. 파일을 불러오고 저장하고 디스크와 동기화하는 일은 제품의 몫입니다. `FileExplorer.*` 내보내기는 없습니다.
+패키지 네임스페이스가 아니라 레시피입니다. 파일·작업 공간 탐색기는 [Tree](/tree), [Breadcrumbs](/breadcrumbs), [Menu](/menu), [Splitter](/splitter), [ScrollArea](/scroll-area), [Toolbar](/toolbar), [CodeBlock](/code), [Dialog](/dialog), [EmptyState](/empty-state), [useInlineEdit](/utilities/use-inline-edit), [useAnnouncer](/utilities/use-announcer)를 조합해 키보드로 중첩 폴더를 탐색하고, 경로를 거슬러 올라가며, 우클릭이나 액션 메뉴로 항목을 다루고, 제자리 이름 바꾸기·파일 생성·삭제 확인을 수행합니다. 파일을 불러오고 저장하고 디스크와 동기화하는 일은 제품의 몫입니다. `FileExplorer.*` 내보내기는 없습니다.
 
-방향키나 타이프어헤드로 트리를 탐색하고, 브레드크럼 상위 항목을 눌러 위로 이동하고, 항목에서 우클릭하거나 `Shift+F10`을 눌러 컨텍스트 메뉴를 열거나, 미리보기 헤더에서 이름 바꾸기·새 파일·삭제를 시험해 보세요.
+방향키나 타이프어헤드로 트리를 탐색하고, `Breadcrumbs` 상위 항목을 눌러 위로 이동하고, 항목에서 우클릭하거나 `Shift+F10`을 눌러 컨텍스트 메뉴를 열거나, 미리보기 헤더에서 이름 바꾸기·새 파일·삭제를 시험해 보세요.
 
 <Example of={FileExplorerExample} block />
 
@@ -32,7 +32,7 @@ export const description = '접이식 Splitter의 Tree, Breadcrumbs 경로, 버�
 
 트리 사이드바를 하나의 `Menu.Root`로 감싸 사이드바 헤더의 보이는 `Menu.Trigger`와 `Tree.Root`를 감싸는 `Menu.ContextTrigger`를 함께 둡니다. `Menu.ContextTrigger`는 메뉴를 열기 전에 전달받은 `onContextMenu`와 `onKeyDown` 핸들러를 먼저 실행하므로 `event.target.closest('[data-node-id]')`를 읽어 우클릭하거나 `Shift+F10`을 누른 항목으로 `selectedId`를 맞춘 뒤 메뉴가 열리게 합니다. 같은 `Menu.Root` 안에 보이는 `Menu.Trigger`를 두면 `Menu.Content`의 이름이 자동으로 연결되고 키보드 전용 사용자와 iOS 터치 사용자도 모든 액션에 접근할 수 있습니다.
 
-```tsx
+```ts
 const syncContextTarget = (target: EventTarget | null) => {
   if (!(target instanceof Element)) return;
   const nodeId = target.closest('[data-node-id]')?.getAttribute('data-node-id');
@@ -42,7 +42,7 @@ const syncContextTarget = (target: EventTarget | null) => {
 
 ## Breadcrumbs 동기화와 생성·삭제 후 포커스
 
-트리에서 조상 경로를 계산해 상위 폴더는 `Breadcrumbs.Item` 안의 `Link.Root`로, 현재 선택된 항목은 `current`로 렌더링합니다. 상위 폴더를 클릭하면 해당 항목을 선택하고 `Tree.Root`에서 펼침 상태를 유지합니다. `Menu.Item`에서 `New file`이나 `Delete`를 열 때는 메뉴가 닫히며 메뉴 항목이 언마운트되므로 취소 시 보이는 `Menu.Trigger`를 `restoreFocusRef`로 넘기고, 확정 뒤에는 미리보기 제목(`tabIndex={-1}`), 빈 상태 복원 버튼, 또는 사이드바가 접힌 경우 사이드바 토글 버튼으로 포커스를 되돌립니다.
+트리에서 조상 경로를 계산해 상위 폴더는 `Breadcrumbs.Item` 안의 `Link.Root`로, 현재 선택된 항목은 `current`로 렌더링합니다. 상위 폴더를 클릭하면 해당 항목을 선택하고 `Tree.Root`에서 상위 경로 전체를 펼친 상태로 유지합니다. `Menu.Item`에서 `New file`이나 `Delete`를 열 때는 메뉴가 닫히며 메뉴 항목이 언마운트되므로 취소 시 보이는 `Menu.Trigger`를 `restoreFocusRef`로 넘기고, 확정 뒤에는 미리보기 제목(`tabIndex={-1}`), 빈 상태 복원 버튼, 또는 사이드바가 접힌 경우 사이드바 토글 버튼으로 포커스를 되돌립니다.
 
 ## 접근성을 지키는 조합
 

@@ -364,7 +364,7 @@ export default function FileExplorerExample() {
 
   const handleContextKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const isContextKey =
-      (event.key === 'ContextMenu' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) ||
+      event.key === 'ContextMenu' ||
       (event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey);
     if (isContextKey) {
       syncContextTarget(event.target);
@@ -425,10 +425,11 @@ export default function FileExplorerExample() {
   const confirmDelete = () => {
     if (!selected) return;
     const remainingTree = removeNodeById(tree, selected.id);
-    const rootIdx = parentFolder ? -1 : tree.findIndex((item) => item.id === selected.id);
-    const nextSelected = parentFolder
-      ? parentFolder.id
-      : (remainingTree[rootIdx]?.id ?? remainingTree[rootIdx - 1]?.id ?? null);
+    const siblings = parentFolder ? parentFolder.children : tree;
+    const idx = siblings.findIndex((item) => item.id === selected.id);
+    const remainingSiblings = siblings.filter((item) => item.id !== selected.id);
+    const nextSelected =
+      remainingSiblings[idx]?.id ?? remainingSiblings[idx - 1]?.id ?? parentFolder?.id ?? null;
 
     setTree(remainingTree);
     setExpanded((prev) => prev.filter((id) => id !== selected.id));
@@ -578,7 +579,7 @@ export default function FileExplorerExample() {
                           onClick={(event: MouseEvent) => {
                             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                             event.preventDefault();
-                            ensureExpanded([segment.id]);
+                            ensureExpanded(trail.slice(0, index + 1).map((node) => node.id));
                             selectNode(segment.id);
                           }}
                         >
