@@ -394,7 +394,7 @@ export default function MasterDetailExample() {
                         aria-current={isSelected ? 'true' : undefined}
                         onClick={() => requestSelect(item.id)}
                       >
-                        <Text.Root variant="label">
+                        <Text.Root variant="label" tone="default">
                           {item.id}
                         </Text.Root>
                         <Text.Root weight="medium">{item.summary}</Text.Root>
