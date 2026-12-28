@@ -46,6 +46,12 @@ function editDistance(a: string, b: string): number {
   return previous[b.length]!;
 }
 
+/**
+ * Todae-specific checks a set or modifier opts into with
+ * `$extensions["dev.todae"].rules`. Every set always gets the generic checks:
+ * path format, a $type per token, value shapes, ref existence, cycles, layer
+ * order, resolution order, and context parity.
+ */
 export const RULES = ['reserved-roots', 'density-space', 'motion-preset'] as const;
 export type Rule = (typeof RULES)[number];
 

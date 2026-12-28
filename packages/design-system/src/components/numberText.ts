@@ -1,6 +1,7 @@
 // Server-safe number text for Field.NumberInput and a text input beside any number: no hooks or context.
 import { fold } from './foldText.js';
 
+/** The options a commit can't follow: compact and scientific notation, which `parseNumber` can't read back, and significant digits and rounding options, which round the text differently from a commit. */
 export const UNSUPPORTED_FORMAT_OPTIONS = [
   'notation',
   'compactDisplay',

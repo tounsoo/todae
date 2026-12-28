@@ -1,3 +1,14 @@
+/**
+ * Runner-agnostic jsdom polyfills for the browser APIs Todae relies on:
+ * `<dialog>`, `inert`, `PointerEvent`, Popover API (`showPopover`, `hidePopover`,
+ * `togglePopover`), `getAnimations`, `animate`, `checkVisibility`,
+ * `getComputedStyle` pseudo-element tolerance, `CSS.supports` and
+ * `window.matchMedia`.
+ *
+ * Importing `@tounsoo/todae/test-setup` installs them automatically, or call
+ * `setupTestEnv()` explicitly.
+ */
+
 function polyfillDialog(): void {
   const proto = globalThis.HTMLDialogElement?.prototype;
   if (!proto || typeof proto.showModal === 'function') return;

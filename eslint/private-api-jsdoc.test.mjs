@@ -73,3 +73,19 @@ test('a @type directive is allowed', async () => {
   const messages = await banned('eslint/todae.mjs', '/** @type {import("eslint").ESLint.Plugin} */\nconst plugin = {};\n');
   assert.equal(messages.length, 0);
 });
+
+test('a file header on a public entry is allowed', async () => {
+  const messages = await banned(
+    'packages/design-system/src/test-setup.ts',
+    '/** Polyfills for jsdom tests. */\nexport function setupTestEnv() {}\n',
+  );
+  assert.equal(messages.length, 0);
+});
+
+test('JSDoc on an export a public type names is allowed', async () => {
+  const messages = await banned(
+    'packages/design-system/src/components/numberText.ts',
+    '/** Options a commit cannot follow. */\nexport const UNSUPPORTED_FORMAT_OPTIONS = [];\n/** What Intl takes, less UNSUPPORTED_FORMAT_OPTIONS. */\nexport type NumberFormatOptions = Omit<Intl.NumberFormatOptions, (typeof UNSUPPORTED_FORMAT_OPTIONS)[number]>;\n',
+  );
+  assert.equal(messages.length, 0);
+});

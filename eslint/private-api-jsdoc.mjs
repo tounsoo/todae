@@ -35,24 +35,40 @@ function isJsdoc(comment) {
 }
 
 function isTypeDirective(comment) {
-  return /(?:^|\n)\s*\*?\s*@type\b/.test(comment.value);
+  const text = comment.value.replace(/^\*+/, '').replace(/\*+\/?$/, '').replace(/^\s*\*\s?/gm, '').trim();
+  return /^@type\b/.test(text);
 }
 
 function documentsPublicApi(source, comment, filename, api) {
   if (!api) return false;
   if (isTypeDirective(comment)) return true;
+  if (comment.range[0] <= 1 && api.isEntryFile?.(filename)) return true;
   const token = source.getTokenAfter(comment, { includeComments: false });
   if (!token) return false;
   const node = source.getNodeByRangeIndex(token.range[0]);
   if (!node) return false;
   const declared = declaredName(node);
   if (!declared) return false;
+  if (declared.name && api.isPublicFile(filename) && mentionedByPublicType(source, filename, declared.name, api)) {
+    return true;
+  }
   if (declared.member) {
     return api.isPublicFile(filename) || (declared.memberOf ? api.has(filename, declared.memberOf) : false);
   }
   if (!immediatelyDocuments(comment, node)) return false;
   if (declared.typeLike && api.isPublicFile(filename)) return true;
   return api.has(filename, declared.name);
+}
+
+function mentionedByPublicType(source, filename, name, api) {
+  const text = source.getText();
+  const typeNames = [...(api.files.get(filename) ?? [])];
+  return typeNames.some((typeName) => {
+    if (typeName === name || typeName === '*') return false;
+    const block = new RegExp(`export (?:type|interface) ${typeName}\\b[\\s\\S]*?(?=\\nexport |$)`);
+    const match = block.exec(text);
+    return Boolean(match && match[0].includes(name));
+  });
 }
 
 function immediatelyDocuments(comment, node) {

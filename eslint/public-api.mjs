@@ -20,6 +20,7 @@ export function publicApi(root) {
   const entries = entrySources(pkgDir, manifest.exports ?? {});
   const visiting = new Set();
   for (const entry of entries) collect(pkgDir, entry, null, files, visiting);
+  const entryFiles = new Set([...entries].map(normalize));
   const api = {
     files,
     has(file, name) {
@@ -28,6 +29,9 @@ export function publicApi(root) {
     },
     isPublicFile(file) {
       return files.has(normalize(file));
+    },
+    isEntryFile(file) {
+      return entryFiles.has(normalize(file));
     },
   };
   cache.set(root, api);
