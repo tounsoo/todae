@@ -47,9 +47,9 @@ const requestSelect = (id: string) => {
 
 ## 접근성을 지키는 조합
 
-**Todae가 맡는 것:** `Splitter.Handle`의 키보드 크기 조절과 패널 크기 계산. `Drawer.Root`, `BottomSheet.Root`, `Dialog.Root`의 네이티브 최상위 모달리티, 배경 비활성화, `aria-labelledby`와 `aria-describedby`, `Escape` 처리, `restoreFocusRef` 포커스 복원. `Tabs`의 로빙 포커스와 `aria-controls` 연결. `Form.Root`의 유효성 오류 알림과 첫 오류 필드 포커스. 활성 컨트롤 언마운트 시 `useFocusHandoff`의 포커스 복구, `aria-disabled` 상태에서의 `Button.Root` 클릭 차단, `useAnnouncer`의 정중한 알림.
+**Todae가 맡는 것:** `Splitter.Handle`의 키보드 크기 조절과 패널 크기 계산. 포커스 가능한 컨트롤이 없는 콘텐츠가 넘칠 때 `ScrollArea.Root`의 키보드 스크롤. `Drawer.Root`, `BottomSheet.Root`, `Dialog.Root`의 네이티브 최상위 모달리티, 배경 비활성화, `aria-labelledby`와 `aria-describedby`, `Escape` 처리, `restoreFocusRef` 포커스 복원. `Tabs`의 로빙 포커스와 `aria-controls` 연결. `Form.Root`의 네이티브 유효성 검사, `aria-invalid`와 `aria-describedby` 연결, 첫 오류 필드 포커스. 활성 컨트롤 언마운트 시 `useFocusHandoff`의 포커스 복구, `aria-disabled` 상태에서의 `Button.Root` 클릭 차단, `useAnnouncer`의 정중한 알림.
 
-**직접 제공할 것:** 클릭 가능한 `<tr>` 대신 각 행의 `<th scope="row">` 안에 넣고 활성 레코드에 `aria-current="true"`를 붙인 실제 버튼, 반응형 레이아웃 전환 위로 끌어올린 초안 상태, 한 번에 하나만 마운트되는 검사기 본문, `Splitter.Handle`·`ScrollArea.Root`·`Tabs.List`·`DataList.Root`·`Form.Root`의 `aria-label`, 폐기 확인용 `role="alertdialog"`와 `Dialog.Description`, 보관으로 드로어나 시트가 닫힐 때의 `restoreFocusRef` 갱신.
+**직접 제공할 것:** 클릭 가능한 `<tr>` 대신 각 행의 `<th scope="row">` 안에 넣고 활성 레코드에 `aria-current="true"`를 붙인 실제 버튼, 반응형 레이아웃 전환 위로 끌어올린 초안 상태, 한 번에 하나만 마운트되는 검사기 본문, `Splitter.Handle`·`ScrollArea.Root`·`Tabs.List`·`DataList.Root`·`Form.Root`의 `aria-label`, 폐기 확인용 `role="alertdialog"`·`Dialog.Description`·`restoreFocusRef`, 보관으로 드로어나 시트가 닫힐 때의 `restoreFocusRef` 갱신.
 
 **주의할 점:** 포커스 가능한 행 버튼 없이 `Table.Row`에 `onClick`만 붙여 키보드 사용자가 행을 고르지 못하는 것. `Save`나 `Revert`에 네이티브 `disabled`를 써서 저장하거나 되돌리는 순간 키보드 포커스가 `document.body`로 떨어지는 것. `<Form.Root>`나 닫힌 `Drawer.Root` 안에 `Dialog.Root`를 렌더링해 제출이 꼬이거나 모달 레이어가 숨겨지는 것. `@media (forced-colors: active)`용 활성 테두리 표시 없이 행 배경색에만 의존하는 것.
 

@@ -25,7 +25,6 @@ import {
   useFocusHandoff,
   useSheetPresentation,
   type BadgeTone,
-  type FormErrors,
 } from '@tounsoo/todae';
 import { Archive, Inbox, RotateCcw } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
@@ -72,6 +71,8 @@ const STATUS_LABEL: Record<IssueStatus, string> = {
   investigating: 'Investigating',
   resolved: 'Resolved',
 };
+
+const STATUS_ENTRIES = Object.entries(STATUS_LABEL) as readonly [IssueStatus, string][];
 
 const STATUS_TONE: Record<IssueStatus, BadgeTone> = {
   open: 'warning',
@@ -137,15 +138,16 @@ export default function MasterDetailExample() {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
+  const detailPanelRef = useRef<HTMLDivElement>(null);
   const detailHeadingRef = useRef<HTMLElement>(null);
   const resetButtonRef = useRef<HTMLButtonElement>(null);
   const rowButtonRefs = useRef(new Map<string, HTMLButtonElement | null>());
   const overlayRestoreRef = useRef<HTMLElement | null>(null);
+  const discardRestoreRef = useRef<HTMLElement | null>(null);
 
   const [items, setItems] = useState<readonly IssueRecord[]>(INITIAL_ISSUES);
   const [selectedId, setSelectedId] = useState<string | null>(INITIAL_ISSUES[0]?.id ?? null);
   const [draft, setDraft] = useState<DraftFields>(() => draftFromIssue(INITIAL_ISSUES[0] ?? null));
-  const [errors, setErrors] = useState<FormErrors>({});
   const [activeTab, setActiveTab] = useState<DetailTab>('details');
   const [layoutMode, setLayoutMode] = useState<LayoutMode>('auto');
   const [containerWidth, setContainerWidth] = useState(0);
@@ -157,17 +159,15 @@ export default function MasterDetailExample() {
   const { isSheet } = useSheetPresentation();
 
   const presentation: Presentation =
-    layoutMode === 'split'
-      ? 'split'
-      : layoutMode === 'drawer'
-        ? 'drawer'
-        : layoutMode === 'sheet'
-          ? 'sheet'
-          : isSheet
-            ? 'sheet'
-            : containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT
-              ? 'drawer'
-              : 'split';
+    layoutMode !== 'auto'
+      ? layoutMode
+      : isSheet
+        ? 'sheet'
+        : containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT
+          ? 'drawer'
+          : 'split';
+
+  if (presentation === 'split' && overlayOpen) setOverlayOpen(false);
 
   const selected = items.find((item) => item.id === selectedId) ?? null;
 
@@ -192,17 +192,21 @@ export default function MasterDetailExample() {
 
   useLayoutEffect(() => {
     if (presentation === 'split') return;
-    const handle = handleRef.current;
-    if (!handle || handle !== handle.ownerDocument.activeElement) return;
+    const active = containerRef.current?.ownerDocument.activeElement;
+    if (!active) return;
+    const inHiddenSplit =
+      active === handleRef.current || Boolean(detailPanelRef.current?.contains(active));
+    if (!inHiddenSplit) return;
     const target = (selectedId ? rowButtonRefs.current.get(selectedId) : null) ?? resetButtonRef.current;
     target?.focus();
   }, [presentation, selectedId]);
+
+  const overlayRestoreTarget = items.length === 0 ? resetButtonRef : overlayRestoreRef;
 
   const commitSelection = (id: string) => {
     const next = items.find((item) => item.id === id) ?? null;
     setSelectedId(id);
     setDraft(draftFromIssue(next));
-    setErrors({});
     overlayRestoreRef.current = rowButtonRefs.current.get(id) ?? null;
     if (presentation !== 'split') setOverlayOpen(true);
     if (next) announce(`Selected ${next.id}, ${next.summary}`);
@@ -217,6 +221,7 @@ export default function MasterDetailExample() {
       return;
     }
     if (dirty) {
+      discardRestoreRef.current = null;
       setPendingAction({ kind: 'select', id });
       return;
     }
@@ -229,6 +234,7 @@ export default function MasterDetailExample() {
       return;
     }
     if (dirty) {
+      discardRestoreRef.current = null;
       setPendingAction({ kind: 'close-overlay' });
       return;
     }
@@ -237,15 +243,17 @@ export default function MasterDetailExample() {
 
   const confirmDiscard = () => {
     const action = pendingAction;
-    setPendingAction(null);
     if (!action) return;
     if (action.kind === 'select') {
+      discardRestoreRef.current = presentation === 'split' ? detailHeadingRef.current : null;
+      setPendingAction(null);
       commitSelection(action.id);
       announce('Discarded unsaved changes');
       return;
     }
+    discardRestoreRef.current = overlayRestoreTarget.current;
+    setPendingAction(null);
     setDraft(draftFromIssue(selected));
-    setErrors({});
     setOverlayOpen(false);
     announce('Discarded unsaved changes');
   };
@@ -268,10 +276,7 @@ export default function MasterDetailExample() {
     event.preventDefault();
     if (!selected || !dirty) return;
     const nextSummary = draft.summary.trim();
-    if (!nextSummary) {
-      setErrors({ summary: 'Enter a summary before saving.' });
-      return;
-    }
+    if (!nextSummary) return;
     const nextOwner = draft.owner.trim() || selected.owner;
     const entry: ActivityEntry = {
       id: `a-${Date.now()}`,
@@ -298,14 +303,12 @@ export default function MasterDetailExample() {
       owner: nextOwner,
       notes: draft.notes,
     });
-    setErrors({});
     announce(`Saved changes to ${selected.id}`);
   };
 
   const handleRevert = () => {
     if (!selected || !dirty) return;
     setDraft(draftFromIssue(selected));
-    setErrors({});
     announce(`Reverted edits to ${selected.id}`);
   };
 
@@ -318,7 +321,6 @@ export default function MasterDetailExample() {
     setItems(remaining);
     setSelectedId(next?.id ?? null);
     setDraft(draftFromIssue(next));
-    setErrors({});
 
     if (presentation !== 'split') {
       overlayRestoreRef.current = next
@@ -339,7 +341,6 @@ export default function MasterDetailExample() {
     setItems(INITIAL_ISSUES);
     setSelectedId(first?.id ?? null);
     setDraft(draftFromIssue(first));
-    setErrors({});
     announce('Restored sample triage queue');
   };
 
@@ -352,7 +353,7 @@ export default function MasterDetailExample() {
         <Badge.Root tone="neutral">{items.length}</Badge.Root>
       </div>
       {items.length === 0 ? (
-        <div className={styles.detailPane}>
+        <div className={styles.emptyStatePane}>
           <EmptyState.Root>
             <EmptyState.Icon>
               <Inbox />
@@ -382,7 +383,7 @@ export default function MasterDetailExample() {
               {items.map((item) => {
                 const isSelected = item.id === selectedId;
                 return (
-                  <Table.Row key={item.id} className={styles.row} data-selected={isSelected ? '' : undefined}>
+                  <Table.Row key={item.id} selected={isSelected}>
                     <Table.HeaderCell scope="row">
                       <button
                         type="button"
@@ -462,20 +463,25 @@ export default function MasterDetailExample() {
                 </DataList.Item>
               </DataList.Root>
 
-              <Form.Root errors={errors} onSubmit={handleSave} aria-label={`Edit ${selected.id}`}>
+              <Form.Root key={selected.id} onSubmit={handleSave} aria-label={`Edit ${selected.id}`}>
                 <Stack.Root gap="condensed">
                   <Field.Group>
                     <Label.Root htmlFor={summaryId}>Summary</Label.Root>
                     <Field.Root id={summaryId} name="summary">
                       <Field.TextInput
+                        required
+                        pattern=".*\S.*"
                         value={draft.summary}
-                        onValueChange={(value) => {
-                          setDraft((prev) => ({ ...prev, summary: value }));
-                          if (errors.summary) setErrors({});
-                        }}
+                        onValueChange={(value) => setDraft((prev) => ({ ...prev, summary: value }))}
                       />
                     </Field.Root>
-                    <ErrorMessage.Root />
+                    <ErrorMessage.Root>
+                      {(error) =>
+                        error.kind === 'valueMissing' || error.kind === 'patternMismatch'
+                          ? 'Enter a summary before saving.'
+                          : error.message
+                      }
+                    </ErrorMessage.Root>
                   </Field.Group>
 
                   <Grid.Root minItemSize="10rem">
@@ -486,9 +492,11 @@ export default function MasterDetailExample() {
                           value={draft.status}
                           onValueChange={(value) => setDraft((prev) => ({ ...prev, status: value as IssueStatus }))}
                         >
-                          <option value="open">Open</option>
-                          <option value="investigating">Investigating</option>
-                          <option value="resolved">Resolved</option>
+                          {STATUS_ENTRIES.map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
                         </Field.Select>
                       </Field.Root>
                     </Field.Group>
@@ -552,7 +560,7 @@ export default function MasterDetailExample() {
     );
   };
 
-  const overlayRestoreTarget = items.length === 0 ? resetButtonRef : overlayRestoreRef;
+  const overlayTitle = selected ? selected.summary : 'Issue details';
 
   return (
     <Stack.Root ref={containerRef} className={styles.workspace} gap="normal">
@@ -583,60 +591,62 @@ export default function MasterDetailExample() {
       >
         <Splitter.Panel>{renderMasterList()}</Splitter.Panel>
         <Splitter.Handle ref={handleRef} aria-label="Resize queue and inspector panes" />
-        <Splitter.Panel>
+        <Splitter.Panel ref={detailPanelRef}>
           {presentation === 'split' ? (
-            <div className={styles.detailPane}>
-              <Text.Root
-                ref={detailHeadingRef}
-                as="h3"
-                weight="medium"
-                tabIndex={-1}
-                className={styles.detailHeading}
-              >
-                {selected ? selected.summary : 'Inspector'}
-              </Text.Root>
-              {renderInspectorBody()}
-            </div>
+            <ScrollArea.Root className={styles.detailScroll} aria-label="Issue inspector">
+              <div className={styles.detailPane}>
+                <Text.Root
+                  ref={detailHeadingRef}
+                  as="h3"
+                  weight="medium"
+                  tabIndex={-1}
+                  className={styles.detailHeading}
+                >
+                  {selected ? selected.summary : 'Inspector'}
+                </Text.Root>
+                {renderInspectorBody()}
+              </div>
+            </ScrollArea.Root>
           ) : null}
         </Splitter.Panel>
       </Splitter.Root>
 
-      {presentation === 'drawer' ? (
-        <Drawer.Root
-          side="end"
-          open={overlayOpen && selected !== null}
-          onOpenChange={handleOverlayOpenChange}
-          restoreFocusRef={overlayRestoreTarget}
-        >
-          <Drawer.Header>
-            <Drawer.Title>{selected ? selected.summary : 'Issue details'}</Drawer.Title>
-            <Drawer.Close />
-          </Drawer.Header>
-          <Drawer.Body>{overlayOpen ? renderInspectorBody() : null}</Drawer.Body>
-        </Drawer.Root>
-      ) : null}
+      <Drawer.Root
+        side="end"
+        open={presentation === 'drawer' && overlayOpen && selected !== null}
+        onOpenChange={handleOverlayOpenChange}
+        restoreFocusRef={overlayRestoreTarget}
+      >
+        <Drawer.Header>
+          <Drawer.Title>{overlayTitle}</Drawer.Title>
+          <Drawer.Close />
+        </Drawer.Header>
+        <Drawer.Body>{presentation === 'drawer' ? renderInspectorBody() : null}</Drawer.Body>
+      </Drawer.Root>
 
-      {presentation === 'sheet' ? (
-        <BottomSheet.Root
-          open={overlayOpen && selected !== null}
-          onOpenChange={handleOverlayOpenChange}
-          snapPoints={['mid', 'full']}
-          defaultSnap="full"
-          restoreFocusRef={overlayRestoreTarget}
-        >
-          <BottomSheet.Header>
-            <BottomSheet.Title>{selected ? selected.summary : 'Issue details'}</BottomSheet.Title>
-            <BottomSheet.Close />
-          </BottomSheet.Header>
-          <BottomSheet.Body>{overlayOpen ? renderInspectorBody() : null}</BottomSheet.Body>
-        </BottomSheet.Root>
-      ) : null}
+      <BottomSheet.Root
+        open={presentation === 'sheet' && overlayOpen && selected !== null}
+        onOpenChange={handleOverlayOpenChange}
+        snapPoints={['mid', 'full']}
+        defaultSnap="full"
+        restoreFocusRef={overlayRestoreTarget}
+      >
+        <BottomSheet.Header>
+          <BottomSheet.Title>{overlayTitle}</BottomSheet.Title>
+          <BottomSheet.Close />
+        </BottomSheet.Header>
+        <BottomSheet.Body>{presentation === 'sheet' ? renderInspectorBody() : null}</BottomSheet.Body>
+      </BottomSheet.Root>
 
       <Dialog.Root
         role="alertdialog"
         open={pendingAction !== null}
+        restoreFocusRef={discardRestoreRef}
         onOpenChange={(open) => {
-          if (!open) setPendingAction(null);
+          if (!open) {
+            discardRestoreRef.current = null;
+            setPendingAction(null);
+          }
         }}
       >
         <Dialog.Title>Discard unsaved changes?</Dialog.Title>

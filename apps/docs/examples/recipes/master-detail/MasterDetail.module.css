@@ -31,19 +31,17 @@
   min-block-size: 0;
 }
 
-.detailPane {
+.detailScroll {
+  block-size: 100%;
+}
+
+.detailPane,
+.emptyStatePane {
   display: flex;
   flex-direction: column;
-  block-size: 100%;
-  min-block-size: 0;
   padding: var(--todae-space-3);
   gap: var(--todae-space-3);
   box-sizing: border-box;
-  overflow-y: auto;
-}
-
-.row[data-selected] {
-  background: var(--todae-color-bg-subtle);
 }
 
 .rowButton {
