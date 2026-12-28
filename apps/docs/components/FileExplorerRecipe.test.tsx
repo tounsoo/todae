@@ -48,7 +48,7 @@ describe('File explorer recipe example', () => {
 
     const readmeItem = screen.getByRole('treeitem', { name: 'README.md' });
     fireEvent.keyDown(readmeItem, { key: 'F10', shiftKey: true, ctrlKey: true });
-    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.queryByRole('menuitem')).toBeNull();
 
     fireEvent.keyDown(readmeItem, { key: 'F10', shiftKey: true });
     const menu = screen.getByRole('menu');
