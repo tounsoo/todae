@@ -18,7 +18,7 @@ import {
 } from 'react';
 import { useControlledState } from '../hooks/useControlledState.js';
 import { useStrings } from '../providers/StringsProvider.js';
-import { composeHandlers, cx, useComposedRefs } from '../internal/props.js';
+import { alongside, composeHandlers, cx, useComposedRefs } from '../internal/props.js';
 import { activeIn, focusLost } from '../internal/activeElement.js';
 import { focusWithoutScroll, revealRing } from '../internal/revealRing.js';
 import { firstTabbable } from '../overlay/tabbables.js';
@@ -297,6 +297,19 @@ function Root({
   const prevShowRef = useRef(show);
   const focusedSideRef = useRef<'start' | 'end' | 'handle' | null>(null);
 
+  useEffect(() => {
+    const root = rootRef.current;
+    const doc = root?.ownerDocument;
+    if (!root || !doc) return;
+    const onFocusIn = (event: globalThis.FocusEvent) => {
+      if (!(event.target instanceof Node) || !root.contains(event.target)) {
+        focusedSideRef.current = null;
+      }
+    };
+    doc.addEventListener('focusin', onFocusIn, true);
+    return () => doc.removeEventListener('focusin', onFocusIn, true);
+  }, []);
+
   useLayoutEffect(() => {
     const prev = prevShowRef.current;
     prevShowRef.current = show;
@@ -310,17 +323,17 @@ function Root({
     if (!(shownPanel instanceof HTMLElement)) return;
     const active = activeIn(root);
     const doc = root.ownerDocument;
+    const isInHiddenNow = (el: Element | null) => el === handleEl || Boolean(el && hiddenPanel?.contains(el));
     const inHidden =
-      active === handleEl ||
-      Boolean(active && hiddenPanel?.contains(active)) ||
+      isInHiddenNow(active) ||
       (focusLost(doc) && (focusedSideRef.current === hiddenSide || focusedSideRef.current === 'handle'));
-    if (!inHidden) return;
     focusedSideRef.current = null;
+    if (!inHidden) return;
+    let canceled = false;
     queueMicrotask(() => {
-      if (!shownPanel.isConnected) return;
+      if (canceled || !shownPanel.isConnected) return;
       const now = activeIn(root);
-      const stillLost = now === handleEl || Boolean(now && hiddenPanel?.contains(now)) || focusLost(doc);
-      if (!stillLost) return;
+      if (!isInHiddenNow(now) && !focusLost(doc)) return;
       const target =
         firstTabbable(shownPanel, (el) => {
           const current = el.getAttribute('aria-current');
@@ -328,6 +341,9 @@ function Root({
         }) ?? firstTabbable(shownPanel);
       if (target) focusWithoutScroll(target);
     });
+    return () => {
+      canceled = true;
+    };
   }, [show]);
 
   // The sheet and the handle's lookups rely on the exact shape, so check it whenever the root's children change,
@@ -399,7 +415,7 @@ function Root({
         data-empty={empty}
         data-show={show}
         style={{ ...style, '--_size': `${size}px` } as CSSProperties}
-        onFocusCapture={composeHandlers(onFocusCapture, (event: FocusEvent<HTMLDivElement>) => {
+        onFocusCapture={alongside(onFocusCapture, (event: FocusEvent<HTMLDivElement>) => {
           const target = event.target;
           const handleEl = handleRef.current;
           if (!handleEl || !(target instanceof Node)) return;
@@ -413,7 +429,7 @@ function Root({
             focusedSideRef.current = null;
           }
         })}
-        onBlurCapture={composeHandlers(onBlurCapture, (event: FocusEvent<HTMLDivElement>) => {
+        onBlurCapture={alongside(onBlurCapture, (event: FocusEvent<HTMLDivElement>) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             focusedSideRef.current = null;
           }

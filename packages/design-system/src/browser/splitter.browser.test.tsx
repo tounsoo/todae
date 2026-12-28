@@ -110,7 +110,7 @@ describe('Splitter with one panel shown', () => {
   });
 
   it('rescues focus into the shown panel when show hides the focused panel or handle', async () => {
-    const FocusCase = ({ show }: { show: 'both' | 'start' }) => (
+    const FocusCase = ({ show }: { show: 'both' | 'start' | 'end' }) => (
       <div style={{ inlineSize: 600, blockSize: 200 }}>
         <Splitter.Root show={show} defaultValue={200} style={{ blockSize: '100%' }}>
           <Splitter.Panel>
@@ -131,6 +131,11 @@ describe('Splitter with one panel shown', () => {
     screen.getByRole('button', { name: 'Detail' }).focus();
     rerender(<FocusCase show="start" />);
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Selected' })));
+
+    rerender(<FocusCase show="both" />);
+    screen.getByRole('separator', { name: 'Resize' }).focus();
+    rerender(<FocusCase show="end" />);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Detail' })));
   });
 });
 

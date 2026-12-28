@@ -399,6 +399,45 @@ describe('Splitter drag hidden by show', () => {
     rerender(<Harness show="start" mountEnd={false} />);
     await act(() => Promise.resolve());
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Active row' }));
+
+    rerender(<Harness show="both" mountEnd />);
+    screen.getByRole('button', { name: 'First row' }).focus();
+    rerender(<Harness show="end" mountEnd />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Inspector action' }));
+  });
+
+  it('does not steal focus when focus left Splitter via unmount and later moved outside before show changes', async () => {
+    const Harness = ({
+      show,
+      mountEnd,
+      mountOutside,
+    }: {
+      show: 'both' | 'start';
+      mountEnd: boolean;
+      mountOutside: boolean;
+    }) => (
+      <>
+        <Splitter.Root show={show} defaultValue={200}>
+          <Splitter.Panel>
+            <button type="button">Row</button>
+          </Splitter.Panel>
+          <Splitter.Handle aria-label="Resize" />
+          <Splitter.Panel>{mountEnd ? <button type="button">Inspector</button> : null}</Splitter.Panel>
+        </Splitter.Root>
+        {mountOutside ? <button type="button">Outside</button> : null}
+      </>
+    );
+
+    const { rerender } = render(<Harness show="both" mountEnd mountOutside />);
+    screen.getByRole('button', { name: 'Inspector' }).focus();
+    rerender(<Harness show="both" mountEnd={false} mountOutside />);
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    rerender(<Harness show="both" mountEnd={false} mountOutside={false} />);
+    expect(document.activeElement).toBe(document.body);
+    rerender(<Harness show="start" mountEnd={false} mountOutside={false} />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('leaves focus alone when another element takes focus in the same commit as show', async () => {
