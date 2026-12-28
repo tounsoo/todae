@@ -1,11 +1,5 @@
 import { isExitTransition, transitionMs } from './useOverlayPresence.js';
 
-/**
- * Calls `onExited` once `node`'s exit transition of `propertyName` ends or
- * is cut short, at once when it has none, or as its computed duration runs
- * out if no end event comes. For an element that stays mounted, such as a popover, whose
- * closed state is already applied. Returns a cancel.
- */
 export function whenExited(node: HTMLElement | null, propertyName: string, onExited: () => void): () => void {
   const ms = node ? transitionMs(node, propertyName) : null;
   if (!node || !ms) {

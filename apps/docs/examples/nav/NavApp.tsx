@@ -10,7 +10,6 @@ const SETTINGS = [
   ['#notifications', 'Notifications'],
 ] as const;
 
-/** An app's side nav. The links stay on this page: a click marks one current, as a router would. */
 export default function NavApp() {
   const [current, setCurrent] = useState('#security');
   const link = (href: string, children: ReactNode) => (

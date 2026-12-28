@@ -15,10 +15,8 @@ import type { ReactNode } from 'react';
 import type { Invoice } from './billing';
 import type { Kit } from './kit';
 
-/** A command the search runs: its words, and what it does. */
 export type PaletteCommand = { value: string; label: string; run: () => void };
 
-/** Options that start with the text come first, then the others that hold it. */
 const rank: ComboboxFilterOptions = (options, query) => {
   const needle = query.toLocaleLowerCase();
   const holds = options.filter((option) => option.label.toLocaleLowerCase().includes(needle));
@@ -26,10 +24,6 @@ const rank: ComboboxFilterOptions = (options, query) => {
   return [...starts, ...holds.filter((option) => !starts.includes(option))];
 };
 
-/**
- * The header's search: Ctrl K or ⌘K, or its button, opens a dialog that finds
- * a command or an invoice by its number or customer. Picking an invoice opens it.
- */
 export function SearchPalette({
   kit,
   commands,

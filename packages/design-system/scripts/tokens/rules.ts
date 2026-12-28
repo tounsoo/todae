@@ -95,10 +95,6 @@ export function validateParity(
   if (differences) fail(`${label} ${first}/${second} key trees differ: ${differences}`);
 }
 
-/**
- * Names the keys only one of two lists has, at most five, as
- * `"a" only in light, "b" only in dark`; empty when the lists match.
- */
 function keyDifferences(a: Iterable<string>, b: Iterable<string>, aName: string, bName: string): string {
   const left = new Set(a);
   const right = new Set(b);
@@ -114,11 +110,6 @@ const ROLE_DURATION = /^motion\.[a-z0-9]+(?:-[a-z0-9]+)*\.duration\.(?:enter|exi
 const APPEAR_CURVE = /^(?!motion\.)[a-z0-9.-]+\.motion\.easing\.(?:enter|exit)$/;
 const PRESET_EXTRAS = ['popover.motion.scale', 'dialog.motion.offset'];
 
-/**
- * A motion preset retimes what appears and goes, and nothing a state change,
- * a hover or a loop reads: role durations, the enter and exit curves, how
- * small a popover starts and how far a dialog rises.
- */
 export function validateMotionPreset(tokens: Map<string, TokenNode>, loc: string): void {
   for (const path of tokens.keys()) {
     if (ROLE_DURATION.test(path) || APPEAR_CURVE.test(path) || PRESET_EXTRAS.includes(path)) continue;
@@ -134,7 +125,6 @@ export function validateDensitySpaceOnly(tokens: Map<string, TokenNode>, loc: st
   }
 }
 
-/** Maps every group to the names of its children, tokens and subgroups alike. */
 function collectGroups(paths: Iterable<string>): Map<string, Set<string>> {
   const groups = new Map<string, Set<string>>();
   for (const path of paths) {
@@ -149,17 +139,12 @@ function collectGroups(paths: Iterable<string>): Map<string, Set<string>> {
   return groups;
 }
 
-/** A slot pattern matches a group of the same depth; `*` matches any one segment. */
 export function matchesGroup(pattern: string, group: string): boolean {
   const want = pattern.split('.');
   const have = group.split('.');
   return want.length === have.length && want.every((segment, i) => segment === '*' || segment === have[i]);
 }
 
-/**
- * Each group a slot pattern matches has exactly the listed children, so a
- * slot closes its group: a token or subgroup it doesn't list is an error.
- */
 export function validateSlots(tokens: Map<string, TokenNode>, slots: SlotRules, loc: string): void {
   const groups = collectGroups(tokens.keys());
   for (const [pattern, expected] of Object.entries(slots)) {
@@ -184,10 +169,6 @@ export function validateSlots(tokens: Map<string, TokenNode>, slots: SlotRules, 
   }
 }
 
-/**
- * Every context of an alias modifier declares `<root>.<context>.…`; with the
- * context segment removed, each must declare the same tokens as the default.
- */
 export function validateAliasParity(contexts: Map<string, Iterable<string>>, defaultContext: string, loc: string): void {
   const shape = (context: string, paths: Iterable<string>) =>
     [...paths]
@@ -206,11 +187,9 @@ export function validateAliasParity(contexts: Map<string, Iterable<string>>, def
 export type LayerChecks = {
   rules?: readonly Rule[];
   slots?: SlotRules;
-  /** Tokens these extend (Todae's, for a company layer); group rules see them merged. */
   inherited?: Map<string, TokenNode>;
 };
 
-/** Validates one merged set or context and serializes its tokens. */
 export function layerTokens(
   flat: Map<string, TokenNode>,
   layer: Layer,
@@ -249,7 +228,6 @@ export function tokenMapOf(tokens: FlatToken[]): Map<string, TokenNode> {
   return new Map(tokens.map((t) => [t.path, { $type: t.type, $value: t.value }]));
 }
 
-/** Context-level checks that need a modifier's full set of contexts. */
 export function validateEntries(entries: ResolvedEntry[]): void {
   const roots = new Map<string, string>();
   for (const entry of entries) {
@@ -332,11 +310,6 @@ export function validateEntries(entries: ResolvedEntry[]): void {
   }
 }
 
-/**
- * A slot group closes its group for the whole build: a token under it
- * belongs in the set or modifier that declares the slot, where the slot
- * checks it.
- */
 function validateSlotOwners(entries: ResolvedEntry[]): void {
   for (const owner of entries) {
     const patterns = Object.keys(owner.extension.slots ?? {});

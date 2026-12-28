@@ -28,11 +28,6 @@ function stageOverrides(presetId: string, choice: MotionChoice): ThemeOverride {
 
 type Ran = { property: string; duration: number; easing: string; from: string };
 
-/**
- * Every CSS transition that runs on `target()` from now until it has been
- * still for a few frames. A CSS animation counts too, named `animation:<name>`,
- * so motion played some other way still shows up.
- */
 async function transitionsOn(target: () => Element | null): Promise<Ran[]> {
   const seen = new Map<string, Ran>();
   const start = performance.now();
@@ -104,7 +99,6 @@ async function dialogTransitions(overrides: ThemeOverride): Promise<Ran[]> {
 }
 
 const byProperty = (ran: Ran[]) => Object.fromEntries(ran.map((r) => [r.property, r]));
-/** The duration and curve `property` ran with, failing by name when it never ran. */
 function timing(ran: Record<string, Ran>, property: string) {
   const run = ran[property];
   expect(run, `${property} transition ran`).toBeDefined();

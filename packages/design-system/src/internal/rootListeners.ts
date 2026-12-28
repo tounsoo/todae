@@ -16,14 +16,12 @@
 // and its stopImmediatePropagation no longer shields the later part. A page
 // listener added before the first part starts keeps its place.
 
-/** Handles one event; `'stop'` keeps the handlers after it from hearing it. */
 export type RootHandler = (event: Event) => 'stop' | void;
 
 type Shared = { handlers: Set<RootHandler>; listener: (event: Event) => void };
 
 const roots = new WeakMap<Node, Map<string, Shared>>();
 
-/** Calls `handler` for each `type` event that reaches `root` in the capture phase. Returns the stop. */
 export function listenOnRoot(root: Node, type: string, handler: RootHandler): () => void {
   let types = roots.get(root);
   if (!types) roots.set(root, (types = new Map()));

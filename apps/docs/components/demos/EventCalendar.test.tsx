@@ -34,7 +34,6 @@ import EventCalendarZones, {
   type DaySegment,
 } from '../../examples/recipes/event-calendar/EventCalendarExample';
 
-/** A month day's button. A day is named by its full date, then what it shows, a space apart. */
 function dayButton(date: string): HTMLElement {
   return screen.getByRole('button', { name: (name) => name === date || name.startsWith(`${date} `) });
 }
@@ -769,7 +768,6 @@ describe('the calendar', () => {
   });
 });
 
-/** What a month day reads after its date: the day is named by its date, then what it shows. */
 function readAfterDate(date: string): string | null {
   const text = spokenText(dayButton(date)).replace(/\s+/g, ' ').trim();
   if (text === date) return '';

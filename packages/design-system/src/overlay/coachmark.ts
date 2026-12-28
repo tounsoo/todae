@@ -28,12 +28,6 @@ export type UseCoachmarkOptions = {
   restoreFocusRef?: RefObject<HTMLElement | null>;
 };
 
-/**
- * The elements the target opens, by its `aria-controls`, such as a menu: they
- * stay usable beside it. One in a popover or dialog of its own, such as a
- * combobox's listbox in its popover or sheet, brings that whole surface, so
- * the search field, status and handle beside it stay usable too.
- */
 function controlledBy(target: HTMLElement): HTMLElement[] {
   const ids = (target.getAttribute('aria-controls') ?? '').split(/\s+/).filter(Boolean);
   const doc = target.ownerDocument;
@@ -48,7 +42,6 @@ function controlledBy(target: HTMLElement): HTMLElement[] {
     });
 }
 
-/** The target and the tab stops inside it, in document order. */
 function targetStops(target: HTMLElement): HTMLElement[] {
   const parent = target.parentElement;
   if (!parent) return [];
@@ -59,10 +52,6 @@ function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/**
- * The hole's corners: the target's own, grown by the hole's padding, so a
- * pill button gets a pill hole. `--_pad` is the scrim sheet's padding.
- */
 export function cutoutCorners(target: HTMLElement): Record<string, string> {
   const style = getComputedStyle(target);
   const corners: Record<string, string> = {};
@@ -77,13 +66,6 @@ export function cutoutCorners(target: HTMLElement): Record<string, string> {
   return corners;
 }
 
-/**
- * The engine behind Coachmark.Root: one element, `targetRef`, stays usable
- * while the rest of the page is inert, and a popup points at it. Focus moves
- * into the popup as it opens, Tab cycles through the popup and the target,
- * and focus goes back where it was as it closes. Escape and, with
- * `dismissOnBackdrop`, a press on the dim page ask to close.
- */
 export function useCoachmark({
   open: openProp,
   defaultOpen,

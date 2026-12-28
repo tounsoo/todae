@@ -11,13 +11,11 @@ const sheets = readdirSync(components)
   .filter((name) => name.endsWith('.css'))
   .map((name) => ({ name: `components/${name}`, css: readFileSync(join(components, name), 'utf8') }));
 
-/** Properties whose transition only fades: it changes how something looks, never where it is or how big. */
 const FADES = new Set(['opacity', 'color', 'background-color', 'border-color', 'outline-color', 'fill', 'stroke', 'text-decoration-color']);
 
 const REDUCE = /(?<!not\s*\()prefers-reduced-motion:\s*reduce/;
 const NO_PREFERENCE = /prefers-reduced-motion:\s*no-preference/;
 
-/** Splits on the commas that are not inside parentheses. */
 function splitTopLevel(list: string): string[] {
   const parts: string[] = [];
   let depth = 0;
@@ -35,7 +33,6 @@ function splitTopLevel(list: string): string[] {
   return parts;
 }
 
-/** Splits on the spaces that are not inside parentheses. */
 function tokens(item: string): string[] {
   const out: string[] = [];
   let depth = 0;
@@ -55,11 +52,6 @@ function tokens(item: string): string[] {
 const NOT_A_PROPERTY =
   /^(?:-?[\d.]+m?s|ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end|allow-discrete|normal|initial|inherit|unset|(?:cubic-bezier|steps|linear)\(.*)$/;
 
-/**
- * The properties a `transition` or `transition-property` value runs, or null
- * when a custom property hides them. `none` runs none, and a shorthand item
- * that names no property runs `all`.
- */
 function transitioned(property: string, value: string): Set<string> | null {
   if (value.trim() === 'none') return new Set();
   const names = new Set<string>();
@@ -79,7 +71,6 @@ function transitioned(property: string, value: string): Set<string> | null {
 
 type Rule = { media: string[]; parts: string[]; property: string; value: string };
 
-/** Every transition and transition-property declaration, with the @media preludes around it and its selector list. */
 function transitions(css: string): Rule[] {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const stack: string[] = [];
@@ -108,13 +99,6 @@ function transitions(css: string): Rule[] {
   return out;
 }
 
-/**
- * Each fade a sheet turns off for reduced motion, as "selector: property": a
- * reduce block whose transition on a selector drops a fade the same selector
- * runs outside it, or a no-preference rule that runs nothing but fades. A selector
- * is matched as written, so a reduce rule that names its elements another way
- * goes unchecked, and so does one that only sets durations.
- */
 function droppedFades(css: string): string[] {
   const rules = transitions(css);
   const outside = new Map<string, Set<string>>();

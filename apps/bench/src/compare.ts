@@ -1,11 +1,3 @@
-/**
- * Compares two benchmark records.
- *
- * Exact counts compare against any record. Engine counts compare when both
- * runs used the same browser major version. Timings compare only when both
- * runs came from the same machine type; otherwise they're left out with a
- * warning, because a faster machine is not a faster todae.
- */
 import type { BenchRecord, Metric } from './record.ts';
 
 export type Verdict =
@@ -27,9 +19,7 @@ export type Row = {
   before?: Metric;
   after?: Metric;
   verdict: Verdict;
-  /** after − before, on the medians. */
   delta?: number;
-  /** delta as a share of before, when before isn't 0. */
   ratio?: number;
   note?: string;
 };
@@ -43,21 +33,12 @@ export type Comparison = {
   engine: boolean;
 };
 
-/** A timing change smaller than this share of the old median is never called real. */
 export const TIMING_FLOOR = 0.05;
 
 const major = (version: string) => version.split('.')[0] ?? version;
 
-/** Fewer runs than this give no verdict on a timing or browser count. */
 export const MIN_RUNS = 5;
 
-/**
- * A timing or browser count changed only when every run of one side beats
- * every run of the other and the medians differ by TIMING_FLOOR or more. For
- * two sides of the same code, five runs each split cleanly by chance about
- * once in 125 metrics (2 of the 252 ways to order ten runs), and ten runs each
- * about once in 90,000.
- */
 function spreadVerdict(before: Metric, after: Metric, lower: Verdict, higher: Verdict): Verdict {
   if (before.n < MIN_RUNS || after.n < MIN_RUNS) return 'noise';
   const apart = after.max < before.min || before.max < after.min;
@@ -150,7 +131,6 @@ export function compare(before: BenchRecord, after: BenchRecord): Comparison {
   return { before, after, warnings, rows, timings, engine };
 }
 
-/** True when a row is worth showing without --all. */
 export function changed(row: Row): boolean {
   return row.verdict !== 'same' && row.verdict !== 'noise';
 }
@@ -177,7 +157,6 @@ function change(row: Row): string {
 
 const tableText = (text: string) => text.replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ');
 
-/** A Markdown report, readable in a terminal and in a GitHub job summary. */
 export function format(comparison: Comparison, options: { all?: boolean; title?: string } = {}): string {
   const { before, after } = comparison;
   const label = (record: BenchRecord) => `${record.todae.ref} (${record.todae.version}, ${record.todae.sha.slice(0, 7)})`;

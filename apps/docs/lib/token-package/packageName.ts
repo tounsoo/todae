@@ -1,9 +1,3 @@
-/**
- * Why npm would refuse a new package name, after npm's own rules
- * (validate-npm-package-name, for new packages): lowercase, at most 214
- * characters, URL-safe, no leading dot or underscore, no ~'!()* after the
- * scope, not a Node core module, and a scope written as `@scope/name`.
- */
 export type PackageNameProblem =
   | 'empty'
   | 'too-long'
@@ -26,7 +20,6 @@ const RESERVED = new Set([
   'sys', 'timers', 'tls', 'trace_events', 'tty', 'url', 'util', 'v8', 'vm', 'wasi', 'worker_threads', 'zlib',
 ]);
 
-/** Null when npm accepts `name` for a new package, or else the first rule it breaks. */
 export function packageNameProblem(name: string): PackageNameProblem | null {
   if (name.trim() === '') return 'empty';
   if (name.length > MAX_LENGTH) return 'too-long';

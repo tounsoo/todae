@@ -13,7 +13,6 @@ const links = (n: number) =>
     </a>
   ));
 
-/** The edges where a focused control's ring crosses its scroll area's padding box. */
 function cutEdges(control: HTMLElement, area: HTMLElement): string[] {
   const style = getComputedStyle(control);
   const room = Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);

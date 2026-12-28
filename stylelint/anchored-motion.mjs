@@ -21,7 +21,6 @@ const ANCHOR_PROPS = new Set(['position-anchor', 'position-area', 'position-try'
 const ANCHOR_FUNCTION = /\banchor(?:-size)?\(/i;
 const TRANSITION_PROPS = new Set(['transition', 'transition-property']);
 
-/** Splits a value on its top-level commas. */
 function items(value) {
   const out = [];
   let depth = 0;
@@ -39,7 +38,6 @@ function items(value) {
   return out;
 }
 
-/** The words of a transition item outside parentheses, so `var(--_d)` is not the property it names. */
 function topLevelWords(text) {
   const out = [];
   let depth = 0;
@@ -68,7 +66,6 @@ function topLevelWords(text) {
 const TIMING_WORDS = new Set(['ease', 'ease-in', 'ease-out', 'ease-in-out', 'linear', 'step-start', 'step-end', 'normal', 'allow-discrete']);
 const TIME = /^[+-]?(?:\d*\.)?\d+(?:ms|s)$/i;
 
-/** Whether a word of a transition item is its duration, delay, easing or behavior, so not the property it names. */
 function isTiming(word) {
   const lower = word.toLowerCase();
   return TIME.test(word) || TIMING_WORDS.has(lower) || /^(?:cubic-bezier|steps|linear)\(/.test(lower);

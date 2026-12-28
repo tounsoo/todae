@@ -1,24 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
-/**
- * Keeps a `fit` popover on the fit try it was placed by, once placed, so it
- * keeps its scroll. `--todae-popover-fit` stretches a popover too tall for
- * either side of its anchor to the room on one side, where it scrolls. Each
- * time its style changes, as when a scroll arrow inside shows and its
- * scroll-padding grows, Chromium and WebKit place it again from its first
- * try, which lays it out whole, as tall as its content and with nothing to
- * scroll, and its scroll falls back to the top before the fit try takes it
- * again. A person's scroll down it showed the arrow at its start, and the
- * list jumped back up, so its end was out of reach. Pinned with
- * `data-todae-fit`, `above` or `below`, it has no other try to lay out.
- *
- * It places it again, unpinned, when what it was placed for changes: the
- * window resizes, a page around it scrolls and moves its anchor, or its
- * content changes size, as when a calendar shows its years. A scroll inside
- * it moves nothing. Unpinned, it falls back to the top, as it moves anyway.
- * A browser without `position-area`, or a popover whole on one side, never
- * takes the fit try and is never pinned.
- */
 export function usePopoverFit(
   popoverRef: RefObject<HTMLElement | null>,
   anchorRef: RefObject<Element | null>,

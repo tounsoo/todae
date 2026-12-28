@@ -139,18 +139,15 @@ export type UseMentionsResult = {
   caretPeekAnchorName: string | null;
 };
 
-/** The rows a list showed, and the range of the word it showed them for. */
 type ShownList = {
   items: MentionItem[];
   isEmpty: boolean;
   name: string;
   active: string | null;
-  /** Rows the list showed as too long to fit. */
   blocked: readonly string[];
   loading: boolean;
   error: unknown | null;
   at: { start: number; end: number } | null;
-  /** The text `at` points into. */
   text: string;
 };
 
@@ -170,36 +167,29 @@ function sameRows(a: readonly MentionItem[], b: readonly MentionItem[]): boolean
 
 const EMPTY_DRAFT: MentionDraft = { text: '', tokens: [] };
 const SPACE = /\s/;
-/** Keys that move the caret without editing. */
 const CARET_KEYS = /* @__PURE__ */ new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
-/** How many texts the undo history remembers tokens for. */
 const HISTORY = 100;
 
 function textOf(trigger: MentionTrigger, option: ComboboxOption): string {
   return trigger.text ? trigger.text(option) : `${trigger.char}${option.label}`;
 }
 
-/** What a pick replaces the word with: the token, and a space unless whitespace follows already. */
 function insertion(value: string, query: MentionQuery, text: string): string {
   const after = value[query.end];
   return after !== undefined && SPACE.test(after) ? text : `${text} `;
 }
 
-/** The text the dismissed trigger index belongs to, and the last edit, which places its changed span. */
 type Dismissal = {
   text: string;
   dismissed: number | null;
-  /** The hook's own last edit: its text, its caret, and whether it replaced a selection holding the dismissed trigger. */
   edit: { text: string; caret: number | null; replacedDismissed: boolean } | null;
 };
 
-/** The collapsed caret of a textarea that takes typing, or null. */
 function caretOf(el: HTMLTextAreaElement): number | null {
   if (el.readOnly || el.disabled) return null;
   return el.selectionStart === el.selectionEnd ? el.selectionStart : null;
 }
 
-/** The token whose text the caret sits in. A boundary belongs to the token that ends there. */
 export function tokenAtCaret(tokens: readonly MentionToken[], caret: number): MentionToken | null {
   let match: MentionToken | null = null;
   for (const token of tokens) {
@@ -264,7 +254,6 @@ export function useMentions(options: UseMentionsOptions): UseMentionsResult {
     if (map.size > HISTORY) map.delete(map.keys().next().value!);
   }, []);
 
-  /** Hands out a text and its tokens together. */
   const send = useCallback(
     (next: MentionDraft) => {
       setDraft(next);
@@ -273,7 +262,6 @@ export function useMentions(options: UseMentionsOptions): UseMentionsResult {
     [setDraft],
   );
 
-  /** Works out the tokens of an edit's text from the rendered text and tokens, then sends both. */
   const edit = useCallback(
     (next: string, how: { inputType?: string; caret: number | null; pick?: MentionToken | null }) => {
       const restored =

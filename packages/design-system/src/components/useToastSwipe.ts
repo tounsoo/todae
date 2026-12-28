@@ -12,7 +12,6 @@ const SWIPE_ARM_PX = 8;
 const OPPOSITE_OVERDRAG_PX = 24;
 const EXIT_GLIDE_PX = 48;
 
-/** Resolves `direction` against the region's `placement` and writing direction (`rtl`). */
 export function resolveSwipeDirection(
   direction: ToastSwipeDirection,
   placement: ToastPlacement,
@@ -28,16 +27,11 @@ export function resolveSwipeDirection(
   return { axis: 'x', sign: rtl ? -1 : 1 };
 }
 
-/**
- * Physical pixel offset along the swipe axis: 1:1 in the dismiss direction (`sign`),
- * rubber-band damped in the opposite direction up to `oppositeCap`.
- */
 export function swipeOffset(delta: number, sign: 1 | -1, oppositeCap: number): number {
   if (delta * sign >= 0) return delta;
   return -sign * rubberBand(Math.abs(delta), oppositeCap);
 }
 
-/** Whether releasing at `offset` and `velocity` (px/ms) commits dismissal. */
 export function shouldDismissSwipe(input: {
   offset: number;
   sign: 1 | -1;
@@ -54,7 +48,6 @@ export function shouldDismissSwipe(input: {
   return projected >= Math.min(Math.max(input.size * 0.5, 56), 100);
 }
 
-/** Opacity falloff while swiping in the dismiss direction; holds 1 in the opposite direction. */
 export function swipeOpacity(offset: number, sign: 1 | -1, size: number): number {
   const progress = offset * sign;
   if (progress <= 0) return 1;
@@ -62,11 +55,6 @@ export function swipeOpacity(offset: number, sign: 1 | -1, size: number): number
   return Math.max(0.15, 1 - (progress / fadeSpan) * 0.85);
 }
 
-/**
- * Pointer swipe-to-dismiss for one toast `<li>`. Moves the item via layout
- * custom properties (`--_swipe-x` / `--_swipe-y`) rather than `transform` so
- * tooltips anchored inside the toast stay aligned with their triggers.
- */
 export function useToastSwipe({
   itemRef,
   direction,
@@ -81,7 +69,6 @@ export function useToastSwipe({
   direction: ToastSwipeDirection;
   placement: ToastPlacement;
   enabled: boolean;
-  /** Whether a new swipe can begin (false while exiting, while keeping click suppression alive). */
   active: boolean;
   onDismiss: () => void;
   onSwipeStart: () => void;

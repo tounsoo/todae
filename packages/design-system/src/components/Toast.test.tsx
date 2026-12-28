@@ -16,7 +16,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Renders, then lets the region's live list settle, as toasts show a task after it. */
 function render(ui: Parameters<typeof rtlRender>[0]): ReturnType<typeof rtlRender> {
   const fake = vi.isFakeTimers();
   if (!fake) vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -40,7 +39,6 @@ function Region({ toaster, ...props }: { toaster: Toaster } & Partial<ToastRegio
   );
 }
 
-/** An open Popover, shown as it mounts; `onEscape` hears when Escape closes it. */
 function OpenPopover({ onEscape }: { onEscape: () => void }) {
   const popover = usePopover({
     defaultOpen: true,

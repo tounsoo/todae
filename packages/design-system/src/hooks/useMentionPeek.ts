@@ -25,7 +25,6 @@ type Phase<T> =
 export type UseMentionPeekOptions<T> = {
   source: MentionSource<T> | null;
   id: string | null;
-  /** Default accessible name when `peekLabel` is omitted. */
   text?: string;
 };
 
@@ -54,10 +53,8 @@ export type UseMentionPeekResult<T> = {
   open: boolean;
   entity: T | undefined;
   loading: boolean;
-  /** The peek is a dialog: its content has a focusable control. */
   dialog: boolean;
   label: string;
-  /** Passed to `renderPeek`. */
   context: MentionPeekContext;
   close: () => void;
 };
@@ -66,10 +63,6 @@ function contains(root: HTMLElement | null, node: EventTarget | null): boolean {
   return node instanceof Node && root !== null && root.contains(node);
 }
 
-/**
- * The peek of a rendered mention, for `Mention.Root`. Hover or focus opens it
- * after the tooltip delay; a click, or Space on a link, pins it open.
- */
 export function useMentionPeek<T>({ source, id, text = '' }: UseMentionPeekOptions<T>): UseMentionPeekResult<T> {
   const triggerRef = useRef<HTMLElement | null>(null);
   const returnTo = useRef<HTMLElement | null>(null);

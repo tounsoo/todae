@@ -22,7 +22,6 @@ import { useField } from './useField.js';
 import { useStrings, type Strings } from '../providers/StringsProvider.js';
 import type { ValueInputOptions } from './valueInput.js';
 
-/** The native input attributes a typed input takes: none that would contradict its value or its own limits. */
 export type TypedInputAttributes = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   | 'value'
@@ -41,32 +40,21 @@ export type TypedInputAttributes = Omit<
   | 'multiple'
 >;
 
-/** The props every typed input shares, around its own value type. */
 export type TypedInputProps<Value> = {
-  /** The value, or null for none. */
   value: Value | null;
-  /** Fires on a person's commit, on blur, Enter or a submit of the form, with the value the text says, or null for an empty text. Typing alone fires nothing, and text that says no value stays, invalid. Without it the input is read-only. */
   onValueChange?: (value: Value | null) => void;
-  /** A form with no value is invalid. */
   required?: boolean;
-  /** The locale the text is read and written in, such as "ko". The browser's own when not set, so pass it when the input renders on a server. */
   locale?: string;
   placeholder?: string;
   ref?: Ref<HTMLInputElement>;
 } & TypedInputAttributes;
 
-/** How one typed input reads, writes and sends its value. */
 export type TypedFormat<Value> = {
-  /** What a Field.Picker beside it opens: its default name and glyph. */
   picks: FieldPicks;
-  /** The value in the text, or null when the text is not one. Never called with an empty text. */
   parse: (text: string) => Value | null;
-  /** The value as the text shows it. */
   format: (value: Value) => string;
   equals: (a: Value, b: Value) => boolean;
-  /** The value input's type, value for the current value, and bounds. */
   valueInput: (value: Value | null) => Omit<ValueInputOptions, 'name' | 'required'>;
-  /** The message for a value the input's bounds don't allow, and which bound, where its value input can't check them, as for a range in a text input; undefined for a value in bounds. */
   outOfBounds?: (value: Value, strings: Strings) => { kind: 'rangeUnderflow' | 'rangeOverflow'; message: string } | undefined;
 };
 
@@ -76,15 +64,6 @@ type Draft<Value> = { text: string; base: Value | null; failed?: boolean };
 const same = <Value,>(a: Value | null, b: Value | null, equals: (a: Value, b: Value) => boolean) =>
   a === null || b === null ? a === b : equals(a, b);
 
-/**
- * A text input the person types a value into freely, in the locale's own
- * words. It reads the text on blur, Enter and a submit of its form, rewrites
- * it and calls `onValueChange`; text that says no value stays, and blocks a
- * submit. The value goes in a native input the browser validates, so
- * `required`, `min` and `max` block a submit and Form.Root shows them.
- * Field.DateInput, Field.TimeInput, Field.DateTimeInput and
- * Field.DateRangeInput are this input with their own format.
- */
 export function TypedInput<Value>({
   format,
   value,

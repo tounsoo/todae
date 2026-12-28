@@ -6,10 +6,6 @@ import { appearanceColor } from './colors';
 const ink = appearanceColor('fg.default', 'light');
 const paper = appearanceColor('bg.canvas', 'light');
 
-/**
- * The mark on a square ink tile, as a PNG `size` pixels wide. iOS rounds a
- * touch icon's corners itself, so it passes no `radius`; a favicon does.
- */
 export function brandTile(size: number, radius = 0): ImageResponse {
   return new ImageResponse(
     (

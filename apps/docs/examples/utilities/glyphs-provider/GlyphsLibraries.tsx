@@ -20,7 +20,6 @@ import { IconCheck, IconChevronDown, IconChevronRight, IconDots, IconInfoCircle,
 import { Check, ChevronDown, ChevronRight, Ellipsis, Info, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-/** The glyphs the parts below draw, and an icon for the alert, from each library. */
 const LIBRARIES: { id: string; name: string; glyphs: Glyphs; info: ReactNode }[] = [
   {
     id: 'lucide',
@@ -62,7 +61,6 @@ const LIBRARIES: { id: string; name: string; glyphs: Glyphs; info: ReactNode }[]
 
 const NO_GLYPHS: Glyphs = {};
 
-/** Every part that draws a glyph, under the glyphs the picker chose. */
 export default function GlyphsLibraries() {
   const [id, setId] = useState('lucide');
   const library = LIBRARIES.find((each) => each.id === id);

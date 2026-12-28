@@ -1,9 +1,3 @@
-/**
- * A stored (uncompressed) ZIP archive of text files, so the Playground can
- * hand over a token package as one download with no dependency. Token files
- * are small, so compression would save little.
- */
-
 let crcTable: Uint32Array | undefined;
 
 function crc32(bytes: Uint8Array): number {
@@ -26,7 +20,6 @@ const DOS_DATE = (0 << 9) | (1 << 5) | 1;
 // Bit 11: names are UTF-8.
 const FLAGS = 0x0800;
 
-/** `files` by path inside the archive, as UTF-8 text. */
 export function zipFiles(files: Record<string, string>): Uint8Array {
   const encoder = new TextEncoder();
   const locals: Uint8Array[] = [];

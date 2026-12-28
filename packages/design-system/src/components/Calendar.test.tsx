@@ -38,15 +38,12 @@ function Controlled({
 
 const grid = () => screen.getByRole('grid');
 const focusedDay = () => grid().querySelector<HTMLButtonElement>('[tabindex="0"]')!;
-/** A day button's name: it is named by its content, the date, and its number is hidden from that name. */
 const dayName = (day: Element) => {
   const copy = day.cloneNode(true) as Element;
   for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
   return copy.textContent;
 };
-/** The day button for a date's full name. A day with content is named by the date, then that content, a space apart. */
 const day = (date: string) => screen.getByRole('button', { name: (name) => name === date || name.startsWith(`${date} `) });
-/** What a day or year button shows: a day's number, or a year. */
 const shown = (cell: Element) => (cell.querySelector('[aria-hidden="true"]') ?? cell).textContent;
 
 describe('Calendar', () => {

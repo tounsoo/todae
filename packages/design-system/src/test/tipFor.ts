@@ -1,8 +1,3 @@
-/**
- * The tooltip anchored to `trigger`, found by the anchor name they share. A
- * Button's own tip is hidden from screen readers and joins no
- * aria-describedby, so that link can't find it. For browser tests.
- */
 export function tipFor(trigger: HTMLElement): HTMLElement | null {
   const names = trigger.style
     .getPropertyValue('anchor-name')

@@ -2,11 +2,6 @@
 // Kept out of remarkPageContents so the MCP route can share heading ids
 // without pulling the remark plugin, and its `../app/` URL, into the bundle.
 
-/**
- * A heading's id, as GitHub writes one: lower case, punctuation dropped, spaces
- * as hyphens, with `-1`, `-2` and so on after a repeat. Letters of any script
- * stay, so a Korean heading gets a Korean id.
- */
 export function slugOf(text, seen) {
   const base =
     text

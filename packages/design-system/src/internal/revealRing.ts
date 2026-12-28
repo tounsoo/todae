@@ -5,12 +5,6 @@
 
 let quiet = 0;
 
-/**
- * Focuses `el` without scrolling, the way `focus({ preventScroll: true })`
- * does, and tells `revealRing` to leave it where it is. Todae moves focus this
- * way when the move must not scroll, such as Toolbar's Tab hop to the edge of a
- * run.
- */
 export function focusWithoutScroll(el: HTMLElement) {
   quiet++;
   try {
@@ -20,21 +14,12 @@ export function focusWithoutScroll(el: HTMLElement) {
   }
 }
 
-/** Room an outline takes past `el`'s box, or null when it draws none. */
 function outlineRoom(el: Element): number | null {
   const style = getComputedStyle(el);
   const width = style.outlineStyle === 'none' ? 0 : Number.parseFloat(style.outlineWidth) || 0;
   return width > 0 ? width + (Number.parseFloat(style.outlineOffset) || 0) : null;
 }
 
-/**
- * The element that draws the ring around `target`. A Todae part that draws it
- * on a child or sibling of the focused element, such as a Checkbox indicator,
- * marks that element `data-todae-focus-ring`, even when the ring it draws is
- * transparent and only gives the room, as Field.OneTimeCode's row of boxes
- * does; otherwise it is the target or the nearest ancestor below `area` with
- * an outline, such as a Field shell.
- */
 function ringOf(area: Element, target: Element): { ringed: Element; room: number } {
   // Marked rings first: a visually hidden input keeps the browser's own outline.
   for (const el of [...target.children, ...(target.parentElement?.children ?? [])]) {
@@ -49,13 +34,6 @@ function ringOf(area: Element, target: Element): { ringed: Element; room: number
   return { ringed: target, room: 0 };
 }
 
-/**
- * Scrolls `area` so the focus ring around `target` is inside it, for a focus
- * event that bubbles to `area`. It leaves the area alone when the focus shows
- * no ring (`:focus-visible` does not match), when Todae moved focus with
- * `focusWithoutScroll`, and when the target sits in a popover or modal dialog
- * inside the area, which the top layer draws outside it.
- */
 export function revealRing(area: HTMLElement, target: EventTarget | null) {
   if (quiet > 0 || !(target instanceof Element) || target === area || !area.contains(target)) return;
   // Nothing to scroll, so nothing to measure.

@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 
-/** Whether a provider set this glyph: anything but null, undefined, a boolean or an empty string. */
 export function hasGlyph(glyph: ReactNode): boolean {
   return glyph != null && typeof glyph !== 'boolean' && glyph !== '';
 }
 
-/** The glyph a provider set, else Todae's own. */
 export function glyphOr(glyph: ReactNode, own: ReactNode): ReactNode {
   return hasGlyph(glyph) ? glyph : own;
 }
@@ -42,7 +40,6 @@ export function CheckGlyph() {
   );
 }
 
-/** A horizontal bar, drawn where the check goes while a checkbox is mixed. */
 export function DashGlyph() {
   return (
     <svg {...svgProps}>
@@ -51,7 +48,6 @@ export function DashGlyph() {
   );
 }
 
-/** Points up, as an ascending column reads. */
 export function SortGlyph() {
   return (
     <svg {...svgProps}>
@@ -60,7 +56,6 @@ export function SortGlyph() {
   );
 }
 
-/** Points down, as a chevron from GlyphsProvider should. */
 export function ChevronGlyph() {
   return (
     <svg {...svgProps}>
@@ -112,7 +107,6 @@ export function ErrorGlyph() {
   );
 }
 
-/** Points left, toward the start of a left-to-right line, as a back glyph from GlyphsProvider should. */
 export function BackGlyph() {
   return (
     <svg {...svgProps}>

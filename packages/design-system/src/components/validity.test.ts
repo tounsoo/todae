@@ -4,7 +4,6 @@ import { describeValidity, focusTargetFor, reachTarget, registerValueInput, type
 
 type Flags = Partial<Record<keyof ValidityState, boolean>>;
 
-/** A stand-in for a control: jsdom only computes some flags, and only for edited values. */
 function control(flags: Flags, attrs: Record<string, unknown> = {}): ValidityCarrier {
   const validity = { valid: Object.values(flags).every((flag) => !flag), ...flags } as ValidityState;
   return { willValidate: true, validity, validationMessage: 'Browser words', type: 'text', ...attrs } as unknown as ValidityCarrier;

@@ -6,7 +6,6 @@ import { axeViolations } from './axeRun';
 
 afterEach(cleanup);
 
-/** An open branch. `extra` is text on its row outside its Tree.Label, so not in its name. */
 function Files({ extra }: { extra?: string }) {
   return (
     <main>

@@ -13,9 +13,7 @@ export type CatalogToken = {
   ref: string | null;
   layer: TokenLayer;
   context: string | null;
-  /** The set or modifier that declares the token, where a company overrides it; for a button variant, also its context. */
   entry: { kind: 'set' | 'modifier'; name: string; context?: string };
-  /** The token's `$description`, or its nearest group's in the same file; a company's wins over Todae's. */
   description: string | null;
 };
 
@@ -50,10 +48,6 @@ function isEntry(value: unknown): value is CatalogToken['entry'] {
 
 let cached: CatalogToken[] | null = null;
 
-/**
- * Every catalog row: one per token, or one per context for a token a modifier
- * sets. Read on first use, so a bad catalog fails the token tools only.
- */
 export function catalogTokens(): readonly CatalogToken[] {
   if (cached) return cached;
   const rows: unknown = (catalog as { tokens?: unknown }).tokens;
@@ -69,7 +63,6 @@ const TOKEN_NEXT: NextCall[] = [
   { tool: 'search_docs', arguments: { query: 'accent color' }, why: 'Find a token from the task instead of paging the catalog.' },
 ];
 
-/** Catalog rows whose path is `prefix` or starts with `prefix.`, in catalog order. `limit` is the most rows in one page. */
 export function listTokens({ prefix, layer, limit = 200, offset = 0 }: ListTokensOptions = {}) {
   const matches = catalogTokens().filter(
     (row) =>
@@ -104,7 +97,6 @@ export function listTokens({ prefix, layer, limit = 200, offset = 0 }: ListToken
 
 const VAR_RE = /var\((--todae-[a-z0-9-]+)/g;
 
-/** True when the row's CSS value reads `cssVar`, as an alias, a color channel or an alpha. */
 function readsVar(row: CatalogToken, cssVar: string): boolean {
   for (const hit of row.cssValue.matchAll(VAR_RE)) if (hit[1] === cssVar) return true;
   return false;

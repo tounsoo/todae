@@ -24,10 +24,8 @@ afterEach(async () => {
 const reduce = () => emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
-/** The core enter curve, as every engine serializes it. */
 const PLAIN_ENTER = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
-/** Each preset's role durations, in ms: the popup role's enter for Popover, the window role's for Dialog. */
 const ENTER = {
   standard: { popup: 240, window: 280 },
   snappy: { popup: 200, window: 240 },
@@ -39,10 +37,6 @@ const PRESETS = Object.keys(ENTER) as Motion[];
 
 type Seen = { properties: Set<string>; duration: number | null; easing: string | null };
 
-/**
- * Watches `el`'s transitions from now until they have all ended: every
- * property that ran, and the opacity fade's duration and computed curve.
- */
 async function watch(el: () => Element | null): Promise<Seen> {
   const seen: Seen = { properties: new Set(), duration: null, easing: null };
   const start = performance.now();

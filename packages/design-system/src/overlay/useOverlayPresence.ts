@@ -7,7 +7,6 @@ export const DIALOG_EXIT_MS = 200;
 export const SHEET_EXIT_MS = 240;
 export const DRAWER_EXIT_MS = 240;
 
-/** Duration plus delay of `propertyName`'s computed transition, or null when none applies. */
 export function transitionMs(node: Element, propertyName: string): number | null {
   const style = getComputedStyle(node);
   // A mocked or partial computed style can leave these out.
@@ -64,7 +63,6 @@ export function useEntered(present: boolean, exiting: boolean): boolean {
   return entered;
 }
 
-/** `onExited` runs once as an exit ends, in the update that turns `present` false, and not when an unmount cuts the exit short. */
 export function useOverlayPresence(
   open: boolean,
   exitMs: number,

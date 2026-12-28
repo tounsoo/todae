@@ -27,10 +27,6 @@ export type FieldTextareaHighlight = {
   draw?: boolean;
 };
 
-/**
- * What lays out text in a textarea. The layer copies these from the textarea,
- * so a company class that changes its type or padding moves the tokens too.
- */
 const COPIED = [
   'box-sizing',
   'padding-top',
@@ -79,7 +75,6 @@ function px(value: string): number {
   return Number.parseFloat(value) || 0;
 }
 
-/** Keeps the layer's text laid out and scrolled like the textarea's. */
 export function useTextareaHighlights(
   textarea: RefObject<HTMLTextAreaElement | null>,
   enabled: boolean,
@@ -211,7 +206,6 @@ export function useTextareaHighlights(
   return { ref: layer, anchorName, onScroll };
 }
 
-/** The ranges in order, without overlaps, inside the text. */
 function ordered(text: string, highlights: readonly FieldTextareaHighlight[]): FieldTextareaHighlight[] {
   const kept: FieldTextareaHighlight[] = [];
   for (const range of [...highlights].sort((a, b) => a.start - b.start)) {
@@ -224,11 +218,6 @@ function ordered(text: string, highlights: readonly FieldTextareaHighlight[]): F
   return kept;
 }
 
-/**
- * A copy of the textarea's text, without its color, sitting behind it, where
- * each range is a span that draws a token. It is hidden from screen readers:
- * the textarea holds the text.
- */
 export function TextareaHighlights({
   ref,
   anchorName,

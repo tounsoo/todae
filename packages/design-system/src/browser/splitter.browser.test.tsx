@@ -16,7 +16,6 @@ afterEach(() => {
   for (const probe of probes.splice(0)) probe.remove();
 });
 
-/** A 2px square centered on a page point, for a real drag to end on. */
 function probeAt(x: number, y: number): HTMLElement {
   const probe = document.createElement('div');
   probe.style.cssText = `position:fixed;inset-inline-start:${x - 1}px;inset-block-start:${y - 1}px;inline-size:2px;block-size:2px`;
@@ -535,7 +534,6 @@ describe('Splitter focus', () => {
 });
 
 describe('Splitter hit area', () => {
-  /** What a press `offset` px past the track's start edge reaches (negative: the panel before it), and whether it starts a drag. */
   async function pressAt(offset: number, vertical = false) {
     const track = handle().getBoundingClientRect();
     const x = vertical ? track.left + track.width / 2 : track.left + offset;

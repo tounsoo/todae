@@ -50,29 +50,9 @@ export type {
 const CREATE_VALUE = '__create__';
 
 type BaseOptions = {
-  /**
-   * Every row there is. `filterOptions` picks the ones to show for the typed text. With
-   * `loadOptions` set it is never listed, and only lends labels to values the loader has not
-   * returned yet, such as the starting value's, so the input can show it.
-   */
   options?: readonly ComboboxOption[];
-  /**
-   * Picks the rows of `options` to show, and their order, for the trimmed input text, which is
-   * `''` while nothing is typed or the input shows the committed label. Default: the rows whose
-   * label holds the text, ignoring case, in their own order. Return a ranked or capped list to put
-   * better matches first: each change of the trimmed text makes the first enabled row it returns
-   * the active one, and the
-   * create row checks only the rows it returns. Ignored when `loadOptions` is set, since the loader
-   * does the matching, and development warns.
-   */
   filterOptions?: ComboboxFilterOptions;
-  /**
-   * Loads the rows for the trimmed input text, and they show as it returns them. A newer query
-   * aborts `signal` and discards the older answer. Read at call time, so an inline function does
-   * not reload. With it set, `filterOptions` is ignored and `options` only lends labels.
-   */
   loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ComboboxOption[]>;
-  /** Reload when this changes. `loadOptions` is read at call time, so changes to it alone do not reload. */
   loadKey?: string | number;
   presentation?: 'popover' | 'sheet' | 'dialog' | 'auto';
   open?: boolean;
@@ -82,10 +62,6 @@ type BaseOptions = {
   defaultInputValue?: string;
   onInputValueChange?: (value: string) => void;
   allowCreate?: boolean;
-  /**
-   * Creates `label`'s option, and may return its value or a promise of it. `signal` aborts when
-   * the field unmounts or an `Activity` hides it; a pick, `clear()` or `reset()` leaves it running.
-   */
   onCreate?: (label: string, signal: AbortSignal) => string | void | Promise<string | void>;
   createLabel?: (query: string) => string;
   disabled?: boolean;
@@ -179,7 +155,6 @@ export type UseComboboxResult = {
 
 type ComboboxListboxNameProps = Pick<AriaAttributes, 'aria-label' | 'aria-labelledby'>;
 
-/** The hook always sets open and onOpenChange, so they are required here. */
 type ComboboxSheetProps = Pick<BottomSheetRootProps, 'initialFocusRef' | 'restoreFocusRef' | 'aria-label'> &
   Required<Pick<BottomSheetRootProps, 'open' | 'onOpenChange'>>;
 

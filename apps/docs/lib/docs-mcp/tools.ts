@@ -174,11 +174,6 @@ export function whenToUse(name: string) {
   );
 }
 
-/**
- * A docs page by slug, docs URL, or component name. A `#anchor` or `section` reads that section.
- * A `ko/` prefix reads the English page at the rest of the path. Example source is a stub unless `includeCode` is set.
- * A stubbed page over the large-page threshold returns an outline and the intro.
- */
 export function getDocsPage(query: string, options?: ReadOptions) {
   return readPage(query, options);
 }

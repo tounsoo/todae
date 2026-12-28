@@ -2,7 +2,6 @@ import { FORM_ROOTS } from './Form.model.js';
 import { listenOnRoot } from '../internal/rootListeners.js';
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-/** What a submit finds in the input: text no number (`flag` marks it; a check that runs blocks the submit, and where none will run, a `noValidate` form that is not Form.Root or a submitter with `formNoValidate`, the submit is cancelled here and focus moves to the text), or a draft the submit commits. */
 export type SubmitDraft = { unreadable: true; flag: () => void } | { unreadable?: false; commit: () => void };
 
 // The submits whose invalid text has been given focus, so a form with several unreadable inputs focuses one of them, not the last.
@@ -43,58 +42,6 @@ function fold(held: Held, event: Event): 'stop' {
   return 'stop';
 }
 
-/**
- * Makes a submit of an input's form wait for the input's commit, so the form
- * reads what the product rendered, and returns `committed`, which the input
- * calls from every commit that may change its value, `waiting`, whether a
- * commit has not yet been shown by a render, and `mark`, the props the input
- * renders so the page says which commit it shows.
- *
- * A submit is not forced into a commit with `flushSync`: that split the
- * product's state from the payload when the submit began in a commit phase,
- * and re-read stale closures. Instead:
- *
- * - `committed()` counts the commit (`asked`) and renders that count, so a
- *   render always follows, even when the product refuses the number and
- *   changes nothing. The input is waiting while the count in the page (`mark`)
- *   is behind `asked`. The page is the one place that knows what has been
- *   shown, whether or not the input's effects ran.
- * - Text that is no number is not a value, so no submit sends the old number
- *   in its place. The unreadable text makes the value input invalid, so a
- *   form that checks (the browser's check, or Form.Root's, which words it)
- *   blocks the submit and this only flags the text. Where no check will run,
- *   a `noValidate` form that is not Form.Root (which registers its `<form>` in
- *   `FORM_ROOTS`) or a submitter with `formNoValidate` (a Form.Root's
- *   included), the submit is cancelled here, with `preventDefault` and
- *   `stopPropagation` (so every unreadable input of the form still flags),
- *   flagged, and focus moves to the text.
- * - A submit of the input's form that finds a draft that reads (`read`), or
- *   the input waiting (a product's auto-submit in `onValueChange`, a step with
- *   no draft), is cancelled and held: `preventDefault` and
- *   `stopImmediatePropagation`. The draft commits as blur does.
- * - One watcher holds it from then on, on the input's root node, so it does
- *   not depend on the input's effects, which a Suspense boundary or an
- *   Activity turns off. Every later submit of the form is folded into the
- *   held one (cancelled, the newest submitter kept), and a MutationObserver
- *   sends the form once, from the observer's callback after React's commit,
- *   when the input is gone from the page (the product moved on, and the form
- *   still goes if it is in the page) or the page shows the commit (the count
- *   level). So a number the product refuses is never sent, the product is
- *   never told a number other than the one sent, and the form never sends
- *   twice. A hidden input, a Suspense boundary that keeps the old page and
- *   a removed one all settle by that one rule.
- * - The listeners sit in the capture phase on the input's root node, a
- *   document or a shadow root (`submit` is not composed, so a form in a shadow
- *   tree is heard there only), and test the target at event time, so a `form`
- *   attribute that names a form mounted later works. They run before React's
- *   handlers on the root, such as Form.Root's `onSubmit`.
- *
- * Limits: a form that validates natively checks before it fires `submit`, so a
- * submit with a stale invalid number is blocked before this hears it. And the
- * held submit goes out after the render that answers the commit, so the
- * product must set its value synchronously in `onValueChange`, not in a
- * transition or a store that updates later.
- */
 export function useFormSubmitHold(
   input: RefObject<HTMLInputElement | null>,
   read: () => SubmitDraft | null,

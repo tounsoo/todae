@@ -51,22 +51,17 @@ export type CalendarEvent = {
   start: Temporal.ZonedDateTime;
   end: Temporal.ZonedDateTime;
   allDay: boolean;
-  /** True when the event is one occurrence of a repeating series. */
   repeats?: boolean;
-  /** The start the rule generated, before an override moved it. */
   originalStart?: Temporal.ZonedDateTime;
 };
 
-/** An absolute instant, or a zoned value whose instant is what the grid places. */
 export type CalendarPoint = Temporal.ZonedDateTime | Temporal.Instant;
 
-/** A value the grid can be given. An all-day event keeps the zone it was written in. */
 export type CalendarEventInput = Omit<CalendarEvent, 'start' | 'end'> & {
   start: CalendarPoint;
   end: CalendarPoint;
 };
 
-/** The instant as a zoned value in `timeZone`. A zoned value keeps that instant. */
 export function inZone(value: CalendarPoint, timeZone: string): Temporal.ZonedDateTime {
   return value instanceof Temporal.Instant ? value.toZonedDateTimeISO(timeZone) : value.withTimeZone(timeZone);
 }
@@ -99,11 +94,6 @@ function minutesBetween(from: Temporal.ZonedDateTime, to: Temporal.ZonedDateTime
   return (to.epochMilliseconds - from.epochMilliseconds) / 60_000;
 }
 
-/**
- * PlainTime has no 24:00, so a close at or before the open on the clock is that
- * time the next day. When the resolved close still falls at or before the open,
- * the whole range sat in a skipped hour and the lane is empty.
- */
 export function daySegments({
   days,
   opens,
@@ -153,7 +143,6 @@ export function snapGrid(segment: DaySegment, step: number): number[] {
   return [...points].sort((a, b) => a - b);
 }
 
-/** The slot a timed event moves or resizes by. Week and day lanes snap to it. */
 export const SLOT_MINUTES = 15;
 
 export type LaneSpan = { start: number; end: number };
@@ -167,10 +156,6 @@ function gridFor(length: number, step: number): number[] {
   return snapGrid({ day: GRID_DAY, opens: GRID_OPEN, closes: GRID_OPEN, length }, step);
 }
 
-/**
- * The grid point nearest `units`. A tie goes to the earlier point, the same
- * choice `useLaneDrag` makes. `length` is on the grid, so a close can be hit.
- */
 export function snapToSlot(units: number, step: number, length: number): number {
   const grid = gridFor(length, step);
   let best = grid[0] ?? 0;
@@ -201,12 +186,6 @@ function fittingStart(span: number, proposed: number, length: number, step: numb
   return null;
 }
 
-/**
- * Where a move or a resize lands on a lane of `length` minutes.
- * A move keeps its length, snaps the start, and slides back inside the lane.
- * A resize snaps the moved edge, keeps the other, and stops one `step` short
- * of it. Null when the span cannot sit in the lane.
- */
 export function clampSpan(
   current: LaneSpan,
   proposed: LaneSpan,
@@ -237,7 +216,6 @@ export function clampSpan(
   return { start, end: current.end };
 }
 
-/** A drop keeps `next`. Escape, or a drop with nowhere to land, keeps `original`. */
 export function finishGesture<T>(original: T, next: T | null, gesture: 'drop' | 'escape'): T {
   if (gesture === 'escape' || next === null) return original;
   return next;
@@ -265,11 +243,6 @@ function clippedUnits(segment: DaySegment, event: CalendarEvent): LaneSpan | nul
   return { start, end };
 }
 
-/**
- * One keyboard step on `segment`. A shift or a day move that would leave the
- * lane does nothing, so the menu can disable it. Lengthening and shortening
- * move the end, and stop at the close and at one slot long.
- */
 export function adjustEvent(event: CalendarEvent, segment: DaySegment, axis: DayAxis, change: SlotChange, step = SLOT_MINUTES): CalendarEvent | null {
   const visible = clippedUnits(segment, event);
   if (!visible) return null;
@@ -299,11 +272,6 @@ export type LaneDrop = {
   kind: 'move' | 'resize-start' | 'resize-end';
 };
 
-/**
- * The event a drop leaves. A move keeps the length and shifts the whole event,
- * including the part a lane clips, by the snapped delta. A resize writes the
- * drawn edge, so a handle on a clipped side sets the real start or end.
- */
 export function eventFromLane(event: CalendarEvent, drop: LaneDrop, axis: DayAxis): CalendarEvent | null {
   const segment = axis.segments.find((each) => each.day.equals(drop.to.day));
   if (!segment) return null;
@@ -323,7 +291,6 @@ export function eventFromLane(event: CalendarEvent, drop: LaneDrop, axis: DayAxi
   return { ...event, start };
 }
 
-/** A new event for a snapped place on `segment`. The title is empty until the dialog saves it. */
 export function eventFromPlace(segment: DaySegment, start: number, end: number): CalendarEvent | null {
   const startAt = fromUnits(segment, start, 'start');
   const endAt = fromUnits(segment, end, 'end');
@@ -342,7 +309,6 @@ export type EventDraft = {
 
 export type DraftIssue = { field: 'title' | 'date' | 'start' | 'end' | 'endDate'; message: string };
 
-/** Keeps the draft's length when the date or the start moves, and leaves every other field as it was set. */
 export function shiftDraft<K extends keyof EventDraft>(draft: EventDraft, key: K, value: EventDraft[K], timeZone: string): EventDraft {
   if (key === 'date' && value instanceof Temporal.PlainDate && draft.date && draft.endDate) {
     const days = draft.date.until(value, { largestUnit: 'day' }).days;
@@ -357,7 +323,6 @@ export function shiftDraft<K extends keyof EventDraft>(draft: EventDraft, key: K
   return { ...draft, [key]: value };
 }
 
-/** The event a dialog's fields name, or the first field that is wrong. */
 export function eventFromDraft(draft: EventDraft, timeZone: string): { ok: true; value: Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay'> } | { ok: false; issue: DraftIssue } {
   const title = draft.title.trim();
   if (!title) return { ok: false, issue: { field: 'title', message: 'Add a title.' } };
@@ -433,7 +398,6 @@ export function eventsOnDay(day: Temporal.PlainDate, events: readonly CalendarEv
     });
 }
 
-/** The calendar days an event occupies. An end at midnight stays on the earlier day. An all-day event uses the dates in its own zone. */
 function coveredDays(event: CalendarEvent, timeZone: string): { first: Temporal.PlainDate; last: Temporal.PlainDate } | null {
   const start = event.allDay ? event.start : event.start.withTimeZone(timeZone);
   const end = event.allDay ? event.end : event.end.withTimeZone(timeZone);
@@ -458,12 +422,6 @@ export type WeekBar = {
   continuesTo: boolean;
 };
 
-/**
- * Places each all-day event, and each event that covers more than one calendar
- * day, on a row of this week. Earlier starts take an earlier row. When two
- * start together, the longer span in this week takes the earlier row. A bar
- * that runs past either end of the week is split here and flagged.
- */
 export function packWeekBars(events: readonly CalendarEvent[], days: readonly Temporal.PlainDate[], timeZone: string): WeekBar[] {
   if (days.length !== 7) throw new RangeError('a week has 7 days');
   const weekStart = days[0];
@@ -522,11 +480,6 @@ export type VisibleSpan = {
   end: number;
 };
 
-/**
- * All-day events, and multi-day timed events the open hours never draw.
- * A 10 PM to 2 AM event misses 8:00–18:00, so the strip carries it. A timed
- * event the lanes can draw stays there, split across the days it meets.
- */
 export function showsInStrip(event: CalendarEvent, timeZone: string, opens: Temporal.PlainTime, closes: Temporal.PlainTime): boolean {
   if (event.allDay) return true;
   const covered = coveredDays(event, timeZone);
@@ -644,7 +597,6 @@ function zoneFace(timeZone: string, locale: string, at: Temporal.ZonedDateTime):
   return { name: read('short'), offset: read('shortOffset') };
 }
 
-/** The short zone name `locale` writes at `at`, such as PST in English or GMT-8 in Korean. */
 export function zoneLabel(timeZone: string, locale: string, at: Temporal.ZonedDateTime): string {
   return zoneFace(timeZone, locale, at).name;
 }
@@ -680,7 +632,6 @@ function ZoneLabel({ name }: { name: string }) {
   ));
 }
 
-/** "PST / PDT (GMT-8 / GMT-7)", or just the offset when the short name already is one. */
 function zonePhrase(faces: readonly ZoneFace[]): string {
   const names = zoneNames(faces);
   if (faces.every((face) => face.name === face.offset)) return names;
@@ -700,10 +651,6 @@ function durationText(minutes: number, locale: string): string {
   return parts.join(' ');
 }
 
-/**
- * A sentence for the grid's description. The second column's lead is included only when
- * every visible hour has that same lead, so a midweek change is not described as one number.
- */
 export function zoneDescription(timeZone: string, compareZone: string | null, locale: string, segments: readonly DaySegment[]): string {
   const samples = zoneSamples(segments);
   const ko = locale.toLowerCase().startsWith('ko');
@@ -719,7 +666,6 @@ export function zoneDescription(timeZone: string, compareZone: string | null, lo
   return `${times} Second column ${compare}, ${duration} ${gap > 0 ? 'ahead' : 'behind'}.`;
 }
 
-/** A signed day count in `locale`, such as "+1 day" or "+1일". Nothing when the dates match. */
 export function dayShiftLabel(days: number, locale: string): string | null {
   if (days === 0) return null;
   const count = new Intl.NumberFormat(locale, { signDisplay: 'always', maximumFractionDigits: 0 }).format(days);
@@ -1028,7 +974,6 @@ function stripKey(id: string): string {
   return `strip:${id}`;
 }
 
-/** A strip bar's grid lines. The gutters come first, and the end never passes the last day. */
 function stripColumn(column: number, span: number, days: number, gutters: number): string {
   const start = column + gutters + 1;
   const end = Math.min(start + span, days + gutters + 1);
@@ -1444,9 +1389,7 @@ export function EventCalendarExample({
   events,
 }: {
   locale?: string;
-  /** IANA time zone the grid renders in. The viewer's zone when omitted. */
   timeZone?: string;
-  /** A second IANA zone. Each primary hour then shows that zone's time. */
   compareZone?: string;
   opens?: Temporal.PlainTime;
   closes?: Temporal.PlainTime;
@@ -2173,10 +2116,6 @@ function ScopeChoice({
   );
 }
 
-/**
- * Edits one event, or fills in a new one, including how a new event or a whole series repeats.
- * Drag-to-create opens it with the event a drag sketched.
- */
 export function EventEditor({
   event,
   intent = 'edit',
@@ -2202,9 +2141,7 @@ export function EventEditor({
   mode?: 'create' | 'edit';
   rule?: RecurrenceRule | null;
   template?: CalendarEvent | null;
-  /** The series clock when `template.start` shows a different local time. */
   wallTime?: Temporal.PlainTime;
-  /** A repeating event asks which occurrences the edit applies to before the fields. */
   chooseScope?: boolean;
   onSave: (event: CalendarEvent, detail: { rule: RecurrenceRule | null; scope: EditScope; startTime?: Temporal.PlainTime }) => void;
   onCancel: () => void;

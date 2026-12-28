@@ -21,7 +21,6 @@ const short = [{ value: 'ada', label: 'Ada' }];
 type Commit = 'sync' | 'timeout' | 'transition';
 const tick = (ms = 20) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
 
-/** A product that holds the draft, and may reject or delay an edit. */
 function Harness({
   triggers = [{ char: '@', options: people }],
   initial = '',
@@ -678,7 +677,6 @@ describe('useMentions edge cases', () => {
 });
 
 describe('useMentions as the list closes', () => {
-  /** A composer with its list in a popover, as a product renders it. */
   function Composer({ expose }: { expose: (result: UseMentionsResult) => void }) {
     const [draft, setDraft] = useState<MentionDraft>({ text: '', tokens: [] });
     const mentions = useMentions({ triggers: [{ char: '@', options: people }], value: draft, onValueChange: setDraft });
@@ -708,7 +706,6 @@ describe('useMentions as the list closes', () => {
     return el;
   }
 
-  /** The highlight span the list's popover is placed at, if one is in the page. */
   function anchorOfList(popover: HTMLElement): HTMLElement | null {
     const name = popover.style.getPropertyValue('--todae-popover-anchor');
     return (

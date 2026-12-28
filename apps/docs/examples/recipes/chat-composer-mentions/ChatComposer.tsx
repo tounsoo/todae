@@ -62,15 +62,10 @@ const people = defineMentionSource<Person>({
 
 const SOURCES = [people];
 
-/** The token the caret rests in. A boundary belongs to the token that ends there. */
 function tokenAt(tokens: readonly MentionToken[], caret: number | null): MentionToken | null {
   return caret === null ? null : (tokens.find((token) => caret > token.start && caret <= token.end) ?? null);
 }
 
-/**
- * The peek while the caret rests in a mention. `useMentions` puts `caretPeekAnchorName` on that
- * token; this finds who it names, looks them up, and opens a peek that never takes focus.
- */
 function useCaretPeek(mentions: UseMentionsResult) {
   const [caret, setCaret] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);

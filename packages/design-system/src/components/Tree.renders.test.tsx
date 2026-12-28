@@ -62,7 +62,6 @@ const walk = (fiber: Fiber | null) => {
 };
 hook.onCommit = (root) => walk(root.child);
 
-/** Each render of a part in the commits since the last call, as "Part value", so a part that renders twice shows twice. */
 function rendered(): string[] {
   const parts = [...out].sort();
   out = [];

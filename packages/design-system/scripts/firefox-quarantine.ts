@@ -8,25 +8,12 @@ import type { BrowserResults } from './browser-results-reporter.ts';
 const ISSUE = 'https://github.com/tounsoo/todae/issues/367';
 
 export interface QuarantineEntry {
-  /** Test file, relative to packages/design-system. */
   file: string;
-  /** Vitest's full name for the test: its describe blocks and its own name, joined by " > ". */
   test: string;
-  /** The issue that tracks the failure. */
   issue: string;
   reason: string;
 }
 
-/**
- * The Firefox quarantine: browser tests whose Firefox failures are known and
- * tracked in issue 367. In the CI Firefox run they still run, and a failure
- * shows as a warning instead of failing the job. Any other Firefox failure
- * still fails it, and Chromium and WebKit treat these tests like any other.
- *
- * An entry comes off when its fix lands, or when the run summary shows it
- * passing run after run. By 1.0 this list must be empty and Firefox
- * fully blocking again.
- */
 export const firefoxQuarantine: readonly QuarantineEntry[] = [
   {
     file: 'src/browser/motion.browser.test.tsx',
@@ -37,24 +24,11 @@ export const firefoxQuarantine: readonly QuarantineEntry[] = [
 ];
 
 export interface FirefoxBranch {
-  /** Test file, relative to packages/design-system. */
   file: string;
-  /** Text of the one line that treats Firefox apart, enough to find it. */
   code: string;
   reason: string;
 }
 
-/**
- * Every line of browser test code that treats Firefox apart, by a skip, a
- * condition, an expected value or anything else that names Firefox, Gecko,
- * Mozilla or a `-moz-` or `Moz…` feature, or uses a value, function or class
- * built from one. A failing Firefox test goes on the quarantine above instead,
- * so it still runs and shows. scripts/firefox-quarantine.test.ts reads the
- * browser tests and their helpers in src/test and src/browser, follows such
- * values through the compiler, and fails on a line no entry here names, so a
- * Firefox failure can't be silenced without a reason. Each entry names one
- * line, so two lines alike need two entries.
- */
 export const firefoxBranches: readonly FirefoxBranch[] = [
   {
     file: 'src/browser/height-reveal.browser.test.tsx',
@@ -104,11 +78,8 @@ export const firefoxBranches: readonly FirefoxBranch[] = [
 ];
 
 export interface Verdict {
-  /** What fails the job, one line each. */
   blocking: string[];
-  /** Quarantined tests that failed this run. */
   quarantinedFailures: { entry: QuarantineEntry; errors: string[] }[];
-  /** Quarantined tests that passed this run. */
   quarantinedPasses: QuarantineEntry[];
 }
 
@@ -116,7 +87,6 @@ const key = (file: string, name: string) => `${file}\n${name}`;
 const label = (file: string, name: string) => `${file} > ${name}`;
 const firstLine = (errors: string[]) => (errors[0] ?? 'no error message').split('\n')[0];
 
-/** Splits a Firefox run's results into what blocks the job and what the quarantine covers. */
 export function judge(results: BrowserResults, list: readonly QuarantineEntry[], vitestExit: number): Verdict {
   const verdict: Verdict = { blocking: [], quarantinedFailures: [], quarantinedPasses: [] };
   const entries = new Map<string, QuarantineEntry>();
@@ -158,7 +128,6 @@ export function judge(results: BrowserResults, list: readonly QuarantineEntry[],
   return verdict;
 }
 
-/** Escapes text for a GitHub Actions workflow command. */
 const escape = (text: string) => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 
 export function annotations(verdict: Verdict): string[] {

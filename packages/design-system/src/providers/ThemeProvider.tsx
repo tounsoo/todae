@@ -42,7 +42,6 @@ function getServerSnapshot(): ResolvedAppearance {
   return 'light';
 }
 
-/** The custom properties the overrides set, with their values and the caller's own value for any they replace. */
 function contrastInputs(vars: Record<string, string>, inputs: Record<string, string>, style: CSSProperties | undefined) {
   const names = [...Object.keys(vars), ...Object.keys(inputs)];
   const own = (style ?? {}) as Record<string, unknown>;

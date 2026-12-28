@@ -73,11 +73,8 @@ function Board({
   minSpan?: number;
   grid?: readonly number[] | undefined;
   range?: { start: number; end: number };
-  /** Renders the live drag, including a drag that has no place yet. */
   watch?: boolean;
-  /** Changing it puts every lane's element back, as a render that rekeys them would. */
   version?: number;
-  /** The width of a strip over the lanes' left side, like sticky lane names, which the board's scroll-padding marks. */
   cover?: number;
 }) {
   const [talks, setTalks] = useState(START);
@@ -166,7 +163,6 @@ afterEach(() => {
   else delete doc.elementFromPoint;
 });
 
-/** Presses `handle` at x, y, moves through `path` and releases at the last point. */
 function drag(handle: Element, x: number, y: number, path: [number, number][], type = 'mouse') {
   const at = (px: number, py: number) => ({ clientX: px, clientY: py, pointerId: 1, pointerType: type, isPrimary: true, button: 0, buttons: 1 });
   fireEvent.pointerDown(handle, at(x, y));
@@ -270,7 +266,6 @@ it('drops in view over a strip along the top of a board whose lanes run down', (
   expect(onDrop).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'move', to: { lane: 'b', start: 20, end: 40 } }));
 });
 
-/** Gives the board layout sizes, which jsdom leaves at 0. */
 function layout(board: HTMLElement, sizes: { clientLeft?: number; clientWidth?: number; offsetWidth?: number }) {
   for (const [name, value] of Object.entries(sizes)) Object.defineProperty(board, name, { configurable: true, value });
 }

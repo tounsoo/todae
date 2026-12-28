@@ -30,7 +30,6 @@ function ChipField({ width }: { width: number }) {
   );
 }
 
-/** The chips, overflow chip and input that are laid out (not the inert measure copy, the +N name beside the +N chip, or the hidden value input). */
 function liveNodes(): HTMLElement[] {
   const flow = screen.getByRole('textbox').parentElement!;
   return [...flow.children].filter(

@@ -1,8 +1,3 @@
-/**
- * The docs sections, in order. The sidebar and the home page both list these.
- * Foundations reads as a path, so it keeps its own order; every other section is alphabetical by name.
- * A link's optional third element lists its child pages, which the sidebar nests under it.
- */
 export const SITE_GROUPS = [
   {
     id: 'foundations',
@@ -186,15 +181,12 @@ export const SITE_GROUPS = [
 type SiteGroupLink = (typeof SITE_GROUPS)[number]['links'][number];
 type ParentLink = Extract<SiteGroupLink, readonly [string, string, unknown]>;
 
-/** Every href in the sidebar, child pages included. */
 export type SiteHref = SiteGroupLink[0] | ParentLink[2][number][0];
 
-/** A link's child pages, or none. */
 export function childLinks(link: SiteGroupLink): readonly (readonly [SiteHref, string])[] {
   return link.length === 3 ? link[2] : [];
 }
 
-/** A group's links in sidebar order, each followed by its child pages. */
 export function flatLinks(links: readonly SiteGroupLink[]): (readonly [SiteHref, string])[] {
   return links.flatMap((link) => [[link[0], link[1]] as const, ...childLinks(link)]);
 }

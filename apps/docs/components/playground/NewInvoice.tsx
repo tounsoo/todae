@@ -7,11 +7,6 @@ import { TODAY } from './kit';
 
 export type NewInvoiceValues = { customer: string; amount: number; due: string };
 
-/**
- * The New invoice dialog. Form.Root checks the fields in the page's language
- * and only calls `onCreate` once all three hold; the due date starts at the
- * payment terms from Invoice settings.
- */
 export function NewInvoice({
   open,
   onOpenChange,
@@ -24,7 +19,6 @@ export function NewInvoice({
   onOpenChange: (open: boolean) => void;
   kit: Kit;
   customers: readonly string[];
-  /** Days from today to the default due date. */
   terms: number;
   onCreate: (values: NewInvoiceValues) => void;
 }) {

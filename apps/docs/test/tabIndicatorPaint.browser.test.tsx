@@ -19,7 +19,6 @@ import { Providers } from '../components/Providers';
 
 const MODES = ['light', 'dark'] as const;
 
-/** A CSS color as the browser paints it over `under`, as gamma-encoded sRGB in [0, 1]. */
 function painted(color: string, under: readonly string[]): Rgb {
   const canvas = document.createElement('canvas');
   canvas.width = 1;
@@ -36,7 +35,6 @@ function painted(color: string, under: readonly string[]): Rgb {
 
 const COLOR = /(?:oklch|oklab|lab|lch|rgba?|hsla?|color)\([^()]*\)/g;
 
-/** The color of the line under a horizontal list. The line is one solid gradient, so every color in it must match. */
 function trackColor(list: HTMLElement): string {
   const image = getComputedStyle(list).backgroundImage;
   const colors = image.match(COLOR) ?? [];
@@ -47,7 +45,6 @@ function trackColor(list: HTMLElement): string {
   return first;
 }
 
-/** The color of the selected tab's indicator: the list's anchored box where the browser has anchor positioning, else the tab's own. */
 function indicatorColor(list: HTMLElement, tab: HTMLElement): string {
   for (const host of [list, tab]) {
     const after = getComputedStyle(host, '::after');
@@ -56,7 +53,6 @@ function indicatorColor(list: HTMLElement, tab: HTMLElement): string {
   throw new Error('no indicator is drawn under the selected tab');
 }
 
-/** The page color the stage paints behind its cards. */
 function canvasColor(stage: HTMLElement): string {
   const probe = document.createElement('span');
   probe.style.color = 'var(--todae-color-bg-canvas)';

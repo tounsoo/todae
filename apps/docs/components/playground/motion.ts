@@ -14,28 +14,20 @@ const ms = (value: number) => ({ value, unit: 'ms' }) as const;
 const rem = (value: number) => ({ value, unit: 'rem' }) as const;
 
 type Feel = {
-  /** Core `motion.duration.fast` and `normal`. Hover, selection and tab changes read them, so a feel may only shorten them. */
   fast?: number;
   normal?: number;
-  /** The rest of the core scale. */
   moderate?: number;
   slow?: number;
   slower?: number;
-  /** Enter and exit ms for each role it retimes. */
   roles?: Partial<Record<'reveal' | 'popup' | 'window' | 'panel' | 'notice', readonly [enter: number, exit: number]>>;
-  /** The enter and exit curves of every surface that appears and goes. */
   enter?: ThemeCubicBezierValue;
   exit?: ThemeCubicBezierValue;
-  /** Enter curve for popovers and dialogs, where a slight overshoot may land. */
   surfaceEnter?: ThemeCubicBezierValue;
-  /** How small a popover starts, 1 for no grow. */
   popoverScale?: number;
-  /** How far a dialog rises and a toast slides, in rem. */
   dialogOffset?: number;
   toastOffset?: number;
 };
 
-/** A feel as ThemeProvider overrides. */
 function feel(f: Feel): ThemeOverride {
   const out: Record<string, unknown> = {};
   const core = { fast: f.fast, normal: f.normal, moderate: f.moderate, slow: f.slow, slower: f.slower };
@@ -55,16 +47,8 @@ function feel(f: Feel): ThemeOverride {
   return out as ThemeOverride;
 }
 
-/**
- * The surfaces whose enter curve may overshoot: a popover grows and a dialog rises into a resting
- * place. Not a toast: the toasts beside it move by the same curve, so they would bounce too.
- */
 const SURFACES = ['popover', 'dialog'] as const;
 
-/**
- * The curve of each thing that appears and goes. They all alias the core curves,
- * which state changes read too, so a feel sets these instead.
- */
 const APPEARING = {
   enter: [
     'alert',
@@ -177,7 +161,6 @@ export const PRESET_MOTION: Record<PresetId, ThemeOverride> = {
   }),
 };
 
-/** The Motion picker. `preset` keeps the chosen preset's own motion; each other feel replaces it. */
 export type MotionFeelId = 'standard' | 'snappy' | 'calm' | 'springy';
 export const MOTION_FEELS: Record<MotionFeelId, ThemeOverride> = {
   standard: {},
@@ -216,15 +199,12 @@ export const MOTION_FEELS: Record<MotionFeelId, ThemeOverride> = {
 };
 
 export type MotionChoice = 'preset' | MotionFeelId;
-/** The picker's options in order. A new feel added to MOTION_FEELS shows up here. */
 export const MOTION_CHOICES = ['preset', ...(Object.keys(MOTION_FEELS) as MotionFeelId[])] as const;
 
-/** Whether a token is a motion token: the core scale and roles, or a component's `*.motion.*`. */
 export function isMotionKey(key: string): boolean {
   return key.startsWith('motion.') || key.includes('.motion.');
 }
 
-/** `override` with its motion tokens swapped for a feel's, or as it is for `preset`. */
 export function withMotion(override: ThemeOverride, choice: MotionChoice): ThemeOverride {
   if (choice === 'preset') return override;
   const rest = Object.fromEntries(Object.entries(override).filter(([key]) => !isMotionKey(key)));

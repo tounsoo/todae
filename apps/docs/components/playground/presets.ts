@@ -1,10 +1,8 @@
 import type { ThemeColorValue, ThemeDimensionValue, ThemeOverride, ThemeShadowLayer } from '@tounsoo/todae';
 import { PRESET_MOTION, type PresetId } from './motion';
 
-/** A playground starting point: one override set per appearance, since Todae's accent flips between light and dark. */
 export type ThemePreset = {
   id: PresetId;
-  /** A proper name, shown untranslated. */
   name: string;
   light: ThemeOverride;
   dark: ThemeOverride;
@@ -32,7 +30,6 @@ const RAMP = [
   ['950', 0.145],
 ] as const;
 
-/** The gray ramp tinted toward `hue`, with chroma highest in the middle steps. */
 function grays(hue: number, chroma: number): ThemeOverride {
   const out: ThemeOverride = {};
   for (const [step, l] of RAMP) {
@@ -43,29 +40,24 @@ function grays(hue: number, chroma: number): ThemeOverride {
   return out;
 }
 
-/** The accent's three states and the color drawn on it. */
 function accent(base: ThemeColorValue, hover: ThemeColorValue, active: ThemeColorValue, onAccent: ThemeColorValue): ThemeOverride {
   return { 'color.accent.default': base, 'color.accent.hover': hover, 'color.accent.active': active, 'color.on-accent': onAccent };
 }
 
-/** Corner radii, from small to large. */
 function radii(sm: number, md: number, lg: number): ThemeOverride {
   return { 'radius.sm': rem(sm), 'radius.md': rem(md), 'radius.lg': rem(lg) };
 }
 
 const px = (value: number) => ({ value, unit: 'px' }) as const;
 
-/** One shadow layer: x, y, blur and spread in px, then its color. */
 function shadow(x: number, y: number, blur: number, spread: number, color: ThemeColorValue, inset = false): ThemeShadowLayer {
   return { offsetX: px(x), offsetY: px(y), blur: px(blur), spread: px(spread), color, ...(inset ? { inset } : {}) };
 }
 
 const alpha = (color: ThemeColorValue, a: number): ThemeColorValue => ({ ...color, alpha: a });
 
-/** Pill-shaped buttons, chips and badges. */
 const PILLS: ThemeOverride = { 'button.base.radius': rem(99), 'chip.radius': rem(99), 'badge.radius': rem(99) };
 
-/** The same overrides in both appearances, plus each appearance's own. Motion is the same in both. */
 function preset(
   id: PresetId,
   name: string,
@@ -77,7 +69,6 @@ function preset(
   return { id, name, light: { ...shared, ...motion, ...light }, dark: { ...shared, ...motion, ...dark } };
 }
 
-/** Acid's light primary button: chartreuse with ink type and an ink edge. */
 function chartreuseButton(ink: ThemeColorValue): ThemeOverride {
   const out: ThemeOverride = {};
   const fills = { default: oklch(0.9, 0.2, 122), hover: oklch(0.93, 0.19, 122), active: oklch(0.85, 0.2, 122), focus: oklch(0.9, 0.2, 122) };
@@ -89,33 +80,23 @@ function chartreuseButton(ink: ThemeColorValue): ThemeOverride {
   return out;
 }
 
-/** Acid's hard, unblurred shadows in the border's color; ghost buttons stay flat. */
 function hardShadows(color: ThemeColorValue): ThemeOverride {
   return { 'card.shadow': shadow(6, 6, 0, 0, color), 'button.primary.shadow': shadow(3, 3, 0, 0, color), 'button.secondary.shadow': shadow(3, 3, 0, 0, color) };
 }
 
-/**
- * The lines an accent indicator lies on: the progress bar's track, the line
- * under the tabs and the contents rule. All three read the subtle border, so
- * a preset whose subtle border is as light or as dark as its accent gives
- * them one color of their own, and the indicators stay visible on it.
- */
 function tracks(color: ThemeColorValue): ThemeOverride {
   return { 'progress.track': color, 'tabs.border': color, 'contents.rule.color': color };
 }
 
-/** Riso's second ink, printed off-register behind cards and the filled buttons. */
 function offsetInk(ink: ThemeColorValue): ThemeOverride {
   return { 'card.shadow': shadow(5, 5, 0, 0, ink), 'button.primary.shadow': shadow(3, 3, 0, 0, ink), 'button.secondary.shadow': shadow(3, 3, 0, 0, ink) };
 }
 
-/** Y2K Chrome's glossy buttons: a highlight along the top edge over a soft tinted drop. */
 function gloss(highlight: ThemeColorValue, drop: ThemeColorValue): ThemeOverride {
   const layers = [shadow(0, 1, 0, 0, highlight, true), shadow(0, 2, 6, 0, drop)];
   return { 'button.primary.shadow': layers, 'button.secondary.shadow': layers };
 }
 
-/** Uppercase, widely spaced buttons, tabs, labels and table headers; spacing in rem. */
 function capsLabels(value: number): ThemeOverride {
   const spacing = rem(value);
   return {
@@ -146,12 +127,10 @@ function anvilAppearance(c: {
   accent: [ThemeColorValue, ThemeColorValue, ThemeColorValue, ThemeColorValue];
   tint: ThemeColorValue;
   tintStrong: ThemeColorValue;
-  /** Text on a selected option and on a calendar range, over the tints. Anvil's accent, unless that misses Lc 60 there. */
   selectedFg: ThemeColorValue;
   danger: ThemeColorValue;
   tint1: number;
   wash: ThemeColorValue;
-  /** Focus ring. Anvil's blue, 2px, independent of a later accent edit. */
   focus: ThemeColorValue;
   segmentShadow: ThemeColorValue;
   dismissHover: ThemeColorValue;

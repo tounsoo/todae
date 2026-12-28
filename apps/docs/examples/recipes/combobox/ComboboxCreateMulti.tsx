@@ -24,14 +24,8 @@ function optionNodes(
   return items.map((item) => <OptionList.Option key={item.id} {...getOptionProps(item)} />);
 }
 
-/** The create row's words. The typed text sits between its quotes. */
 const createLabel = (query: string) => `+ Create "${query}"`;
 
-/**
- * The options, then the create row. Matches are marked in the options only, and
- * in the create row only the text it was typed for, so its own word "Create" is
- * never marked. Both hooks share the name, so they paint as one.
- */
 function MarkedOptions({ cb }: { cb: ReturnType<typeof useCombobox> }) {
   const found = useHighlight({ name: 'combobox-match', query: cb.query });
   const create = cb.items.find((item) => item.kind === 'create');

@@ -28,7 +28,6 @@
 // the constructor it was built with, and a watch that starts after a swap
 // builds a new registry with the new one.
 
-/** What to watch: a MutationObserverInit without the old values, which a shared observer can't keep apart. */
 export type MutationWatch = {
   childList?: boolean;
   attributes?: boolean;
@@ -84,7 +83,6 @@ function hears(subscription: Subscription, record: MutationRecord): boolean {
   return !watch.attributeFilter || watch.attributeFilter.includes(record.attributeName ?? '');
 }
 
-/** Hands each record to the listeners whose tree it happened in, onto `pending`. */
 function route(registry: Registry, records: MutationRecord[]) {
   if (!records.length) return;
   // The records that removed each node, in this batch.
@@ -280,18 +278,10 @@ function observe(registry: Registry, node: Node, target: Target) {
 }
 
 export type MutationWatcher = {
-  /** Stops listening. */
   stop: () => void;
-  /** Hands back the records waiting for this listener, which it then won't hear, as `takeRecords()` would. */
   take: () => MutationRecord[];
 };
 
-/**
- * Calls `listener` with the mutation records `watch` asks for at `target`,
- * as an observer of its own would, a microtask after they happen. Every
- * target shares one observer, so a take hands the other listeners what it
- * took for them a microtask later.
- */
 export function observeMutations(target: Node, watch: MutationWatch, listener: Listener): MutationWatcher {
   const reg = registry();
   if (!reg) return { stop: () => {}, take: () => [] };

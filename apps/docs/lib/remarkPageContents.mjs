@@ -5,7 +5,6 @@ export { slugOf };
 
 // Plain JavaScript: next.config.mjs loads it before TypeScript is compiled.
 
-/** A node's text as a reader sees it: code keeps its text, markup and JSX attributes drop out. */
 function plainText(node) {
   if (node.type === 'text' || node.type === 'inlineCode') return node.value;
   return (node.children ?? []).map(plainText).join('');
@@ -37,11 +36,6 @@ function headingId(node, seen) {
   return { id: declared, text };
 }
 
-/**
- * The page's sections: each `##` heading with the `###` headings under it, in
- * order. It gives each of those headings its id. Headings inside JSX, such as
- * in a demo, are not sections of the page.
- */
 export function pageSections(tree) {
   const seen = new Set();
   const sections = [];
@@ -63,12 +57,6 @@ const jsx = (name, attributes, children = []) => ({
   children,
 });
 
-/**
- * Gives every docs page its sections' ids and a list of them. The page's
- * content goes inside `DocsPage`, which shows the list beside it on wide
- * screens, and `PageContentsFold` after the lede shows it folded on narrow ones.
- * ES module nodes stay at the top, where MDX needs them.
- */
 export default function remarkPageContents() {
   return (tree, file) => {
     const page = file.path ? pageOf(file.path) : null;

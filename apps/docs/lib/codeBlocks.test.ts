@@ -17,7 +17,6 @@ function pages(dir: string): string[] {
   });
 }
 
-/** Each fenced block as its language and body, named by its page and its place on the page, and the code and stylesheets of each example file. */
 function blocks(): { name: string; lang: string; body: string }[] {
   const examples = readdirSync(EXAMPLES, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.tsx') || file.endsWith('.css'))

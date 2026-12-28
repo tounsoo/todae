@@ -5,7 +5,6 @@
 // (#534). Both passed tests that sent events to the arrow. src/internal/scrollerParts.ts owns that routing, so this
 // rule fails a hover listener on an element, anywhere else in the package, whose handler reaches a scroll.
 
-/** Event types that hear a pointer moving over an element, whose target a scrollbar over it can change. */
 const HOVER_TYPES = new Set([
   'pointermove',
   'pointerover',
@@ -24,7 +23,6 @@ const SCROLL_CALLS = new Set(['scroll', 'scrollBy', 'scrollTo']);
 
 const SKIP_KEYS = new Set(['parent', 'loc', 'range', 'tokens', 'comments']);
 
-/** Calls `visit` on node and every node under it; `visit` returning false skips a subtree. */
 function walk(node, visit) {
   if (!node || typeof node.type !== 'string') return;
   if (visit(node) === false) return;
@@ -39,7 +37,6 @@ function walk(node, visit) {
 const isFunction = (node) =>
   node?.type === 'FunctionDeclaration' || node?.type === 'FunctionExpression' || node?.type === 'ArrowFunctionExpression';
 
-/** The expression under TypeScript's `as`, `satisfies` and `!`, and under an optional chain such as `fn?.bind(x)`. */
 const WRAPPERS = new Set(['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'ChainExpression']);
 function unwrap(node) {
   let current = node;
@@ -50,7 +47,6 @@ function unwrap(node) {
 const propertyName = (member) =>
   member?.type === 'MemberExpression' && !member.computed && member.property.type === 'Identifier' ? member.property.name : null;
 
-/** A write to a scroll position: `el.scrollTop = …`, `el.scrollLeft += …`, `el.scroll(…)`, `el.scrollBy(…)` or `el.scrollTo(…)`. */
 function isScrollWrite(node) {
   if (node.type === 'AssignmentExpression') return SCROLL_PROPS.has(propertyName(unwrap(node.left)));
   if (node.type === 'UpdateExpression') return SCROLL_PROPS.has(propertyName(unwrap(node.argument)));
@@ -58,14 +54,12 @@ function isScrollWrite(node) {
   return false;
 }
 
-/** The event type a listener call names, when it is written out. */
 function literalType(node) {
   if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;
   if (node?.type === 'TemplateLiteral' && node.expressions.length === 0) return node.quasis[0].value.cooked;
   return null;
 }
 
-/** Whether an identifier here names a binding, rather than a property, key, type member or JSX attribute. */
 function isReference(node) {
   const parent = node.parent;
   if (!parent) return true;
@@ -77,19 +71,13 @@ function isReference(node) {
   return true;
 }
 
-/** Calls that return a handler made of the functions passed to them. Any other call, such as requestAnimationFrame's, returns a value. */
 const HANDLER_WRAPPERS = new Set(['useCallback', 'useEffectEvent', 'composeHandlers', 'alongside']);
 
-/**
- * Whether an expression is a window: YES, NO, or CYCLE when it only leads back to bindings still being asked about.
- * `open` names those bindings.
- */
 const YES = 'yes';
 const NO = 'no';
 const CYCLE = 'cycle';
 const settled = (state) => ({ state, open: new Set() });
 
-/** Several values held together: any non-window makes the whole one, else any window does, else they only cycle. */
 function combine(results) {
   const open = new Set(results.flatMap((result) => [...result.open]));
   if (results.some((result) => result.state === NO)) return { state: NO, open };
@@ -114,10 +102,6 @@ const scrollerPointerRule = {
   create(context) {
     const { sourceCode } = context;
 
-    /**
-     * Each identifier that reads a binding this file declares, to that binding. A plain write, such as
-     * `pending = null`, reads nothing, so a handler that only clears a binding never reaches what it held.
-     */
     let resolved = null;
     function variableOf(identifier) {
       if (!resolved) {
@@ -129,10 +113,6 @@ const scrollerPointerRule = {
       return resolved.get(identifier) ?? null;
     }
 
-    /**
-     * The functions an expression gives: itself, a function of this file it names, either branch of a choice, or
-     * those a handler wrapper such as `useCallback(fn)`, `composeHandlers(theirs, fn)` or `fn.bind(x)` wraps.
-     */
     function functionsIn(node, seen = new Set()) {
       const current = unwrap(node);
       if (!current || seen.has(current)) return [];
@@ -160,7 +140,6 @@ const scrollerPointerRule = {
       return [];
     }
 
-    /** Whether a node, or a function of this file it names or calls, writes a scroll position. */
     function reachesScroll(node, seen = new Set()) {
       if (!node || seen.has(node)) return false;
       seen.add(node);
@@ -184,12 +163,6 @@ const scrollerPointerRule = {
       return found;
     }
 
-    /**
-     * Whether an expression is the window or a document, which hear every move whatever the browser hit tests.
-     * It asks of each binding it reads whether every value the binding is given is one. A value that leads back to
-     * a binding still being asked about, as `win = win ?? window` does, adds no value of its own, so it counts
-     * neither way: the binding is a window when its other values are, and at least one of them is.
-     */
     function isWindowLike(node) {
       return windowState(node, new Set()).state === YES;
     }
@@ -205,7 +178,6 @@ const scrollerPointerRule = {
       }
       return settled(NO);
     }
-    /** Each binding's answer, once it depends on no binding still being asked about, so each is asked once. */
     const settledBindings = new Map();
     function bindingState(identifier, active) {
       if (['window', 'document', 'globalThis', 'self'].includes(identifier.name)) return settled(YES);
@@ -224,12 +196,6 @@ const scrollerPointerRule = {
       if (result.open.size === 0) settledBindings.set(variable, result.state);
       return result;
     }
-    /**
-     * Every value a binding is given, at its declaration and later, or null when one of them is out of sight: a
-     * parameter, a destructured name or an import brings a value this file doesn't show, and so does an ambient
-     * `declare let`, a write that destructures, whose writeExpr is the whole object, and a for…of or for…in
-     * binding, which each turn of the loop sets.
-     */
     function valuesOf(variable) {
       if (variable.defs.length === 0) return null;
       const looped = (def) =>

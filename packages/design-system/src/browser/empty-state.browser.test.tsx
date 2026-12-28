@@ -4,7 +4,6 @@ import { EmptyState } from '../index.js';
 
 afterEach(cleanup);
 
-/** What a token resolves to in pixels, read by sizing a probe element with it. */
 function tokenPx(host: HTMLElement, name: string): number {
   const probe = document.createElement('div');
   probe.style.inlineSize = `var(--todae-${name})`;

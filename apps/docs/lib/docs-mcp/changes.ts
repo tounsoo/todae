@@ -5,7 +5,6 @@ import { packageFile } from './package-file';
 const SOURCE = 'todae-docs' as const;
 export const CHANGELOG_URL = 'https://github.com/tounsoo/todae/blob/main/packages/design-system/CHANGELOG.md';
 
-/** A release version. Todae has no prereleases, so a prerelease heading in the changelog is an error rather than misordered. */
 export const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)$/;
 // Entries written before the changelog template: "[#12](pr) [`abc1234`](commit) Thanks [@user](profile)! - summary".
 const OLD_PREFIX_RE = /^(?:\[#(\d+)\]\([^)]*\/pull\/\d+\) )?\[`[0-9a-f]+`\]\([^)]*\/commit\/[0-9a-f]+\)(?: Thanks .+?!)? - /;
@@ -22,7 +21,6 @@ function parts(version: string): [number, number, number] {
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-/** Orders two release versions. */
 export function compareVersions(a: string, b: string): number {
   const pa = parts(a);
   const pb = parts(b);
@@ -45,11 +43,6 @@ function entry([head = '', ...rest]: string[]): ChangeEntry {
   return pullRequest === undefined ? { text } : { text, pullRequest };
 }
 
-/**
- * Reads the CHANGELOG.md the release workflow writes. A change is breaking when
- * it is under "Major Changes", or under "Minor Changes" before 1.0, since a
- * breaking change is a minor bump then.
- */
 export function parseChangelog(markdown: string): Release[] {
   const releases: Release[] = [];
   let release: Release | undefined;
@@ -112,11 +105,6 @@ function releases(): Release[] {
   return cached;
 }
 
-/**
- * The released changes after `from` up to and including `to` (the latest
- * release unless given), oldest first, with each release's breaking changes
- * apart from the rest.
- */
 export function getChanges({ from, to, offset }: { from: string; to?: string; offset?: number }, all: Release[] = releases()) {
   const latest = all.at(-1)?.version;
   if (!latest) throw new Error('The changelog has no releases');

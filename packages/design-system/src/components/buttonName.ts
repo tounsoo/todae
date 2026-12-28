@@ -2,10 +2,6 @@ import { isValidElement, useCallback, useLayoutEffect, useRef, useState, type Re
 import { useComposedRefs } from '../internal/props.js';
 import { observeMutations, type MutationWatch } from '../internal/sharedMutations.js';
 
-/**
- * Two or more letters or digits name the button, such as "Got it" or "닫기";
- * a symbol such as × or a lone "x" glyph does not.
- */
 function isWorded(text: string): boolean {
   return (text.match(/[\p{L}\p{N}]/gu) ?? []).length >= 2;
 }
@@ -22,7 +18,6 @@ function hasWords(children: ReactNode): boolean {
   return false;
 }
 
-/** The text a screen reader reads from the button's content: not aria-hidden parts or SVG titles. */
 export function spokenText(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
   if (!(node instanceof Element) || node.getAttribute('aria-hidden') === 'true' || node.namespaceURI === 'http://www.w3.org/2000/svg') {
@@ -41,12 +36,6 @@ const BUTTON_CHANGES: MutationWatch = {
   attributeFilter: ['aria-hidden'],
 };
 
-/**
- * The accessible name for a button that Todae names, such as a dismiss or step
- * button: `ariaLabel` when not empty, none when the button's own rendered text
- * names it, and `fallback`, a string from StringsProvider, otherwise. Put the
- * returned ref on the button.
- */
 export function useButtonName(
   children: ReactNode,
   ariaLabel: string | undefined,

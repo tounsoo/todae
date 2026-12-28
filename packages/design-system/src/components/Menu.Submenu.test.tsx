@@ -55,7 +55,6 @@ const isOpen = (el: HTMLElement) => el.hasAttribute('data-popover-open');
 const key = (k: string, target: Element = document.activeElement!) => fireEvent.keyDown(target, { key: k });
 const raf = () => act(() => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))));
 
-/** Opens the menu from its trigger and moves focus to Share. */
 async function onShare() {
   act(() => trigger().focus());
   key('ArrowDown');

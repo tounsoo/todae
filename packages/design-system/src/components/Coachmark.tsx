@@ -71,7 +71,6 @@ function useCoachmarkContext(): CoachmarkContextValue {
   return ctx;
 }
 
-/** The dim page with a hole over the target. Shown before the popup, so the popup sits in front. */
 function Scrim({ open, anchorName, scrimRef }: { open: boolean; anchorName: string; scrimRef: RefObject<HTMLElement | null> }) {
   usePopoverSync(scrimRef, open, {});
   const setRef = useCallback(
@@ -163,14 +162,6 @@ function CoachmarkRoot({
   );
 }
 
-/**
- * Registers `id` as the popup's name or description while it is mounted. The
- * parts mount as the popup first opens, and the popup moves focus in, in the
- * same commit, before Root renders the registered id. So unless Root already
- * has one, the id goes on the popup's attribute here too, before that focus,
- * and a screen reader hears the name as focus lands. Root's next render writes
- * the same value.
- */
 function useRegisteredId(
   idProp: string | undefined,
   register: (id: string | undefined) => void,

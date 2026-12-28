@@ -51,7 +51,6 @@ import { previewFixture, type PreviewDataMode } from './worstCase';
 
 const NO_GLYPHS: Glyphs = {};
 
-/** The preview's toasts, which can carry an undo. The Playground passes one it shares with the motion replay, so their toasts stack in one region. */
 export type PreviewToaster = Toaster<{ onUndo?: () => void }>;
 
 type FileKey = 'exports/q3.csv' | 'exports/q2.csv' | 'contracts';
@@ -62,18 +61,6 @@ const FILES: Record<FileKey, string> = {
 };
 const isFile = (value: string): value is FileKey => value in FILES;
 
-/**
- * A small billing app built from Todae parts, to try a theme on. The
- * playground's theme paints it, and its icons and Todae's own glyphs come from
- * `library` when one is picked. Its words are in the page's language.
- *
- * Memoized: the theme reaches it through CSS alone, so a token edit, which can come
- * every frame while a color picker drags, doesn't re-render the whole app.
- *
- * Everything works on made-up data: search with Ctrl K, sort and page the
- * invoices, open one, mark it paid and undo, or make a new one. Nothing leaves
- * the page, and a reload starts over.
- */
 export const Preview = memo(function Preview({
   library,
   locale,
@@ -86,7 +73,6 @@ export const Preview = memo(function Preview({
   library?: IconLibrary;
   locale: Locale;
   toaster?: PreviewToaster;
-  /** The dev-only worst-case and empty data. The reducer reads it once, so a change needs a new key. */
   data?: PreviewDataMode;
   shortcuts?: boolean;
   landmarkPrefix?: string;

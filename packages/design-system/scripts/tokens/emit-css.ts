@@ -6,36 +6,16 @@ function decls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  ${t.cssVar}: ${t.cssValue};`).join('\n');
 }
 
-/**
- * Re-declared tokens read a private `--_todae-*` input first. ThemeProvider
- * sets it next to each override, and it inherits through every re-declaring
- * element, so an override survives nested providers.
- */
 function overridableDecls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  ${t.cssVar}: var(--_${t.cssVar.slice(2)}, ${t.cssValue});`).join('\n');
 }
 
 const LINEAR_SUPPORT = 'transition-timing-function: linear(0, 1)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-/** The curve a spring falls back to under reduced motion, so nothing overshoots. */
 const PLAIN_ENTER = 'var(--todae-motion-easing-enter)';
 const PLAIN_ENTER_PATH = 'motion.easing.enter';
-/**
- * Set only under reduced motion, to the plain enter curve. A spring written
- * outside a stylesheet, as a ThemeProvider override is in an inline style,
- * reads it first: `var(--_todae--spring-reduced, linear(…))`. So the media
- * query stays in CSS and no script follows the setting. The doubled hyphen
- * keeps the name clear of every token's `--_todae-*` override input.
- */
 const SPRING_REDUCED = '--_todae--spring-reduced';
 
-/**
- * For a block holding springs (`linearEasing` literals), the declarations to
- * write after it under each condition: their cubicBezier where the browser has
- * no `linear()`, then the plain enter curve under reduced motion, so nothing
- * overshoots. Each follows the block it corrects at the same specificity, so it
- * wins by source order.
- */
 function springConditions(tokens: FlatToken[], write: (tokens: FlatToken[]) => string): { condition: string; lines: string[] }[] {
   const springs = tokens.filter((t) => t.fallbackCss !== undefined);
   if (springs.length === 0) return [];
@@ -50,7 +30,6 @@ function springFallbacks(selector: string, tokens: FlatToken[], write: (tokens: 
   return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(block(selector, lines))));
 }
 
-/** The same corrections for a scope root that has no attribute of its own and takes the nearest context around it. */
 function scopedSpringFallbacks(
   tokens: FlatToken[],
   write: (tokens: FlatToken[]) => string,
@@ -59,17 +38,11 @@ function scopedSpringFallbacks(
   return springConditions(tokens, write).flatMap(({ condition, lines }) => block(condition, indent(fallback(lines))));
 }
 
-/**
- * The reduced-motion switch, re-declared wherever the contract is, so the plain
- * enter curve it names is the one in force there, as under a provider that
- * overrides that curve. Only a graph that holds that curve writes it.
- */
 function springSwitch(entries: ResolvedEntry[], selector: string): string[] {
   if (!entries.some((entry) => entryTokens(entry).some((t) => t.path === PLAIN_ENTER_PATH))) return [];
   return block(`@media ${REDUCED_MOTION}`, indent(block(selector, [`  ${SPRING_REDUCED}: ${PLAIN_ENTER};`])));
 }
 
-/** Each token's private override input, which a re-declared token reads before its own value. */
 function inputDecls(tokens: FlatToken[]): string {
   return tokens.map((t) => `  --_${t.cssVar.slice(2)}: ${t.cssValue};`).join('\n');
 }
@@ -85,36 +58,11 @@ function aliasDecls(tokens: FlatToken[], aliases: readonly AliasGroup[]): string
     .join('\n');
 }
 
-/**
- * Emits one CSS layer from the resolved entries, in resolutionOrder:
- * - sets before the first scoped modifier are declared on `:root`;
- * - a scoped modifier emits one `[attribute="context"]` block per context;
- * - a colorScheme modifier also gets a `system` context: each context's tokens
- *   again under its own `prefers-color-scheme` media query;
- * - later sets and every context of the alias modifier are re-declared on the
- *   root element and on each scoped modifier's attribute, so their var() chains
- *   re-resolve wherever a context changes, along with the default context's
- *   consume aliases; each reads its `--_todae-*` override input first;
- * - the alias modifier emits one block per context that only swaps aliases.
- */
 export type EmitCssOptions = {
-  /** Cascade layer the blocks are emitted into. */
   layer?: string;
-  /** Statements emitted before the layer block. */
   preamble?: string;
-  /** Alias groups, when `entries` hold only part of the graph. */
   aliases?: readonly AliasGroup[];
-  /**
-   * Token paths whose consume aliases another stylesheet already declares. A
-   * later layer must not re-declare those, or it would beat that stylesheet's
-   * own variant blocks.
-   */
   inherited?: ReadonlySet<string>;
-  /**
-   * A selector (see `parseScope`) whose elements get the whole graph instead of
-   * `:root`. `entries` must then be the whole graph, so a scope holds every
-   * token and an outer scope's values never leak into it.
-   */
   scope?: string;
 };
 

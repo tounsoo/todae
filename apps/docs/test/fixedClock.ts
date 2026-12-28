@@ -1,11 +1,5 @@
 import 'temporal-polyfill/global';
 
-/**
- * The moment every docs browser test sees as now. A calendar with no date
- * starts at today's month, and the date-range presets count from today, so a
- * real clock makes layout checks pass or fail by the day CI runs. The 18th is
- * mid-month, so no two date-range presets give the same range.
- */
 export const FIXED_NOW = Temporal.Instant.from('2026-03-18T02:34:00Z');
 export const FIXED_TIME_ZONE = 'UTC';
 

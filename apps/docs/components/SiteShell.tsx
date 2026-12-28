@@ -25,14 +25,12 @@ const REPO = 'https://github.com/tounsoo/todae';
 // The top bar's Components link opens the first page the sidebar lists under Components.
 const FIRST_COMPONENT = SITE_GROUPS.find((group) => group.id === 'components')?.links[0]?.[0] ?? '/';
 
-/** The document for one locale. Each locale's root layout renders it, so `<html lang>` is right from the server. */
 export function SiteShell({
   locale,
   notFound = false,
   children,
 }: {
   locale: Locale;
-  /** On a 404 the same path is missing in every language, so the switcher goes home instead. */
   notFound?: boolean;
   children: ReactNode;
 }) {

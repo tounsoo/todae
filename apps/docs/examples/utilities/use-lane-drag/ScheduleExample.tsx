@@ -43,7 +43,6 @@ const TALKS: Talk[] = [
 const clock = (minutes: number) => `${9 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 const stageName = (id: string) => STAGES.find((stage) => stage.id === id)!.name;
 
-/** Whether `talk` may go to `to`: a stage holds one talk at a time, a speaker gives one talk at a time, and a stage needs a changeover between talks. */
 function verdictFor(talks: readonly Talk[], id: string, to: LanePlace): LaneVerdict | null {
   const talk = talks.find((each) => each.id === id)!;
   const blocked: Talk[] = [];
@@ -68,7 +67,6 @@ function verdictFor(talks: readonly Talk[], id: string, to: LanePlace): LaneVerd
   return null;
 }
 
-/** The earliest place on `lane` that no rule blocks, for the menu's Schedule items. */
 function firstFree(talks: readonly Talk[], talk: Talk, lane: string): LanePlace | null {
   for (let start = DAY.start; start + talk.length <= DAY.end; start += 15) {
     const to = { lane, start, end: start + talk.length };
@@ -79,7 +77,6 @@ function firstFree(talks: readonly Talk[], talk: Talk, lane: string): LanePlace 
 
 type Move = (id: string, to: LanePlace | null, verdict: LaneVerdict | null) => void;
 
-/** Where a drag would put a talk in this stage, with what the rules say about it. */
 const Preview = memo(function Preview({ drag, stage, talks }: { drag: UseLaneDragResult['drag']; stage: string; talks: readonly Talk[] }) {
   const change = useLaneDragState(drag, (state) => (state?.to?.lane === stage ? state : null));
   if (change?.to == null) return null;

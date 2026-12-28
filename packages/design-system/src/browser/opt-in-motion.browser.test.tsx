@@ -58,10 +58,6 @@ const props = (el: Element, options?: { subtree?: boolean }) => transitions(el, 
 
 const MOVES = ['transform', 'translate', 'scale', 'rotate'];
 
-/**
- * Whether this engine answers a container style query, which opt-in token
- * gates (like button press scale and the ToggleGroup sliding thumb) sit in.
- */
 function styleQueries(): boolean {
   const style = document.createElement('style');
   style.textContent = '@container style(--probe: 1) { [data-probe-child] { order: 7; } }';
@@ -76,7 +72,6 @@ function styleQueries(): boolean {
   return answered;
 }
 
-/** Samples `read` every frame until nothing has run for a few frames, or two seconds pass. */
 async function sample<T>(read: () => T): Promise<T[]> {
   const out: T[] = [];
   const start = performance.now();
@@ -93,11 +88,6 @@ async function sample<T>(read: () => T): Promise<T[]> {
   return out;
 }
 
-/**
- * A slide toward or from a trigger, sampled as gaps from it: it stays between
- * rest and `offset` closer, never past rest the other way, and moves a little
- * each frame, never by half the offset at once.
- */
 function expectSlide(gaps: number[], rest: number, offset: number) {
   expect(gaps.length).toBeGreaterThan(2);
   expect(Math.max(...gaps)).toBeLessThanOrEqual(rest + 0.5);
@@ -128,7 +118,6 @@ describe('Popover slide-in offset (popover.motion.offset)', () => {
     ['--_todae-popover-motion-easing-enter' as string]: 'linear',
   };
 
-  /** How far the popover's near edge sits from its trigger. */
   function gap(above: boolean) {
     const t = screen.getByRole('button', { name: 'Open' }).getBoundingClientRect();
     const p = screen.getByRole('dialog', { name: 'Slide' }).getBoundingClientRect();
@@ -247,7 +236,6 @@ describe('Tooltip slide-in offset (tooltip.motion.offset)', () => {
     ['--_todae-tooltip-motion-easing-enter' as string]: 'linear',
   };
 
-  /** How far the tip's near edge is from its trigger: above it, or below it once flipped. */
   function gap(name: 'A' | 'B', below = false) {
     const t = screen.getByRole('button', { name }).getBoundingClientRect();
     const tip = screen.queryByRole('tooltip', { name: `Tip ${name}` });
@@ -631,14 +619,12 @@ describe('Button press scale (button.base.motion.press.scale)', () => {
 
   const save = () => screen.getByRole('button', { name: 'Save' });
 
-  /** In an engine without style queries a brand's scale never applies: the button holds still, and the test ends. */
   function scales(el: HTMLElement): boolean {
     if (styleQueries()) return true;
     expect(getComputedStyle(el).scale).toBe('none');
     return false;
   }
 
-  /** Presses the real mouse 2px inside the button's resting start edge, where a shrunk box no longer reaches. */
   async function pressNearEdge(el: HTMLElement) {
     const r = el.getBoundingClientRect();
     const point = [r.left + 2, r.top + r.height / 2] as const;
@@ -954,11 +940,6 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     );
   }
 
-  /** Each control the pointer rests on, and the color its hover fade runs. */
-  /**
-   * `at` is where the pointer rests when it isn't `el`; `subtree` reads a fade on a pseudo-element;
-   * `text` marks a control that paints text, so the contrast check must have measured it.
-   */
   type Hovered = { name: string; el: Element; at?: Element; fades: string; subtree?: boolean; text?: boolean };
   const hovered = (): Hovered[] => [
     { name: 'tab', el: screen.getByRole('tab', { name: 'Beta' }), fades: 'background-color', text: true },
@@ -977,7 +958,6 @@ describe('Hover fades beyond Button, Chip, Link and Pagination (control.motion.e
     { name: 'code box', el: screen.getByTestId('code').querySelector('[data-todae-focus-ring] > span')!, at: screen.getByRole('textbox', { name: 'Code' }), fades: 'border-top-color' },
   ];
 
-  /** Fails the form so its summary lists the radio group, which has no id, as a button. */
   async function summaryButton() {
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     return screen.findByRole('button', { name: 'Plan' });

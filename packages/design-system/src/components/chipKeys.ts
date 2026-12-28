@@ -71,10 +71,6 @@ export function nextKeys(prev: KnownChips, chips: readonly string[]): string[] {
   return kept.map((key, i) => key ?? fresh(chips[i]!, used));
 }
 
-/**
- * A key per chip: getKey's when given, else keys carried over from the last
- * chips. Call press(index) when a remove button is pressed.
- */
 export function useChipKeys(chips: readonly string[], getKey?: (value: string, index: number) => string) {
   const [known, setKnown] = useState<KnownChips>(() => ({ chips, keys: firstKeys(chips), pressed: null }));
   let current = known;

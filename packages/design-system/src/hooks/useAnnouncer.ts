@@ -11,11 +11,8 @@ export type AnnounceOptions = {
 export type Announce = (message: string, options?: AnnounceOptions) => void;
 
 const ATTR = 'data-todae-announcer';
-/** Long enough for a screen reader to see the region empty before the message lands. */
 const WRITE_DELAY = 100;
-/** How long a region must settle before a write lands anyway. */
 const DEADLINE = 1000;
-/** How long a write waits for a modal in its exit motion to close. */
 const EXIT_LIMIT = 10_000;
 // The visually hidden styles, set from script so a strict CSP allows them and
 // the region stays hidden even without Todae's CSS.
@@ -41,11 +38,6 @@ function pendingWrites(): Pending {
   return (scope[PENDING] ??= {});
 }
 
-/**
- * The region that is a direct child of host, created on request. Body has
- * one, and so does each modal dialog a message was read in. Regions are
- * never moved.
- */
 function regionIn(host: HTMLElement, create: boolean): HTMLElement | null {
   const existing = host.querySelector<HTMLElement>(`:scope > [${ATTR}]`);
   if (existing || !create) return existing;

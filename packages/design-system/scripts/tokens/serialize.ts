@@ -20,13 +20,8 @@ export function cssVarName(path: string): string {
   return `--todae-${path.replaceAll('.', '-')}`;
 }
 
-/** An alias modifier's token root (`button`) and its contexts (`primary`, …). */
 export type AliasGroup = { root: string; contexts: readonly string[] };
 
-/**
- * The consume var a pack token aliases: `<root>.<context>.x` and the shared
- * `<root>.base.x` both feed `--todae-<root>-x`.
- */
 export function consumeCssVar(path: string, aliases: readonly AliasGroup[]): string | null {
   for (const { root, contexts } of aliases) {
     for (const pack of ['base', ...contexts]) {
@@ -39,10 +34,6 @@ export function consumeCssVar(path: string, aliases: readonly AliasGroup[]): str
 
 type Serialized = { ref: string | null; refs: TokenRef[]; cssValue: string; fallbackCss?: string };
 
-/**
- * A color's alpha: a number in [0, 1], or a JSON Pointer to a number token
- * (`#/opacity/12/$value`), emitted as that token's var so it stays live.
- */
 function serializeAlpha(alpha: unknown, path: string): { refs: TokenRef[]; css: string | null } {
   if (alpha === undefined) return { refs: [], css: null };
   if (isRef(alpha)) {
@@ -140,11 +131,6 @@ function serializeCubicBezier(value: unknown, loc: string): string {
   return `cubic-bezier(${value.join(', ')})`;
 }
 
-/**
- * `{ points }`: the eased progress at evenly spaced times, from 0 to 1, which
- * may pass 1 on the way, as a spring does. The required fallback is a
- * cubicBezier in `$extensions["dev.todae"].fallback`.
- */
 function serializeLinearEasing(token: TokenNode, path: string): Serialized {
   const value = token.$value;
   if (!isRecord(value) || !Array.isArray(value.points) || Object.keys(value).some((key) => key !== 'points')) {
@@ -240,12 +226,6 @@ export function aliasGroups(entries: ResolvedEntry[]): AliasGroup[] {
   return groups;
 }
 
-/**
- * Gives every row of a path one description: the first found in `sources`,
- * in order, so a modifier token described once, in one context's file,
- * carries it in every context. A company build passes its own tokens before
- * Todae's, so its description wins in any context and Todae's is the fallback.
- */
 export function settleDescriptions<T extends FlatToken>(tokens: T[], sources: FlatToken[][] = [tokens]): T[] {
   const described = new Map<string, string>();
   for (const source of sources) {
@@ -283,10 +263,6 @@ const OVERRIDE_GROUPS = [
   ['COMPONENT_OVERRIDE_KEYS', ['motion', 'contract']],
 ] as const;
 
-/**
- * Emits the ThemeProvider override keys and their types, grouped by layer,
- * and the contrast pairs it measures in development when overrides change.
- */
 export function emitOverrideKeys(tokens: FlatToken[], pairs: readonly ContrastPair[] = []): string {
   const types = new Map<string, string>();
   for (const token of tokens) {

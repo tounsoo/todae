@@ -20,7 +20,6 @@ function onKeyDown(event: KeyboardEvent) {
   last = 'keyboard';
 }
 
-/** Starts watching presses and keys in `doc`, once for each document. */
 export function watchInputModality(doc: Document | undefined = globalThis.document): void {
   if (!doc || watched.has(doc)) return;
   watched.add(doc);
@@ -28,12 +27,10 @@ export function watchInputModality(doc: Document | undefined = globalThis.docume
   doc.addEventListener('keydown', onKeyDown, true);
 }
 
-/** Whether a pointer press, not a key, is the last input the page saw. */
 export function lastInputWasPointer(): boolean {
   return last === 'pointer';
 }
 
-/** Forgets the last input, for tests. */
 export function resetInputModality(): void {
   last = null;
 }

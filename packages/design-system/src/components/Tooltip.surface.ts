@@ -49,7 +49,6 @@ export function resolveSurface(interactive: boolean, id: string): TooltipSurface
   };
 }
 
-/** A panel stays mounted so the pointer can bridge into it; a tip mounts only while open. */
 export function isMounted(surface: TooltipSurface, open: boolean): boolean {
   return surface.kind === 'panel' || open;
 }

@@ -60,7 +60,6 @@ export function unknownComponent(name: string): Error {
   return new Error(`Unknown component "${name}". Call list_components.`);
 }
 
-/** Exact name, then case-insensitive. Namespace is the segment before the first dot. */
 export function resolveName(
   query: string,
 ): { kind: 'component'; component: ComponentMeta } | { kind: 'namespace'; name: string } {

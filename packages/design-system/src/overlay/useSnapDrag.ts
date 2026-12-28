@@ -6,15 +6,11 @@ import { useRefElement } from './useRefElement.js';
 
 export type SheetSnap = 'mid' | 'full';
 
-/** Maximum rubber-band overdrag past a snap boundary, in CSS pixels. */
 const OVERDRAG_LIMIT_PX = 36;
 
 export type DragBounds = {
-  /** Lowest height the sheet drags to freely (0 when dismissible, else lowest snap height). */
   minHeight?: number;
-  /** Maximum rubber-band travel above `maxHeight` (0 disables overdrag). */
   upperOverdrag?: number;
-  /** Maximum rubber-band travel below `minHeight` (0 disables overdrag). */
   lowerOverdrag?: number;
 };
 

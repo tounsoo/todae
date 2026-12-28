@@ -8,7 +8,6 @@ import { exampleSource } from './exampleSource.mjs';
 export const EXAMPLES_DIR = resolve(process.cwd(), 'examples') + sep;
 const APP_DIR = resolve(process.cwd(), 'app') + sep;
 
-/** The locale of a page file under `app/`: `(en)` is English, any other first folder names its locale. */
 export function pageLocale(path) {
   const file = resolve(path);
   const folder = file.startsWith(APP_DIR) ? file.slice(APP_DIR.length).split(sep)[0] : '';
@@ -16,7 +15,6 @@ export function pageLocale(path) {
   return folder === '(en)' ? 'en' : folder;
 }
 
-/** Each default import in the page's ESM, by local name, as the path it imports. */
 export function defaultImports(tree) {
   const found = new Map();
   for (const node of tree.children) {
@@ -31,7 +29,6 @@ export function defaultImports(tree) {
   return found;
 }
 
-/** The example file that `<Example of={name}>` names, through the page's default import of `name`. */
 export function exampleFile(pagePath, imports, name) {
   const from = imports.get(name);
   if (!from) throw new Error(`<Example of={${name}}> needs \`import ${name} from '…/examples/…'\` on the page`);
@@ -41,7 +38,6 @@ export function exampleFile(pagePath, imports, name) {
   return file;
 }
 
-/** A sibling `.ts` module an example imports as `from './name'`. The page does not paste it. */
 export function exampleLocalModules(file, text) {
   return [...text.matchAll(/from\s+['"](\.\/[\w-]+)['"]/g)].map((match) => {
     const spec = match[1];
@@ -51,11 +47,6 @@ export function exampleLocalModules(file, text) {
   });
 }
 
-/**
- * The stylesheets an example file imports from its own folder, as `import styles from './Name.module.css';`,
- * which a page shows after the example's code. For a recipe or component page whose CSS is part of what
- * a product copies. Any other CSS import is refused, since the page could not show it.
- */
 export function exampleStylesheets(file, text) {
   return [...text.matchAll(/^[ \t]*import\b[^;]*?['"]([^'"]+\.(?:css|scss|sass|less)(?:\?[^'"]*)?)['"][^\n]*$/gm)].map((match) => {
     const own = /^import\s+\w+\s+from\s+'\.\/([\w-]+\.module\.css)';$/.exec(match[0]);
@@ -66,12 +57,6 @@ export function exampleStylesheets(file, text) {
   });
 }
 
-/**
- * The code blocks a page shows for an example file: its code, then each stylesheet it imports from its
- * folder that the page has not shown yet. Each block carries that file's path. A sibling module stays
- * beside the example. The page explains it instead of pasting the file. `shown` holds the stylesheets
- * already shown on the page.
- */
 export function exampleBlocks(file, shown = new Set()) {
   const text = readFileSync(file, 'utf8');
   const sheets = exampleStylesheets(file, text).filter((path) => !shown.has(path));
@@ -82,22 +67,12 @@ export function exampleBlocks(file, shown = new Set()) {
   ];
 }
 
-/** The example files a page's import lines name, for the loader that rebuilds the page when one changes. */
 export function exampleImports(pagePath, text) {
   return [...text.matchAll(/^import\s[^'"]*?\sfrom\s*(['"])([^'"]+)\1/gm)]
     .map((match) => resolve(dirname(pagePath), match[2].endsWith('.tsx') ? match[2] : `${match[2]}.tsx`))
     .filter((file) => file.startsWith(EXAMPLES_DIR) && existsSync(file));
 }
 
-/**
- * Renders `<Example of={Name} />` as the code of the example `Name` and any stylesheet it
- * imports from its folder that the page has not shown yet,
- * followed by the example itself,
- * and refuses an `<Example>` without `of`, whose demo would show with no code.
- * `Name` is a page's default import from a file in `apps/docs/examples`. The element becomes a code
- * block of that file's code and `<Example><Name locale="…" /></Example>`, with the page's locale.
- * Pages also go through `exampleDependencyLoader.mjs`, so a change to the file rebuilds the page.
- */
 export default function remarkExamples() {
   return (tree, file) => {
     if (!file.path) return;

@@ -17,7 +17,6 @@ function setup(initial: Props) {
   return renderHook((props: Props) => useOptionList({ listboxId: 'list', ...props }), { initialProps: initial });
 }
 
-/** A loader whose calls settle when the test says. */
 function manualLoader() {
   const calls: { query: string; signal: AbortSignal; resolve: (rows: readonly ComboboxOption[]) => void; reject: (reason?: unknown) => void }[] = [];
   const loadOptions = vi.fn(

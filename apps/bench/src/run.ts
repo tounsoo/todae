@@ -1,10 +1,3 @@
-/**
- * Runs the benchmark page in Playwright Chromium.
- *
- * With two sides (this checkout and an older ref), each case opens one page
- * per side and alternates their runs, so drift in the machine during a run
- * hits both sides alike.
- */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
@@ -22,7 +15,6 @@ export type RunOptions = {
   sizes: readonly number[];
   runs: number;
   warmups: number;
-  /** Keeps cases whose id starts with one of these. Empty keeps every case. */
   only: readonly string[];
   log: (line: string) => void;
 };

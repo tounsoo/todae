@@ -69,19 +69,10 @@ function removeButton(root: Element): HTMLButtonElement | null {
   return null;
 }
 
-/** The attachment an item holds: the item itself, or the one inside an `li`. */
 function attachmentIn(el: Element): Element | null {
   return el.matches(`[${ROOT_ATTR}]`) ? el : el.querySelector(`:scope > [${ROOT_ATTR}]`);
 }
 
-/**
- * Called as an attachment holding focus unmounts, while it is still in the
- * page. Once the commit is done, if the attachment is gone and
- * nothing else has focus, focus goes to the remove button of the attachment
- * now in its place, else the one before. The items are the parent's children,
- * or the `li`s of a list when the attachment is an `li`'s only child, so focus
- * stays among the same files.
- */
 function handOffFocus(root: HTMLElement) {
   const parent = root.parentElement;
   if (!parent) return;
@@ -105,7 +96,6 @@ function handOffFocus(root: HTMLElement) {
   });
 }
 
-/** The part's own name wins; else Attachment.Name's id names it. */
 function labelledBy(props: { 'aria-label'?: string; 'aria-labelledby'?: string }, named: Named | undefined) {
   return props['aria-labelledby'] || (props['aria-label'] ? undefined : named?.id);
 }

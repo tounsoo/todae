@@ -9,30 +9,16 @@ import { catalogTokens, type CatalogToken } from './tokens';
 
 const SOURCE = 'todae-docs' as const;
 const NAME_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-/** The context an aliased modifier writes its shared names to, such as `button.bg.default`. */
 const RESERVED_CONTEXTS = ['base'];
 
 export type Oklch = [l: number, c: number, h: number];
 
 export type ScaffoldOptions = {
-  /** The design system's name, written into its resolver. */
   name: string;
-  /** Appearance color tokens to replace, by path, as OKLCH channels for light and dark. */
   colors?: { light: Record<string, Oklch>; dark: Record<string, Oklch> };
-  /** New button variants, each starting as a copy of Todae's `secondary`. */
   buttonVariants?: string[];
-  /** New densities, each starting as a copy of Todae's `comfortable`. */
   densities?: string[];
-  /**
-   * Core token values to replace, by path, such as `radius.md`, `font.family.sans` or
-   * `motion.duration.fast`. Each is a DTCG `$value`. Core is declared on `:root`, so it takes no `$ref` alias.
-   */
   core?: Record<string, unknown>;
-  /**
-   * Contract token values to replace, by path, such as `button.base.radius`, `card.shadow` or
-   * `motion.popup.duration.enter` (a motion preset token, which goes in the default `standard` preset). Each is a DTCG `$value` or an alias such as `{ "$ref": "#/radius/full/$value" }`. A path under `button.<variant>.` for a
-   * name in `buttonVariants` changes that new variant's copy of `secondary`.
-   */
   contract?: Record<string, unknown>;
 };
 
@@ -43,7 +29,6 @@ function checkName(kind: string, name: string, taken: readonly string[] = []): v
   if (taken.includes(name)) throw new Error(`Todae already has the ${kind} "${name}"`);
 }
 
-/** The context names of each modifier in Todae's resolver. */
 async function todaeContexts(base: string): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>();
   for (const entry of await resolveEntries(base)) {
@@ -80,11 +65,6 @@ function declarations(variants: readonly string[], densities: readonly string[])
   return lines.join('\n');
 }
 
-/**
- * `core` or `contract` values as package tokens, each in the file of the set or
- * modifier context that declares it in Todae's catalog. A contract path of a
- * new button variant takes its type from the same path under `secondary`.
- */
 function layerTokens(layer: 'core' | 'contract', values: Record<string, unknown>, variants: readonly string[]): PackageToken[] {
   const rows = new Map<string, CatalogToken>();
   // A motion preset token, such as a role duration, is set in the default preset, standard.
@@ -103,14 +83,6 @@ function layerTokens(layer: 'core' | 'contract', values: Record<string, unknown>
   return tokens;
 }
 
-/**
- * Starter files for a design system on Todae: a company resolver, its token
- * files and TypeScript declarations, checked with the same build
- * `todae-tokens build` runs. The files follow the layout of
- * `examples/fernway/tokens`. `tokenFiles` are by path inside `tokensFolder`,
- * the shape `build_tokens` takes; `otherFiles` are by path from the project
- * root. Nothing is written to the caller's machine; the caller saves the files.
- */
 export async function scaffoldDesignSystem(options: ScaffoldOptions, { base = todaeTokensDir(), run }: { base?: string; run?: TokensRunner } = {}) {
   const { name, colors, buttonVariants = [], densities = [], core = {}, contract = {} } = options;
   checkName('name', name);
@@ -182,7 +154,6 @@ export type ScaffoldDraft = Awaited<ReturnType<typeof scaffoldDesignSystem>>;
 
 const SCAFFOLD_SLICE = 24_000;
 
-/** The same call again, with the cursor filled in, so the next page needs no rebuilt arguments. */
 function scaffoldNext(options: ScaffoldOptions, cursor: { offset: number; char?: number }): NextCall {
   const args: NextCall['arguments'] = { name: options.name, offset: cursor.offset, char: cursor.char ?? 0 };
   if (options.colors) args.colors = options.colors;
@@ -197,11 +168,6 @@ function scaffoldNext(options: ScaffoldOptions, cursor: { offset: number; char?:
   };
 }
 
-/**
- * The draft itself when it fits the response budget, which is the shape `build_tokens` takes.
- * A draft over the budget comes back one file at a time. A file that is still too long continues at `cursor.char`.
- * The first next call repeats the original arguments with that cursor.
- */
 export function presentScaffold(result: ScaffoldDraft, offset = 0, char = 0, options?: ScaffoldOptions) {
   if (offset === 0 && char === 0 && JSON.stringify(result).length <= MAX_RESPONSE_CHARS - 800) return result;
   const files = [

@@ -43,7 +43,6 @@ function system(keyword: string): string {
   return color;
 }
 
-/** Forced colors turn author backgrounds into Canvas, so a mark is visible only if it differs. */
 function visible(element: Element, pseudo?: string): boolean {
   const color = paint(element, pseudo);
   return !/^rgba\(.*, 0\)$/.test(color) && color !== canvas();
@@ -439,7 +438,6 @@ describe('OptionList scrolling', () => {
     );
   }
 
-  /** In view inside the surface's scrollport: within its border and padding. */
   function inView(option: Element) {
     const surface = screen.getByTestId('surface');
     const style = getComputedStyle(surface);

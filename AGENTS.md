@@ -61,5 +61,6 @@ Tier: T0
 | agent-doc-dupes | No sentence is stated in two agent docs | `scripts/agent-doc-dupes.mjs`, `pnpm check:self` | 2329a1d7 | enforced |
 | home-paths | An agent doc names only tounsoo/home paths that exist on home's main (runs where a home checkout exists; CI has none) | `scripts/home-paths.mjs`, `pnpm check:self` | a6eac6dc | enforced |
 | architecture-doc-sync | ARCHITECTURE.md and CONTRIBUTING.md match the scripts, token modules, tokens-builder exports, docs theme surfaces and CI bench budgets the code has | `scripts/architecture-doc-sync.mjs`, `pnpm check:self` | #579 | enforced |
+| private-api-jsdoc | JSDoc is only for the published library public API | `eslint:todae/private-api-jsdoc`, `pnpm lint` | #581 | enforced |
 | self | Rule table, weeds log and suppressions | `pnpm check:self` | a48ac02cb1a90b5225fea99a8daeb618772c27e3 | seeded |
 

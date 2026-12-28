@@ -1,4 +1,3 @@
-/** @type {import('stylelint').Config} */
 export default {
   plugins: [
     './stylelint/no-raw-value.mjs',

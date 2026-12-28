@@ -1,6 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react';
 
-/** Whether the page `ref` sits in is hidden, such as in a background tab. */
 export function usePageHidden(ref: RefObject<Element | null>): boolean {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {

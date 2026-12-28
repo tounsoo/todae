@@ -28,7 +28,6 @@ export type ToggleGroupOrientation = 'horizontal' | 'vertical';
 
 type ToggleGroupBase = {
   orientation?: ToggleGroupOrientation;
-  /** Disables every item. */
   disabled?: boolean;
   children?: ReactNode;
 } & Omit<ComponentPropsWithRef<'div'>, 'role' | 'defaultValue' | 'children' | 'onChange'>;
@@ -63,7 +62,6 @@ type ToggleGroupContextValue = {
   singleHorizontal: boolean;
   pressed: ReadonlySet<string>;
   toggle: (value: string) => void;
-  /** A controlled value with no onValueChange, which a press can't change. */
   readOnly: boolean;
   disabled: boolean;
   roving: UseRovingFocusResult | null;
@@ -281,7 +279,6 @@ function clearRowMarks(container: HTMLElement, itemClass: string) {
 
 type RowMark = { item: HTMLElement; start: boolean; end: boolean };
 
-/** The first and last item of each line, once the group has wrapped. One line stays unmarked. */
 function planWrappedRows(container: HTMLElement, itemClass: string): RowMark[] {
   const items = rowItems(container, itemClass);
   const rows: HTMLElement[][] = [];

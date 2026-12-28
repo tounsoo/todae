@@ -154,15 +154,10 @@ function parseContrast(contrast: unknown, loc: string): { contrast?: ContrastPai
 
 const pairKey = (pair: ContrastPair) => `${pair.fg} on ${pair.bg}`;
 
-/** `pair`, keeping `upstream`'s surfaces when it lists none of its own. */
 function retune(pair: ContrastPair, upstream: ContrastPair | undefined): ContrastPair {
   return pair.over === undefined && upstream?.over !== undefined ? { ...pair, over: upstream.over } : pair;
 }
 
-/**
- * Upstream pairs plus the extension's own. A pair naming the same fg and bg
- * replaces the upstream one, and keeps its `over` unless it lists its own.
- */
 function mergeContrast(base: readonly ContrastPair[] = [], own: readonly ContrastPair[] = []): ContrastPair[] {
   const merged = new Map(base.map((pair) => [pairKey(pair), pair]));
   for (const pair of own) merged.set(pairKey(pair), retune(pair, merged.get(pairKey(pair))));
@@ -226,18 +221,13 @@ type LoadTokensOptions = {
   sources: unknown;
   loc: string;
   tokensRoot: string;
-  /** Stamped on every token loaded. */
   entry: TokenEntry;
   extension: TodaeExtension;
-  /** The modifier context being loaded, which places the tokens. */
   context?: string;
-  /** Todae's tokens for the same entry and context, which an extension's shape rules see. */
   inherited: FlatToken[];
-  /** The entry that declares each of Todae's tokens. */
   todaeOwners: ReadonlyMap<string, TokenEntry>;
 };
 
-/** Loads one set's or context's sources and stamps each token with its entry. */
 async function loadTokens({
   sources,
   loc,
@@ -266,11 +256,6 @@ async function loadTokens({
   }));
 }
 
-/**
- * Fails when one of Todae's tokens is declared outside the entry that owns it, naming that entry.
- * Comparing `context` whole relies on a company entry matching its Todae entry's `alias`
- * (MATCHED_EXTENSION_KEYS), so both entries carry a context or neither does.
- */
 function checkPlacement(owner: TokenEntry | undefined, entry: TokenEntry, path: string, loc: string): void {
   if (!owner || (owner.kind === entry.kind && owner.name === entry.name && owner.context === entry.context)) return;
   const where =
@@ -285,12 +270,6 @@ function checkPlacement(owner: TokenEntry | undefined, entry: TokenEntry, path: 
 
 const MATCHED_EXTENSION_KEYS = ['layer', 'attribute', 'root', 'colorScheme', 'alias', 'inputs'] as const;
 
-/**
- * Loads a resolver and the token files it names. With `upstream` (Todae's own
- * entries), a set or modifier that shares an upstream name extends it: it must
- * keep the upstream layer and CSS placement, and a modifier inherits the
- * upstream default context.
- */
 export async function loadResolver(resolverFile: string, upstream: ResolvedEntry[] = []): Promise<ResolvedEntry[]> {
   const tokensRoot = dirname(resolve(resolverFile));
   const label = relative(process.cwd(), resolve(resolverFile)) || resolverFile;
@@ -439,14 +418,6 @@ function mergeTokens(base: EntryToken[], extra: EntryToken[], loc: string): Entr
   return [...merged.values()];
 }
 
-/**
- * Layers a company's entries over Todae's. Entries sharing a name merge (the
- * company's tokens win). A new entry is placed just before the next Todae
- * entry the company lists after it, or at the end. `merged` is the full
- * graph; `company` keeps the same order with only the company's tokens, for
- * emitting a CSS file layered after Todae's; `inherited` holds the token paths
- * whose consume aliases Todae's CSS already declares.
- */
 export function mergeEntries(
   base: ResolvedEntry[],
   extra: ResolvedEntry[],
@@ -490,12 +461,6 @@ export function mergeEntries(
   return { merged, company, inherited };
 }
 
-/**
- * A company pair naming the same fg and bg as one of Todae's replaces it
- * wherever Todae declares it, so a company retunes a component pair from its
- * appearance modifier or any set, not only from a set of the same name. The
- * replacement keeps Todae's `over` unless it lists its own.
- */
 function retuneAcrossEntries(base: ResolvedEntry[], extra: ResolvedEntry[], merged: ResolvedEntry[]): void {
   const todae = new Map<string, ContrastPair>();
   for (const entry of base) for (const pair of entry.extension.contrast ?? []) todae.set(pairKey(pair), pair);

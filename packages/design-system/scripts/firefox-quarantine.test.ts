@@ -128,7 +128,6 @@ describe('the Firefox quarantine list', () => {
 
 const kindOf = (file: string) => (file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
 
-/** The file's code with its comments blanked out, keeping every character's place. */
 function withoutComments(file: string, source: string) {
   // TypeScript's parser tells a comment from a string, a regex, a template or JSX text.
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, kindOf(file));
@@ -147,7 +146,6 @@ function withoutComments(file: string, source: string) {
   return code;
 }
 
-/** Code that names the engine: Firefox, Gecko, Mozilla, or a `-moz-` or `Moz…` feature. */
 const namesFirefox = (text: string) => /firefox|gecko|mozilla|-moz-/i.test(text) || /\b[Mm]oz[A-Z]/.test(text);
 
 const each = (node: ts.Node, visit: (node: ts.Node) => void) => {
@@ -155,13 +153,6 @@ const each = (node: ts.Node, visit: (node: ts.Node) => void) => {
   node.forEachChild((child) => each(child, visit));
 };
 
-/**
- * The lines of these files that treat Firefox apart: code, not comments, that
- * names the engine, or uses a variable, function or class whose value or body
- * does. The compiler resolves each name, so a value is followed however it is
- * bound, assigned, destructured, exported or imported, and a different value
- * that shares its name is not.
- */
 function firefoxLinesIn(files: { file: string; source: string }[]) {
   const codes = new Map(files.map(({ file, source }) => [`/${file}`, withoutComments(file, source)]));
   const options: ts.CompilerOptions = { noLib: true, noResolve: false, jsx: ts.JsxEmit.Preserve, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, target: ts.ScriptTarget.Latest };
@@ -181,9 +172,7 @@ function firefoxLinesIn(files: { file: string; source: string }[]) {
     return symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
   };
   const tainted = new Set<ts.Symbol>();
-  /** A module with a value that treats Firefox apart, for `await import(…)`. */
   const taintedModules = new Set<ts.SourceFile>();
-  /** Whether a node names Firefox or reads a traced value; with `within`, values declared inside it, like its own parameters, don't count. */
   const uses = (node: ts.Node | undefined, tree: ts.SourceFile, within?: ts.Node) => {
     if (!node) return false;
     let found = false;
@@ -210,7 +199,6 @@ function firefoxLinesIn(files: { file: string; source: string }[]) {
     visit(node);
     return found;
   };
-  /** The names a declaration binds or an assignment writes, through any destructuring. */
   const names = (target: ts.Node): ts.Node[] => {
     if (ts.isIdentifier(target)) return [target];
     if (ts.isObjectBindingPattern(target) || ts.isArrayBindingPattern(target)) return target.elements.flatMap((el) => (ts.isOmittedExpression(el) ? [] : names(el.name)));
@@ -229,13 +217,8 @@ function firefoxLinesIn(files: { file: string; source: string }[]) {
   };
   const isAssignment = (node: ts.Node): node is ts.BinaryExpression =>
     ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
-  /** A call to a method that changes the collection or object it is called on, like `skipped.add(…)`. */
   const changes = (node: ts.Node): node is ts.CallExpression & { expression: ts.PropertyAccessExpression } =>
     ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && /^(add|set|delete|clear|push|pop|shift|unshift|splice|append|remove|assign|sort|reverse|fill)$/.test(node.expression.name.text);
-  /**
-   * The `each` and `for` calls in a chain that registers a test, as `it.skipIf(ff).each(cases)`,
-   * or undefined when the chain does not start at it, test, describe, suite or bench.
-   */
   const testRegistration = (callee: ts.Node): (ts.CallExpression | ts.NewExpression)[] | undefined => {
     const tables: ts.CallExpression[] = [];
     let at = callee;
@@ -248,15 +231,12 @@ function firefoxLinesIn(files: { file: string; source: string }[]) {
     }
     return ts.isIdentifier(at) && /^(it|test|describe|suite|bench)$/.test(at.text) ? tables : undefined;
   };
-  /** Leaves out a name bound by an import, like userEvent, which a call on it in one test can't change for the next. */
   const own = (found: ts.Node[]) =>
     found.filter((name) => !(checker.getSymbolAtLocation(name)?.declarations ?? []).some((d) => ts.isImportSpecifier(d) || ts.isImportClause(d) || ts.isNamespaceImport(d)));
-  /** A parameter's own symbols: its names, and for a constructor's `public skip: boolean` both the parameter and the property. */
   const parameterSymbols = (parameter: ts.ParameterDeclaration): ts.Symbol[] =>
     ts.isIdentifier(parameter.name) && ts.isParameterPropertyDeclaration(parameter, parameter.parent)
       ? checker.getSymbolsOfParameterPropertyDeclaration(parameter, parameter.name.text)
       : names(parameter.name).flatMap((name) => symbolOf(name) ?? []);
-  /** What a changing method is called on: a name or the object behind `this.list` or `a.b`, never a fresh copy like `[...rows]`. */
   const receiver = (node: ts.Expression): ts.Node[] =>
     ts.isIdentifier(node)
       ? [node]
@@ -267,7 +247,6 @@ function firefoxLinesIn(files: { file: string; source: string }[]) {
             ? [node.name]
             : receiver(node.expression)
           : [];
-  /** The function a node is, or names, so a value handed to it reaches its parameters. */
   const functionsAt = (node: ts.Node, seen = new Set<ts.Node>()): ts.SignatureDeclaration[] => {
     if (seen.has(node)) return [];
     seen.add(node);
@@ -293,7 +272,6 @@ function firefoxLinesIn(files: { file: string; source: string }[]) {
             : [],
     );
   };
-  /** The names written anywhere in a node: assigned, counted up or down, or changed by a method called on them. */
   const writes = (node: ts.Node) => {
     const found: ts.Node[] = [];
     each(node, (child) => {
@@ -401,10 +379,6 @@ function firefoxLinesIn(files: { file: string; source: string }[]) {
   });
 }
 
-/**
- * Pairs each line with an entry whose code it holds, one entry to a line, so
- * a loose entry can't take the line a closer one was written for.
- */
 function matchBranches<Line extends { file: string; text: string }>(lines: Line[], branches: readonly FirefoxBranch[]) {
   const fits = lines.map((line) => branches.flatMap((branch, index) => (branch.file === line.file && line.text.includes(branch.code) ? [index] : [])));
   const owner = new Array<number>(branches.length).fill(-1);

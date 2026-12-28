@@ -7,11 +7,6 @@ import { tryFocus } from '../overlay/useToastHost.js';
 import { alongside } from '../internal/props.js';
 import type { Toaster } from './toaster.js';
 
-/**
- * Keyboard focus, as opposed to focus a pointer press left behind. Only
- * keyboard focus pauses the toasts; the pointer pauses them by hovering, a
- * finger by pressing or tapping.
- */
 export function isKeyboardFocus(el: Element): boolean {
   try {
     return el.matches(':focus-visible');
@@ -23,7 +18,6 @@ export function isKeyboardFocus(el: Element): boolean {
 type RegionFocusOptions<T extends object> = {
   sectionRef: RefObject<HTMLElement | null>;
   toaster: Toaster<T>;
-  /** How many toasts show at once. */
   max: number;
   hotkey: string | null;
   hasOpen: boolean;
@@ -31,16 +25,6 @@ type RegionFocusOptions<T extends object> = {
   onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
 };
 
-/**
- * Focus in the toast region: where it came from, to go back to, the hotkey
- * that moves it in, and where it goes when it leaves. `focused` is keyboard
- * focus inside, which spreads the stack and holds the timers; `inside` is any
- * focus inside, while which the region and its toasts are layers on the
- * Escape stack. Escape on the region itself leaves it. `whileMoving`
- * runs a move of the region's host, whose focus events don't count as focus
- * coming in, and `lastInside` is what to focus again if the host left the
- * document with focus inside.
- */
 export function useRegionFocus<T extends object>({
   sectionRef,
   toaster,

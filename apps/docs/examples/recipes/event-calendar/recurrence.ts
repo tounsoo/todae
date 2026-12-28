@@ -1,37 +1,15 @@
 /// <reference lib="esnext.temporal" preserve="true" />
 
-/**
- * Recurrence for the event calendar recipe. This is the recipe's data model,
- * not a design-system export. Views read occurrences. A series is what gets stored.
- *
- * The rule is a small RRULE subset on Temporal: FREQ, INTERVAL, COUNT, UNTIL,
- * and BYDAY for weekly. There is no runtime dependency beyond Temporal.
- *
- * A month that has no 31st does not clamp. A monthly series that starts on the
- * 31st skips that month, which is what RFC 5545 does for BYMONTHDAY. A yearly
- * series that starts on 29 February skips years that are not leap years.
- *
- * Wall-clock time is kept in the series' time zone. A 9:00 meeting stays 9:00
- * local across a daylight-saving change. A wall time that does not exist on
- * that day (the skipped hour) uses Temporal's `compatible` disambiguation.
- *
- * Expansion returns occurrences whose start falls in `[window.start, window.end)`.
- * It stops after {@link EXPANSION_CAP} occurrences in that window, so a daily
- * series with no end still finishes. A year of daily occurrences fits under the cap.
- */
 
 const seriesBrand: unique symbol = Symbol('SeriesId');
 const occurrenceBrand: unique symbol = Symbol('OccurrenceId');
 
-/** The stored series. Not interchangeable with an occurrence id. */
 export type SeriesId = string & { readonly [seriesBrand]: true };
 
-/** One generated instance. Stable for a series and its original start. */
 export type OccurrenceId = string & { readonly [occurrenceBrand]: true };
 
 export type Frequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
 
-/** RFC 5545 weekday tokens. Monday is the week start used to count INTERVAL. */
 export type ByDay = 'MO' | 'TU' | 'WE' | 'TH' | 'FR' | 'SA' | 'SU';
 
 export type RecurrenceEnd =
@@ -41,14 +19,11 @@ export type RecurrenceEnd =
 
 export type RecurrenceRule = {
   freq: Frequency;
-  /** At least 1. Weekly INTERVAL counts weeks from the Monday of the first start. */
   interval: number;
-  /** Weekly only. Omitted means the weekday of the series start. */
   byDay?: readonly ByDay[];
   end: RecurrenceEnd;
 };
 
-/** A replacement for one generated start. Keyed by that original start. */
 export type OccurrenceOverride = {
   originalStart: Temporal.ZonedDateTime;
   title: string;
@@ -64,14 +39,8 @@ export type EventSeries = {
   start: Temporal.ZonedDateTime;
   end: Temporal.ZonedDateTime;
   allDay: boolean;
-  /**
-   * Local time the rule repeats when `start` resolves to a different local time.
-   * A split that begins in a skipped hour keeps 2:30 here, and `start` stays the 3:30 that day shows.
-   */
   wallTime?: Temporal.PlainTime;
-  /** Null is a single event. Anything else repeats. */
   rule: RecurrenceRule | null;
-  /** Original starts removed from the set. They still consume COUNT. */
   exdates: readonly Temporal.ZonedDateTime[];
   overrides: readonly OccurrenceOverride[];
 };
@@ -84,21 +53,14 @@ export type Occurrence = {
   end: Temporal.ZonedDateTime;
   allDay: boolean;
   repeats: boolean;
-  /** The start the rule generated, before an override moved it. */
   originalStart: Temporal.ZonedDateTime;
 };
 
 export type ExpandWindow = {
-  /** Inclusive. */
   start: Temporal.ZonedDateTime;
-  /** Exclusive. */
   end: Temporal.ZonedDateTime;
 };
 
-/**
- * Most occurrences one expansion returns. A daily series across a year (366
- * occurrences) stays under this. A longer window keeps the earliest ones and stops.
- */
 export const EXPANSION_CAP = 400;
 
 const WEEKDAY_INDEX: Record<ByDay, number> = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
@@ -209,7 +171,6 @@ function weeklyDates(start: Temporal.PlainDate, weekIndex: number, interval: num
   return dates;
 }
 
-/** Valid weekly occurrences strictly before `weekIndex`. Later weeks include every chosen day. */
 function weeklyBefore(start: Temporal.PlainDate, weekIndex: number, interval: number, days: readonly ByDay[]): number {
   if (weekIndex <= 0) return 0;
   const first = weeklyDates(start, 0, interval, days).length;
@@ -234,12 +195,6 @@ function weekStep(start: Temporal.PlainDate, date: Temporal.PlainDate, interval:
   return Math.floor(weeks / interval);
 }
 
-/**
- * The 0-based index of `instant` in the rule, or null when it is not a generated start.
- * A start matches the time the series zone resolves for that date, so a skipped hour still counts.
- * COUNT and UNTIL are applied by the caller. This walks the grid with date arithmetic,
- * not by listing every occurrence from the series start.
- */
 export function occurrenceIndex(series: EventSeries, instant: Temporal.ZonedDateTime): number | null {
   const rule = series.rule;
   const startWall = wall(series.start, series.timeZone);
@@ -337,11 +292,6 @@ function firstStep(rule: RecurrenceRule, start: Temporal.PlainDate, windowStart:
   return yearStep(start, date, rule.interval);
 }
 
-/**
- * Occurrences of `series` whose start is inside `[window.start, window.end)`.
- * An override is included when the moved start falls in the window, and left out
- * when the move takes it outside, still keyed by the original start.
- */
 export function expandSeries(series: EventSeries, window: ExpandWindow): Occurrence[] {
   if (Temporal.ZonedDateTime.compare(window.end, window.start) <= 0) return [];
   if (series.rule) assertRule(series.rule);
@@ -406,7 +356,6 @@ function durationOf(start: Temporal.ZonedDateTime, end: Temporal.ZonedDateTime, 
   return wall(start, timeZone).until(wall(end, timeZone));
 }
 
-/** The series length, or a longer override when one occurrence was stretched past it. */
 function longestDuration(series: EventSeries): Temporal.Duration {
   return series.overrides.reduce((longest, item) => {
     const next = durationOf(item.start, item.end, series.timeZone);
@@ -414,10 +363,6 @@ function longestDuration(series: EventSeries): Temporal.Duration {
   }, durationOf(series.start, series.end, series.timeZone));
 }
 
-/**
- * The window views should ask for. Pulls the start back by the longest length among the series
- * and its overrides, so an occurrence that began before the visible range and still overlaps it is included.
- */
 export function viewWindow(series: EventSeries, visible: ExpandWindow): ExpandWindow {
   return { start: visible.start.subtract(longestDuration(series)), end: visible.end };
 }
@@ -428,7 +373,6 @@ export type SeriesDraft = {
   end: Temporal.ZonedDateTime;
   allDay: boolean;
   rule: RecurrenceRule | null;
-  /** The start the user typed, when the zone cannot store that local time. */
   startTime?: Temporal.PlainTime;
 };
 
@@ -448,7 +392,6 @@ function shiftByClock(
   return local.toPlainDateTime().add({ days }).add(delta).toZonedDateTime(timeZone);
 }
 
-/** A single chosen weekday is the series start's weekday. Several weekdays must include it. */
 function withStartWeekday(rule: RecurrenceRule | null, start: Temporal.ZonedDateTime): RecurrenceRule | null {
   if (!rule || rule.freq !== 'WEEKLY') return rule;
   const day = byDayOf(start.toPlainDate());
@@ -458,7 +401,6 @@ function withStartWeekday(rule: RecurrenceRule | null, start: Temporal.ZonedDate
   return rule;
 }
 
-/** All events. The template changes, and exceptions stay on the same local time. */
 export function replaceSeries(series: EventSeries, next: SeriesDraft): EventSeries {
   const zone = next.start.timeZoneId;
   const wallTime = chosenClock(series, next.start, next.startTime);
@@ -485,7 +427,6 @@ export function replaceSeries(series: EventSeries, next: SeriesDraft): EventSeri
   };
 }
 
-/** This event. The override replaces the generated occurrence and keeps its original start. */
 export function overrideOccurrence(series: EventSeries, originalStart: Temporal.ZonedDateTime, next: Omit<SeriesDraft, 'rule'>): EventSeries {
   const overrides = series.overrides.filter((item) => !sameInstant(item.originalStart, originalStart));
   overrides.push({ originalStart, title: next.title, start: next.start, end: next.end, allDay: next.allDay });
@@ -521,7 +462,6 @@ function hasOccurrence(series: EventSeries): boolean {
   return false;
 }
 
-/** This event, removed. Null when that was the last occurrence, so the series is gone. */
 export function excludeOccurrence(series: EventSeries, originalStart: Temporal.ZonedDateTime): EventSeries | null {
   const next = series.exdates.some((date) => sameInstant(date, originalStart))
     ? { ...series, overrides: series.overrides.filter((item) => !sameInstant(item.originalStart, originalStart)) }
@@ -533,10 +473,6 @@ export function excludeOccurrence(series: EventSeries, originalStart: Temporal.Z
   return hasOccurrence(next) ? next : null;
 }
 
-/**
- * The series that remains before `originalStart`. Null when that was the first
- * occurrence. UNTIL is exclusive of this start, so this and every later one drop off.
- */
 export function truncateBefore(series: EventSeries, originalStart: Temporal.ZonedDateTime): EventSeries | null {
   if (series.rule === null) return null;
   const until = originalStart.subtract({ nanoseconds: 1 });
@@ -550,10 +486,6 @@ export function truncateBefore(series: EventSeries, originalStart: Temporal.Zone
   };
 }
 
-/**
- * How many occurrences a counted series still has at `originalStart`, including
- * that one. Null when the series is not counted, or the instant is not one it generates.
- */
 export function remainingCount(series: EventSeries, originalStart: Temporal.ZonedDateTime): number | null {
   if (series.rule?.end.kind !== 'count') return null;
   const index = occurrenceIndex(series, originalStart);
@@ -568,7 +500,6 @@ function countedRemainder(series: EventSeries, originalStart: Temporal.ZonedDate
   return { ...rule, end: { kind: 'count', count: left } };
 }
 
-/** This and the following occurrences. The earlier series is `truncateBefore`. */
 export function continueFrom(series: EventSeries, originalStart: Temporal.ZonedDateTime, draft: SeriesDraft, id: SeriesId): EventSeries {
   const rule = countedRemainder(series, originalStart, withStartWeekday(draft.rule, draft.start));
   const later = seriesFromDraft(id, { ...draft, rule });

@@ -2,25 +2,20 @@ import { createHash } from 'node:crypto';
 import type { Node } from 'mdast';
 import { parseMdx } from '../mdxAst.ts';
 
-/** One part of an MDX page: a heading and what follows it, up to the next heading. */
 export type Section = {
   heading: string;
   level: number;
   text: string;
-  /** Paragraphs, lists, demos and other top-level blocks after the heading, not counting code blocks. */
   blocks: number;
 };
 
-/** The key of the part before a page's first heading, usually its imports. */
 export const TOP = '(top)';
 
-/** The key of the fingerprint of a page's headings in order, so moving a section is a change. */
 export const ORDER = '(section order)';
 
 const start = (node: Node) => node.position!.start.offset!;
 const end = (node: Node) => node.position!.end.offset!;
 
-/** `mdx` split at its top-level headings, as the MDX compiler parses them. */
 export function sections(mdx: string): Section[] {
   const parts: Section[] = [{ heading: TOP, level: 0, text: '', blocks: 0 }];
   const starts = [0];
@@ -36,10 +31,6 @@ export function sections(mdx: string): Section[] {
   return parts.filter((part) => part.level > 0 || part.text.trim() !== '');
 }
 
-/**
- * The target of every Markdown link and link definition in `mdx`, and every JSX `href` attribute
- * (an expression as `{…}`), sorted. Link text and titles are left out, since a translation changes them.
- */
 export function links(mdx: string): string[] {
   const found: string[] = [];
   const visit = (node: Node) => {
@@ -66,10 +57,6 @@ function fingerprint(text: string): string {
   return createHash('sha256').update(normalized).digest('hex').slice(0, 12);
 }
 
-/**
- * Each section of an English page by heading, with a fingerprint of its text, plus the
- * fingerprint of the headings' order under `ORDER`. Repeated headings get ` (2)`, ` (3)` and so on.
- */
 export function sourceRecord(english: string): Record<string, string> {
   const record: Record<string, string> = {};
   for (const { heading, text } of sections(english)) {
@@ -81,11 +68,6 @@ export function sourceRecord(english: string): Record<string, string> {
   return record;
 }
 
-/**
- * The sections whose English differs from what a translation was made from: changed, new or
- * gone since, and `section order (changed)` when the order of headings differs from the record.
- * Empty when the English is what was last stamped.
- */
 export function staleSections(english: string, recorded: Record<string, string> | undefined, current = sourceRecord(english)): string[] {
   const before = recorded ?? {};
   const headings = Object.keys(current).filter((heading) => heading !== ORDER);

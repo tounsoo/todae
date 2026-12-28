@@ -4,7 +4,6 @@ import { Field } from '../index.js';
 
 export type NumberProps = Partial<ComponentProps<typeof Field.NumberInput>>;
 
-/** A controlled number input, which reports each commit to `onCommit`. */
 export function Quantity({
   initial = null,
   onCommit,

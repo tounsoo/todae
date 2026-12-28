@@ -11,7 +11,6 @@ import { appearanceColor } from './og/colors';
 
 const ridge = (markup: string) => markup.includes('stroke=');
 
-/** A PNG's width and height, from its IHDR chunk. */
 async function pngSize(response: Response): Promise<[number, number]> {
   const bytes = new DataView(await response.arrayBuffer());
   expect(bytes.getUint32(0)).toBe(0x89504e47);

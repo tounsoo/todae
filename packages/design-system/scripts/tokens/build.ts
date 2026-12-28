@@ -26,11 +26,9 @@ import {
 export type BuildTokensResult = {
   css: string;
   json: string;
-  /** `tokens/api.json`: one entry per public path and its type. */
   api: string;
   overrideKeys: string;
   tokens: EntryToken[];
-  /** The contract layer's slot rules, where components declare their own state words. */
   slots: SlotRules;
 };
 
@@ -49,7 +47,6 @@ export async function buildTokensGraph(tokensRoot: string): Promise<BuildTokensR
   };
 }
 
-/** Walks up from this file to the package that ships Todae's `tokens/resolver.json`. */
 export function todaeTokensRoot(from = import.meta.dirname): string {
   for (let dir = from; ; dir = dirname(dir)) {
     if (existsSync(join(dir, 'tokens', 'resolver.json')) && existsSync(join(dir, 'package.json'))) {

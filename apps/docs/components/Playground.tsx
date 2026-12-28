@@ -132,7 +132,6 @@ function subscribeTo(media: string) {
 const subscribeScheme = subscribeTo(DARK);
 const subscribeNarrow = subscribeTo(NARROW);
 
-/** The appearance the stage resolves to, so the preset's matching override set applies. */
 function useResolvedAppearance(appearance: Appearance): 'light' | 'dark' {
   const systemDark = useSyncExternalStore(
     subscribeScheme,
@@ -146,11 +145,6 @@ function useResolvedAppearance(appearance: Appearance): 'light' | 'dark' {
 let swatchContext: CanvasRenderingContext2D | null | undefined;
 const hexCache = new Map<string, string>();
 
-/**
- * Any CSS color as #rrggbb, for a Field.Picker swatch and its ColorPicker. Painting one pixel
- * resolves every syntax the browser knows (oklch, relative colors) to sRGB.
- * One canvas serves every swatch, and each value is resolved once.
- */
 function toHex(value: string): string {
   if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase();
   if (typeof document === 'undefined') return '#000000';
@@ -262,30 +256,16 @@ function PresetCard({
   );
 }
 
-/**
- * Whether the screen is too narrow for the rail beside the stage. The server
- * renders the wide layout; globals.css hides its token editor on narrow
- * screens until this takes over.
- */
 function useNarrow(): boolean {
   return useSyncExternalStore(subscribeNarrow, narrowSnapshot, () => false);
 }
 
 let lastNarrow = false;
-/**
- * Printing flips NARROW off, which would close an open sheet for good. The
- * layout keeps what the screen had while printing, and globals.css handles print.
- */
 function narrowSnapshot(): boolean {
   if (!window.matchMedia('print').matches) lastNarrow = window.matchMedia(NARROW).matches;
   return lastNarrow;
 }
 
-/**
- * Writes the fixed bar's height to --docs-pg-bar on the root, for the space
- * globals.css keeps at the end of the page and the root's scroll padding. Measured,
- * since the copy status and the safe area change it.
- */
 function reserveBar(bar: HTMLElement | null) {
   if (!bar) return;
   const root = document.documentElement;
@@ -328,7 +308,6 @@ function setPreviewData(mode: PreviewDataMode) {
   window.dispatchEvent(new Event(DATA_EVENT));
 }
 
-/** The theme playground. Each locale's /playground page renders it. */
 export function Playground({ locale }: { locale: Locale }) {
   // Option values, layer names and preset names are Todae's own names and stay in English; the preview follows the locale.
   const t = DICTIONARIES[locale].playground;

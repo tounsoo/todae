@@ -1,12 +1,3 @@
-/**
- * The benchmark page. The runner opens it, calls `__bench.prepare()` for one
- * case and size, then `__bench.iterate()` once per run. Each run mounts the
- * case into a fresh root, updates it, does one interaction and unmounts it.
- *
- * Timed steps end with a forced style and layout read, so a time covers React
- * plus the browser's style and layout for that step, without waiting on the
- * next frame.
- */
 import '@tounsoo/todae/todae.css';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -25,15 +16,12 @@ type Probe = {
   nodes: number;
 };
 
-/** One run's numbers, keyed by metric name. */
 export type Sample = Record<string, number>;
 
 declare global {
   interface Window {
     __probe?: { snapshot(): Probe };
-    /** Chrome's own counters (Performance.getMetrics), given by the runner. */
     __benchEngine?: () => Promise<Record<string, number>>;
-    /** A full garbage collection, given by the runner. */
     __benchGc?: () => Promise<void>;
     __bench?: {
       list(): { id: string; title: string; copies?: readonly number[] }[];
@@ -46,16 +34,9 @@ declare global {
 const now = () => performance.now();
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 const microtasks = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-/**
- * React runs a discrete event's update in a microtask, and work its commit
- * queues, such as a measure that waits for a popover to show, runs in the
- * microtasks after that. A few hops let both in before a forced layout,
- * without letting a frame in.
- */
 const afterCommit = async () => {
   for (let hop = 0; hop < 3; hop += 1) await Promise.resolve();
 };
-/** Forces style and layout now, so the time includes them. */
 const layout = () => document.body.getBoundingClientRect().height;
 
 function probe(): Probe {

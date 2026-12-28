@@ -48,20 +48,17 @@ function visibleRange() {
   return { start, end: start + UNITS / 3 };
 }
 
-/** Scrolls the board so the point `units` along the axis sits 200px from where the names column ends. */
 function reveal(units: number) {
   const range = visibleRange();
   board().scrollLeft = ((units - range.start) / (range.end - range.start)) * lane('Main stage').getBoundingClientRect().width - 200;
 }
 
-/** The point `units` along a stage's lane, in its middle across. */
 function along(name: string, units: number) {
   const range = visibleRange();
   const box = lane(name).getBoundingClientRect();
   return { x: box.left + ((units - range.start) / (range.end - range.start)) * box.width, y: box.top + box.height / 2 };
 }
 
-/** Presses a talk's grip and moves the pointer so the talk would start at `to`. */
 function dragTo(title: string, to: { x: number; y: number }) {
   const handle = grip(title);
   const start = centre(handle);
@@ -74,7 +71,6 @@ function dragTo(title: string, to: { x: number; y: number }) {
   return { drop: () => pointer('pointerup', handle, to.x + lead, to.y) };
 }
 
-/** Opens a talk's menu from the keyboard and walks to an item with the arrow keys. */
 async function open(title: string, item: string) {
   trigger(title).focus();
   await userEvent.keyboard('{Enter}');

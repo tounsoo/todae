@@ -27,11 +27,6 @@ function regionLabel(el: HTMLElement, noun: string, kind: Kind): string {
   return `${base} ${peers.indexOf(el) + 1}`;
 }
 
-/**
- * A sideways ScrollArea.Root for a code block or table. It takes a Tab stop while it overflows, even when a link
- * inside could take focus, since tabbing to a link at the start never scrolls to the end. Its name is the kind and
- * the nearest heading before it, numbered when several share that heading.
- */
 export function ScrollRegion({ kind = 'table', className, children }: { kind?: Kind; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const noun = DICTIONARIES[useLocale()].regions[kind];

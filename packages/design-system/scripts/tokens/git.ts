@@ -26,7 +26,6 @@ export function gitRoot(cwd: string): string {
   }
 }
 
-/** Resolves symlinks on the deepest existing ancestor of `abs`, preserving any trailing non-existent segments. */
 function canonicalPath(abs: string): string {
   const tail: string[] = [];
   let cursor = abs;
@@ -40,7 +39,6 @@ function canonicalPath(abs: string): string {
   return tail.length > 0 ? join(base, ...tail.reverse()) : base;
 }
 
-/** Converts `file` (relative to `cwd`) into a forward-slash path relative to the git repository root. */
 export function repoPath(file: string, cwd: string, root = gitRoot(cwd)): string {
   const realCwd = realpathSync(cwd);
   const abs = canonicalPath(resolve(realCwd, file));

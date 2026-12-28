@@ -2,15 +2,10 @@ import { slugOf } from '../headingSlug.mjs';
 
 export const SOURCE = 'todae-docs' as const;
 
-/**
- * chars/4. The same unit the page-size audit used. A real o200k tokenizer is
- * about 1.00 to 1.12 times this for the English text these tools return.
- */
 export function tokensOf(chars: number): number {
   return Math.ceil(chars / 4);
 }
 
-/** Case, space and dash fold into one slug form. */
 export function normalizeSlug(value: string): string {
   return value
     .trim()
@@ -26,7 +21,6 @@ const STOP = new Set([
   'when', 'which', 'can', 'not', 'into', 'about', 'than', 'then', 'them', 'their',
 ]);
 
-/** Identifiers such as isDateDisabled and useLaneDrag become words search can share. */
 export function splitIdent(text: string): string {
   return text
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -48,7 +42,6 @@ function termKeys(word: string): string[] {
   return [...keys];
 }
 
-/** Search terms for `text`, with a light stem so "dragging" and "drag" meet. */
 export function tokenize(text: string): string[] {
   const words = splitIdent(text)
     .toLowerCase()
@@ -57,7 +50,6 @@ export function tokenize(text: string): string[] {
   return words.flatMap(termKeys);
 }
 
-/** Insertions, deletions and substitutions. Used for a miss, not for ranking. */
 export function editDistance(left: string, right: string): number {
   if (left === right) return 0;
   const gap = Math.abs(left.length - right.length);
@@ -80,7 +72,6 @@ function nameForms(name: string): string[] {
   return [...new Set([norm, norm.replace(/\./g, ''), ...name.split('.').map((part) => normalizeSlug(part))])];
 }
 
-/** Names within two edits of `query`, closest first. `Calendar.Root` for `calender`. */
 export function closeNames(query: string, names: readonly string[], limit = 5): string[] {
   const norm = normalizeSlug(query);
   if (norm.length < 3) return [];
@@ -94,7 +85,6 @@ export function closeNames(query: string, names: readonly string[], limit = 5): 
     .map((row) => row.name);
 }
 
-/** The heading id the docs page uses, so a slug#anchor from the site opens the same section. */
 export function headingAnchor(text: string, seen: Set<string>): string {
   return slugOf(text, seen);
 }

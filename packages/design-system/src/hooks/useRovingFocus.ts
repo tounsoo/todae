@@ -133,11 +133,6 @@ function nextKey(key: string, orientation: RovingOrientation, rtl: () => boolean
   return null;
 }
 
-/**
- * An item's text as a screen reader reads it: without aria-hidden parts, such
- * as a menu item's check glyph, which may be text or an icon-font ligature,
- * and without items nested inside it, such as a tree item's children.
- */
 function spokenText(node: Node, item: Node = node): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
   if (node instanceof Element) {

@@ -18,23 +18,19 @@ function Root({ className, ...props }: EmptyStateRootProps) {
   return <div {...props} className={cx(styles.root, className)} />;
 }
 
-/** A slot for any icon, centered above the title. Hidden from assistive technology unless it says otherwise. */
 function Icon({ className, ...props }: EmptyStateIconProps) {
   return <span aria-hidden {...props} className={cx(styles.icon, className)} />;
 }
 
-/** The empty state's heading, at the level `as` names. An `h2` by default. */
 function Title({ as: Tag = 'h2', className, ref, ...props }: EmptyStateTitleProps) {
   // Each tag's element type extends HTMLElement; the ref is typed to the common base.
   return <Tag {...props} ref={ref as Ref<HTMLHeadingElement>} className={cx(styles.title, className)} />;
 }
 
-/** Muted text under the title, kept to a readable width. A `div`, so it can hold more than one paragraph or a link. */
 function Description({ className, ...props }: EmptyStateDescriptionProps) {
   return <div {...props} className={cx(styles.description, className)} />;
 }
 
-/** A centered row of buttons or links that wraps. A `div` with no role. */
 function Actions({ className, ...props }: EmptyStateActionsProps) {
   return <div {...props} className={cx(styles.actions, className)} />;
 }

@@ -1,4 +1,3 @@
-/** The docs site's own icons. Todae ships none, so the site draws these. */
 type IconProps = { size?: number };
 
 function Svg({ size = 16, children }: IconProps & { children: React.ReactNode }) {
@@ -27,7 +26,6 @@ export function MenuIcon(props: IconProps) {
   );
 }
 
-/** Points down; Disclosure turns it toward the inline end while closed. */
 export function ChevronIcon(props: IconProps) {
   return (
     <Svg {...props}>

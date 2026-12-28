@@ -111,10 +111,6 @@ function movesFocus(active: Element | null, viewport: HTMLElement | null, leavin
   );
 }
 
-/**
- * Where focus goes in the view a change shows: the trigger it remembers, else
- * its initialFocusRef, else its first tab stop, else the view itself.
- */
 function focusTarget(view: HTMLElement, remembered: Covered | undefined, initialFocus: HTMLElement | null | undefined): HTMLElement {
   for (const el of [remembered?.trigger, initialFocus]) {
     if (focusableIn(el, view)) return el;

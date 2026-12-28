@@ -1,8 +1,3 @@
-/**
- * Turns the page's raw samples into record metrics, with each one's kind and
- * unit. A metric the page reports but this table doesn't know is a mistake,
- * so it throws rather than guess how to compare it.
- */
 import { metric, type CaseResult, type Metric, type MetricKind } from './record.ts';
 
 type Spec = { kind: MetricKind; unit: string; scale?: number };
@@ -43,7 +38,6 @@ export const METRICS: Record<string, Spec> = {
   resizeObserverLoops: count,
 };
 
-/** Builds one case result from the samples of its runs. */
 export function toCase(id: string, title: string, samples: readonly Record<string, number>[]): CaseResult {
   const names = [...new Set(samples.flatMap((sample) => Object.keys(sample)))];
   const metrics: Record<string, Metric> = {};

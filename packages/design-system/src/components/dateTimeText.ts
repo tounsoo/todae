@@ -33,22 +33,13 @@ export function formatDateTime(value: Temporal.PlainDateTime, options: DateTimeT
 }
 
 type LocaleDateTime = {
-  /** Words the locale writes between, before or after the date and the time, such as "at" in en-US. */
   joiners: Set<string>;
-  /** Whether the locale writes the date before the time, after it, or both, in its styles. */
   dateFirst: boolean;
   timeFirst: boolean;
-  /**
-   * Punctuation the locale writes in a date and not in a time, nor between a
-   * date and a time, such as "/" in en-US, and the reverse, such as ":". A
-   * date and a time never meet across these, and a date has none of a time's.
-   */
   dateMarks: Set<string>;
   timeMarks: Set<string>;
-  /** How many numbers the locale writes in a date alone, such as 2 in "Oct 13, 2026" and 3 in "10/13/2026", and in a time alone. */
   dateNumbers: Set<number>;
   timeNumbers: Set<number>;
-  /** The marks the locale writes before and after a month and a day without a year, such as "." after "13. 10." in cs. */
   yearlessEdges: { start: Set<string>; end: Set<string> };
 };
 
@@ -70,7 +61,6 @@ const PUNCTUATION = /[^\p{L}\p{M}\p{N}\s]/u;
 const written = (locale: string | undefined, style: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale, { ...style, calendar: 'gregory', timeZone: 'UTC' }).formatToParts(Date.UTC(2026, 9, 13, 21, 30, 15));
 
-/** The punctuation in text, such as "/" and ":" in en-US, or ":" in a month's name in sa. */
 const punctuation = (text: string) => [...fold(text)].filter((char) => PUNCTUATION.test(char));
 
 const join = (parts: Intl.DateTimeFormatPart[]) => parts.map((part) => part.value).join('');
@@ -161,7 +151,6 @@ function localeDateTime(locale: string | undefined): LocaleDateTime {
   return text;
 }
 
-/** A number, or a letter with its marks, and the punctuation, symbols or spaces before it. */
 type Atom = { text: string; number: boolean; gap: string };
 
 function atoms(text: string): Atom[] {
@@ -178,13 +167,10 @@ function atoms(text: string): Atom[] {
   return out;
 }
 
-/** The punctuation, symbols or spaces after the last number or letter of text. */
 const trailing = (text: string) => /[^\p{L}\p{M}\p{N}]*$/u.exec(fold(text))![0];
 
-/** A gap with its spaces as one space. */
 const spaced = (gap: string) => gap.replace(/\s+/gu, ' ');
 
-/** The gaps between each two numbers that follow each other. */
 const numberGaps = (list: Atom[]) =>
   list.flatMap((atom, index) => (index > 0 && atom.number && list[index - 1]!.number ? [spaced(atom.gap)] : []));
 

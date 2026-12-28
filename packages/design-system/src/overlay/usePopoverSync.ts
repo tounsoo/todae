@@ -17,17 +17,10 @@ const madeInert = /* @__PURE__ */ new WeakSet<HTMLElement>();
 // The exit each closing popover waits on, so one whose anchor went away as it closed can end it at once.
 const exitsUnderWay = /* @__PURE__ */ new WeakMap<HTMLElement, () => void>();
 
-/** Ends `el`'s exit fade now, if one runs: its anchor went away as it closed. */
 export function endExitNow(el: HTMLElement): void {
   exitsUnderWay.get(el)?.();
 }
 
-/**
- * Ends the fade of every popover still fading inside `el`, deepest first, as
- * `el` hides. Each fades on its own clock, as a submenu does beside its menu,
- * so without this a fade could outlast the popover it sits in. One its owner
- * keeps open is left alone.
- */
 function endExitsInside(el: HTMLElement): void {
   for (const inner of el.querySelectorAll<HTMLElement>('[popover]')) endExitNow(inner);
 }
@@ -42,38 +35,10 @@ function setExitInert(el: HTMLElement, on: boolean): void {
   }
 }
 
-/** A popover that moves in and out, as Popover and Menu do. */
 export type PopoverPresence = {
-  /** Runs once a close finishes: its exit fade ended, or there was none. */
   onExited?: () => void;
 };
 
-/**
- * Shows and hides `contentRef`'s popover as `open` changes. With `presence`
- * it moves in and out the way Dialog and Drawer do: `data-entered` lands two
- * frames after it shows, so its closed style is drawn first and it
- * transitions in, and `data-todae-entering` marks those frames, so a tooltip
- * inside waits for the growth that is about to start, and as it closes it takes `data-todae-exiting` and stays
- * shown, inert, until its opacity fade ends, then hides. A popover still
- * fading inside it ends its fade whenever it hides, so it never outlasts the
- * popover it sits in. Opening again inside the fade turns it back where it is.
- * Unmounting drops the wait.
- *
- * Once its fade in ends it takes `data-todae-settled`, which drops its
- * transition until it closes. Safari re-resolves an open popover's position
- * fallbacks right after its opening transition ends and starts that
- * transition again, now and then from halfway, so the popover dipped and
- * faded in a second time. With no transition left, there is nothing to run
- * again.
- *
- * Future: this stands in for the newer CSS, where a popover opens from
- * `@starting-style` and stays drawn as it closes with `display` and `overlay`
- * transitions under `transition-behavior: allow-discrete`. Safari has no
- * `overlay`, so it hid a closing popover at once, and it ran the opening
- * transition again as it re-resolved the popover's position fallbacks. Move
- * back once Safari supports `overlay`:
- * https://developer.mozilla.org/en-US/docs/Web/CSS/overlay
- */
 export function usePopoverSync(
   contentRef: RefObject<HTMLElement | null>,
   open: boolean,
@@ -186,13 +151,6 @@ export function usePopoverSync(
   }, [animated, contentRef, open]);
 }
 
-/**
- * Shows every popover React holds open inside `layer` again, in DOM order,
- * so each is back in front of `layer` after it was shown again or moved.
- * Showing a layer again puts it in front of the popovers open inside it,
- * which then can't use their anchor; moving a popover hides it without a
- * toggle event. Focus inside one stays where it was.
- */
 export function reshowHeldInside(layer: HTMLElement): void {
   const doc = layer.ownerDocument;
   const active = doc.activeElement;

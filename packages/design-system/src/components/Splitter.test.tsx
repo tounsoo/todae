@@ -30,7 +30,6 @@ const press = (key: string) => fireEvent.keyDown(handle(), { key });
 const root = () => screen.getByTestId('root');
 const empty = () => root().getAttribute('data-empty');
 
-/** A container `width` pixels wide, as a layout engine would report it. */
 function measured(width: number) {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
   vi.stubGlobal(

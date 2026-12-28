@@ -78,7 +78,6 @@ import type { ReactNode } from 'react';
 
 export type IconLibraryId = 'lucide' | 'phosphor' | 'tabler';
 
-/** The icons a demo uses beside the glyphs. */
 type Icons = Record<
   'plus' | 'arrowRight' | 'settings' | 'search' | 'mail' | 'info' | 'warning' | 'copy' | 'regenerate' | 'thumbsUp' | 'thumbsDown',
   ReactNode
@@ -86,9 +85,7 @@ type Icons = Record<
 
 export type IconLibrary = {
   id: IconLibraryId;
-  /** The library's own name, the same in every language. */
   name: string;
-  /** Its npm package, for the import line a demo shows. */
   pkg: string;
   glyphs: Required<Glyphs>;
   icons: Icons;

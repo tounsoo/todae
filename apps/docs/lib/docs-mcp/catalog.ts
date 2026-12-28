@@ -42,7 +42,6 @@ export type PageRecord = {
   sections: SectionRecord[];
   examples: ExampleFile[];
   tokens: number;
-  /** Example source and fenced code, so a recipe can name the exports it uses without pasting them into the reply. */
   code: string;
   description: string | null;
 };
@@ -58,7 +57,6 @@ function plain(node: Node): string {
   return node.children.map(plain).join('');
 }
 
-/** An explicit `{/* #id *\/}` on a heading, the same form the docs page accepts. */
 function explicitId(node: Heading): string | null {
   const last = node.children.at(-1);
   if (!last || last.type !== 'mdxTextExpression' || !('value' in last) || typeof last.value !== 'string') return null;
@@ -177,7 +175,6 @@ function compile(slug: string, raw: string, file = join(APP_EN, slug, 'page.mdx'
   };
 }
 
-/** Drops top-level import and export lines. Lines inside a fence stay, since those are the example. */
 function stripModuleLines(markdown: string): string {
   let fence = false;
   return markdown
@@ -195,7 +192,6 @@ function stripModuleLines(markdown: string): string {
 
 type Replacement = { from: number; to: number; text: string };
 
-/** A slice of the raw page, with example stubs and absolute links, bounded by a heading node's offset. */
 function applySlice(raw: string, start: number, end: number, replacements: Replacement[]): string {
   let text = raw.slice(start, end);
   const local = replacements
@@ -252,15 +248,10 @@ export function allPages(): readonly PageRecord[] {
   return cached;
 }
 
-/** Drops the cached pages so a test can load the fixture directory. */
 export function resetPagesForTests(): void {
   cached = null;
 }
 
-/**
- * Heading anchors on the Korean twin, in the same order as the English page.
- * Null when that file is missing or cannot be read. The search index stays English.
- */
 export function koreanSectionAnchors(slug: string): string[] | null {
   const file = join(APP_KO, slug, 'page.mdx');
   if (!existsSync(file)) return null;

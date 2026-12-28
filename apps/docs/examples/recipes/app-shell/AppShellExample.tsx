@@ -37,7 +37,6 @@ const PAGES = [
 
 const pad = { padding: 'var(--todae-space-3)' };
 
-/** A product's frame in a box. The links stay on this page: a click marks one current, as a router would. */
 export default function AppShellExample() {
   const wide = useWide();
   const mainId = useId();

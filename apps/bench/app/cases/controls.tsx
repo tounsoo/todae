@@ -1,4 +1,3 @@
-/** Choice and picking controls that work outside Field: radios, sliders, chips, lists, pickers. */
 import {
   Calendar,
   Chip,
@@ -118,7 +117,6 @@ const people = () =>
     renderPeek: (person) => person.name,
   }));
 
-/** A sent message that mentions someone, as a chat shows it. The peek opens on click. */
 function MentionItem({ index, tick }: ItemProps) {
   return (
     <p>

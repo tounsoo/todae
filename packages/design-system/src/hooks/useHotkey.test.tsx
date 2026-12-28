@@ -4,7 +4,6 @@ import { useHotkey } from './useHotkey.js';
 
 afterEach(cleanup);
 
-/** Dispatches a keydown from `target` and says whether it was left unprevented. */
 function press(init: KeyboardEventInit, target: EventTarget = document.body) {
   return target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
 }

@@ -90,9 +90,7 @@ type FormState = {
   epoch: number;
   dismissal: Dismissal;
   failed: readonly SummaryEntry[];
-  /** Counts the moments focus goes to the summary or the first problem. */
   focus: number;
-  /** Whether native problems count, for focus and for what the summary keeps: after a failed submit, not after a reply or a send without the check. */
   native: boolean;
 };
 type FormAction =
@@ -149,11 +147,6 @@ function reduce(state: FormState, action: FormAction): FormState {
   }
 }
 
-/**
- * The first enabled control, in document order, that has a problem to fix (for a value input, its field's control): a
- * control in a scope only when it is the one its scope shows in `failed`, else,
- * with `native`, a native problem of a control no scope reads.
- */
 function firstProblem(form: HTMLFormElement, failed: readonly SummaryEntry[], native: boolean): HTMLElement | undefined {
   const read = scopedControls(form);
   // Every scope speaks for its controls through the one it shows; a disabled one can't take focus, and the others stay quiet.
@@ -168,11 +161,6 @@ function firstProblem(form: HTMLFormElement, failed: readonly SummaryEntry[], na
   return problem && reachTarget(problem).target;
 }
 
-/**
- * Development only: an entry of `errors` that no scope can show says so, once.
- * A name no control has yet gets one more task, since a control may mount just
- * after the reply; one that mounts later still is warned about, wrongly.
- */
 function warnUnscoped(formId: string, form: HTMLFormElement, errors: FormErrors) {
   const check = (final: boolean) => {
     if (!form.isConnected) return;
@@ -348,13 +336,6 @@ function Root({ errors, onSubmit, onReset, onChangeCapture, ref, ...props }: For
   );
 }
 
-/**
- * The problems a failed submit left, as links to the controls. A failed
- * submit moves focus here, so a screen reader hears the count and the list;
- * without a summary, focus goes to the first control with a problem. It lists
- * what failed at the last attempt, drops each as it is fixed, and renders
- * nothing when none is left.
- */
 function Summary({ title, children, className, ref, ...props }: FormSummaryProps) {
   const form = useFormContext('Form.Summary');
   const strings = useStrings();

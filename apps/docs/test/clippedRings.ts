@@ -1,6 +1,5 @@
 const TABBABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
-/** The outline a focused control shows: on itself, or on a close ancestor that rings it, such as a Field shell. */
 function ringOf(el: HTMLElement): { ringed: HTMLElement; box: DOMRect; room: number } | null {
   let target: HTMLElement | null = el;
   for (let depth = 0; target && depth < 4; depth++, target = target.parentElement) {
@@ -14,11 +13,6 @@ function ringOf(el: HTMLElement): { ringed: HTMLElement; box: DOMRect; room: num
   return null;
 }
 
-/**
- * Whether `c` clips `el` at all. It doesn't when `el`, or an ancestor below
- * `c`, is positioned against a box outside `c`, such as an absolute control in
- * an unpositioned overflow box, or a fixed one.
- */
 function clipsBox(c: HTMLElement, el: HTMLElement): boolean {
   for (let n: HTMLElement | null = el; n && n !== c; n = n.parentElement) {
     const { position } = getComputedStyle(n);
@@ -29,17 +23,6 @@ function clipsBox(c: HTMLElement, el: HTMLElement): boolean {
   return true;
 }
 
-/**
- * Focuses each tabbable control under `root` as a keyboard would and lists
- * each ring on the control or a close ancestor that a scroll or clip container
- * cuts (not a ring drawn on a sibling, such as a Checkbox indicator): a container whose overflow
- * is not visible, on an edge the ring crosses while the control itself is
- * inside that edge. A control the container has scrolled out of view does not
- * count, and neither does that edge for any container further out, since the
- * nearer one already hides it. The ring can sit on an ancestor wider than the
- * control, such as a Field shell, so whether the control is in view is judged
- * by its own box.
- */
 export function clippedRings(root: ParentNode = document): string[] {
   const cut: string[] = [];
   const name = (el: Element) =>

@@ -312,7 +312,6 @@ describe('A popover whose caller stops naming its anchor as it closes', () => {
   });
 });
 
-/** Counts the page's mutation observers that are watching, and how often they wake. */
 function trackObservers() {
   const Real = window.MutationObserver;
   const live = new Set<MutationObserver>();
@@ -337,7 +336,6 @@ function trackObservers() {
   return { live: () => live.size, calls: () => calls, restore: () => vi.unstubAllGlobals() };
 }
 
-/** The computed exit a browser gives `.content`: a fade, or none once the lost-anchor mark is on. */
 function markAwareFade(match: (el: HTMLElement) => boolean) {
   const real = window.getComputedStyle.bind(window);
   vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element, pseudo?: string | null) => {

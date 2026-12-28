@@ -7,7 +7,6 @@ import { DESCRIPTION_LIMIT, DESCRIPTION_MIN, descriptionWidth, pageSummary } fro
 const APP_DIR = fileURLToPath(new URL('../app/', import.meta.url));
 const PAGE_METADATA = fileURLToPath(new URL('./i18n/metadata.ts', import.meta.url));
 
-/** The locale and slug of a docs page file, or null when the file is not a page. */
 export function pageOf(file, appDir = APP_DIR) {
   const parts = relative(appDir, file).split(sep);
   if (parts.at(-1) !== 'page.mdx' || parts[0]?.startsWith('..')) return null;
@@ -19,7 +18,6 @@ export function pageOf(file, appDir = APP_DIR) {
 const literal = (value) => ({ type: 'Literal', value, raw: JSON.stringify(value) });
 const identifier = (name) => ({ type: 'Identifier', name });
 
-/** `import { pageMetadata } from '…'; export const metadata = pageMetadata({ … });` as an MDX ESM node. */
 function metadataExport(fields) {
   const call = {
     type: 'CallExpression',
@@ -64,7 +62,6 @@ function metadataExport(fields) {
   return { type: 'mdxjsEsm', value: '', data: { estree: program } };
 }
 
-/** The string a page exports as `description`, or null when it exports none. */
 export function ownDescription(tree) {
   for (const node of tree.children) {
     if (node.type !== 'mdxjsEsm') continue;
@@ -79,14 +76,6 @@ export function ownDescription(tree) {
   return null;
 }
 
-/**
- * Gives every docs page its own `metadata` export, built by `pageMetadata` from
- * the page's own title and description, so a link to it previews with what it
- * says. The description is the page's `export const description`, else the
- * opening sentences of its intro paragraph that fit a search result. A page
- * whose intro gives none that fit, or too short a one, must export its own.
- * A page that exports `metadata` itself keeps its own.
- */
 export default function remarkPageMetadata() {
   return (tree, file) => {
     const page = file.path ? pageOf(file.path) : null;

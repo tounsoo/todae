@@ -2,10 +2,8 @@
 // shared by the token build, ThemeProvider's override check and the docs
 // playground. It imports nothing, so the Node scripts can load it too.
 
-/** Gamma-encoded sRGB in [0, 1]. */
 export type Rgb = [r: number, g: number, b: number];
 
-/** Gamma-encoded sRGB in [0, 1], with alpha. */
 export type Rgba = [r: number, g: number, b: number, alpha: number];
 
 export function clamp01(value: number): number {
@@ -32,7 +30,6 @@ export function oklchToSrgb({ l, c, h }: { l: number; c: number; h: number }): R
   ];
 }
 
-/** Paints `top` with its alpha over an opaque `bottom`, in gamma-encoded sRGB as browsers composite. */
 export function compositeSrgb(top: Readonly<Rgba>, bottom: Readonly<Rgb | Rgba>): Rgb {
   const alpha = top[3];
   return [0, 1, 2].map((i) => top[i]! * alpha + bottom[i]! * (1 - alpha)) as Rgb;

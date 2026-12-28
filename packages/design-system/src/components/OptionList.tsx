@@ -74,7 +74,6 @@ type OptionListContextValue = {
   register: (entry: OptionEntry) => () => void;
 };
 
-/** `unavailable` (aria-disabled) keeps the option reachable; `disabled` also skips it. Neither can be selected. */
 type OptionEntry = { value: string; disabled: boolean; unavailable: boolean; node: HTMLElement };
 
 const OptionListContext = /* @__PURE__ */ createContext<OptionListContextValue | null>(null);
@@ -120,7 +119,6 @@ function useOptionPart(): OptionPartContextValue {
   return part;
 }
 
-/** Title text for typeahead and for the title an option with a detail is checked by. The detail line is not part of it. */
 function optionTitle(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
   if (
@@ -134,7 +132,6 @@ function optionTitle(node: Node): string {
   return [...node.childNodes].map(optionTitle).join('');
 }
 
-/** The title as the row shows it. Callers concatenate adjacent text first, then this collapses whitespace. */
 function optionName(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
@@ -582,11 +579,6 @@ function px(value: string): number {
   return parseFloat(value) || 0;
 }
 
-/**
- * Scrolls `option`'s nearest scroll box by the least amount, inside the box's
- * border, padding and scroll-padding. The search stops at a popover or dialog
- * and never reaches the page, so a list on the page doesn't scroll it.
- */
 function revealInScrollBox(option: HTMLElement) {
   const doc = option.ownerDocument;
   let box: Element | null = option.parentElement;

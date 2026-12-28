@@ -3,7 +3,6 @@ import type { UseComboboxMultipleOptions, UseComboboxOptions } from './useCombob
 import type { ComboboxCloseReason } from './useCombobox.types.js';
 import { useControlledState } from './useControlledState.js';
 
-/** The field as the last change left it. Only the parts the hook owns can be ahead of the last render. */
 export type ComboboxFieldState = {
   open: boolean;
   inputValue: string;
@@ -11,7 +10,6 @@ export type ComboboxFieldState = {
   multi: readonly string[];
 };
 
-/** A value is a list in multiple mode and a string or null in single mode. */
 export type ComboboxChanges = {
   value?: string | null | readonly string[];
   inputValue?: string;
@@ -25,10 +23,6 @@ function sameList(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((item, index) => item === b[index]);
 }
 
-/**
- * The combobox's value, text and open state, each a prop it may own, and `apply`,
- * the one way to change them.
- */
 export function useComboboxState(options: UseComboboxOptions, latest: RefObject<UseComboboxOptions>) {
   const multiple = isMultiple(options);
   // While `apply` writes, change callbacks wait here, so every change is stored
@@ -106,17 +100,11 @@ export function useComboboxState(options: UseComboboxOptions, latest: RefObject<
         )),
   );
 
-  /** The field as the last change left it, which writes build on until the next render. */
   const fieldNow = useCallback(
     (): ComboboxFieldState => ({ open: openNow(), inputValue: inputNow(), single: singleNow(), multi: multiNow() }),
     [inputNow, multiNow, openNow, singleNow],
   );
 
-  /**
-   * Stores each change that differs from the field's latest state, then calls
-   * the change callbacks of those still current. Every callback runs even if
-   * one throws; the first throw is rethrown after them.
-   */
   const apply = useCallback(
     (changes: ComboboxChanges) => {
       const calls: (() => void)[] = [];

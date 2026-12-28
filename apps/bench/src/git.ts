@@ -1,7 +1,3 @@
-/**
- * Git and build steps: reading what this checkout is, and building an older
- * ref in a temporary worktree so it can run beside the current code.
- */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -19,7 +15,6 @@ export async function git(args: readonly string[], cwd = REPO_DIR): Promise<stri
   return stdout.trim();
 }
 
-/** Runs a command and streams its output, failing with its exit code. */
 async function run(command: string, args: readonly string[], cwd: string, log: (line: string) => void): Promise<void> {
   log(`$ ${command} ${args.join(' ')}  (in ${cwd})`);
   await exec(command, args, { cwd, maxBuffer: 64 * 1024 * 1024 }).catch((error: { stderr?: string; message: string }) => {
@@ -34,7 +29,6 @@ export async function packageVersion(todaeDir: string): Promise<string> {
 
 export type Checkout = { ref: string; sha: string; dirty: boolean };
 
-/** This checkout: its branch (or GITHUB_REF_NAME in CI), SHA, and whether todae's files have local changes. */
 export async function describeCheckout(): Promise<Checkout> {
   const sha = await git(['rev-parse', 'HEAD']);
   const branch = process.env.GITHUB_REF_NAME || (await git(['rev-parse', '--abbrev-ref', 'HEAD']));
@@ -49,11 +43,6 @@ export async function buildCurrent(log: (line: string) => void): Promise<void> {
 
 export type BuiltRef = { ref: string; sha: string; todaeDir: string; cleanup(): Promise<void> };
 
-/**
- * Checks `ref` out in a temporary worktree, installs it and builds its
- * package. Fetches the ref from origin first when it isn't known locally,
- * since CI clones are shallow.
- */
 export async function buildRef(ref: string, log: (line: string) => void): Promise<BuiltRef> {
   let sha = await git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).catch(() => '');
   if (!sha) {

@@ -27,7 +27,6 @@ type ShowcaseSettings = {
   mentionAlerts: boolean;
 };
 
-/** A small settings panel built only from Todae parts, so the home page shows the real thing. */
 export function HomeShowcase({ locale }: { locale: Locale }) {
   const copy = DICTIONARIES[locale].homeShowcase;
   const nameId = useId();

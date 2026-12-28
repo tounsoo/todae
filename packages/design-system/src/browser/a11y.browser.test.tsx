@@ -30,11 +30,6 @@ import { ChipCount } from '../components/chipCount.js';
 import { paintedContrast } from '../test/paintedContrast.js';
 import { settle } from '../test/settle.js';
 
-/**
- * axe in a real browser, so roles, names and the top layer are what a screen
- * reader gets. Its color-contrast rule is WCAG 2; Todae checks contrast with
- * APCA when tokens build, so that rule is off here.
- */
 async function violations(root: Element = document.body): Promise<string[]> {
   const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });
   return result.violations.map(
@@ -42,12 +37,6 @@ async function violations(root: Element = document.body): Promise<string[]> {
   );
 }
 
-/**
- * Waits for the page to settle, so an overlay is checked open, not partway
- * through its entry motion. Then axe finds nothing, and no visible text paints
- * below its APCA floor: axe's contrast rule is off, so this is what checks
- * color, and what the dark pass catches that the light one can't.
- */
 async function expectNoViolations() {
   await settle();
   expect(await violations()).toEqual([]);

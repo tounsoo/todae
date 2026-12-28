@@ -9,20 +9,13 @@ const texture = coreColor('gray.900');
 const ink = coreColor('gray.50');
 const muted = coreColor('gray.500');
 
-/** 토대, the name in Hangul, set huge and cropped behind the title. */
 const TEXTURE = '토대';
 
 const PADDING = 80;
-/** The width the title and eyebrow sit in. */
 export const TEXT_WIDTH = OG_IMAGE_SIZE.width - 2 * PADDING;
-/** The height left for the title under the brand row and the eyebrow. */
 export const TITLE_HEIGHT = 300;
 const LINE_HEIGHT = 1.05;
 
-/**
- * Roughly how wide `text` sets, in ems. The renderer cannot measure, so this
- * errs wide: Geist Bold averages about 0.55em a character and Hangul is square.
- */
 export function estimateEms(text: string): number {
   let ems = 0;
   for (const char of text) {
@@ -33,11 +26,6 @@ export function estimateEms(text: string): number {
   return ems;
 }
 
-/**
- * The largest title size, up to 200px, at which the longest word fits the
- * column on one line (a word cannot break) and the lines the whole title
- * wraps to, with slack for line ends, fit the title's height.
- */
 export function titleSize(title: string): number {
   const longest = Math.max(...title.split(/\s+/).map((word) => estimateEms(word)));
   const ems = estimateEms(title) * 1.15;
@@ -46,12 +34,10 @@ export function titleSize(title: string): number {
   return size;
 }
 
-/** Every string the card draws, so the fonts can be cut down to them. The eyebrow draws in capitals. */
 export function ogText(page: OgPage): string {
   return [SITE_NAME, TEXTURE, page.eyebrow.toUpperCase(), page.title].join('');
 }
 
-/** The 1200×630 social image for one page, drawn in Graphite's dark ramp. */
 export function OgCard({ page }: { page: OgPage }) {
   return (
     <div

@@ -24,7 +24,6 @@ const rendered = () => {
   return names;
 };
 
-/** A row the way a long list draws it: memoized, with its item props spread and its handle's props as one prop. */
 const Row = memo(function Row({ name, grip, ...item }: UseReorderItemProps & { name: string; grip: UseReorderHandleProps }) {
   renders.push(name);
   return (
@@ -48,7 +47,6 @@ function List({
   orientation?: Orientation;
   disabled?: boolean;
   dir?: 'rtl';
-  /** Draw the items as memoized rows. */
   memoized?: boolean;
 }) {
   const [items, setItems] = useState(['A', 'B', 'C', 'D']);
@@ -125,7 +123,6 @@ afterEach(() => {
   restore();
 });
 
-/** A point near the start or the end of an item, along the list's axis. */
 function point(name: string, side: 'start' | 'end', orientation: Orientation = 'vertical') {
   const box = rectOf(item(name));
   return orientation === 'vertical'
@@ -153,7 +150,6 @@ function fireDrag(node: Element, type: string, dataTransfer: object, at: { clien
   return event;
 }
 
-/** A mouse drag by the browser's drag and drop: a press on the handle, then dragstart on its item. */
 function mouseDrag(name: string, orientation?: Orientation) {
   const dataTransfer = stubDataTransfer();
   fireEvent.pointerDown(screen.getByTestId(`handle-${name}`), { button: 0, pointerType: 'mouse' });
@@ -166,12 +162,10 @@ function mouseDrag(name: string, orientation?: Orientation) {
       fireDrag(source, 'dragend', dataTransfer);
     },
     end: () => fireDrag(source, 'dragend', dataTransfer),
-    /** A drag event of this drag on any element, such as a list, at a point. */
     on: (node: Element, type: string, at: { clientX: number; clientY: number }) => fireDrag(node, type, dataTransfer, at),
   };
 }
 
-/** A finger on a handle, which drags on pointer events rather than the browser's drag. */
 function touch(name: string, orientation?: Orientation) {
   const start = point(name, 'start', orientation);
   const fire = (target: EventTarget, type: string, at: { clientX: number; clientY: number }, pointerId = 7) =>
@@ -181,7 +175,6 @@ function touch(name: string, orientation?: Orientation) {
   fire(screen.getByTestId(`handle-${name}`), 'pointerdown', start);
   return {
     nudge: () => fire(window, 'pointermove', { clientX: start.clientX + 1, clientY: start.clientY + 1 }),
-    /** A move this far along x from the press. */
     by: (dx: number) => fire(window, 'pointermove', { clientX: start.clientX + dx, clientY: start.clientY }),
     move: (target: string, side: 'start' | 'end', pointerId?: number) => fire(window, 'pointermove', point(target, side, orientation), pointerId),
     up: (target: string, side: 'start' | 'end', pointerId?: number) => fire(window, 'pointerup', point(target, side, orientation), pointerId),
@@ -498,7 +491,6 @@ function Board({
 
 const orderIn = (list: Key) =>
   [...screen.getByTestId(`list-${list}`).querySelectorAll('li')].map((node) => node.textContent!.replace('::', ''));
-/** A point in a list, below its items. */
 const below = (list: Key) => ({ clientX: leftOf(screen.getByTestId(`list-${list}`)) + 5, clientY: 390 });
 
 it('moves an item dragged to another list of its group, and shows the line only in the list under the pointer', () => {
@@ -648,7 +640,6 @@ function nestedLayout() {
     }) ?? null;
 }
 
-/** An outer list of O1 and O2, with an inner list of the same group inside O2, or inside O1 with `inO1`. */
 function Nested({
   onOuter,
   onBetween,

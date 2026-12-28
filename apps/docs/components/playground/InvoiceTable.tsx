@@ -55,10 +55,6 @@ function RowMenu({ invoice, kit, actions, more }: { invoice: Invoice; kit: Kit; 
   );
 }
 
-/**
- * The invoice list: sorted by a column, four to a page, each row with its own
- * menu. The id opens the invoice's details.
- */
 export function InvoiceTable({
   invoices,
   kit,
@@ -70,7 +66,6 @@ export function InvoiceTable({
   invoices: readonly Invoice[];
   kit: Kit;
   actions: InvoiceActions;
-  /** The glyph on each row's menu button. */
   more: ReactNode;
   className?: string;
   landmarkPrefix?: string;

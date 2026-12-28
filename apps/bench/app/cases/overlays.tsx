@@ -1,4 +1,3 @@
-/** Overlay parts: menus, popovers, tooltips, dialogs, sheets and toasts. */
 import {
   BottomSheet,
   Button,

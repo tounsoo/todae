@@ -16,11 +16,6 @@ export { expect } from '@playwright/test';
 const frames = (page: Page) =>
   page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
-/**
- * Waits for the page to hydrate, then runs its timers a minute at a time until the page stops
- * changing, so a demo that plays out on a timer, such as Attachment's upload or Steps' plan, is
- * checked in its end state.
- */
 export async function settle(page: Page) {
   // Demos start their timers in effects, which run only once React has hydrated the page.
   await page.waitForFunction(() => Object.keys(document.body).some((key) => key.startsWith('__reactFiber')));

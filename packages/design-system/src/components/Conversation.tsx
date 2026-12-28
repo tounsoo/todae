@@ -94,11 +94,6 @@ function distanceToEnd(el: HTMLElement): number {
   return el.scrollHeight - el.clientHeight - el.scrollTop;
 }
 
-/**
- * A conversation of messages that keeps the newest one in view while it
- * grows. It follows the end of the conversation until the reader scrolls up,
- * and Conversation.ScrollButton brings them back.
- */
 function Root({ announceMessages = true, className, ...props }: ConversationRootProps) {
   const viewport = useRef<HTMLElement | null>(null);
   const content = useRef<HTMLDivElement | null>(null);
@@ -218,11 +213,6 @@ function Root({ announceMessages = true, className, ...props }: ConversationRoot
   );
 }
 
-/**
- * The scroller. It opens at the end, follows it while the content grows, and
- * stops following when the reader scrolls up. Its content box is padded by a
- * focus ring's room, as ScrollArea's is.
- */
 function Viewport({ 'aria-label': ariaLabel, className, ref, onScroll, onFocus, onBlur, children, ...props }: ConversationViewportProps) {
   const context = useConversation('Viewport');
   const inner = useRef<HTMLDivElement>(null);
@@ -269,13 +259,6 @@ function Viewport({ 'aria-label': ariaLabel, className, ref, onScroll, onFocus, 
   );
 }
 
-/**
- * Holds the messages. When an `article` in it takes `aria-busy="true"`, as
- * Message.Root does while `streaming`, it announces that a message is arriving;
- * when that clears, that it finished, unless the message now holds a
- * `role="alert"`, which speaks for itself, or another message starts at the
- * same time.
- */
 function Content({ className, ref, ...props }: ConversationContentProps) {
   const context = useConversation('Content');
   const refs = useComposedRefs(context.content, ref);
@@ -354,11 +337,6 @@ function Content({ className, ref, ...props }: ConversationContentProps) {
   return <div {...props} ref={refs} className={cx(styles.content, className)} />;
 }
 
-/**
- * A button over the end of the viewport that scrolls to the newest message,
- * hidden while the reader is at the end. With no children it
- * shows the chevron glyph and is named by the `scrollToLatest` string.
- */
 function ScrollButton({ 'aria-label': ariaLabel, onClick, className, children, ref, ...props }: ConversationScrollButtonProps) {
   const context = useConversation('ScrollButton');
   const strings = useStrings();

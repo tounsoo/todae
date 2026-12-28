@@ -7,66 +7,34 @@ import { createAsyncGate, type AsyncLoad } from './load.js';
 import type { ComboboxFilterOptions, ComboboxOption } from './types.js';
 
 export type OptionListConfig = {
-  /** The listbox's DOM id. Each row's id is built from it. */
   listboxId: string;
-  /** Sync options, narrowed by `filterOptions`. Ignored when `loadOptions` is set. */
   options?: readonly ComboboxOption[];
-  /** Async options for the trimmed `query`. Read at call time, so an inline function does not reload. */
   loadOptions?: AsyncLoad;
-  /** Loads again when it changes, compared with `Object.is`. */
   loadKey?: string | number;
-  /**
-   * The text the list is for, or null while no list is asked for: nothing loads then. It is
-   * trimmed before the loader or `filterOptions` sees it, so surrounding spaces load nothing new.
-   */
   query: string | null;
-  /** Picks and orders the sync rows for the trimmed query. Loaded options show as the loader returns them. */
   filterOptions?: ComboboxFilterOptions;
-  /**
-   * Which list this is, when one hook shows several, as each mention trigger
-   * word does. Loaded rows and the highlight belong to one scope and never
-   * show in another.
-   */
   scope?: string;
-  /** Whether an enabled option can be picked now. A row that cannot is disabled. */
   canPick?: (option: ComboboxOption) => boolean;
-  /**
-   * The value of one row after the options, such as a create row, or null for
-   * none. Asked only once the list is current, since only then is it known
-   * what the options hold. The row is always enabled.
-   */
   trailing?: (options: readonly ComboboxOption[]) => string | null;
-  /** The row to make active when none is chosen, if it is enabled; else the first. */
   preferred?: string | null;
 };
 
-/** Where `move` sends the highlight: one row down or up, or to an end. */
 export type OptionListMove = 1 | -1 | 'first' | 'last';
 
 export type OptionList = {
-  /** The options to show: the query's, or while its load is out, the last ones this scope loaded. */
   options: readonly ComboboxOption[];
-  /** The trailing row's value, or null. */
   trailing: string | null;
-  /** The values that can be active, in order, the trailing row last. */
   enabledValues: readonly string[];
-  /** False while the options shown were loaded for another query, `loadKey` or run. */
   listIsCurrent: boolean;
   loading: boolean;
-  /** The current load's failure, or null. */
   error: unknown | null;
-  /** True once the current list is in and has no rows and no error. */
   isEmpty: boolean;
-  /** Loads the current query again. */
   retry: () => void;
-  /** Forgets loaded rows and the highlight, and loads again. */
   reset: () => void;
   activeValue: string | null;
   activeId: string | null;
-  /** Chooses the active row, or with null goes back to the default one. */
   highlight: (value: string | null) => void;
   move: (to: OptionListMove) => void;
-  /** The part of the listbox props every option list shares. */
   listboxProps: {
     id: string;
     activeValue: string | null;
@@ -76,7 +44,6 @@ export type OptionList = {
   getOptionProps: (option: ComboboxOption) => OptionListOptionProps;
 };
 
-/** The last settled load, and what it was for. */
 type Loaded = {
   scope: string;
   query: string;
@@ -84,18 +51,11 @@ type Loaded = {
   run: number;
   options: readonly ComboboxOption[];
   error: unknown | null;
-  /** True once a newer load is out, which may be for the same query. */
   pending: boolean;
 };
 
 const EMPTY: readonly ComboboxOption[] = [];
 
-/**
- * The option-list engine `useCombobox` and `useMentions` share: sync or async
- * rows for a query, stale loads discarded, loading, error and retry, the
- * active row and the arrow keys. The consumer adds its own rows' meaning and
- * the keys that pick.
- */
 export function useOptionList(config: OptionListConfig): OptionList {
   const { listboxId, loadKey, canPick, preferred = null } = config;
   const query = config.query === null ? null : config.query.trim();

@@ -8,7 +8,6 @@ import { useModalLayerElement } from './useModalLayerElement.js';
 import { reshowHeldInside } from './usePopoverSync.js';
 import { focusWithoutScroll } from '../internal/revealRing.js';
 
-/** The close reasons a modal `<dialog>` reports by itself. */
 export type ModalDialogCloseReason = 'escape' | 'form' | 'native';
 
 // Chrome may close on Escape even though cancel was prevented. Its close
@@ -17,9 +16,7 @@ const CANCEL_CLOSE_WINDOW_MS = 500;
 
 type Options = {
   dialogRef: RefObject<HTMLDialogElement | null>;
-  /** The element as state, so listeners bind once it mounts. */
   node: HTMLDialogElement | null;
-  /** Mounted, including the exit motion. */
   present: boolean;
   open: boolean;
   dismissOnEscape: boolean;
@@ -27,16 +24,6 @@ type Options = {
   requestClose: (reason: ModalDialogCloseReason) => void;
 };
 
-/**
- * Runs a Todae surface on a modal `<dialog>`: shows it with `showModal()`,
- * holds the browser's own closes so the owner closes it through
- * `onOpenChange` and the exit motion runs, and shows it again where the
- * person was if something closes it while the owner keeps it open.
- *
- * Call it where `showModal()` should run relative to the focus hooks. Pass
- * `closeOnFormSubmit` to the element's `onSubmit` after the consumer's own,
- * and put `closedby` on the element.
- */
 export function useModalDialog({
   dialogRef,
   node,

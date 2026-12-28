@@ -65,7 +65,6 @@ describe('token consistency across component styles', () => {
   // A ring drawn on any other element must be marked data-todae-focus-ring
   // where the component renders it; revealRing.browser.test.tsx checks each.
   it('marks every focus ring drawn off the focused element and its ancestors', () => {
-    /** The compound selector a complex selector styles: what follows its last combinator. */
     const subject = (selector: string) => {
       let depth = 0;
       let start = 0;

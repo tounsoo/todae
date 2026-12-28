@@ -48,7 +48,6 @@ const docsPathMap = (
 const docsPaths = Object.keys(docsPathMap);
 const docsOther = ['@tounsoo/todae', '@tounsoo/todae/field', '@tounsoo/todae/todae.css', '@tounsoo/todae/schema/components.json', '@tounsoo/todae/tokens.json', '@tounsoo/todae/tokens-builder', '@tounsoo/todae/eslint', '@tounsoo/todae/stylelint', '@tounsoo/todae/test-setup'];
 
-/** Every file a built module pulls in, following relative imports. */
 function closure(file: string, seen = new Set<string>()): Set<string> {
   if (seen.has(file)) return seen;
   seen.add(file);

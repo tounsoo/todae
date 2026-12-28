@@ -10,18 +10,11 @@
 // effect, and an overlay that shows its popover in its own layout effect is
 // shown by the time its parts read it.
 
-/**
- * The stages, in the order they run. A later stage reads what every earlier
- * one wrote: the scroll arrows' sizes, then which arrows show, then a tab
- * list's scroll to its selected tab, which goes by the arrows shown.
- */
 export const STAGE = { measure: 0, show: 1, reveal: 2 } as const;
 type Stage = (typeof STAGE)[keyof typeof STAGE];
 
 export type LayoutJob = {
-  /** Reads layout. It shouldn't write anything that changes layout. */
   read?: () => void;
-  /** Writes what the read found. */
   write?: () => void;
 };
 
@@ -77,17 +70,11 @@ function schedule(yieldFirst = false) {
   else queueMicrotask(flush);
 }
 
-/**
- * Queues `job` at `stage` under `key`. A key queued again before the batch
- * runs keeps its place and takes the newer job, so a part that several
- * observers report in one callback measures once.
- */
 export function queueLayout(key: object, stage: Stage, job: LayoutJob) {
   queues[stage]!.set(key, job);
   schedule();
 }
 
-/** Drops whatever `key` has queued, as a part does when it stops. */
 export function cancelLayout(key: object) {
   for (const jobs of queues) jobs.delete(key);
   running?.delete(key);

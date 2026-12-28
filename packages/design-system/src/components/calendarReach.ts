@@ -2,21 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-/** How far from the anchor isDateDisabled has been checked, and the nearest days it ruled out. */
 type ReachScan = {
   anchor: Temporal.PlainDate;
   isDateDisabled: (date: Temporal.PlainDate) => boolean;
   min: Temporal.PlainDate | undefined;
   max: Temporal.PlainDate | undefined;
-  /** The earliest and latest days checked. */
   below: Temporal.PlainDate;
   above: Temporal.PlainDate;
-  /** The days beside the nearest ones ruled out, once found. */
   first: Temporal.PlainDate | null;
   last: Temporal.PlainDate | null;
 };
 
-/** The scan a calendar keeps between renders, such as in a ref. */
 type ReachCache = { current: ReachScan | null };
 
 type ReachLimits = {
@@ -25,10 +21,6 @@ type ReachLimits = {
   isDateDisabled: ((date: Temporal.PlainDate) => boolean) | undefined;
 };
 
-/**
- * The first and last days a range can reach, null where nothing stops it. Until
- * the scan is done, they stop at the days checked so far.
- */
 type Reach = { first: Temporal.PlainDate | null; last: Temporal.PlainDate | null; done: boolean };
 
 const compare = (a: Temporal.PlainDate, b: Temporal.PlainDate) => Temporal.PlainDate.compare(a, b);
@@ -36,14 +28,6 @@ const compare = (a: Temporal.PlainDate, b: Temporal.PlainDate) => Temporal.Plain
 const sameDate = (a: Temporal.PlainDate | undefined, b: Temporal.PlainDate | undefined) =>
   a === b || (a !== undefined && b !== undefined && a.equals(b));
 
-/**
- * The first and last days a range from the anchor can reach: min and max, or
- * nearer, the days beside the nearest ones isDateDisabled rules out. Only the
- * shown month's days are drawn, so days are checked only as far as it reaches,
- * and each day once while the anchor, isDateDisabled, min and max stay the
- * same, which the cache remembers. A call checks at most `budget` days; the
- * next call with the same cache goes on from there.
- */
 function reachFrom(
   cache: ReachCache,
   anchor: Temporal.PlainDate,
@@ -84,23 +68,11 @@ function reachFrom(
   };
 }
 
-/** About two years of days: the most a render checks for a range's reach. */
 const SCAN_DAYS = 732;
-/** Days checked between two looks at the clock while a frame goes on with a scan. */
 const SCAN_CHUNK_DAYS = 32;
-/** How long a frame may go on checking after a render, in milliseconds. */
 const SCAN_SLICE_MS = 8;
-/** Renders in a row that start an unfinished scan over with a new isDateDisabled before development says so. */
 const RESTARTS_TOLD = 3;
 
-/**
- * The reach of a range started on `anchor` over the shown month, null with no first
- * pick. A render checks at most SCAN_DAYS days. A far jump with an isDateDisabled that
- * rules out little would check millions in one render, so the rest of the scan runs in
- * slices between frames, and until it reaches a day, that day can't end the range. A
- * scan that hasn't finished starts over when the anchor or a limit changes, goes on
- * toward the new month when the month changes, and stops on unmount.
- */
 export function useReach(
   anchor: Temporal.PlainDate | null,
   month: Temporal.PlainYearMonth | null,

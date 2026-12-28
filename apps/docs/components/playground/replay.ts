@@ -15,7 +15,6 @@ for (const row of (catalog as { tokens: Row[] }).tokens) {
   if ((row.context === null || row.context === 'standard') && !ROWS.has(row.path)) ROWS.set(row.path, row);
 }
 
-/** The override or catalog value a token resolves to, following aliases. */
 function resolve(path: string, overrides: ThemeOverride): unknown {
   const typed = (overrides as Record<string, unknown>)[path];
   if (typed !== undefined) return typed;
@@ -24,7 +23,6 @@ function resolve(path: string, overrides: ThemeOverride): unknown {
   return row.ref ? resolve(row.ref, overrides) : row.cssValue;
 }
 
-/** A duration token in ms. */
 function durationOf(path: string, overrides: ThemeOverride): number {
   const value = resolve(path, overrides);
   if (typeof value === 'string') {
@@ -36,12 +34,10 @@ function durationOf(path: string, overrides: ThemeOverride): number {
   return toMs(n, unit);
 }
 
-/** Seconds as ms, rounded to a thousandth so 0.07s reads 70ms, not 70.00000000000001ms. */
 function toMs(n: number, unit: 'ms' | 's'): number {
   return unit === 's' ? Math.round(n * 1_000_000) / 1000 : n;
 }
 
-/** A cubicBezier token as the CSS `cubic-bezier()` the browser reports. */
 function easingOf(path: string, overrides: ThemeOverride): string {
   const value = resolve(path, overrides);
   if (typeof value === 'string') return value.trim();
@@ -51,7 +47,6 @@ function easingOf(path: string, overrides: ThemeOverride): string {
 export type Timing = { duration: number; easing: string };
 export type ReadoutRow = { surface: Surface; enter: Timing; exit: Timing | null };
 
-/** Each surface the replay plays, and the tokens its enter and exit read. */
 const SURFACE_TOKENS = {
   popover: { enter: ['popover.motion.duration.enter', 'popover.motion.easing.enter'], exit: ['popover.motion.duration.exit', 'popover.motion.easing.exit'] },
   tooltip: { enter: ['tooltip.motion.duration.enter', 'tooltip.motion.easing.enter'], exit: null },
@@ -67,7 +62,6 @@ const SURFACE_TOKENS = {
 export type Surface = keyof typeof SURFACE_TOKENS;
 const READOUT_SURFACES = Object.keys(SURFACE_TOKENS) as Surface[];
 
-/** Readout rows by surface. */
 export function bySurface(rows: ReadoutRow[]): Record<Surface, ReadoutRow> {
   return Object.fromEntries(rows.map((row) => [row.surface, row])) as Record<Surface, ReadoutRow>;
 }
@@ -76,7 +70,6 @@ function timing([duration, easing]: readonly [string, string], overrides: ThemeO
   return { duration: durationOf(duration, overrides), easing: easingOf(easing, overrides) };
 }
 
-/** What each surface plays under `overrides`, in the order the readout lists them. */
 export function motionReadout(overrides: ThemeOverride): ReadoutRow[] {
   return READOUT_SURFACES.map((surface) => {
     const tokens = SURFACE_TOKENS[surface];
@@ -84,11 +77,6 @@ export function motionReadout(overrides: ThemeOverride): ReadoutRow[] {
   });
 }
 
-/**
- * The overrides that play every motion duration `factor` times as long, to lay
- * over `overrides`. Each is set from what it resolves to, so a feel slows as a
- * whole. Delays before a tip or submenu shows are not motion and stay as they are.
- */
 export function slowMotion(overrides: ThemeOverride, factor: number): ThemeOverride {
   if (factor === 1) return {};
   const out: Record<string, unknown> = {};
@@ -99,15 +87,6 @@ export function slowMotion(overrides: ThemeOverride, factor: number): ThemeOverr
   return out as ThemeOverride;
 }
 
-/**
- * The overrides that turn on the motions Todae ships at 0 (decision 0013), so
- * the preview shows them: popovers and cold tips slide in from their trigger,
- * a switched tab panel and a step's status fade, a picked check grows in, and
- * the other controls' hover colors fade. The fades take the feel's reveal step,
- * the checks its selection step, and the hover fades the step Button's hover
- * fade takes (`control.motion.duration`), as hover and selection changes do. A value the theme already sets stays, even
- * 0, so the switch never hides what a theme chose.
- */
 export function optInMotion(overrides: ThemeOverride): ThemeOverride {
   const ms = (path: string) => ({ value: durationOf(path, overrides), unit: 'ms' });
   const reveal = ms('motion.reveal.duration.enter');
@@ -127,19 +106,11 @@ export function optInMotion(overrides: ThemeOverride): ThemeOverride {
 }
 
 export type Cue = 'open' | 'close' | 'dialog-open' | 'dialog-close' | 'toast-show' | 'toast-dismiss' | 'done';
-/** One thing the replay does, `at` ms from the press. */
 export type ReplayStep = { at: number; cue: Cue };
 
-/** How long each surface rests once in, and the pause between acts, at normal speed. */
 const HOLD = 700;
 const GAP = 250;
 
-/**
- * When Play motion does what, in ms from the press: first the surfaces that
- * open together without taking focus (popover, tip, tab, step, check), then
- * a toast. Never the dialog, whose modal takes focus: it has its own button
- * (`dialogCues`). `slow` stretches the rests as slow motion stretches the motion.
- */
 export function replayCues(rows: ReadoutRow[], slow: number): ReplayStep[] {
   const row = bySurface(rows);
   const hold = HOLD * slow;
@@ -159,7 +130,6 @@ export function replayCues(rows: ReadoutRow[], slow: number): ReplayStep[] {
   return out;
 }
 
-/** When the dialog's own replay opens it, closes it after its rest, and is done once it has gone. */
 export function dialogCues(rows: ReadoutRow[], slow: number): ReplayStep[] {
   const { dialog } = bySurface(rows);
   const close = dialog.enter.duration + HOLD * slow;

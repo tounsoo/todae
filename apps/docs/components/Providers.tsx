@@ -52,7 +52,6 @@ const AppearanceChoice = createContext<{ appearance: Appearance; setAppearance: 
   setAppearance,
 });
 
-/** The reader's light or dark choice, kept in local storage. */
 export function useAppearanceChoice() {
   return useContext(AppearanceChoice);
 }

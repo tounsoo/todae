@@ -33,15 +33,9 @@ import styles from './Scheduler.module.css';
 // left out are one number line: day 1 is 0 to 540, day 2 is 540 to 1080.
 // useLaneDrag sees those numbers; these helpers turn them into times and back.
 
-/** One day's open hours on the axis, from `start` to `end`, opening at `opens`. */
 export type Segment = { day: Temporal.PlainDate; start: number; end: number; opens: Temporal.ZonedDateTime };
 export type Timeline = { segments: readonly Segment[]; range: { start: number; end: number } };
 
-/**
- * The axis for `days`, each open from `opens` to `closes` in `timeZone`. Units are elapsed minutes,
- * so a day that changes its clock is as long as it really is. A wall time a clock change skips
- * or repeats becomes the later or the earlier one, as Temporal's `compatible` does.
- */
 export function timeline({
   days,
   opens,
@@ -64,15 +58,10 @@ export function timeline({
   return { segments, range: { start: 0, end: start } };
 }
 
-/**
- * The segment a point is in. The end of one day and the start of the next are the same point, so
- * `edge` says which side it belongs to: a start is in the later day, an end in the earlier one.
- */
 export function segmentAt(axis: Timeline, units: number, edge: 'start' | 'end' = 'start'): Segment | null {
   return axis.segments.find((segment) => (edge === 'start' ? units >= segment.start && units < segment.end : units > segment.start && units <= segment.end)) ?? null;
 }
 
-/** Where `at` sits on the axis, or null outside open hours. */
 export function toUnits(axis: Timeline, at: Temporal.ZonedDateTime, edge: 'start' | 'end' = 'start'): number | null {
   for (const segment of axis.segments) {
     const minutes = (at.epochMilliseconds - segment.opens.epochMilliseconds) / 60_000;
@@ -82,13 +71,11 @@ export function toUnits(axis: Timeline, at: Temporal.ZonedDateTime, edge: 'start
   return null;
 }
 
-/** The time at a point on the axis, or null outside it. */
 export function fromUnits(axis: Timeline, units: number, edge: 'start' | 'end' = 'start'): Temporal.ZonedDateTime | null {
   const segment = segmentAt(axis, units, edge);
   return segment ? segment.opens.add({ minutes: units - segment.start }) : null;
 }
 
-/** Every `step` minutes from each day's opening, with each closing, for `useLaneDrag`'s `grid`. */
 export function snapGrid(axis: Timeline, step: number): number[] {
   const points = new Set<number>();
   for (const segment of axis.segments) {
@@ -103,13 +90,8 @@ export function snapGrid(axis: Timeline, step: number): number[] {
 // Two bookings that share one and overlap conflict, on whatever lanes they sit.
 
 export type Booking = { id: string; start: number; end: number; keys: readonly string[] };
-/** A window nothing may use: `keys` it closes, or every key. */
 export type ClosedWindow = { start: number; end: number; keys: readonly string[] | 'all'; reason: string };
 
-/**
- * What stands in `item`'s way: the closed windows it overlaps, the bookings that share a key with
- * it and overlap it, and those that share a key and sit less than `buffer` away.
- */
 export function findConflicts(item: Booking, others: readonly Booking[], { closed = [], buffer = 0 }: { closed?: readonly ClosedWindow[]; buffer?: number } = {}) {
   const shut = closed.filter((window) => window.start < item.end && item.start < window.end && (window.keys === 'all' || window.keys.some((key) => item.keys.includes(key))));
   const overlaps: { id: string; key: string }[] = [];
@@ -131,9 +113,7 @@ const DAYS = ['2027-06-02', '2027-06-03', '2027-06-04'].map((day) => Temporal.Pl
 const OPENS = Temporal.PlainTime.from('09:00');
 const CLOSES = Temporal.PlainTime.from('18:00');
 const AXIS = timeline({ days: DAYS, opens: OPENS, closes: CLOSES, timeZone: ZONE });
-/** The longest talk, a whole day, so a talk an end drag made long still fits the dialog. */
 const LONGEST = 540;
-/** Minutes a stage needs between talks. */
 const CHANGEOVER = 10;
 const SHORTEST = 15;
 
@@ -165,13 +145,11 @@ const place = (stage: string, day: number, time: string, minutes: number): Place
   return { stage, starts, ends: starts.add({ minutes }) };
 };
 
-/** Breaks and keynotes on every stage, drawn as bands, and each stage's and speaker's closed hours. */
 const BANDS = [
   { day: 0, from: '09:00', to: '10:00', label: 'Opening keynote' },
   ...DAYS.map((_, day) => ({ day, from: '12:30', to: '13:30', label: 'Lunch' })),
   { day: 2, from: '17:00', to: '18:00', label: 'Closing keynote' },
 ];
-/** A window on `day` from `from` to `to` on the axis. */
 const span = (day: number, from: string, to: string) => ({ start: toUnits(AXIS, zoned(day, from), 'start')!, end: toUnits(AXIS, zoned(day, to), 'end')! });
 const CLOSED: ClosedWindow[] = [
   ...BANDS.map(({ day, from, to, label }) => ({ ...span(day, from, to), keys: 'all' as const, reason: `Overlaps ${label}` })),
@@ -207,12 +185,10 @@ const SPEAKERS = [...new Set(TALKS.flatMap((talk) => talk.speakers))].sort();
 const stageOf = (id: string) => STAGES.find((stage) => stage.id === id)!;
 const keysOf = (talk: Talk, stage: string) => [`stage:${stage}`, ...talk.speakers.map((name) => `speaker:${name}`)];
 
-/** A talk's place on the axis, which `useLaneDrag` and the rules read. */
 function laneOf(at: Place): LanePlace {
   return { lane: at.stage, start: toUnits(AXIS, at.starts, 'start')!, end: toUnits(AXIS, at.ends, 'end')! };
 }
 
-/** Whether `id` may go to `to`. Blocked: a closed window, a stage or speaker already busy, past closing, or an unrecorded stage. A warning: a full room, a tight changeover, or the same track at once. */
 export function verdictFor(talks: readonly Talk[], id: string, to: LanePlace): LaneVerdict | null {
   const talk = talks.find((each) => each.id === id)!;
   const stage = stageOf(to.lane);
@@ -244,7 +220,6 @@ export function verdictFor(talks: readonly Talk[], id: string, to: LanePlace): L
   return { level: 'warning', reason: warnings.join('. '), with: [...near.map((each) => each.id), ...sameTrack.map(({ talk: other }) => other.id)] };
 }
 
-/** The earliest place on `stage` with no warning, or else the earliest no rule blocks, every quarter hour from day 1. */
 function firstFree(talks: readonly Talk[], talk: Talk, stage: string): LanePlace | null {
   let allowed: LanePlace | null = null;
   for (let start = AXIS.range.start; start + talk.length <= AXIS.range.end; start += 15) {
@@ -277,7 +252,6 @@ type Shared = {
   range: Timeline['range'];
 };
 
-/** Where a drag would put a talk in this stage, with what the rules say about it. */
 const Preview = memo(function Preview({ drag, stage, locale, range }: { drag: UseLaneDragResult['drag']; stage: string; locale: string; range: Timeline['range'] }) {
   const change = useLaneDragState(drag, (state) => (state?.to?.lane === stage ? state : null));
   if (change?.to == null) return null;
@@ -298,7 +272,6 @@ const Preview = memo(function Preview({ drag, stage, locale, range }: { drag: Us
   );
 });
 
-/** A talk's menu. A placed talk passes what it shows as `children`, so the talk is its button. */
 function TalkMenu({ talk, talks, move, edit, trigger, name, children }: Pick<Shared, 'talks' | 'move' | 'edit'> & { talk: Talk; trigger?: RefObject<HTMLButtonElement | null>; name: string; children?: ReactNode }) {
   return (
     <Menu.Root>
@@ -316,7 +289,6 @@ function TalkMenu({ talk, talks, move, edit, trigger, name, children }: Pick<Sha
   );
 }
 
-/** A talk's moves, each asked of the rules. Menu mounts its items on the first open, so a menu nobody opened checks nothing. */
 function TalkMoves({ talk, talks, move, edit }: Pick<Shared, 'talks' | 'move' | 'edit'> & { talk: Talk }) {
   const at = talk.at ? laneOf(talk.at) : null;
   const open = (to: LanePlace | null) => (to !== null && verdictFor(talks, talk.id, to)?.level !== 'blocked' ? to : null);
@@ -355,7 +327,6 @@ function TalkMoves({ talk, talks, move, edit }: Pick<Shared, 'talks' | 'move' | 
   );
 }
 
-/** With a speaker picked, their talks are marked and the rest recede. */
 type Highlight = 'picked' | 'dimmed' | undefined;
 
 function Block({ talk, highlight, ...shared }: Shared & { talk: Talk; highlight: Highlight }) {
@@ -437,7 +408,6 @@ function QueueCard({ talk, highlight, ...shared }: Shared & { talk: Talk; highli
 
 // ─── The dialog ────────────────────────────────────────────────────────────
 
-/** Picks a talk's stage, day, start and length, for the keyboard and anyone who can't drag. */
 function PlaceForm({ talk, talks, locale, onSave }: { talk: Talk; talks: readonly Talk[]; locale: string; onSave: (to: LanePlace, verdict: LaneVerdict | null) => void }) {
   const ids = { stage: useId(), day: useId(), start: useId(), length: useId(), title: useId() };
   // Where the fields start: the talk's place, or for a queued talk the first free time on the main

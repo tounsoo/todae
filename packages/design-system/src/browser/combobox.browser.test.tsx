@@ -13,7 +13,6 @@ import {
   type ComboboxOption,
 } from '../index.js';
 
-/** vitest types the session without its methods; Playwright's session has `send`. */
 const session = () => cdp() as unknown as { send(method: string, params?: object): Promise<unknown> };
 
 type AXNode = { role?: { value?: string }; name?: { value?: string } };
@@ -23,7 +22,6 @@ function frameIds(tree: FrameTree): string[] {
   return [tree.frame.id, ...(tree.childFrames ?? []).flatMap(frameIds)];
 }
 
-/** The name Chromium's own accessibility tree gives each node of a role, in every frame. */
 async function axNames(role: string): Promise<string[]> {
   const { frameTree } = (await session().send('Page.getFrameTree')) as { frameTree: FrameTree };
   const names: string[] = [];

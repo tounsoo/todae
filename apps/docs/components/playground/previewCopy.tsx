@@ -3,21 +3,16 @@ import type { ReactNode } from 'react';
 import type { Locale } from '../../lib/i18n/config';
 import type { ActivityEntry, Folder, Invoice, InvoiceStatus } from './billing';
 
-/** A reply as the page shows it, and the markdown Copy puts on the clipboard. */
 export type PreviewReply = { content: ReactNode; source: string };
 
 export type Person = { name: string; role: string };
 
-/** The preview's words in one language. Product, plan, customer and file names stay as they are. */
 export type PreviewCopy = {
-  /** The currency the made-up amounts are in. */
   currency: string;
-  /** The made-up invoices the page starts with, in this locale's money. */
   invoices: readonly Invoice[];
   user: { name: string; initials: string };
   page: string;
   greeting: string;
-  /** Under the greeting, with the count of invoices past due. */
   searchHint: (overdue: number) => ReactNode;
   search: string;
   invite: string;
@@ -106,7 +101,6 @@ export type PreviewCopy = {
   assistant: string;
   you: string;
   question: string;
-  /** The assistant's reply, then the one Regenerate swaps in. */
   answers: readonly [PreviewReply, PreviewReply];
   replyActions: string;
   yourMessageActions: string;
@@ -121,7 +115,6 @@ export type PreviewCopy = {
   people: string;
   noOneMatches: string;
   directory: Record<'mina' | 'grace' | 'alan', Person>;
-  /** What follows the mention of Mina in a message already sent. */
   mentionTail: string;
   notifications: string;
   mentions: string;
@@ -138,7 +131,6 @@ export type PreviewCopy = {
   loadingActivity: string;
   files: string;
   fileDetails: string;
-  /** What the Files card says about each file, by its tree value. */
   fileMeta: Record<'exports/q3.csv' | 'exports/q2.csv' | 'contracts', string>;
   storage: string;
   invoiceSettings: string;
@@ -158,7 +150,6 @@ const searchKeys = (
   </>
 );
 
-/** The made-up invoices, newest first, with the amount each locale bills in. The page's today is 2026-10-14. */
 const SEED = [
   { id: 'INV-1045', customer: 'Umbrella', due: '2026-10-28', status: 'draft', usd: 1240, krw: 1_650_000 },
   { id: 'INV-1044', customer: 'Initech', due: '2026-10-02', status: 'overdue', usd: 2015.5, krw: 2_690_000 },

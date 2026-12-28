@@ -16,10 +16,6 @@ const UNION_LINE_LENGTH = 40;
 
 const OPENERS: Record<string, string> = { '(': ')', '<': '>', '[': ']', '{': '}' };
 
-/**
- * Splits a type at its top-level ` | `, leaving unions inside brackets, generics and strings whole.
- * A top-level function or conditional type is one member: its unions belong to its return or branches.
- */
 export function unionMembers(type: string): string[] {
   // A leading `|`, as in a union written one member per line, is not a separator.
   const source = type.replace(/^\s*\|\s+/, '');

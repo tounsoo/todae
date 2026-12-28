@@ -28,10 +28,6 @@ const focused = () => document.activeElement?.textContent;
 // Lets DOM changes made outside a render reach the observer first.
 const frame = () => act(() => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))));
 
-/**
- * Swaps in a ResizeObserver that reports only when told, and returns a call
- * that reports a size for everything observed, as the browser would.
- */
 function fakeResize() {
   const observers: { cb: ResizeObserverCallback; targets: Set<Element> }[] = [];
   globalThis.ResizeObserver = class {

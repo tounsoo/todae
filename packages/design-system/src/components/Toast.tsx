@@ -116,7 +116,6 @@ function ToastItem<T extends object>({
   toast: ToastRecord<T>;
   toaster: Toaster<T>;
   paused: boolean;
-  /** Whether focus is in the region, while which the toast is a layer on the Escape stack. */
   escapable: boolean;
   swipeable: boolean;
   swipeDirection: ToastSwipeDirection;
@@ -224,15 +223,6 @@ function ToastItem<T extends object>({
 
 const Item = /* @__PURE__ */ memo(ToastItem) as typeof ToastItem;
 
-/**
- * Where toasts show. Render one near the app root; it renders where you put
- * it, so it takes the theme there, and while a modal is open it sits inside
- * the modal and takes its theme. The toasts sit in a `popover="manual"`
- * element in the top layer, and move into the modal `<dialog>` in front of
- * Todae's modal stack while one is open, as everything outside a modal is
- * inert. Each new toast shows the popover again, in front of overlays opened
- * since.
- */
 function Region<T extends object = object>({
   toaster,
   children,
@@ -371,11 +361,6 @@ function Region<T extends object = object>({
   );
 }
 
-/**
- * One toast. Every tone is read once, politely, through the region's live
- * list: a role="alert" inside it could be read twice, and again each time
- * the region moves into or out of a dialog.
- */
 function Root({ tone, className, ...props }: ToastRootProps) {
   const item = useContext(ItemContext);
   const resolved = tone ?? item?.toast.tone ?? 'info';
@@ -388,7 +373,6 @@ function Root({ tone, className, ...props }: ToastRootProps) {
   );
 }
 
-/** A slot for any icon. Hidden from assistive technology unless it says otherwise. */
 function Icon({ className, ...props }: ToastIconProps) {
   return <span aria-hidden {...props} className={cx(styles.icon, className)} />;
 }
@@ -401,7 +385,6 @@ function Description({ className, ...props }: ToastDescriptionProps) {
   return <div {...props} className={cx(styles.description, className)} />;
 }
 
-/** A secondary Button.Root that dismisses the toast after `onClick`, unless it calls `preventDefault()`. */
 function Action(props: ButtonRenderedProps): ReactElement;
 function Action(props: ButtonActionProps): ReactElement;
 // Last, so ComponentProps reads ToastActionProps and a wrapper typed with it can pass it on.
@@ -420,7 +403,6 @@ function Action({ variant = 'secondary', onClick, className, ...props }: ToastAc
   );
 }
 
-/** A ghost Button.Root that dismisses the toast. Named by the `dismiss` string unless its own text names it. */
 function Close({ onClick, className, ...props }: ToastCloseProps) {
   const item = useContext(ItemContext);
   return (

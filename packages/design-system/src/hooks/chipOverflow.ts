@@ -3,20 +3,14 @@ export type ChipOverflowInput = {
   g: number;
   c: number[];
   p: number;
-  /** Input minimum. The same reserve is used while chips are folded, so the input stays on the +N row. */
   m?: number;
   R?: number;
-  /**
-   * Measured width of the "…" probe. Ignored. The probe stays in the measure DOM so
-   * Field.ChipInput server markup keeps its child order.
-   */
   minChip?: number;
 };
 
 export type ChipOverflowPlan = {
   visible: number;
   hidden: number;
-  /** Set when the first visible chip must truncate so the row is not empty. */
   lastChipWidth?: number;
 };
 

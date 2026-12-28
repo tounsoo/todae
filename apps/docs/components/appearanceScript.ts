@@ -1,4 +1,3 @@
-/** Where the docs keep the reader's light or dark pick. */
 export const APPEARANCE_KEY = 'todae-docs-appearance';
 
 function appearanceScript(element: string): string {

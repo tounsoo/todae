@@ -17,11 +17,8 @@ function cost(value: unknown): number {
 type Task = {
   id: string;
   query: string;
-  /** A hit in the top 3 whose ref, title, path or component contains this. */
   match: string;
-  /** The page or name the first suggested call must open. Defaults to the match without its anchor. */
   lands?: string;
-  /** A phrase that belongs to that hit and not to a neighboring section. */
   phrase: string;
   follow: (hit: SearchHit) => unknown;
 };

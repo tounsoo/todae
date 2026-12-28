@@ -1,6 +1,3 @@
-/**
- * `pnpm bench`: the on-demand performance benchmark. See ../README.md.
- */
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -66,10 +63,8 @@ async function listRecords(): Promise<{ file: string; record: BenchRecord }[]> {
 
 const savedRecord = async (name: string) => (await listRecords()).some(({ record, file }) => record.name === name && file.startsWith(RECORDS_DIR));
 
-/** pnpm runs the script in apps/bench; a path the user typed is relative to where they ran pnpm. */
 const fromUser = (path: string) => resolve(process.env.INIT_CWD ?? process.cwd(), path);
 
-/** Finds a record by path, by name (saved records first) or by the SHA it was taken at. */
 export async function findRecord(query: string): Promise<BenchRecord> {
   if (query.endsWith('.json')) return readRecord(fromUser(query));
   const all = await listRecords();

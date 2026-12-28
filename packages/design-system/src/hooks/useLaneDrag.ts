@@ -147,47 +147,35 @@ const INTERACTIVE =
 
 type Part = 'move' | 'start' | 'end' | 'create';
 
-/** The sides of a box, in CSS pixels from the viewport. */
 type Sides = { left: number; right: number; top: number; bottom: number };
 
-/** How far scroll-padding runs in from each side of a box, in CSS pixels. */
 type Insets = { left: number; right: number; top: number; bottom: number };
 
-/** The board on screen: its box, its scrollport, and the part of the scrollport its scroll-padding leaves open. */
 type View = { box: DOMRect; port: Sides; open: Sides };
 
 type Session = {
   pointerId: number;
-  /** Where the press went down. */
   x: number;
   y: number;
-  /** The last pointer position, which a scroll of the board drops at again. */
   last: { x: number; y: number };
   id: string;
   part: Part;
-  /** The item's element, the handle the press started on, and the lane that holds the item. */
   node: Element;
   handle: Element;
   lane: Element | null;
-  /** The board, found when the drag starts. */
   board: HTMLElement | null;
   from: LanePlace | null;
   span: number;
-  /** For a move, how far into the item the press went down, so the item keeps its place under the pointer. */
   offset: number;
-  /** For a create, the value along the axis where the press went down, before snapping. */
   anchor: number;
   started: boolean;
-  /** Whether each lane met in the drag runs right to left, read once per lane. */
   rtl: Map<Element, boolean>;
   frame: number;
-  /** The elements the drag marked, with the value each mark replaced, which the drag's end puts back. */
   marked: Map<Element, Map<Mark, string | null>>;
 };
 
 type Mark = 'data-dragging' | 'data-drop-target' | 'data-conflict';
 
-/** The index of the first grid point `ok` holds for, where `ok` holds from some point on, or the grid's length. */
 function firstWhere(grid: readonly number[], ok: (point: number) => boolean): number {
   let lo = 0;
   let hi = grid.length;
@@ -199,7 +187,6 @@ function firstWhere(grid: readonly number[], ok: (point: number) => boolean): nu
   return lo;
 }
 
-/** The grid point nearest `value`, in a grid with at least one point. */
 function nearest(grid: readonly number[], value: number): number {
   const i = firstWhere(grid, (point) => point >= value);
   const after = grid[i];
@@ -208,25 +195,12 @@ function nearest(grid: readonly number[], value: number): number {
   return before !== undefined && value - before <= after - value ? before : after;
 }
 
-/** The first grid point that is at least `min` and above `floor`. */
 const above = (grid: readonly number[], min: number, floor: number): number | undefined =>
   grid[firstWhere(grid, (point) => point >= min && point > floor)];
 
-/** The last grid point that is at most `max` and below `ceiling`. */
 const below = (grid: readonly number[], max: number, ceiling: number): number | undefined =>
   grid[firstWhere(grid, (point) => point > max || point >= ceiling) - 1];
 
-/**
- * The span a create gesture draws from the press value `anchor` to `pointer`.
- * Dragged forward, the press floors to the grid cell that contains it. Dragged
- * back, that cell runs up to the next grid point, so the pressed slot stays in
- * the span. The end under the pointer snaps to the nearest grid point, the way
- * a resize does. The span runs forward,
- * so a press below the anchor still has `start < end`, and it is at least
- * `minSpan` long. A click (`pointer === anchor`) grows forward by `minSpan` from
- * that cell, so the slot contains the press. It returns null when that length
- * is 0 or no such span fits.
- */
 function spanFromCreate(
   anchor: number,
   pointer: number,
@@ -306,11 +280,6 @@ function spanFromCreate(
   return end > start && end - start >= need && start >= lo && end <= hi ? { start, end } : null;
 }
 
-/**
- * The board's scroll-padding on each side, in pixels, from a length or a percentage of the scrollport.
- * It marks the strip along an edge that something sticky covers, such as a column of lane names, as it
- * does for the browser's own scrolling.
- */
 function scrollPadding(board: HTMLElement): Insets {
   const style = getComputedStyle(board);
   const side = (name: string, size: number) => Math.max(0, pixels(style.getPropertyValue(`scroll-padding-${name}`).trim(), size));
@@ -326,7 +295,6 @@ function samePlace(a: LanePlace | null, b: LanePlace | null): boolean {
   return a === b || (a !== null && b !== null && a.lane === b.lane && a.start === b.start && a.end === b.end);
 }
 
-/** An item's place or span, read from the attributes `getItemProps` wrote on its element, or null when they make no place. */
 function readPlace(node: Element): { from: LanePlace | null; span: number } | null {
   const lane = node.getAttribute(IN);
   if (lane !== null) {
@@ -360,12 +328,6 @@ function createStore(): LaneDragStore & { set: (next: LaneDragChange | LaneCreat
 type Pending = Omit<LaneDragChange, 'verdict'> | Omit<LaneCreateDrag, 'verdict'>;
 type Target = { change: Pending; element: Element | null };
 
-/**
- * The drag engine for one board, made once per hook. It reads the hook's latest options through
- * `options`, publishes the drag to `store`, and reports the dragged item's element to `onActive`
- * when a drag starts and null when it ends. Its window listeners exist only while a press is down,
- * and for a moment after a drop to drop the drop's own click.
- */
 function createLaneDrag(
   id: string,
   options: () => UseLaneDragOptions,
@@ -378,11 +340,9 @@ function createLaneDrag(
   const mine = (element: Element) => element.getAttribute(PARTS) === id;
   const rootOf = (current: Session) => current.node.getRootNode() as Document | ShadowRoot;
 
-  /** Whether the item, its lane and the board a drag reads are all still on the page. A render that removes or replaces one ends the drag. */
   const attached = (current: Session) =>
     current.node.isConnected && current.lane?.isConnected !== false && current.board?.isConnected !== false;
 
-  /** The lane with the key `key` in `node`'s document or shadow root, wherever `node` sits in it. */
   const laneOf = (node: Element, key: string): Element | null => {
     for (const element of (node.getRootNode() as Document | ShadowRoot).querySelectorAll(`[${LANE}]`)) {
       if (mine(element) && element.getAttribute(LANE) === key) return element;
@@ -390,7 +350,6 @@ function createLaneDrag(
     return null;
   };
 
-  /** This board's lane or queue under x, y. */
   const hit = (current: Session, x: number, y: number): { lane: string; element: Element } | { queue: Element } | null => {
     for (let node = rootOf(current).elementFromPoint?.(x, y) ?? null; node; node = node.parentElement) {
       if (!mine(node)) continue;
@@ -401,7 +360,6 @@ function createLaneDrag(
     return null;
   };
 
-  /** The value along the axis at x, y in `lane`, from the lane's own box. */
   const valueAt = (current: Session, lane: Element, x: number, y: number): number => {
     const { range, axis = 'inline' } = options();
     const rect = lane.getBoundingClientRect();
@@ -422,17 +380,14 @@ function createLaneDrag(
     return range.start + (length > 0 ? along / length : 0) * (range.end - range.start);
   };
 
-  /** `value` held between `lo` and `hi`, or undefined when there is no such span. */
   const fit = (value: number, lo: number | undefined, hi: number | undefined): number | undefined =>
     lo === undefined || hi === undefined || lo > hi ? undefined : Math.min(Math.max(value, lo), hi);
 
-  /** `value` on the grid between `lo` and `hi`, and past `floor` and short of `ceiling`, or between `lo` and `hi` when there is no grid. */
   const onGrid = (value: number, lo: number, hi: number, floor = -Infinity, ceiling = Infinity): number | undefined => {
     const { grid } = options();
     return grid?.length ? fit(nearest(grid, value), above(grid, lo, floor), below(grid, hi, ceiling)) : fit(value, lo, hi);
   };
 
-  /** The span of `lane` between the open part's sides, inside the range, or undefined when none of it shows there. */
   const spanIn = (current: Session, lane: Element, open: Sides): { start: number; end: number } | undefined => {
     const { range, axis = 'inline' } = options();
     const a = valueAt(current, lane, open.left, open.top);
@@ -442,7 +397,6 @@ function createLaneDrag(
     return start < end ? { start, end } : undefined;
   };
 
-  /** The place a create would commit at `pointer`, or null when that span doesn't fit. `check` doesn't run, since a create has no item. */
   const createPlace = (current: Session, pointer: number): LanePlace | null => {
     const { range, grid, minSpan = 0 } = options();
     const lane = current.lane;
@@ -454,11 +408,6 @@ function createLaneDrag(
     return { lane: key, start: span.start, end: span.end };
   };
 
-  /**
-   * What a drop at x, y would do and the element it would drop on, or undefined to keep the last one, as for a resize past `minSpan`.
-   * With `held`, the open part of the board the pointer was held inside, off a strip that covers the lanes: the place then lands
-   * wholly in view where it fits there, and inside the range where it doesn't.
-   */
   const locate = (current: Session, x: number, y: number, held: Sides | null): Target | undefined => {
     if (current.part === 'create') {
       const lane = current.lane;
@@ -468,7 +417,6 @@ function createLaneDrag(
     }
     const { range, minSpan = 0 } = options();
     const { id: item, from } = current;
-    /** `pick` inside the span in view, or inside the range when that gives nothing. */
     const within = (lane: Element, pick: (bounds: { start: number; end: number }) => number | undefined) => {
       const seen = held === null ? undefined : spanIn(current, lane, held);
       return (seen === undefined ? undefined : pick(seen)) ?? pick(range);
@@ -498,7 +446,6 @@ function createLaneDrag(
     return { change: { id: item, kind, from, to: { lane: over.lane, start, end: start + current.span } }, element: over.element };
   };
 
-  /** Sets a mark on `element`, keeping the value it had, which the drag's end puts back. */
   const mark = (current: Session, element: Element, name: Mark, value: string) => {
     let kept = current.marked.get(element);
     if (kept === undefined) current.marked.set(element, (kept = new Map()));
@@ -506,7 +453,6 @@ function createLaneDrag(
     element.setAttribute(name, value);
   };
 
-  /** Puts back what the drop marks replaced, and with `all` the dragging marks too. */
   const clear = (current: Session, all: boolean) => {
     for (const [element, kept] of current.marked) {
       for (const [name, value] of kept) {
@@ -519,7 +465,6 @@ function createLaneDrag(
     }
   };
 
-  /** Marks the element `change` would drop on, and the other items its verdict names. */
   const paint = (current: Session, change: LaneDragChange | LaneCreateDrag, element: Element | null) => {
     clear(current, false);
     if (element !== null && (change.to !== null || change.kind === 'unassign')) {
@@ -535,11 +480,9 @@ function createLaneDrag(
     }
   };
 
-  /** The published drag. A create carries no verdict, because `check` looks up an item. */
   const settle = (current: Session, pending: Pending): LaneDragChange | LaneCreateDrag =>
     pending.kind === 'create' ? { ...pending, verdict: null } : { ...pending, verdict: judge(current, pending.to) };
 
-  /** Shows the drop at x, y, calling `check` when the place changes, and with `fresh` even when it doesn't. Returns the board as it measured it. */
   const update = (current: Session, x: number, y: number, fresh = false): View | null => {
     current.last = { x, y };
     const shown = view(current);
@@ -558,11 +501,9 @@ function createLaneDrag(
     return shown;
   };
 
-  /** What `check` says of `to`. */
   const judge = (current: Session, to: LanePlace | null): LaneVerdict | null =>
     to === null ? null : (options().check?.(current.id, to) ?? null);
 
-  /** Runs `step` while the press is down. A `check` that throws in it ends the drag as Escape does, and its error still reaches the page. */
   const guard = <T>(current: Session, step: () => T): T => {
     try {
       return step();
@@ -572,10 +513,6 @@ function createLaneDrag(
     }
   };
 
-  /**
-   * The board's box, its scrollport, and the part of the scrollport its scroll-padding leaves open, where
-   * the lanes show, all on screen. Padding that leaves no room between two sides counts as none on that axis.
-   */
   const view = (current: Session): View | null => {
     const { board } = current;
     if (board === null) return null;
@@ -606,10 +543,6 @@ function createLaneDrag(
 
   const inside = (box: Sides, x: number, y: number) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
 
-  /**
-   * Whether a lane shows at x, y: the topmost element there is in a lane, an item or a queue, and nothing
-   * sticky or fixed inside the lane, such as its name, is over it.
-   */
   const shows = (current: Session, x: number, y: number): boolean => {
     const top = rootOf(current).elementFromPoint?.(x, y) ?? null;
     let pinned = false;
@@ -626,12 +559,6 @@ function createLaneDrag(
     return false;
   };
 
-  /**
-   * Where a drop reads the pointer. Over the board's scroll-padding, where something covers the lanes, as
-   * sticky lane names do, it reads one pixel inside the open part instead, so the drop goes to the first
-   * place in view while the board scrolls toward the names. Where a lane shows through the padding, as
-   * under a scroll-snap offset, and over the board's border and scrollbars, it reads the pointer.
-   */
   const aim = (current: Session, shown: View | null, x: number, y: number): { x: number; y: number; held: Sides | null } => {
     if (shown === null) return { x, y, held: null };
     const { port, open } = shown;
@@ -640,12 +567,10 @@ function createLaneDrag(
     return { x: hold(x, open.left, open.right), y: hold(y, open.top, open.bottom), held: open };
   };
 
-  /** How far the board scrolls this frame: only while the pointer is inside it, near an edge of its open part or past one. */
   const velocity = (current: Session, shown: View | null): { dx: number; dy: number } | null => {
     const { x, y } = current.last;
     if (shown === null || !inside(shown.box, x, y)) return null;
     const { open } = shown;
-    /** Toward the nearer side within the edge, faster closer to it, and at full speed past it. */
     const speed = (near: number, far: number) => {
       // An open part narrower than two edges puts the pointer near both sides, and still within a pixel of its middle.
       if (Math.min(near, far) >= EDGE || Math.abs(near - far) <= 1) return 0;
@@ -657,7 +582,6 @@ function createLaneDrag(
     return dx !== 0 || dy !== 0 ? { dx, dy } : null;
   };
 
-  /** Scrolls the board each frame the pointer stays near its edge, and drops again at the pointer, which the scroll moved over the lanes. */
   const steer = (current: Session, shown: View | null) => {
     if (current.frame !== 0 || velocity(current, shown) === null) return;
     const tick = () => {
@@ -686,7 +610,6 @@ function createLaneDrag(
 
   const onSelectStart = (event: Event) => event.preventDefault();
 
-  /** Drops the next click soon after a drop: it lands on the handle. */
   const armQuiet = () => {
     disarmQuiet?.();
     const until = performance.now() + QUIET;
@@ -710,7 +633,6 @@ function createLaneDrag(
     disarmQuiet = disarm;
   };
 
-  /** After an Escape, waits for the pointer's release to drop its click. A new press means the release was lost. */
   const awaitRelease = (pointerId: number) => {
     disarmQuiet?.();
     const onRelease = (event: globalThis.PointerEvent) => {
@@ -726,7 +648,6 @@ function createLaneDrag(
     disarmQuiet = stop;
   };
 
-  /** Ends the session: puts back every mark, clears the store and removes the listeners. */
   const teardown = (ended: Session) => {
     cancelAnimationFrame(ended.frame);
     clear(ended, true);
@@ -740,7 +661,6 @@ function createLaneDrag(
     if (ended.started) onActive(null);
   };
 
-  /** Ends a drag while the press is still down, without a drop, and drops the click its release sends. */
   const abort = (current: Session) => {
     const { started, pointerId } = current;
     teardown(current);
@@ -815,7 +735,6 @@ function createLaneDrag(
   }
 
   return {
-    /** Starts a session for a press on `item`'s `part` handle. */
     press(event: PointerEvent<HTMLElement>, item: string, part: Part) {
       // A second finger starts nothing.
       if (options().disabled || event.button !== 0 || (event.pointerType === 'touch' && !event.isPrimary)) return;
@@ -864,10 +783,6 @@ function createLaneDrag(
       // A release while the window is in the background never comes back.
       window.addEventListener('blur', onEnd);
     },
-    /**
-     * Starts a create from a press on empty space in `laneKey`. An item, its handles, and a control in the
-     * lane keep their own press. With no `onCreate`, empty space starts nothing.
-     */
     pressEmpty(event: PointerEvent<Element>, laneKey: string) {
       if (options().onCreate === undefined || options().disabled) return;
       if (event.button !== 0 || (event.pointerType === 'touch' && !event.isPrimary)) return;
@@ -906,11 +821,9 @@ function createLaneDrag(
       window.addEventListener('pointercancel', onEnd, true);
       window.addEventListener('blur', onEnd);
     },
-    /** Stops a started drag without a drop, and drops the click its release sends. */
     cancel() {
       if (session !== null && session.started) abort(session);
     },
-    /** Ends everything, for the hook's unmount. */
     destroy() {
       if (session !== null) teardown(session);
       disarmQuiet?.();

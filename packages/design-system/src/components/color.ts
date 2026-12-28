@@ -1,6 +1,5 @@
 // Server-safe color math for ColorPicker: no hooks or context.
 
-/** A color as hue (0–360), saturation (0–1) and brightness (0–1). */
 export type Hsv = { h: number; s: number; v: number };
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -14,7 +13,6 @@ export function normalizeHex(text: string): string | null {
   return `#${full}`;
 }
 
-/** HSV for a hex color, or `null` when the text is not one. A gray has hue 0. */
 export function hexToHsv(text: string): Hsv | null {
   const hex = normalizeHex(text);
   if (!hex) return null;
@@ -34,7 +32,6 @@ export function hexToHsv(text: string): Hsv | null {
   return { h, s: max === 0 ? 0 : delta / max, v: max };
 }
 
-/** The `#rrggbb` for an HSV color. */
 export function hsvToHex({ h, s, v }: Hsv): string {
   const channel = (n: number) => {
     const k = (n + h / 60) % 6;

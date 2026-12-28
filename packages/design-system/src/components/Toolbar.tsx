@@ -204,7 +204,6 @@ function Root({
   );
 }
 
-/** Controls that belong together, such as text styles. Name it to have it read as a group. */
 function Group({ className, ...props }: ToolbarGroupProps) {
   const toolbar = useContext(ToolbarContext);
   return (
@@ -212,7 +211,6 @@ function Group({ className, ...props }: ToolbarGroupProps) {
   );
 }
 
-/** A rule between groups, across the toolbar's direction. */
 function Separator({ className, ...props }: ToolbarSeparatorProps) {
   const toolbar = useContext(ToolbarContext);
   const across = toolbar?.orientation === 'vertical' ? 'horizontal' : 'vertical';

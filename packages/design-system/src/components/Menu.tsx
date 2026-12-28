@@ -86,7 +86,6 @@ export type MenuContentProps = {
 type ItemBase = {
   children?: ReactNode;
   disabled?: boolean;
-  /** Typeahead text when the children are not plain text. */
   textValue?: string;
   className?: string;
 } & Omit<ComponentPropsWithRef<'div'>, 'role' | 'children' | 'onSelect' | 'tabIndex'>;
@@ -161,16 +160,9 @@ export type MenuSubmenuContentProps = {
   className?: string;
 } & Omit<ComponentPropsWithRef<'div'>, 'role' | 'popover' | 'children' | 'aria-label' | 'aria-labelledby' | 'id'>;
 
-/** Where a context request put the menu, and who asked. */
 type ContextOpen = {
-  /**
-   * In viewport coordinates: the pointer's point, with no size, or the box of
-   * the element a key or a screen reader's command came from.
-   */
   box: { top: number; left: number; width: number; height: number };
-  /** What had focus when the request came, to take it back on close. */
   opener: HTMLElement | SVGElement | null;
-  /** The Menu.ContextTrigger that asked. */
   source: string;
 };
 
@@ -180,19 +172,14 @@ type MenuContextValue = {
   closeAsked: RefObject<boolean>;
   triggerId: string;
   triggerRef: RefObject<HTMLButtonElement | null>;
-  /** A Menu.Trigger is mounted, so its id can name the menu. */
   hasTrigger: boolean;
   countTrigger: (change: 1 | -1) => void;
-  /** The end a trigger key asked the next open to focus. Cleared when the trigger loses focus. */
   openEnd: RefObject<'first' | 'last' | null>;
   initialFocusRef: RefObject<HTMLElement | null>;
-  /** The context request the menu is open for, dropped when it closes. */
   context: ContextOpen | null;
   openAt: (context: ContextOpen) => void;
   setContext: (context: ContextOpen | null) => void;
-  /** Where focus goes when the menu closes or Tab leaves it. */
   restoreTarget: () => HTMLElement | SVGElement | null;
-  /** The anchor name of the box a context request put the menu at. */
   boxName: string;
   popover: UsePopoverResult;
   roving: UseRovingFocusResult;
@@ -212,17 +199,12 @@ const RadioContext = /* @__PURE__ */ createContext<RadioContextValue | null>(nul
 
 type Point = readonly [x: number, y: number];
 
-/** The pointer is on its way to a submenu, across the items between, until `until`. */
 type Grace = { area: readonly Point[]; until: number };
 
-/** One list of items: the menu's own, or a submenu's. */
 type MenuLevelValue = {
   roving: UseRovingFocusResult;
-  /** This list is shown. */
   open: boolean;
-  /** Closes the whole menu, as choosing an item does. */
   close: (reason: 'select') => void;
-  /** Set while the pointer crosses this list's items toward a submenu; they then leave focus where it is. */
   grace: RefObject<Grace | null>;
 };
 
@@ -244,7 +226,6 @@ function inside([x, y]: Point, area: readonly Point[]): boolean {
   return hit;
 }
 
-/** The pointer is still on its way to a submenu. Drops a grace that ran out or that the pointer left. */
 function inGrace(level: MenuLevelValue, event: PointerEvent<HTMLElement>): boolean {
   const grace = level.grace.current;
   if (!grace) return false;
@@ -454,10 +435,6 @@ function isContextKey(event: KeyboardEvent<HTMLElement>): boolean {
   return event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
 }
 
-/**
- * The box a key's request opens the menu below: that of `target` or its
- * nearest ancestor with one, unlike a `display: contents` wrapper.
- */
 function keyBox(target: Element): ContextOpen['box'] {
   let el: Element | null = target;
   while (el && el.getClientRects().length === 0) el = el.parentElement;
@@ -518,12 +495,6 @@ function ContextTrigger({ render, ref, onContextMenu, onKeyDown, ...props }: Men
   return render ? render(wire) : <div {...(wire as ComponentPropsWithRef<'div'>)} />;
 }
 
-/**
- * The box a context request put the menu at, in the top layer so its
- * viewport coordinates hold whatever transforms its ancestors have, and the
- * menu stays put if the element it came from goes away. It shows before the
- * menu, which can only anchor to what is earlier in the top layer.
- */
 function BoxAnchor({
   box,
   name,
@@ -926,24 +897,19 @@ function RadioItem({ children, value, closeOnSelect = false, ...props }: MenuRad
   );
 }
 
-/** How long the pointer rests on a Menu.SubmenuTrigger before its submenu opens, where no token says. */
 const SUBMENU_SHOW_DELAY_MS = 100;
-/** How long the pointer has to reach an open submenu across the items between, where no token says. */
 const SUBMENU_GRACE_MS = 300;
 
 type SubmenuContextValue = {
   open: boolean;
   setOpen: (open: boolean, reason: MenuSubmenuOpenChangeReason) => void;
-  /** The list the submenu's trigger sits in. */
   parent: MenuLevelValue;
-  /** The submenu's own list. */
   level: MenuLevelValue;
   triggerId: string;
   contentId: string;
   anchorName: string;
   triggerRef: RefObject<HTMLElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
-  /** A key, or a click with no pointer, asked the next open to focus the first item. */
   focusFirst: RefObject<boolean>;
 };
 
@@ -955,7 +921,6 @@ function useSubmenu(part: string): SubmenuContextValue {
   return ctx;
 }
 
-/** Whether `el` reads right to left, so the arrow keys toward the line's start and end swap. */
 function isRtl(el: Element): boolean {
   return getComputedStyle(el).direction === 'rtl';
 }

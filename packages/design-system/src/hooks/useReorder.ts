@@ -30,11 +30,8 @@ export type ReorderGroup<L> = { readonly [groupBrand]: (list: L) => L };
 type Orientation = 'vertical' | 'horizontal';
 
 type ReorderOwnOptions = {
-  /** Called on a drop that changes the order, with the dragged item's index and the index it ends at. */
   onMove: (from: number, to: number) => void;
-  /** The axis the items run along. Default 'vertical'. In a horizontal list, 'before' follows the text direction. */
   orientation?: Orientation;
-  /** Turn dragging off. While `disabled` is true, a drag under way can't be dropped, and the list takes no item from another. */
   disabled?: boolean;
 };
 
@@ -119,7 +116,6 @@ export type UseReorderResult = {
   getListProps: <P extends UseReorderListUserProps>(props?: P) => Omit<P, keyof UseReorderListProps> & UseReorderListProps;
 };
 
-/** One list of a group, as the group's other lists and its own handlers see it. Updated after every commit. */
 type Member = {
   list: unknown;
   orientation: Orientation;
@@ -127,24 +123,17 @@ type Member = {
   onMove: (from: number, to: number) => void;
   show: (drop: ReorderDrop | null) => void;
   end: () => void;
-  /** The armed item's index, read by this list's own handlers. */
   armed: number | null;
 };
 
-/** What the lists of a group share. A list with no group has one of its own. */
 type Group = {
-  /** The drag data type, so a drag from another group, or a file, is never this group's. */
   type: string;
   onMove: ((from: ReorderPlace<unknown>, to: ReorderPlace<unknown>) => void) | null;
-  /** The group's lists, by the id on their items. */
   members: Map<string, { current: Member }>;
-  /** The drag under way: its item's element and the list it left. */
   drag: { node: HTMLElement; list: string } | null;
-  /** The list that shows where the dragged item would land, if any. */
   shown: string | null;
 };
 
-/** A drag under way, read when an event needs it: the dragged item's index and its list. */
 type Source = { from: number; list: string };
 
 type Locate = (event: DragEvent<HTMLElement>) => ReorderDrop;
@@ -153,7 +142,6 @@ type ItemHandlers = Pick<UseReorderItemProps, 'onDragStart' | 'onDragEnter' | 'o
 type HandleHandlers = UseReorderHandleProps;
 type ListHandlers = Pick<UseReorderListProps, 'onDragEnter' | 'onDragOver' | 'onDragLeave' | 'onDrop'>;
 
-/** The caller's handler before ours, or ours alone, which keeps its identity, when the caller has none. */
 const compose = <E extends SyntheticEvent>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) =>
   theirs ? composeHandlers(theirs, ours) : ours;
 
@@ -171,13 +159,11 @@ const typeFor = (id: string) =>
 
 const createGroup = (type: string, onMove: Group['onMove']): Group => ({ type, onMove, members: new Map(), drag: null, shown: null });
 
-/** The index the item at `from` ends at when dropped on `position` of the item at `index` in its own list. */
 function reorderTarget(from: number, index: number, position: ReorderDropPosition): number {
   const to = position === 'before' ? index : index + 1;
   return to > from ? to - 1 : to;
 }
 
-/** The side of `item` the point x, y is on, in the list's reading order. */
 function sideOf(item: Element, x: number, y: number, orientation: Orientation): ReorderDropPosition {
   const rect = item.getBoundingClientRect();
   if (orientation === 'vertical') return y < rect.top + rect.height / 2 ? 'before' : 'after';
@@ -185,13 +171,11 @@ function sideOf(item: Element, x: number, y: number, orientation: Orientation): 
   return left !== (getComputedStyle(item).direction === 'rtl') ? 'before' : 'after';
 }
 
-/** An item's index now, read from its element, so a list that changes during a drag still moves that item. */
 function indexOf(node: Element): number | null {
   const value = node.getAttribute(INDEX);
   return value === null ? null : Number(value);
 }
 
-/** Where a drop at x, y in the list `root` lands: before the first of its items the point is before, else after the last. */
 function insertion(root: Element, list: string, x: number, y: number, orientation: Orientation): ReorderDrop {
   let last: Element | null = null;
   for (const item of root.querySelectorAll(`[${LIST}]`)) {
@@ -202,19 +186,16 @@ function insertion(root: Element, list: string, x: number, y: number, orientatio
   return last === null ? { index: 0, position: 'before' } : { index: indexOf(last)!, position: 'after' };
 }
 
-/** The drop line to show for `at` in `list`, or null where a drop would leave the item where it is. */
 function landing(source: Source, list: string, at: ReorderDrop): ReorderDrop | null {
   return list === source.list && reorderTarget(source.from, at.index, at.position) === source.from ? null : at;
 }
 
-/** Shows `next` in `list`, and clears the line of any other list of the group. */
 function display(group: Group, list: string | null, next: ReorderDrop | null) {
   if (group.shown !== null && group.shown !== list) group.members.get(group.shown)?.current.show(null);
   group.shown = next !== null && list !== null ? list : null;
   if (list !== null) group.members.get(list)?.current.show(next);
 }
 
-/** Ends the drag in both lists, then moves the item to `at` in `list`. */
 function commit(group: Group, source: Source, list: string, at: ReorderDrop) {
   const from = group.members.get(source.list)?.current;
   const into = group.members.get(list)?.current;
@@ -230,7 +211,6 @@ function commit(group: Group, source: Source, list: string, at: ReorderDrop) {
   group.onMove?.({ list: from.list, index: source.from }, { list: into.list, index: to });
 }
 
-/** Whether a drag event's pointer is inside its element. Leaving the window reports 0, 0. */
 function inside(event: DragEvent<HTMLElement>): boolean {
   const rect = event.currentTarget.getBoundingClientRect();
   const { clientX: x, clientY: y } = event;
@@ -388,13 +368,11 @@ export function useReorder<L = never>(options: UseReorderOptions<L>): UseReorder
   useEffect(() => {
     const pointer = touch;
     if (pointer === null) return;
-    /** The drag under way from this list, or null when it can't drop. */
     const from = (): Source | null => {
       const node = sourceRef.current;
       const index = node && !member.current.disabled ? indexOf(node) : null;
       return index === null ? null : { from: index, list: id };
     };
-    /** The list of the group under x, y and where in it a drop lands, or null where nothing takes it. */
     const target = (x: number, y: number): { list: string; at: ReorderDrop } | null => {
       const { members } = groupRef.current;
       const dragged = sourceRef.current!;
@@ -457,13 +435,11 @@ export function useReorder<L = never>(options: UseReorderOptions<L>): UseReorder
   // dialog around the list, as does a modal's close request, such as the Android back gesture.
   useEscapeKey(touch !== null && dragging !== null, true, end, sourceRef);
 
-  /** Clears this list's line, without touching another list's. */
   const hide = () => {
     show(null);
     if (groupRef.current.shown === id) groupRef.current.shown = null;
   };
 
-  /** The group's drag under way, or null when this event isn't one this list can take. */
   const source = (event: DragEvent<HTMLElement>): Source | null => {
     const { disabled } = member.current;
     const group = groupRef.current;

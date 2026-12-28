@@ -9,11 +9,9 @@ export type HitKind = 'page' | 'section' | 'component' | 'prop' | 'hook' | 'reci
 export type SearchHit = {
   title: string;
   kind: HitKind;
-  /** `slug`, or `slug#anchor` for a section. A token's ref is `tokens` and `path` is the catalog path. */
   ref: string;
   locale: 'en';
   snippet: string;
-  /** chars/4 of the call that reads this hit, an upper bound the agent can budget. */
   tokens: number;
   path?: string;
   component?: string;
@@ -196,7 +194,6 @@ const KIND_WORD: Partial<Record<HitKind, string>> = {
   example: 'example',
 };
 
-/** Ranked hits for a natural-language query. The index is the English docs. */
 export function searchDocs(query: string, options?: { limit?: number }): SearchHit[] {
   const limit = Math.min(20, Math.max(1, options?.limit ?? 8));
   const keys = [...new Set(tokenize(query))];
@@ -296,7 +293,6 @@ function nextFor(hit: SearchHit | undefined): NextCall[] {
   }];
 }
 
-/** The search_docs payload: hits plus the one call an agent should make next. */
 export function presentSearch(query: string, options?: { limit?: number }) {
   const hits = searchDocs(query, options);
   if (hits.length === 0 && /\p{Script=Hangul}/u.test(query)) {

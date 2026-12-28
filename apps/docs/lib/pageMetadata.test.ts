@@ -24,7 +24,6 @@ function parse(mdx: string): Root {
   return fromMarkdown(mdx, { extensions: [mdxjs()], mdastExtensions: [mdxFromMarkdown()] });
 }
 
-/** The fields the plugin passes to `pageMetadata`, read back from the node it adds. */
 function injected(tree: Root): Record<string, string> | null {
   const node = tree.children.at(-1) as { type: string; data?: { estree?: any } };
   if (node.type !== 'mdxjsEsm') return null;

@@ -42,28 +42,11 @@ function moved(event: PointerEvent, win: Window): boolean {
 }
 
 export type ScrollerPartsListener = {
-  /** Whether a part shows now. A hidden part takes no pointer. */
   shown: (part: HTMLElement) => boolean;
-  /**
-   * A mouse or pen moved onto a shown part: over the part itself, or, with
-   * no button held, over the scroller where a scrollbar lies over the part.
-   * A held button there is a drag of that scrollbar. A part that shows up
-   * under a still pointer hears nothing.
-   */
   rest: (part: HTMLElement) => void;
-  /**
-   * The pointer left the parts, or went to the scroller's own scrollbar,
-   * whose drag holds the mouse from then until it lets go.
-   */
   leave: () => void;
 };
 
-/**
- * Watches a mouse or pen over `parts`, drawn on the edges of `scroller` (its
- * descendants), and returns a function that stops. Touch is ignored, and a
- * press on a part is cancelled, so it neither focuses the scroller nor closes
- * what it sits in.
- */
 export function watchScrollerParts(scroller: HTMLElement, parts: readonly HTMLElement[], listener: ScrollerPartsListener): () => void {
   const win = scroller.ownerDocument.defaultView ?? window;
   watchPointer(win);

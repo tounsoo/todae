@@ -1,10 +1,4 @@
 // @vitest-environment jsdom
-/**
- * A smoke run of the benchmark page in jsdom: every case mounts, updates,
- * takes its interaction and unmounts without throwing, and every number the
- * page reports is one the record knows how to compare. jsdom has no layout
- * and no Chrome counters, so this checks the page's code, not its numbers.
- */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';

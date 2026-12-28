@@ -9,13 +9,9 @@ import { DOCS_ORIGIN } from '../../lib/origin';
 import { RELEASE } from '../../lib/version';
 
 export type PlaygroundPackageInput = {
-  /** The package's name: the preset's id, such as "graphite". */
   name: string;
-  /** The preset's display name, for the README. */
   presetName: string;
-  /** The npm package name for package.json, such as "@acme/tokens". `<name>-tokens` when left out. */
   packageName?: string;
-  /** Everything the stage applies in each appearance. */
   light: ThemeOverride;
   dark: ThemeOverride;
 };
@@ -72,17 +68,8 @@ function readme(name: string, packageName: string, presetName: string, files: re
   return `${lines.join('\n')}\n`;
 }
 
-/**
- * The Playground's theme as a token package: the token files, a README, and the
- * same files as one ZIP, laid out as `tokens/…`. The Playground loads this
- * module only when the reader asks for the package, since the catalog is large.
- */
 const PX = /^(-?\d*\.?\d+)px$/;
 
-/**
- * Reads a catalog CSS value back into a token value: ThemeProvider's parser,
- * plus px lengths, which a token file takes though an override does not.
- */
 export function parseCatalogValue(path: string, css: string): unknown {
   const value = parseThemeValue(path as ThemeOverrideKey, css);
   if (value !== null) return value;
@@ -90,7 +77,6 @@ export function parseCatalogValue(path: string, css: string): unknown {
   return px ? { value: Number(px[1]), unit: 'px' } : null;
 }
 
-/** The package.json next to `tokens/`: the name, the build script, and the Todae release the tokens were made against. */
 function packageJson(packageName: string, description: string): string {
   const manifest = {
     name: packageName,

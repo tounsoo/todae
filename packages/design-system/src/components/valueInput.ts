@@ -26,7 +26,6 @@ export type ValueInputOptions = {
 
 declare const fromGetControlProps: unique symbol;
 
-/** What only `getControlProps` produces, so a value input can't be handed props that never went through it. Type only: it adds nothing at run time. */
 export type ControlBrand = { readonly [fromGetControlProps]: true };
 
 /** The props of the control the value input speaks for, as `getControlProps` returned them. */
@@ -45,13 +44,6 @@ export type ValueInputProps = InputHTMLAttributes<HTMLInputElement> & {
 
 const noop = () => {};
 
-/**
- * The value input half of useField. `self` is the control's key in the field's
- * registry, and `controlNode` holds its node: the control the input speaks for,
- * which the input sends focus to.
- * Everything the getter decides, it decides here, from the control's props and
- * what the field holds: the name, `disabled` and `form`.
- */
 export function useValueInput(ctx: FieldContextValue, self: object, controlNode: RefObject<HTMLElement | null>) {
   const { disabled, name: fieldName, registry } = ctx;
   // The one fact the name decision needs: a control re-renders when it flips, not each time another control mounts, and not for the name its own control took.

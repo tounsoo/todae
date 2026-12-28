@@ -12,19 +12,13 @@ afterEach(() => {
 
 const LINE = 40;
 
-/** A page that scrolls in its own box, with a short last section. */
 type PageProps = {
   dir?: 'rtl';
   list?: boolean;
-  /** Adds a link to another page. */
   extra?: boolean;
-  /** Adds a link to a section the page lacks, which changes the followed ids. */
   more?: boolean;
-  /** Renders the links through a router-like render that drops the ref. */
   refless?: boolean;
-  /** Leaves out the link to Three. */
   noThree?: boolean;
-  /** Puts the first section in a wrapper, so the first heading's parent isn't the scroller. */
   wrapped?: boolean;
   threeKey?: number;
   scroller?: CSSProperties;

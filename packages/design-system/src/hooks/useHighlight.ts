@@ -29,7 +29,6 @@ const supported = () => typeof CSS !== 'undefined' && 'highlights' in CSS && typ
 
 const escapeRegExp = (term: string) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** One pattern for every term, longest first so "foobar" wins over "foo". */
 function patternSource(query: string | readonly string[] | undefined): string {
   const terms = typeof query === 'string' ? [query] : (query ?? []);
   return [...new Set(terms.filter((term) => term.length > 0))]
@@ -51,7 +50,6 @@ function rangesIn(text: Text, pattern: RegExp): Range[] {
 
 const inDocumentOrder = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
 
-/** Keeps matches per text node, so a change only rescans the text it touched, not the whole element. */
 function createSearch(root: HTMLElement, pattern: RegExp) {
   const byText = new Map<Text, Range[]>();
   let changed = false;
@@ -73,7 +71,6 @@ function createSearch(root: HTMLElement, pattern: RegExp) {
     if (!root.contains(text) && byText.delete(text)) changed = true;
   };
   const scan = (node: Node) => eachText(node, scanText);
-  /** Applies a mutation batch; returns whether any match changed. */
   const update = (records: readonly MutationRecord[]): boolean => {
     changed = false;
     for (const record of records) {
@@ -92,7 +89,6 @@ function createSearch(root: HTMLElement, pattern: RegExp) {
   return { update, matches };
 }
 
-/** One hook's part of a name: what it paints, and the look it asks for. */
 type Member = {
   order: number;
   priority: number;
@@ -101,7 +97,6 @@ type Member = {
   ranges: readonly AbstractRange[];
 };
 
-/** One Highlight per name, shared by every hook that uses the name. */
 type Shared = { highlight: Highlight; members: Member[] };
 
 // Hooks holding each name, in the order they first mounted. They paint
@@ -109,7 +104,6 @@ type Shared = { highlight: Highlight; members: Member[] };
 const shared = /* @__PURE__ */ new Map<string, Shared>();
 let mountCount = 0;
 
-/** Repaints the name from every member, in mount order, each in document order. */
 function paint(entry: Shared): void {
   entry.highlight.clear();
   for (const member of entry.members) {
@@ -118,7 +112,6 @@ function paint(entry: Shared): void {
   }
 }
 
-/** A Highlight has one priority and type, so the latest-mounted member sets them. */
 function restyle(entry: Shared): void {
   const latest = entry.members.at(-1)!;
   entry.highlight.priority = latest.priority;
@@ -152,7 +145,6 @@ function leave(name: string, member: Member): void {
   if (CSS.highlights.get(name) === entry.highlight) CSS.highlights.delete(name);
 }
 
-/** The name's entry, when this member is in it. */
 function joined(name: string, member: Member): Shared | undefined {
   const entry = shared.get(name);
   return entry?.members.includes(member) ? entry : undefined;

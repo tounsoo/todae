@@ -32,7 +32,6 @@ describe('withMotion', () => {
   });
 });
 
-/** A DTCG token file's motion tokens, flattened to override keys. Fernway writes literal values, not aliases. */
 function motionTokens(file: object): ThemeOverride {
   const out: Record<string, unknown> = {};
   const walk = (node: Record<string, unknown>, path: string[]) => {

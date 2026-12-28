@@ -19,17 +19,11 @@ import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import { useLocale } from '../lib/i18n/useLocale';
 import { ScrollRegion } from './ScrollRegion';
 
-/** A block longer than this many lines shows only its first {@link PEEK_LINES} until the reader asks for the rest. */
 const FOLD_AFTER_LINES = 40;
 const PEEK_LINES = 20;
 
 type CodeChild = ReactElement<{ children?: ReactNode }>;
 
-/**
- * A fenced block's `code` child split after line {@link PEEK_LINES}, when the child holds nothing but text, as MDX
- * writes it, and the text runs past {@link FOLD_AFTER_LINES} lines. `rest` starts with the newline that ends the peek,
- * so `peek + rest` is the fence's text.
- */
 function splitFence(children: ReactNode): { code: CodeChild; peek: string; rest: string } | null {
   if (!isValidElement<{ children?: ReactNode }>(children)) return null;
   const text = children.props.children;
@@ -51,11 +45,6 @@ export function DocsPre({ children, ...props }: ComponentProps<'pre'>) {
   return <FoldedPre {...props} {...split} />;
 }
 
-/**
- * A long block that shows its first lines under a fade, with a button that shows the rest. Folded, the rest is
- * `hidden`, which the server writes too. React writes `hidden` only as a boolean, so where the browser has
- * `hidden="until-found"` a layout effect upgrades it, so find in page still reaches the rest and opens the block.
- */
 function FoldedPre({ code, peek, rest, ...props }: ComponentProps<'pre'> & { code: CodeChild; peek: string; rest: string }) {
   const words = DICTIONARIES[useLocale()].codeFold;
   const id = useId();
@@ -77,11 +66,6 @@ function FoldedPre({ code, peek, rest, ...props }: ComponentProps<'pre'> & { cod
     if (!expanded && el && 'onbeforematch' in el) el.setAttribute('hidden', 'until-found');
   }, [expanded]);
 
-  /**
-   * Folds the block in one step: the block shrinks above the button, so scroll the page by as much, which keeps the
-   * button under the reader's pointer and focus with the peek just above it. Scroll anchoring is off while it
-   * happens, so the browser doesn't move the page too.
-   */
   const fold = (button: HTMLElement) => {
     const from = button.getBoundingClientRect().top;
     const root = document.documentElement.style;

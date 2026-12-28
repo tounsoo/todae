@@ -1405,7 +1405,6 @@ describe('Menu motion while it fades', () => {
     vi.useRealTimers();
   });
 
-  /** The computed exit a browser gives `.content`: a fade, or none once the lost-anchor mark is on. */
   function markAwareFade(match: (el: HTMLElement) => boolean) {
     // The menu is drawn two frames after it shows; pass them at once.
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {

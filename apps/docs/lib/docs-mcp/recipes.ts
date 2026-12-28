@@ -16,7 +16,6 @@ function recipePages(): PageRecord[] {
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-/** Todae exports named in `code`, such as `Disclosure.Root` and `useInlineEdit`. Names have at most one dot; a fence's language tag is never one. */
 export function exportsIn(code: string): string[] {
   const tokens = new Set(code.match(/(?<![\w$.])[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?/g) ?? []);
   return [...tokens].filter((token) => NAMES.has(token)).sort();
@@ -42,7 +41,6 @@ export function listRecipes() {
   ]);
 }
 
-/** By name, such as "data-table", or title, such as "Data table", ignoring case. */
 export function getRecipe(query: string, options?: ReadOptions) {
   const folded = query.trim().toLowerCase();
   const norm = normalizeSlug(query.replace(/^recipes\//, ''));

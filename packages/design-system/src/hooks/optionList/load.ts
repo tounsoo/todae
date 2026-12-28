@@ -5,10 +5,6 @@ export type AsyncLoad = (
   signal: AbortSignal,
 ) => Promise<readonly ComboboxOption[]>;
 
-/**
- * What a failure reads as: its reason, or an Error holding it as `cause` when
- * it is falsy, so `reject()`, `throw null` or `reject('')` still read as one.
- */
 export function failureOf(reason: unknown): unknown {
   return reason || new Error('Failed without a reason', { cause: reason });
 }

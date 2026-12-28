@@ -51,7 +51,6 @@ function paint(button: HTMLElement) {
   return { fg: style.color, bg: style.backgroundColor };
 }
 
-/** Samples colors during the press. A click holds the button down for `delay`. */
 async function whileActive(button: HTMLElement): Promise<{ fg: string; bg: string }> {
   let sample: { fg: string; bg: string } | undefined;
   let stop = false;
