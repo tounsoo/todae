@@ -88,6 +88,12 @@
   cursor: pointer;
 }
 
+.childLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--todae-space-2);
+}
+
 .childButton:hover {
   background: var(--todae-color-bg-subtle);
 }

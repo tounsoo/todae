@@ -723,14 +723,16 @@ export default function FileExplorerExample() {
                                 selectNode(child.id);
                               }}
                             >
-                              <Stack.Root direction="row" align="center" gap="condensed">
+                              <span className={styles.childLabel}>
                                 {child.kind === 'folder' ? (
                                   <Folder aria-hidden="true" />
                                 ) : (
                                   <FileGlyph name={child.name} />
                                 )}
-                                <Text.Root weight="medium">{child.name}</Text.Root>
-                              </Stack.Root>
+                                <Text.Root as="span" weight="medium">
+                                  {child.name}
+                                </Text.Root>
+                              </span>
                               <Badge.Root tone="neutral">
                                 {child.kind === 'folder'
                                   ? `${child.children.length} ${child.children.length === 1 ? 'item' : 'items'}`
