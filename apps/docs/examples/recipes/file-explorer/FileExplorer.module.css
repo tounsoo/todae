@@ -1,0 +1,103 @@
+.workspace {
+  inline-size: 100%;
+}
+
+.frame {
+  block-size: 30rem;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  background: var(--todae-color-bg-surface);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.paneHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--todae-space-2);
+  padding: var(--todae-space-2) var(--todae-space-3);
+  border-block-end: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  background: var(--todae-color-bg-subtle);
+}
+
+.paneScroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.treeWrap {
+  padding: var(--todae-space-2);
+  min-block-size: 100%;
+  box-sizing: border-box;
+}
+
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--todae-space-3);
+  padding: var(--todae-space-3);
+  box-sizing: border-box;
+}
+
+.titleHeading:focus-visible {
+  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
+  outline-offset: var(--todae-focus-ring-offset);
+  border-radius: var(--todae-radius-sm);
+}
+
+.code {
+  margin: 0;
+}
+
+.code:focus-visible {
+  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
+  outline-offset: calc(-1 * var(--todae-focus-ring-width));
+}
+
+.childList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--todae-space-1);
+}
+
+.childButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--todae-space-2);
+  inline-size: 100%;
+  padding: var(--todae-space-2) var(--todae-space-3);
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-sm);
+  background: var(--todae-color-bg-surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.childButton:hover {
+  background: var(--todae-color-bg-subtle);
+}
+
+.childButton:focus-visible {
+  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
+  outline-offset: calc(-1 * var(--todae-focus-ring-width));
+}
+
+@media (forced-colors: active) {
+  .titleHeading:focus-visible,
+  .code:focus-visible,
+  .childButton:focus-visible {
+    outline-color: Highlight;
+  }
+}

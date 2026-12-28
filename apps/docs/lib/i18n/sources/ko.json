@@ -790,6 +790,16 @@
     "## When to use": "d504fd453481",
     "(section order)": "dcfed798dc94"
   },
+  "recipes/file-explorer": {
+    "(top)": "973765c17918",
+    "# File explorer": "ae493d1e8d0d",
+    "## Keep Tree items free of nested controls": "441bdc9fa7b9",
+    "## Context menu with visible trigger parity": "89ecf94c3069",
+    "## Syncing Breadcrumbs, creation, and deletion focus": "3048360e976d",
+    "## Accessible composition": "e814940b8603",
+    "## When to use": "cbe6bf66524f",
+    "(section order)": "ff27470cf708"
+  },
   "recipes/file-upload": {
     "(top)": "8b01f1fb714b",
     "# File upload": "2a6084494126",

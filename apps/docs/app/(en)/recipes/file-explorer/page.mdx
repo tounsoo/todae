@@ -1,0 +1,59 @@
+import FileExplorerExample from '../../../../examples/recipes/file-explorer/FileExplorerExample';
+
+export const description = 'A file explorer recipe: Tree in a collapsible Splitter, Breadcrumbs path sync, Menu.ContextTrigger with button parity, useInlineEdit rename, and Dialogs.';
+
+# File explorer
+
+A recipe, not a package namespace. A file and workspace explorer composes [Tree](/tree), [Breadcrumbs](/breadcrumbs), [Menu](/menu), [Splitter](/splitter), [ScrollArea](/scroll-area), [Toolbar](/toolbar), [CodeBlock](/code), [Dialog](/dialog), [useInlineEdit](/utilities/use-inline-edit), and [useAnnouncer](/utilities/use-announcer) so users can browse nested folders by keyboard, jump up the path, right-click or open an actions menu on any item, rename in place, create files, and confirm deletes. How files load, save, and sync to disk belongs to your product. There is no `FileExplorer.*` export.
+
+Navigate the tree with arrow keys or typeahead, click a breadcrumb ancestor to move up, right-click or press `Shift+F10` on any item for its context menu, or rename, create, and delete files from the preview header.
+
+<Example of={FileExplorerExample} block />
+
+## Keep Tree items free of nested controls
+
+Key every `Tree.Item` by a stable node `id` rather than its path string so renaming a folder or file keeps its `expanded` and `value` state intact without remounting the row. Keep each `Tree.Label` to `Tree.Icon` and plain text only. Putting buttons or rename inputs inside `Tree.Label` breaks the `role="treeitem"` accessibility model, where screen readers treat the row as one item and arrow or typeahead keys move between items rather than into nested controls. Place inline rename (`useInlineEdit`) and action buttons in the preview header outside `Tree.Root` so typing, `Enter`, `Escape`, and arrow keys never fight tree navigation.
+
+```tsx
+<Tree.Item key={node.id} value={node.id} data-node-id={node.id}>
+  <Tree.Label>
+    <Tree.Icon>{icon}</Tree.Icon>
+    {node.name}
+  </Tree.Label>
+  {node.kind === 'folder' ? (
+    <Tree.Group>
+      <TreeBranch nodes={node.children} expanded={expanded} />
+    </Tree.Group>
+  ) : null}
+</Tree.Item>
+```
+
+## Context menu with visible trigger parity
+
+Wrap the tree sidebar in one `Menu.Root` that holds both a visible `Menu.Trigger` in the sidebar header and a `Menu.ContextTrigger` around `Tree.Root`. Because `Menu.ContextTrigger` composes your `onContextMenu` and `onKeyDown` handlers before opening, inspect `event.target.closest('[data-node-id]')` to sync `selectedId` with the right-clicked or `Shift+F10`-focused item before the menu opens. Keeping one visible `Menu.Trigger` inside the same `Menu.Root` names `Menu.Content` automatically and gives keyboard-only and iOS touch users full access to every action.
+
+```tsx
+const syncContextTarget = (target: EventTarget | null) => {
+  if (!(target instanceof Element)) return;
+  const nodeId = target.closest('[data-node-id]')?.getAttribute('data-node-id');
+  if (nodeId && nodeId !== selectedId) selectNode(nodeId);
+};
+```
+
+## Syncing Breadcrumbs, creation, and deletion focus
+
+Compute the ancestor trail from the tree and render ancestor folders as `Link.Root` inside `Breadcrumbs.Item` while marking the selected node with `current`. Clicking an ancestor selects it and ensures it is expanded in `Tree.Root`. When creating a file or confirming a `role="alertdialog"` delete, pass a post-commit `restoreFocusRef` pointing at the preview heading (`tabIndex={-1}`), or at the empty-state restore button when the last root item is deleted, so focus lands cleanly after the dialog exits even when opened from the menu.
+
+## Accessible composition
+
+**Todae handles:** `Tree.Root` roving focus, `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight`, `Home` / `End`, typeahead, `aria-expanded`, `aria-selected`, and hiding collapsed `Tree.Group` subtrees with `hidden`, `aria-hidden`, and `inert`. `Breadcrumbs.Root` `nav` landmark, list semantics, `aria-current="page"`, and screen-reader-hidden separators. `Menu.ContextTrigger` pointer and `Shift+F10` / `ContextMenu` opening, menu keyboard navigation, and focus return. `Splitter.Handle` keyboard resizing and `Enter` collapse. `ScrollArea.Root` keyboard scroll stops for overflowing panes. `useInlineEdit` focus, IME safety, `Enter` commit, `Escape` cancel, and trigger focus return. `Dialog.Root` native top-layer modality, `alertdialog` safe-button focus, and `restoreFocusRef`.
+
+**You supply:** Stable node IDs for `Tree.Item` keys and values, plain text and `Tree.Icon` only inside `Tree.Label`, a visible `Menu.Trigger` beside `Menu.ContextTrigger` in the same `Menu.Root`, `aria-label` on `Tree.Root`, `Breadcrumbs.Root`, `Toolbar.Root`, `Splitter.Handle`, `ScrollArea.Root`, and scrollable `CodeBlock.Root` (`tabIndex={0}` + `role="region"`), sibling duplicate and path-character validation on rename and create, and post-commit `restoreFocusRef` targets for dialogs opened from menus.
+
+**Watch for:** Putting buttons or rename inputs inside `Tree.Label`, which traps or breaks `role="treeitem"` keyboard navigation. Keying `Tree.Item` by file path instead of a stable ID, which collapses or remounts renamed branches. Offering `Menu.ContextTrigger` with no visible `Menu.Trigger`, which locks out iOS Safari and users who do not use `Shift+F10`. Opening a `Dialog` from `Menu.Item` without `restoreFocusRef` when the item is deleted, which drops focus when the dialog closes.
+
+## When to use
+
+**When:** Code browsers, document folders, asset workspaces, or nested config trees where users navigate hierarchies, inspect files, and manage items by keyboard or context menu.
+
+**When not:** A flat searchable picker → [Combobox](/recipes/combobox). Top-level application page navigation → [App shell](/recipes/app-shell). Rendering thousands of tree rows at once → [Virtualization](/recipes/virtualization).
