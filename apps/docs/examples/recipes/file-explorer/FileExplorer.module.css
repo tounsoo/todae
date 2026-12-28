@@ -13,11 +13,13 @@
   display: flex;
   flex-direction: column;
   block-size: 100%;
+  min-inline-size: 0;
   min-block-size: 0;
 }
 
 .paneHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--todae-space-2);
@@ -41,6 +43,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--todae-space-3);
+  min-inline-size: 0;
   padding: var(--todae-space-3);
   box-sizing: border-box;
 }

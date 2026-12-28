@@ -64,7 +64,7 @@ type NodeMatch = {
   parent: FolderNode | null;
 };
 
-const DEFAULT_SIDEBAR_WIDTH = 240;
+const DEFAULT_SIDEBAR_WIDTH = 200;
 
 const INITIAL_TREE: readonly ExplorerNode[] = [
   {
@@ -477,7 +477,7 @@ export default function FileExplorerExample() {
         className={styles.frame}
         value={sidebarWidth}
         onValueChange={handleTreeResize}
-        min={200}
+        min={160}
         max={360}
         collapsible
       >
@@ -654,7 +654,7 @@ export default function FileExplorerExample() {
                           ) : null}
                         </Stack.Root>
                       ) : (
-                        <Stack.Root direction="row" align="center" gap="condensed">
+                        <Stack.Root direction="row" align="center" gap="condensed" wrap>
                           <Text.Root
                             ref={detailHeadingRef}
                             id={titleId}
@@ -678,7 +678,7 @@ export default function FileExplorerExample() {
                         </Stack.Root>
                       )}
 
-                      <Stack.Root direction="row" align="center" gap="condensed">
+                      <Stack.Root direction="row" align="center" gap="condensed" wrap>
                         {selected.kind === 'file' ? (
                           <>
                             <Badge.Root tone="neutral">{selected.language}</Badge.Root>
