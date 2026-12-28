@@ -291,32 +291,29 @@ export default function MasterDetailExample() {
     if (!selected || !dirty) return;
     const nextSummary = draft.summary.trim();
     if (!nextSummary) return;
-    const nextOwner = draft.owner.trim() || selected.owner;
+    const saved = {
+      summary: nextSummary,
+      status: draft.status,
+      owner: draft.owner.trim() || selected.owner,
+      notes: draft.notes,
+    };
     const entry: ActivityEntry = {
       id: `a-${Date.now()}`,
       at: 'Just now',
-      text: `Updated status to ${STATUS_LABEL[draft.status]} and saved details.`,
+      text: `Updated status to ${STATUS_LABEL[saved.status]} and saved details.`,
     };
     setItems((prev) =>
       prev.map((item) =>
         item.id === selected.id
           ? {
               ...item,
-              summary: nextSummary,
-              status: draft.status,
-              owner: nextOwner,
-              notes: draft.notes,
+              ...saved,
               activity: [entry, ...item.activity],
             }
           : item,
       ),
     );
-    setDraft({
-      summary: nextSummary,
-      status: draft.status,
-      owner: nextOwner,
-      notes: draft.notes,
-    });
+    setDraft(saved);
     announce(`Saved changes to ${selected.id}`);
   };
 
@@ -406,10 +403,12 @@ export default function MasterDetailExample() {
                         aria-current={isSelected ? 'true' : undefined}
                         onClick={() => requestSelect(item.id)}
                       >
-                        <Text.Root variant="label" tone="default">
+                        <Text.Root as="span" variant="label" tone="default">
                           {item.id}
                         </Text.Root>
-                        <Text.Root weight="medium">{item.summary}</Text.Root>
+                        <Text.Root as="span" weight="medium">
+                          {item.summary}
+                        </Text.Root>
                       </button>
                     </Table.HeaderCell>
                     <Table.Cell>
