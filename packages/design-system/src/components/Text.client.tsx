@@ -58,6 +58,7 @@ function readCut(el: HTMLElement | null): string | null {
 // clamped text, so a page of them watches nothing of its own.
 type FocusWatch = {
   target: RefObject<HTMLElement | null>;
+  /** Reads the text for focus on `focused`, turning its tip on or off, and says whether it is cut. */
   reach: (focused: Element) => boolean;
 };
 const focusWatches = new Map<Document, { watches: Set<FocusWatch>; stop: () => void }>();

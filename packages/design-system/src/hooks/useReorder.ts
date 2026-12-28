@@ -30,8 +30,11 @@ export type ReorderGroup<L> = { readonly [groupBrand]: (list: L) => L };
 type Orientation = 'vertical' | 'horizontal';
 
 type ReorderOwnOptions = {
+  /** Called on a drop that changes the order, with the dragged item's index and the index it ends at. */
   onMove: (from: number, to: number) => void;
+  /** The axis the items run along. Default 'vertical'. In a horizontal list, 'before' follows the text direction. */
   orientation?: Orientation;
+  /** Turn dragging off. While `disabled` is true, a drag under way can't be dropped, and the list takes no item from another. */
   disabled?: boolean;
 };
 
@@ -116,6 +119,7 @@ export type UseReorderResult = {
   getListProps: <P extends UseReorderListUserProps>(props?: P) => Omit<P, keyof UseReorderListProps> & UseReorderListProps;
 };
 
+/** One list of a group, as the group's other lists and its own handlers see it. Updated after every commit. */
 type Member = {
   list: unknown;
   orientation: Orientation;
@@ -123,17 +127,24 @@ type Member = {
   onMove: (from: number, to: number) => void;
   show: (drop: ReorderDrop | null) => void;
   end: () => void;
+  /** The armed item's index, read by this list's own handlers. */
   armed: number | null;
 };
 
+/** What the lists of a group share. A list with no group has one of its own. */
 type Group = {
+  /** The drag data type, so a drag from another group, or a file, is never this group's. */
   type: string;
   onMove: ((from: ReorderPlace<unknown>, to: ReorderPlace<unknown>) => void) | null;
+  /** The group's lists, by the id on their items. */
   members: Map<string, { current: Member }>;
+  /** The drag under way: its item's element and the list it left. */
   drag: { node: HTMLElement; list: string } | null;
+  /** The list that shows where the dragged item would land, if any. */
   shown: string | null;
 };
 
+/** A drag under way, read when an event needs it: the dragged item's index and its list. */
 type Source = { from: number; list: string };
 
 type Locate = (event: DragEvent<HTMLElement>) => ReorderDrop;

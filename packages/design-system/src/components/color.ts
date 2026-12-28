@@ -1,5 +1,6 @@
 // Server-safe color math for ColorPicker: no hooks or context.
 
+/** A color as hue (0–360), saturation (0–1) and brightness (0–1). */
 export type Hsv = { h: number; s: number; v: number };
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;

@@ -415,6 +415,7 @@ const layerImports = {
   },
 };
 
+/** @type {import('eslint').ESLint.Plugin} */
 const plugin = {
   meta: { name: 'todae', version: '0.0.0' },
   rules: {

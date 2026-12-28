@@ -34,18 +34,47 @@ function isJsdoc(comment) {
   return comment.type === 'Block' && comment.value.startsWith('*') && !comment.value.startsWith('!');
 }
 
+function isTypeDirective(comment) {
+  return /(?:^|\n)\s*\*?\s*@type\b/.test(comment.value);
+}
+
 function documentsPublicApi(source, comment, filename, api) {
   if (!api) return false;
+  if (isTypeDirective(comment)) return true;
   const token = source.getTokenAfter(comment, { includeComments: false });
   if (!token) return false;
   const node = source.getNodeByRangeIndex(token.range[0]);
   if (!node) return false;
   const declared = declaredName(node);
   if (!declared) return false;
-  if (declared.memberOf) {
-    return api.has(filename, declared.memberOf);
+  if (declared.member) {
+    return api.isPublicFile(filename) || (declared.memberOf ? api.has(filename, declared.memberOf) : false);
   }
+  if (!immediatelyDocuments(comment, node)) return false;
+  if (declared.typeLike && api.isPublicFile(filename)) return true;
   return api.has(filename, declared.name);
+}
+
+function immediatelyDocuments(comment, node) {
+  let current = node;
+  while (current) {
+    if (current.range && current.range[0] >= comment.range[1]) {
+      return (
+        current.type === 'ExportNamedDeclaration' ||
+        current.type === 'ExportDefaultDeclaration' ||
+        current.type === 'FunctionDeclaration' ||
+        current.type === 'TSDeclareFunction' ||
+        current.type === 'ClassDeclaration' ||
+        current.type === 'TSInterfaceDeclaration' ||
+        current.type === 'TSTypeAliasDeclaration' ||
+        current.type === 'TSEnumDeclaration' ||
+        current.type === 'VariableDeclaration' ||
+        current.type === 'VariableDeclarator'
+      );
+    }
+    current = current.parent;
+  }
+  return false;
 }
 
 function declaredName(node) {
@@ -55,14 +84,15 @@ function declaredName(node) {
       if (current.type === 'ExportDefaultDeclaration') return { name: 'default' };
       return declaredName(current.declaration) ?? exportedSpecifier(current);
     }
+    if (current.type === 'FunctionDeclaration' || current.type === 'TSDeclareFunction' || current.type === 'ClassDeclaration') {
+      return current.id?.name ? { name: current.id.name } : null;
+    }
     if (
-      current.type === 'FunctionDeclaration' ||
-      current.type === 'ClassDeclaration' ||
       current.type === 'TSInterfaceDeclaration' ||
       current.type === 'TSTypeAliasDeclaration' ||
       current.type === 'TSEnumDeclaration'
     ) {
-      return current.id?.name ? { name: current.id.name } : null;
+      return current.id?.name ? { name: current.id.name, typeLike: true } : null;
     }
     if (current.type === 'VariableDeclaration') {
       const id = current.declarations[0]?.id;
@@ -77,8 +107,7 @@ function declaredName(node) {
       current.type === 'TSMethodSignature' ||
       current.type === 'MethodDefinition'
     ) {
-      const owner = enclosingTypeName(current);
-      return owner ? { name: propertyName(current), memberOf: owner } : null;
+      return { name: propertyName(current), member: true, memberOf: enclosingTypeName(current) };
     }
     current = current.parent;
   }
@@ -96,9 +125,6 @@ function enclosingTypeName(node) {
   while (current) {
     if (current.type === 'TSInterfaceDeclaration' || current.type === 'ClassDeclaration') return current.id?.name ?? null;
     if (current.type === 'TSTypeAliasDeclaration') return current.id?.name ?? null;
-    if (current.type === 'TSTypeLiteral' && current.parent?.type === 'TSTypeAliasDeclaration') {
-      return current.parent.id?.name ?? null;
-    }
     current = current.parent;
   }
   return null;

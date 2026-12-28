@@ -3,8 +3,10 @@
 export type SplitterOrientation = 'horizontal' | 'vertical';
 export type SplitterPrimary = 'start' | 'end';
 
+/** What a key does to the primary panel's size. */
 export type SplitterKeyAction = 'grow' | 'shrink' | 'min' | 'max' | 'toggle';
 
+/** The sizes the primary panel may take, in pixels. `max` is already limited by the container, and may be infinite before it is measured. */
 export type Bounds = { min: number; max: number; collapsible: boolean };
 
 export const DEFAULT_SIZE = 240;

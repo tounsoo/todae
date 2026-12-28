@@ -15,6 +15,7 @@ export type Row = {
   cssValue: string;
   context: string | null;
   layer: Layer;
+  /** The context of the alias modifier that declares it, the catalog's `entry.context`. */
   alias?: string;
 };
 

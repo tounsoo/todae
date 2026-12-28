@@ -20,6 +20,7 @@ export function cssVarName(path: string): string {
   return `--todae-${path.replaceAll('.', '-')}`;
 }
 
+/** An alias modifier's token root (`button`) and its contexts (`primary`, …). */
 export type AliasGroup = { root: string; contexts: readonly string[] };
 
 export function consumeCssVar(path: string, aliases: readonly AliasGroup[]): string | null {

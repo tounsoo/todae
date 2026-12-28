@@ -139,15 +139,18 @@ export type UseMentionsResult = {
   caretPeekAnchorName: string | null;
 };
 
+/** The rows a list showed, and the range of the word it showed them for. */
 type ShownList = {
   items: MentionItem[];
   isEmpty: boolean;
   name: string;
   active: string | null;
+  /** Rows the list showed as too long to fit. */
   blocked: readonly string[];
   loading: boolean;
   error: unknown | null;
   at: { start: number; end: number } | null;
+  /** The text `at` points into. */
   text: string;
 };
 
@@ -179,9 +182,11 @@ function insertion(value: string, query: MentionQuery, text: string): string {
   return after !== undefined && SPACE.test(after) ? text : `${text} `;
 }
 
+/** The text the dismissed trigger index belongs to, and the last edit, which places its changed span. */
 type Dismissal = {
   text: string;
   dismissed: number | null;
+  /** The hook's own last edit: its text, its caret, and whether it replaced a selection holding the dismissed trigger. */
   edit: { text: string; caret: number | null; replacedDismissed: boolean } | null;
 };
 

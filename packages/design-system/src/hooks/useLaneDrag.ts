@@ -147,30 +147,41 @@ const INTERACTIVE =
 
 type Part = 'move' | 'start' | 'end' | 'create';
 
+/** The sides of a box, in CSS pixels from the viewport. */
 type Sides = { left: number; right: number; top: number; bottom: number };
 
+/** How far scroll-padding runs in from each side of a box, in CSS pixels. */
 type Insets = { left: number; right: number; top: number; bottom: number };
 
+/** The board on screen: its box, its scrollport, and the part of the scrollport its scroll-padding leaves open. */
 type View = { box: DOMRect; port: Sides; open: Sides };
 
 type Session = {
   pointerId: number;
+  /** Where the press went down. */
   x: number;
   y: number;
+  /** The last pointer position, which a scroll of the board drops at again. */
   last: { x: number; y: number };
   id: string;
   part: Part;
+  /** The item's element, the handle the press started on, and the lane that holds the item. */
   node: Element;
   handle: Element;
   lane: Element | null;
+  /** The board, found when the drag starts. */
   board: HTMLElement | null;
   from: LanePlace | null;
   span: number;
+  /** For a move, how far into the item the press went down, so the item keeps its place under the pointer. */
   offset: number;
+  /** For a create, the value along the axis where the press went down, before snapping. */
   anchor: number;
   started: boolean;
+  /** Whether each lane met in the drag runs right to left, read once per lane. */
   rtl: Map<Element, boolean>;
   frame: number;
+  /** The elements the drag marked, with the value each mark replaced, which the drag's end puts back. */
   marked: Map<Element, Map<Mark, string | null>>;
 };
 

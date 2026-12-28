@@ -10,12 +10,22 @@ import { ScrollEdges } from './scrollEdges.js';
 import styles from './Popover.module.css';
 
 type PopoverBase = {
+  /**
+   * Whether an arrow shows at its top or bottom edge while what it holds is
+   * cut off there. Resting a mouse or pen on one scrolls toward it. On by
+   * default, as a popover holds its list and scrolls past its max height.
+   */
   arrows?: boolean;
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
 };
 
+/**
+ * A name needs a role: ARIA prohibits `aria-label` on a plain element, so a
+ * role-less popover takes no name. Name what is inside it instead, such as
+ * the listbox of a combobox, or make it `role="dialog"`.
+ */
 export type PopoverChrome =
   | (PopoverBase & {
       role?: undefined;
@@ -33,6 +43,10 @@ export type PopoverChrome =
       'aria-label'?: string;
     });
 
+/**
+ * Other native attributes land on the popover element. Its `ref` is the
+ * wire's; keep your own with `composeRefs(wire.ref, yourRef)`.
+ */
 export type PopoverNativeProps = Omit<
   ComponentPropsWithoutRef<'div'>,
   keyof PopoverWire | 'popover' | 'role' | 'aria-label' | 'aria-labelledby' | 'children' | 'className' | 'style'

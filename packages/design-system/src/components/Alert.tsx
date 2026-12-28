@@ -36,6 +36,7 @@ function Root({ tone = 'info', role, className, ...props }: AlertRootProps) {
   );
 }
 
+/** A slot for any icon. Hidden from assistive technology unless it says otherwise. */
 function Icon({ className, ...props }: AlertIconProps) {
   return <span aria-hidden {...props} className={cx(styles.icon, className)} />;
 }
@@ -52,6 +53,10 @@ function Actions({ className, ...props }: AlertActionsProps) {
   return <div {...props} className={cx(styles.actions, className)} />;
 }
 
+/**
+ * A ghost Button.Root. The alert has no open state: remove it in `onClick`.
+ * Named by the `dismiss` string unless its own text names it, so a visible label stays its name.
+ */
 function Close({ className, ...props }: AlertCloseProps) {
   return <CloseButton {...props} fallbackName={useStrings().dismiss} className={cx(styles.close, className)} />;
 }

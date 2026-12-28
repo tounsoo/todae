@@ -63,6 +63,7 @@ function focusAfter(el: HTMLElement | null) {
 // What can hold focus in one render: chip keys in the row and in the open panel.
 type Layout = {
   row: readonly string[];
+  /** null while the panel is closed: its chips cannot hold focus. */
   panel: readonly string[] | null;
   more: boolean;
   removable: boolean;

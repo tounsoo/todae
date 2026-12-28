@@ -27,6 +27,11 @@ export type TooltipChrome = { children?: ReactNode; className?: string; style?: 
 
 type WithoutHandlers<T> = { [K in keyof T as K extends `on${string}` ? never : K]: T[K] };
 
+/**
+ * Other native attributes land on the tooltip element, except event handlers:
+ * the trigger owns the tooltip's behavior. Its `ref` is the wire's; keep your
+ * own with `composeRefs(wire.ref, yourRef)`.
+ */
 export type TooltipNativeProps = Omit<
   WithoutHandlers<ComponentPropsWithoutRef<'span'>>,
   | keyof TooltipWire<true>

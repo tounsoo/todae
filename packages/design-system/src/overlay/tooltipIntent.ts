@@ -14,6 +14,7 @@ export type TooltipPolicy = {
   readonly fidelity: 'fine' | 'coarse';
   readonly showDelayMs: number;
   readonly hideDelayMs: number;
+  /** Focus uses the show delay. Tooltips omit it and show on focus at once. */
   readonly delayFocus?: boolean;
   readonly skipHoverShowDelay?: boolean;
 };

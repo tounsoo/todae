@@ -59,11 +59,15 @@ export function formatNumber(value: number, options: NumberTextOptions = {}): st
 }
 
 type Symbols = {
+  /** The separators, the first being the one a number is written with: a locale may group a currency with a different mark than a plain number. */
   groups: string[];
   decimals: string[];
+  /** Text a formatted number carries besides its digits, such as a currency sign, a unit or a percent sign. */
   decoration: string[];
   percent: boolean;
+  /** Whether the format writes a negative in parentheses. */
   accounting: boolean;
+  /** Digits in the last group of the integer part, and in the others. */
   primary: number;
   secondary: number;
 };
@@ -194,6 +198,7 @@ export function isPartialNumber(text: string, options: NumberTextOptions = {}): 
   return scan(text, options, true) !== null;
 }
 
+/** The range a value must fall in, and the grid it must sit on, counted from `min`, or from 0 without one. */
 export type NumberRange = { min?: number; max?: number; step?: number };
 
 // How many decimals a number needs, such as 2 for 0.25 and 0 for 1e21.

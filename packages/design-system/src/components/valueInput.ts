@@ -26,6 +26,7 @@ export type ValueInputOptions = {
 
 declare const fromGetControlProps: unique symbol;
 
+/** What only `getControlProps` produces, so a value input can't be handed props that never went through it. Type only: it adds nothing at run time. */
 export type ControlBrand = { readonly [fromGetControlProps]: true };
 
 /** The props of the control the value input speaks for, as `getControlProps` returned them. */

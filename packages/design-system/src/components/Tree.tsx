@@ -81,7 +81,9 @@ type TreeContextValue = {
   selectable: boolean;
   select: (value: string) => void;
   setExpanded: (value: string, open: boolean) => void;
+  /** Opens or closes a branch from the latest write, so two presses before a render cancel out. */
   toggleExpanded: (value: string) => void;
+  /** The roving item props, whose tab stop the item takes from the tree state. */
   itemProps: <P extends RovingItemUserProps>(value: string, props: P) => Omit<P, keyof RovingItemWire> & RovingItemWire;
   isTypingAhead: UseRovingFocusResult['isTypingAhead'];
 };
@@ -94,6 +96,7 @@ type ItemContextValue = {
   labelId: string;
   branch: boolean;
   disabled: boolean;
+  /** Tree.Group calls this while it is mounted, which makes the item a branch. */
   registerGroup: () => () => void;
 };
 

@@ -21,7 +21,15 @@ function onKey(event: KeyboardEvent) {
 }
 
 export type TabWatch = {
+  /**
+   * Whether the focus now arriving is the browser's own Tab move: a Tab
+   * press has finished dispatch unprevented. Focus a handler moves during
+   * the key, such as a menu returning focus to its trigger, does not count,
+   * and neither does a press already under way when this watch started,
+   * which a listener of the part's own would not have heard.
+   */
   tabbing(): boolean;
+  /** Ends this part's share; a second call does nothing. */
   stop(): void;
 };
 

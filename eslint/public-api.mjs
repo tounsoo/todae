@@ -103,12 +103,32 @@ function collect(pkgDir, file, onlyNames, files, visiting) {
       continue;
     }
     published.add(item.name);
-    const from = item.from ?? imported.get(item.imported ?? item.name);
-    if (!from) continue;
+    for (const part of item.parts ?? []) published.add(part);
+    const importedInfo = imported.get(item.imported ?? item.name);
+    const from = item.from ?? importedInfo?.from;
+    if (!from) {
+      if (item.parts) {
+        for (const part of item.parts) {
+          const partFrom = imported.get(part)?.from;
+          if (!partFrom) continue;
+          const target = resolveImport(file, partFrom);
+          if (target) collect(pkgDir, target, new Set([part]), files, visiting);
+        }
+      }
+      continue;
+    }
     const target = resolveImport(file, from);
     if (!target) continue;
-    const name = item.imported ?? item.name;
+    const name = item.imported ?? importedInfo?.imported ?? item.name;
     collect(pkgDir, target, new Set([name]), files, visiting);
+  }
+
+  if (!onlyNames || published.size > 0) {
+    for (const [local, info] of imported) {
+      if (!info.typeOnly) continue;
+      const target = resolveImport(file, info.from);
+      if (target) collect(pkgDir, target, new Set([local]), files, visiting);
+    }
   }
 }
 
@@ -116,12 +136,15 @@ function localImports(source) {
   const imported = new Map();
   const text = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   for (const match of text.matchAll(/^import (type )?\{([^}]+)\} from ['"]([^'"]+)['"]/gms)) {
+    const importTypeOnly = Boolean(match[1]);
     for (const part of match[2].split(',')) {
       const cleaned = part.trim();
       if (!cleaned) continue;
+      const typeOnly = importTypeOnly || cleaned.startsWith('type ');
       const bits = cleaned.replace(/^type /, '').split(/\s+as\s+/);
+      const importedName = bits[0].trim();
       const local = (bits[1] ?? bits[0]).trim();
-      imported.set(local, match[3]);
+      imported.set(local, { from: match[3], typeOnly, imported: importedName });
     }
   }
   return imported;
@@ -145,10 +168,22 @@ function localExports(source) {
     }
   }
   for (const match of text.matchAll(/^export (?:async )?function (\w+)/gm)) items.push({ kind: 'decl', name: match[1] });
-  for (const match of text.matchAll(/^export (?:const|let|var|class|enum) (\w+)/gm)) items.push({ kind: 'decl', name: match[1] });
+  for (const match of text.matchAll(/^export (?:const|let|var|class|enum) (\w+)/gm)) {
+    const name = match[1];
+    items.push({ kind: 'decl', name, parts: objectExportParts(text, name) });
+  }
   for (const match of text.matchAll(/^export (?:type|interface) (\w+)/gm)) items.push({ kind: 'decl', name: match[1] });
   if (/^export default /m.test(text)) items.push({ kind: 'decl', name: 'default' });
   return items;
+}
+
+function objectExportParts(text, name) {
+  const match = new RegExp(`export const ${name} = \\{([\\s\\S]*?)\\}`).exec(text);
+  if (!match) return [];
+  return match[1]
+    .split(',')
+    .map((part) => part.trim().split(':')[0].trim())
+    .filter((part) => /^[A-Za-z_][\w]*$/.test(part));
 }
 
 function resolveImport(fromFile, spec) {

@@ -108,6 +108,12 @@ function Root({
   );
 }
 
+/**
+ * Saturation runs left to right and brightness bottom to top. Two native
+ * range inputs carry the values for keys and screen readers: Left and Right
+ * change saturation, Up and Down brightness, and focus follows the one that
+ * changed. Only the saturation input is a Tab stop.
+ */
 function Area({ className, style, onPointerDown, onPointerMove, ...props }: ColorPickerAreaProps) {
   const picker = usePicker('Area');
   const strings = useStrings();
@@ -218,6 +224,7 @@ function Area({ className, style, onPointerDown, onPointerMove, ...props }: Colo
   );
 }
 
+/** A native range input over the hues, 0 to 359 degrees. */
 function Hue({ className, style, onChange, ...props }: ColorPickerHueProps) {
   const picker = usePicker('Hue');
   const strings = useStrings();

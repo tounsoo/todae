@@ -26,9 +26,11 @@ import {
 export type BuildTokensResult = {
   css: string;
   json: string;
+  /** `tokens/api.json`: one entry per public path and its type. */
   api: string;
   overrideKeys: string;
   tokens: EntryToken[];
+  /** The contract layer's slot rules, where components declare their own state words. */
   slots: SlotRules;
 };
 

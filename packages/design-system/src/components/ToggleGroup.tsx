@@ -28,6 +28,7 @@ export type ToggleGroupOrientation = 'horizontal' | 'vertical';
 
 type ToggleGroupBase = {
   orientation?: ToggleGroupOrientation;
+  /** Disables every item. */
   disabled?: boolean;
   children?: ReactNode;
 } & Omit<ComponentPropsWithRef<'div'>, 'role' | 'defaultValue' | 'children' | 'onChange'>;
@@ -62,6 +63,7 @@ type ToggleGroupContextValue = {
   singleHorizontal: boolean;
   pressed: ReadonlySet<string>;
   toggle: (value: string) => void;
+  /** A controlled value with no onValueChange, which a press can't change. */
   readOnly: boolean;
   disabled: boolean;
   roving: UseRovingFocusResult | null;

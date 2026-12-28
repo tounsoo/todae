@@ -2,8 +2,10 @@
 // shared by the token build, ThemeProvider's override check and the docs
 // playground. It imports nothing, so the Node scripts can load it too.
 
+/** Gamma-encoded sRGB in [0, 1]. */
 export type Rgb = [r: number, g: number, b: number];
 
+/** Gamma-encoded sRGB in [0, 1], with alpha. */
 export type Rgba = [r: number, g: number, b: number, alpha: number];
 
 export function clamp01(value: number): number {

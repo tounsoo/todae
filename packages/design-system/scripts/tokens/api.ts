@@ -1,7 +1,9 @@
 import { byCodePoint, fail, isRecord, publicType } from './shared.ts';
 
+/** One public token path and the DTCG type both contexts share. */
 export type TokenApiEntry = { path: string; type: string };
 
+/** The committed public token API. `version` is 1. */
 export type TokenApiSnapshot = { version: 1; tokens: readonly TokenApiEntry[] };
 
 const EMPTY_SNAPSHOT: TokenApiSnapshot = { version: 1, tokens: [] };
@@ -90,6 +92,7 @@ export type TokenApiBreak = { kind: 'removed'; path: string } | { kind: 'retyped
 
 export type TokenApiApproval = { path: string; approved: string };
 
+/** Paths Ben approved for removal or retype. `version` is 1. */
 export type TokenApiApprovals = { version: 1; removals: readonly TokenApiApproval[] };
 
 const EMPTY_APPROVALS: TokenApiApprovals = { version: 1, removals: [] };

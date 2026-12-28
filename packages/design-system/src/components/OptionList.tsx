@@ -74,6 +74,7 @@ type OptionListContextValue = {
   register: (entry: OptionEntry) => () => void;
 };
 
+/** `unavailable` (aria-disabled) keeps the option reachable; `disabled` also skips it. Neither can be selected. */
 type OptionEntry = { value: string; disabled: boolean; unavailable: boolean; node: HTMLElement };
 
 const OptionListContext = /* @__PURE__ */ createContext<OptionListContextValue | null>(null);

@@ -15,6 +15,7 @@ const ANCHOR = 'https://developer.mozilla.org/docs/Web/CSS/CSS_anchor_positionin
 const DIALOG = 'https://developer.mozilla.org/docs/Web/HTML/Element/dialog';
 const PROPERTY = 'https://developer.mozilla.org/docs/Web/CSS/@property';
 
+/** @type {Record<string, string>} */
 export const PAGE = {
   'position-anchor': ANCHOR,
   'position-area': ANCHOR,
@@ -44,6 +45,7 @@ export const PAGE = {
   dvh: 'https://developer.mozilla.org/docs/Web/CSS/length#dynamic',
 };
 
+/** @type {Record<string, string>} */
 export const POLISH = {
   'interpolate-size': 'Without it a growing message takes its height at once (Conversation).',
   'calc-size': 'Without it a branch or toast changes its height at once (Disclosure, Nav, Toast).',

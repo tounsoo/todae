@@ -35,7 +35,9 @@ function setExitInert(el: HTMLElement, on: boolean): void {
   }
 }
 
+/** A popover that moves in and out, as Popover and Menu do. */
 export type PopoverPresence = {
+  /** Runs once a close finishes: its exit fade ended, or there was none. */
   onExited?: () => void;
 };
 

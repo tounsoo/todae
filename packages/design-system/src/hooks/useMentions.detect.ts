@@ -16,10 +16,15 @@ export type MentionTriggerPosition = 'word' | 'start';
 
 export type DetectTrigger = { char: string; position?: MentionTriggerPosition };
 
+/** The word being typed after a trigger character. */
 export type MentionQuery = {
+  /** Index of the trigger in `triggers`. */
   trigger: number;
+  /** Index of the trigger character in the text. */
   start: number;
+  /** Index just past the word. */
   end: number;
+  /** The text after the trigger character, up to the end of the word. */
   query: string;
 };
 

@@ -76,6 +76,7 @@ export type ContrastResult = Omit<ContrastPair, 'over'> & {
   lc: number;
 };
 
+/** A result with the view of the graph it was measured in and every token its colors read. */
 type Measured = { result: ContrastResult; view: Map<string, EntryToken>; reads: Set<string> };
 
 function readsOf(path: string, view: Map<string, EntryToken>, out = new Set<string>()): Set<string> {
@@ -137,6 +138,13 @@ export function contrastResults(entries: ResolvedEntry[]): ContrastResult[] {
   return measureContrast(entries).map(({ result }) => result);
 }
 
+/**
+ * A lightness that would make a failing pair pass: `token` holds the literal
+ * lightness `fg` or `bg` resolves to, in the set or modifier context `entry`
+ * names, `from` is its value now, and setting it to `to`, the nearest that
+ * passes without failing another pair, gives `lc`.
+ */
+/** `todae` is true when the literal is in Todae's own token files, which a company overrides rather than edits. */
 type LightnessFix = { side: 'fg' | 'bg'; token: string; entry: string; from: number; to: number; lc: number; todae: boolean };
 
 function lightnessSource(path: string, view: Map<string, EntryToken>): string | null {

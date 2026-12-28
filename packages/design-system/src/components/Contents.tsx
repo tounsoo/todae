@@ -95,7 +95,9 @@ function ownsKey(target: EventTarget | undefined, key: string): boolean {
 }
 
 type FollowOptions = {
+  /** Whether the page's hash may pick a section now, on the first follow after mounting. */
   pickFromHash: boolean;
+  /** Called when a section that was missing mounts or a followed one leaves the page, so following starts again. */
   onTargetsChange: () => void;
 };
 

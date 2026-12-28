@@ -221,10 +221,14 @@ type LoadTokensOptions = {
   sources: unknown;
   loc: string;
   tokensRoot: string;
+  /** Stamped on every token loaded. */
   entry: TokenEntry;
   extension: TodaeExtension;
+  /** The modifier context being loaded, which places the tokens. */
   context?: string;
+  /** Todae's tokens for the same entry and context, which an extension's shape rules see. */
   inherited: FlatToken[];
+  /** The entry that declares each of Todae's tokens. */
   todaeOwners: ReadonlyMap<string, TokenEntry>;
 };
 

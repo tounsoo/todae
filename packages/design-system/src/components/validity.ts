@@ -17,16 +17,20 @@ export type ValidityKind =
 /** What a validation scope shows: why, and the text in the page's language. */
 export type FormFieldError = { kind: ValidityKind; message: string };
 
+/** The native form controls that take part in constraint validation. */
 export type ValidityCarrier = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 export function isValidityCarrier(node: EventTarget | null): node is ValidityCarrier {
   return node instanceof HTMLInputElement || node instanceof HTMLSelectElement || node instanceof HTMLTextAreaElement;
 }
 
+/** The labels a value input's `min` and `max` are worded with, already in the field's own format, such as "Oct 7, 2026". */
 export type ValueInputBound = { min?: string; max?: string };
 
 type ValueInputEntry = {
+  /** Finds the visible control it speaks for. */
   owner: () => HTMLElement | null;
+  /** Words its `min` and `max`. */
   bound: ValueInputBound;
 };
 

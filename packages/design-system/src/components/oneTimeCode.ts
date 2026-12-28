@@ -17,6 +17,7 @@ export function cleanCode(text: string, characters: OneTimeCodeCharacters, lengt
 
 export type CodeSelection = { start: number; end: number };
 
+/** Replace `value.slice(from, to)` with `insert`. */
 export type CodeEdit = { from: number; to: number; insert: string };
 
 export function applyEdit(value: string, { from, to, insert }: CodeEdit): string {

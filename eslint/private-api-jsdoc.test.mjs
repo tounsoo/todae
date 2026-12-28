@@ -52,3 +52,24 @@ test('JSDoc on a non-exported helper in a public component file fails', async ()
   );
   assert.equal(messages.length, 1);
 });
+
+test('JSDoc on a member of an unexported props base in a public file is allowed', async () => {
+  const messages = await banned(
+    'packages/design-system/src/components/Calendar.tsx',
+    'type CalendarSharedProps = {\n  /** The earliest date that can be picked. */\n  min?: string;\n};\nexport type CalendarRootProps = CalendarSharedProps;\n',
+  );
+  assert.equal(messages.length, 0);
+});
+
+test('JSDoc on a compound part of a public namespace export is allowed', async () => {
+  const messages = await banned(
+    'packages/design-system/src/components/Toast.tsx',
+    '/** The toast region. */\nfunction Region() { return null; }\nexport const Toast = { Region };\n',
+  );
+  assert.equal(messages.length, 0);
+});
+
+test('a @type directive is allowed', async () => {
+  const messages = await banned('eslint/todae.mjs', '/** @type {import("eslint").ESLint.Plugin} */\nconst plugin = {};\n');
+  assert.equal(messages.length, 0);
+});

@@ -39,12 +39,19 @@ export type CalendarFirstDayOfWeek = DayOfWeek;
 export type CalendarMode = 'single' | 'range';
 
 type CalendarSharedProps = {
+  /** The earliest date that can be picked. */
   min?: Temporal.PlainDate;
+  /** The latest date that can be picked. */
   max?: Temporal.PlainDate;
+  /** Returns true for a date that cannot be picked, such as a holiday. In range mode, a range can't hold one, and a new function checks the days to a range's far end again, so keep it the same between renders, such as with useCallback, until the days it rules out change. */
   isDateDisabled?: (date: Temporal.PlainDate) => boolean;
+  /** The month shown first when there is no value. Today's month when not set. */
   defaultMonth?: Temporal.PlainYearMonth;
+  /** The first column of the grid, 1 (Monday) to 7 (Sunday). The locale's own first day when the browser reports it, else 7. */
   firstDayOfWeek?: CalendarFirstDayOfWeek;
+  /** The locale for month and weekday names, such as "ko". The browser's own when not set. */
   locale?: string;
+  /** Stops every part from changing the date or month. Also set by a disabled Fieldset. */
   disabled?: boolean;
 } & Omit<ComponentPropsWithRef<'div'>, 'role' | 'defaultValue' | 'onChange'>;
 
@@ -114,34 +121,52 @@ export type CalendarGridProps = Omit<ComponentPropsWithRef<'table'>, 'children' 
 
 type CalendarContextValue = {
   mode: CalendarMode;
+  /** The selected range; in single mode the date as a one-day range. */
   value: DateRange | null;
+  /** In range mode, the first pick of a range still waiting for its other end. */
   anchor: Temporal.PlainDate | null;
+  /** The range the grid draws: the value, or while an anchor is set, the anchor to the hovered or focused day. */
   shown: DateRange | null;
+  /** While an anchor is set, whether a range from it to the date would hold only days that can be picked. */
   reachable: (date: Temporal.PlainDate) => boolean;
   setHovered: (date: Temporal.PlainDate | null) => void;
+  /**
+   * The date that holds the grid's Tab stop. Its month is the month shown.
+   * Null in a server render and hydration with no value or defaultMonth.
+   */
   focused: Temporal.PlainDate | null;
+  /** Null in a server render and hydration. */
   today: Temporal.PlainDate | null;
   locale: string;
   firstDay: CalendarFirstDayOfWeek;
   disabled: boolean;
   headingId: string;
+  /** Set when the next render should move DOM focus to the focused date. */
   focusRequest: RefObject<boolean>;
   moveFocus: (date: Temporal.PlainDate, focus: boolean) => void;
   select: (date: Temporal.PlainDate) => void;
+  /** Outside min and max: such a day is a disabled button. */
   outOfRange: (date: Temporal.PlainDate) => boolean;
+  /** Outside min and max, or ruled out by isDateDisabled. */
   unavailable: (date: Temporal.PlainDate) => boolean;
+  /** Whether a Calendar.Header is mounted to label the grid. */
   hasHeader: boolean;
   setHasHeader: (has: boolean) => void;
   canShow: (month: Temporal.PlainYearMonth) => boolean;
+  /** Whether the grid shows the month's days or a page of years to pick from. */
   view: CalendarView;
   setView: (view: CalendarView) => void;
+  /** Whether a year can be picked: in min and max, and in the months Temporal can show. */
   yearInRange: (year: number) => boolean;
+  /** The year within min, max and Temporal's range nearest to the year. */
   clampYear: (year: number) => number;
+  /** Moves to the year, keeping the month and day where it can. */
   moveToYear: (year: number, focus: boolean) => void;
 };
 
 type CalendarView = 'days' | 'years';
 
+/** What waits on a person: a range's first pick and the day hovered from it. */
 type Pending = {
   anchor: Temporal.PlainDate | null;
   hovered: Temporal.PlainDate | null;
@@ -466,6 +491,13 @@ function Root(rootProps: CalendarRootProps) {
   );
 }
 
+/**
+ * The month and year between buttons for the previous and next month. The
+ * month and year is a button that switches the grid to a page of years and
+ * back; on that page the buttons go to the previous and next page. A month
+ * button stays focusable at the end of the range, with aria-disabled, so focus
+ * does not drop to the page.
+ */
 function Header({ className, ...props }: CalendarHeaderProps) {
   const cal = useCalendar('Header');
   const strings = useStrings();
@@ -628,6 +660,13 @@ const WEEK_ISO = '2024-01-07';
 let week: Temporal.PlainDate | undefined;
 const weekAnchor = () => (week ??= Temporal.PlainDate.from(WEEK_ISO));
 
+/**
+ * The days of the shown month as a grid, one week to a row, following the
+ * ARIA date picker grid: one Tab stop, arrow keys by day and week, Home and
+ * End to the week's ends, Page Up and Page Down by month, and with Shift by
+ * year. Left and Right swap in a right-to-left page. While Calendar.Header
+ * shows the years, it is a page of twelve years in the same pattern instead.
+ */
 function Grid({ renderDay, showOutsideDays = false, ...props }: CalendarGridProps) {
   const cal = useCalendar('Grid');
   return cal.view === 'years' ? (

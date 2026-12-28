@@ -33,13 +33,22 @@ export function formatDateTime(value: Temporal.PlainDateTime, options: DateTimeT
 }
 
 type LocaleDateTime = {
+  /** Words the locale writes between, before or after the date and the time, such as "at" in en-US. */
   joiners: Set<string>;
+  /** Whether the locale writes the date before the time, after it, or both, in its styles. */
   dateFirst: boolean;
   timeFirst: boolean;
+  /**
+   * Punctuation the locale writes in a date and not in a time, nor between a
+   * date and a time, such as "/" in en-US, and the reverse, such as ":". A
+   * date and a time never meet across these, and a date has none of a time's.
+   */
   dateMarks: Set<string>;
   timeMarks: Set<string>;
+  /** How many numbers the locale writes in a date alone, such as 2 in "Oct 13, 2026" and 3 in "10/13/2026", and in a time alone. */
   dateNumbers: Set<number>;
   timeNumbers: Set<number>;
+  /** The marks the locale writes before and after a month and a day without a year, such as "." after "13. 10." in cs. */
   yearlessEdges: { start: Set<string>; end: Set<string> };
 };
 
@@ -151,6 +160,7 @@ function localeDateTime(locale: string | undefined): LocaleDateTime {
   return text;
 }
 
+/** A number, or a letter with its marks, and the punctuation, symbols or spaces before it. */
 type Atom = { text: string; number: boolean; gap: string };
 
 function atoms(text: string): Atom[] {

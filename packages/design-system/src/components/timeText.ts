@@ -28,7 +28,14 @@ export function formatTime(time: Temporal.PlainTime, options: TimeTextOptions = 
 }
 
 type LocaleTime = {
+  /**
+   * The locale's words for a part of the day, normalized, such as "pm" in
+   * en-US or "오후" in ko, by the hour they are written with, to the hour of
+   * the day. Some locales name more than two parts, such as 凌晨 and 中午 in zh-TW.
+   * Keyed without spaces, so "p. m." can be typed as "pm".
+   */
   periods: Map<string, Map<number, number>>;
+  /** Words the locale's time styles write between the numbers, such as "h" in fr-CA. */
   literals: Set<string>;
 };
 

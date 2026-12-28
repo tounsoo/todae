@@ -111,15 +111,25 @@ function templatesFor(
   return templates;
 }
 
+/** A date style for one month, as a pattern over normalized text. */
 type Template = { regex: RegExp; slots: Slot[]; month?: number };
 
 type LocaleText = {
+  /** The order `formatDate` writes the year, month and day in. */
   order: Part[];
+  /**
+   * The order the locale's short date style writes them in, when not `order`,
+   * such as day first in "13.10.26" in gsw, whose `formatDate` writes "2026-10-13".
+   */
   shortOrder: Part[] | null;
+  /** The order a year of one or two digits is read in first: the short style's when it writes one, else `order`. */
   shortYearOrder: Part[];
   templates: Template[];
+  /** The orders the locale writes a month and a day in numbers, without a year. */
   monthDayOrders: Part[][];
+  /** The date styles, and the locale's styles without a year, with no year. */
   monthDayTemplates: Template[];
+  /** ISO weekdays (1 is Monday) by name, without spaces. */
   weekdays: Map<string, number[]>;
 };
 

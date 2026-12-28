@@ -4,6 +4,7 @@ import { cancelLayout, queueLayout, STAGE } from '../internal/layoutBatch.js';
 import { observeMutations } from '../internal/sharedMutations.js';
 import { observeSize } from '../internal/sharedObservers.js';
 
+/** The direction a scroll area scrolls in. */
 export type ScrollAxis = 'block' | 'inline' | 'both';
 
 function overflows(el: HTMLElement, axis: ScrollAxis): boolean {

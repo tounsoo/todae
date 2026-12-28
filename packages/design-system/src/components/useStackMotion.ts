@@ -7,8 +7,10 @@ export type Stack = readonly string[];
 
 export type StackDirection = 'forward' | 'back';
 
+/** A change of the shown stack, as its slide starts. */
 export type StackChange = { from: Stack; to: Stack; direction: StackDirection };
 
+/** A view sliding in or out, in the direction of the change that moved it. */
 type Moving = { view: string; direction: StackDirection };
 
 export type ViewStatus =
@@ -17,9 +19,12 @@ export type ViewStatus =
 
 type MotionState = {
   shown: Stack;
+  /** The last change, kept until a reset. */
   change: StackChange | null;
   entering: Moving | null;
+  /** Whether the entering view was sliding out, so on screen, before the change. */
   reentering: boolean;
+  /** Every view still sliding out, also those an earlier change moved. */
   leaving: readonly Moving[];
 };
 
@@ -122,13 +127,20 @@ type UseStackMotionOptions = {
   stack: Stack;
   viewportRef: RefObject<HTMLElement | null>;
   elementOf: (view: string) => HTMLElement | undefined;
+  /**
+   * Runs as each change starts, before the views move, given the scroll
+   * offset before it. Returns the offset to bring back, or none to show the
+   * new view from its top.
+   */
   onChange: (change: StackChange, views: StackViews, offset: number) => number | undefined;
 };
 
 type UseStackMotionResult = {
   shown: Stack;
+  /** The last change's, while a view still moves. */
   direction: StackDirection | undefined;
   statusOf: (view: string) => ViewStatus | null;
+  /** Shows `stack` at once, with no slide. */
   reset: (stack: Stack) => void;
 };
 

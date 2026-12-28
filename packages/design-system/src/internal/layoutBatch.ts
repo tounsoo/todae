@@ -14,7 +14,9 @@ export const STAGE = { measure: 0, show: 1, reveal: 2 } as const;
 type Stage = (typeof STAGE)[keyof typeof STAGE];
 
 export type LayoutJob = {
+  /** Reads layout. It shouldn't write anything that changes layout. */
   read?: () => void;
+  /** Writes what the read found. */
   write?: () => void;
 };
 

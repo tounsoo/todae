@@ -69,6 +69,7 @@ export function useToastSwipe({
   direction: ToastSwipeDirection;
   placement: ToastPlacement;
   enabled: boolean;
+  /** Whether a new swipe can begin (false while exiting, while keeping click suppression alive). */
   active: boolean;
   onDismiss: () => void;
   onSwipeStart: () => void;

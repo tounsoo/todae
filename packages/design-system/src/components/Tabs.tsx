@@ -78,7 +78,9 @@ type TabsContextValue = {
   orientation: TabsOrientation;
   activation: TabsActivation;
   roving: UseRovingFocusResult;
+  /** Focus left the list. */
   leave: () => void;
+  /** A tab went away or turned disabled; it can no longer hold the tab stop. */
   release: (value: string) => void;
 };
 

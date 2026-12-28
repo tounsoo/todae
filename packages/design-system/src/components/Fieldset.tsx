@@ -86,6 +86,11 @@ function Root({
   );
 }
 
+/**
+ * Controls inside the legend stay enabled when only this fieldset is
+ * disabled, as natively. The browser exempts only the fieldset's first
+ * <legend> child, so a Legend anywhere else follows the fieldset.
+ */
 function Legend({ className, ref, ...props }: FieldsetLegendProps) {
   const exempt = useContext(FieldsetLegendContext);
   const fieldset = useContext(FieldsetContext);

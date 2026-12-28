@@ -87,6 +87,7 @@ export type ButtonRenderedProps = ButtonOwnProps & {
   ref?: Ref<HTMLElement | null>;
 } & { [K in ButtonOnlyAttribute]?: never } & HTMLAttributes<HTMLElement>;
 
+/** Button.Root props for a button that is never a toggle or another element, such as a close or menu trigger. */
 export type ButtonActionProps = Omit<ButtonRootProps, 'pressed' | 'defaultPressed' | 'onPressedChange'>;
 
 export type ButtonIconProps = {

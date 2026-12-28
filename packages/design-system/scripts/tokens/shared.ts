@@ -57,7 +57,9 @@ export type Layer = keyof typeof LAYER_RANK;
 export type TokenNode = {
   $type?: string;
   $value: unknown;
+  /** The token's own `$description`, or the nearest group's. */
   $description?: string;
+  /** The token's own `$extensions`, such as a `linearEasing`'s `dev.todae` fallback. */
   $extensions?: Record<string, unknown>;
 };
 

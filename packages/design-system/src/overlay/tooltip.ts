@@ -60,13 +60,32 @@ export type UseTooltipOptions<I extends boolean = false> = {
   id?: string;
 };
 
+/**
+ * Options for Todae's own parts, not exported from the package. `anchorName`
+ * is the CSS anchor name the trigger and tip share, for a trigger that sets it
+ * itself. `holdsFocus` also holds the tip while an element it accepts has
+ * focus, such as an element around the trigger.
+ */
 export type TooltipInternalOptions = {
   anchorName?: string;
   holdsFocus?: (focused: Element) => boolean;
+  /**
+   * For a tip that turns on as focus reaches an element around it: called as
+   * the `holdsFocus` watch starts, and an element it returns that
+   * `holdsFocus` accepts holds the tip as a focusin on it would.
+   */
   focusedAtStart?: () => Element | null;
+  /** Focus waits for the show delay. Tooltips leave this off. */
   delayFocus?: boolean;
 };
 
+/**
+ * Holds for a trigger that wires its own handlers, or that turns its tip on
+ * only once the person reaches it. `holdFocus` holds the tip for focus
+ * already on `target`, unless a pointer put it there, as the trigger's own
+ * focus handler would, and `releaseFocus` lets it go as the trigger's blur
+ * handler would.
+ */
 export type TooltipInternalResult = {
   holdHover: () => void;
   releaseHover: (relatedTarget: EventTarget | null) => void;

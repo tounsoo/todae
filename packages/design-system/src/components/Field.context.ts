@@ -10,7 +10,9 @@ export type FieldContextValue = {
   describedBy?: string;
   labelledBy?: string;
   ariaLabel?: string;
+  /** The shell element. */
   shellRef: RefObject<HTMLDivElement | null>;
+  /** The field's controls, counter, stepper and value inputs. */
   registry: FieldRegistry;
 };
 

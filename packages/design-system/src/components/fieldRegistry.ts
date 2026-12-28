@@ -1,55 +1,115 @@
 import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { warnOnce } from '../internal/warnOnce.js';
 
+/**
+ * What a control is to its field. A `control` (anything wired with `useField`)
+ * owns the field's id, description and focus. A `picker` (Field.Picker's
+ * button) owns them only while no `control` is in the field.
+ */
 export type FieldControlRole = 'control' | 'picker';
 
+/** One element a control wired with useField, as it registered. */
 export type FieldControlEntry = {
   node: HTMLElement;
   role: FieldControlRole;
+  /** It sends under the field's own name, so a value input beside it sends none. */
   takesName: boolean;
+  /** A picker's: opens or closes its popover, for a press on the shell. */
   toggle?: () => void;
 };
 
+/** What a typed input's value is, which a Field.Picker beside it takes its default name and glyph from. */
 export type FieldPicks = 'date' | 'time' | 'dateTime' | 'dateRange';
 
+/** What a Field.TextInput or Field.Textarea tells Field.Counter. */
 export type TextEntry = { value: string; maxLength?: number };
 
+/**
+ * What a Field.NumberInput tells Field.Increment and Field.Decrement, which
+ * find it through the field rather than by its type. A new object only when
+ * something they show changes.
+ */
 export type StepperEntry = {
+  /** Steps the number by one step up or down, as the arrow keys do. */
   step: (direction: 1 | -1) => void;
+  /** The id of the input, for `aria-controls`. */
   inputId: string;
+  /** What names the input, such as its label's text, for a button's name. Empty without one. */
   label: string;
+  /** The field is disabled or read-only. */
   disabled: boolean;
   atMin: boolean;
   atMax: boolean;
 };
 
+/**
+ * Everything a `Field.Root` knows about the parts inside it, in one place:
+ * which elements are its controls and who sends its name, the text a counter
+ * counts, the number input step buttons reach, what a typed input holds,
+ * and its value inputs. Parts register once, from a ref or a layout effect,
+ * never during render (the two exceptions are `seedText` and `seedPicks`,
+ * below), and every reader subscribes through
+ * `subscribe`. A reader asks a question whose answer is a boolean or a stable
+ * object, so it re-renders only when that answer changes.
+ */
 export type FieldRegistry = {
   subscribe: (listener: () => void) => () => void;
+  /** Registers, moves or, with null, removes `owner`'s control. A new node counts as the last to mount. */
   setControl: (owner: object, entry: FieldControlEntry | null) => void;
+  /** Whether a `control`, as opposed to a picker, is in the field. */
   hasControl: () => boolean;
+  /** Whether a control other than `except`'s took the field's name. */
   namedBy: (except?: object) => boolean;
+  /** The element a press on the shell focuses: the last `control` to mount, else the last picker. */
   focusTarget: () => HTMLElement | null;
+  /** The toggle of the picker whose button is `node`, if it is one, here or in a field nested inside. */
   toggleFor: (node: Element | null | undefined) => (() => void) | undefined;
+  /** Adds the registry of a Field.Root nested inside this one, so `toggleFor` finds its pickers; the result removes it. */
   addChild: (child: FieldRegistry) => () => void;
+  /** Counts a Field.Counter; the result uncounts it. */
   addCounter: () => () => void;
   hasCounter: () => boolean;
+  /**
+   * Publishes, or with null withdraws, `owner`'s text. The counter counts the
+   * text control that mounted last, and the one before it once that one goes.
+   */
   publishText: (owner: object, entry: TextEntry | null) => void;
+  /** The text the counter counts, once committed. */
   text: () => TextEntry | null;
+  /**
+   * The text as a control rendered it, before any text is committed. The
+   * server never commits, and hydration must render what the server did, so
+   * Field.Counter's server snapshot reads this. It and `seedPicks` are the
+   * only writes a render makes.
+   * Nothing is notified, and once a text is committed it does nothing.
+   */
   seedText: (entry: TextEntry) => void;
   serverText: () => TextEntry | null;
+  /** Publishes `owner`'s stepper. Returns true when it replaced another owner's. */
   publishStepper: (owner: object, entry: StepperEntry) => boolean;
+  /** Withdraws `owner`'s stepper, if it is still the one published. */
   withdrawStepper: (owner: object) => void;
   stepper: () => StepperEntry | null;
+  /** Publishes, or with null withdraws, what `owner`'s typed input holds. */
   publishPicks: (owner: object, picks: FieldPicks | null) => void;
+  /** What the typed input that mounted last holds, once committed. */
   picks: () => FieldPicks | null;
+  /** As seedText: what a typed input rendered with, for a Field.Picker's server snapshot. */
   seedPicks: (picks: FieldPicks) => void;
   serverPicks: () => FieldPicks | null;
+  /** Hears a person's pick in a Field.Picker of the field; the result stops hearing. */
   onPick: (listener: () => void) => () => void;
+  /** Tells the field's typed inputs that a person picked, so a pick replaces what was typed, even a pick of the value already set. */
   picked: () => void;
+  /** Hears a typed input of the field become read-only or editable; the result stops hearing. */
   onEditableChange: (listener: () => void) => () => void;
+  /** Tells the field a typed input became read-only or editable, so Field.Root moves its customValidity to what a form checks. */
   editableChanged: () => void;
+  /** The last picker to mount, for a press on a read-only typed input. */
   lastPicker: () => HTMLElement | null;
+  /** Registers a value input of the field; the result unregisters it. */
   addValueInput: (input: HTMLInputElement) => () => void;
+  /** The field's first value input in the document, in document order. */
   firstValueInput: () => HTMLInputElement | null;
 };
 

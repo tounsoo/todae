@@ -121,12 +121,21 @@ export function ShellClose({ onClick, ...props }: ButtonActionProps) {
 
 // What each modal changes: its layout, exit fallback and attributes.
 export type DialogShell = {
+  /** The component's name, for development messages. */
   part: 'Dialog' | 'Drawer' | 'BottomSheet';
   className?: string;
+  /**
+   * True (the default) for a `<dialog>` that covers the screen as the
+   * backdrop, with a panel inside that holds the content: a click that lands
+   * on the `<dialog>` itself is a backdrop click. False for a `<dialog>` that
+   * is the panel, as BottomSheet's is: a click outside its box is.
+   */
   panel?: boolean;
   panelClassName?: string;
+  /** False removes the `<dialog>` while it is closed and its exit has ended. Defaults to true. */
   keepMounted?: boolean;
   exitMs: number;
+  /** The `<dialog>` element's transition that ends the exit. */
   exitProperty: string;
   attributes?: Record<`data-${string}`, string>;
 };

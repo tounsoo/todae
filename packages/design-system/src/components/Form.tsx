@@ -90,7 +90,9 @@ type FormState = {
   epoch: number;
   dismissal: Dismissal;
   failed: readonly SummaryEntry[];
+  /** Counts the moments focus goes to the summary or the first problem. */
   focus: number;
+  /** Whether native problems count, for focus and for what the summary keeps: after a failed submit, not after a reply or a send without the check. */
   native: boolean;
 };
 type FormAction =
@@ -336,6 +338,13 @@ function Root({ errors, onSubmit, onReset, onChangeCapture, ref, ...props }: For
   );
 }
 
+/**
+ * The problems a failed submit left, as links to the controls. A failed
+ * submit moves focus here, so a screen reader hears the count and the list;
+ * without a summary, focus goes to the first control with a problem. It lists
+ * what failed at the last attempt, drops each as it is fixed, and renders
+ * nothing when none is left.
+ */
 function Summary({ title, children, className, ref, ...props }: FormSummaryProps) {
   const form = useFormContext('Form.Summary');
   const strings = useStrings();

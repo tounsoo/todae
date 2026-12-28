@@ -89,6 +89,7 @@ function createSearch(root: HTMLElement, pattern: RegExp) {
   return { update, matches };
 }
 
+/** One hook's part of a name: what it paints, and the look it asks for. */
 type Member = {
   order: number;
   priority: number;
@@ -97,6 +98,7 @@ type Member = {
   ranges: readonly AbstractRange[];
 };
 
+/** One Highlight per name, shared by every hook that uses the name. */
 type Shared = { highlight: Highlight; members: Member[] };
 
 // Hooks holding each name, in the order they first mounted. They paint
