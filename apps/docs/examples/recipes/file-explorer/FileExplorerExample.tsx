@@ -214,7 +214,7 @@ function countDescendants(folder: FolderNode): number {
 function validateName(raw: string, taken: ReadonlySet<string>): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return 'Enter a file or folder name.';
-  if (trimmed === '.' || trimmed === '..' || /[\\/]/.test(trimmed)) {
+  if (/^\.+$/.test(trimmed) || /[\\/]/.test(trimmed)) {
     return 'Names cannot contain slashes or dots only.';
   }
   if (taken.has(trimmed.toLowerCase())) {
@@ -277,6 +277,8 @@ export default function FileExplorerExample() {
 
   const detailHeadingRef = useRef<HTMLElement>(null);
   const resetButtonRef = useRef<HTMLButtonElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
   const newFileInputRef = useRef<HTMLInputElement>(null);
   const nextIdCounter = useRef(1);
 
@@ -290,9 +292,11 @@ export default function FileExplorerExample() {
   const [newFileSession, setNewFileSession] = useState(0);
   const [newFileName, setNewFileName] = useState('');
   const [newFileErrors, setNewFileErrors] = useState<FormErrors>({});
+  const [newFileFromMenu, setNewFileFromMenu] = useState(false);
   const [newFileRestore, setNewFileRestore] = useState<'heading' | null>(null);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteFromMenu, setDeleteFromMenu] = useState(false);
   const [deleteRestore, setDeleteRestore] = useState<'heading' | 'reset' | null>(null);
 
   const announce = useAnnouncer();
@@ -359,13 +363,17 @@ export default function FileExplorerExample() {
   };
 
   const handleContextKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+    const isContextKey =
+      (event.key === 'ContextMenu' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) ||
+      (event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey);
+    if (isContextKey) {
       syncContextTarget(event.target);
     }
   };
 
-  const openNewFileDialog = () => {
+  const openNewFileDialog = (fromMenu = false) => {
     if (edit.editing) edit.cancel();
+    setNewFileFromMenu(fromMenu);
     setNewFileRestore(null);
     setNewFileSession((n) => n + 1);
     setNewFileName('');
@@ -406,9 +414,10 @@ export default function FileExplorerExample() {
     );
   };
 
-  const openDeleteDialog = () => {
+  const openDeleteDialog = (fromMenu = false) => {
     if (!selected) return;
     if (edit.editing) edit.cancel();
+    setDeleteFromMenu(fromMenu);
     setDeleteRestore(null);
     setDeleteOpen(true);
   };
@@ -416,13 +425,10 @@ export default function FileExplorerExample() {
   const confirmDelete = () => {
     if (!selected) return;
     const remainingTree = removeNodeById(tree, selected.id);
-    let nextSelected: string | null = null;
-    if (parentFolder) {
-      nextSelected = parentFolder.id;
-    } else {
-      const rootIdx = tree.findIndex((item) => item.id === selected.id);
-      nextSelected = remainingTree[rootIdx]?.id ?? remainingTree[rootIdx - 1]?.id ?? null;
-    }
+    const rootIdx = parentFolder ? -1 : tree.findIndex((item) => item.id === selected.id);
+    const nextSelected = parentFolder
+      ? parentFolder.id
+      : (remainingTree[rootIdx]?.id ?? remainingTree[rootIdx - 1]?.id ?? null);
 
     setTree(remainingTree);
     setExpanded((prev) => prev.filter((id) => id !== selected.id));
@@ -451,6 +457,7 @@ export default function FileExplorerExample() {
     <Stack.Root className={styles.workspace} gap="condensed">
       <Stack.Root direction="row" align="center" justify="between" gap="condensed" wrap>
         <Button.Root
+          ref={sidebarToggleRef}
           variant="secondary"
           aria-expanded={sidebarWidth > 0}
           aria-controls={sidebarId}
@@ -482,6 +489,7 @@ export default function FileExplorerExample() {
                   Workspace
                 </Text.Root>
                 <Menu.Trigger
+                  ref={menuTriggerRef}
                   variant="ghost"
                   aria-label={selected ? `Actions for ${selected.name}` : 'Workspace actions'}
                 >
@@ -523,7 +531,7 @@ export default function FileExplorerExample() {
                 </Menu.ContextTrigger>
               </ScrollArea.Root>
               <Menu.Content>
-                <Menu.Item onSelect={openNewFileDialog}>
+                <Menu.Item onSelect={() => openNewFileDialog(true)}>
                   <Menu.ItemIcon>
                     <FilePlus />
                   </Menu.ItemIcon>
@@ -536,7 +544,7 @@ export default function FileExplorerExample() {
                   Rename
                 </Menu.Item>
                 <Menu.Separator />
-                <Menu.Item disabled={!selected} onSelect={openDeleteDialog}>
+                <Menu.Item disabled={!selected} onSelect={() => openDeleteDialog(true)}>
                   <Menu.ItemIcon>
                     <Trash2 />
                   </Menu.ItemIcon>
@@ -581,13 +589,13 @@ export default function FileExplorerExample() {
                   })}
                 </Breadcrumbs.Root>
               ) : (
-                <Text.Root variant="label" tone="muted">
+                <Text.Root variant="label">
                   Workspace root
                 </Text.Root>
               )}
 
               <Toolbar.Root aria-label="Selected item actions">
-                <Button.Root variant="ghost" onClick={openNewFileDialog}>
+                <Button.Root variant="ghost" onClick={() => openNewFileDialog(false)}>
                   <Button.Icon>
                     <FilePlus />
                   </Button.Icon>
@@ -597,7 +605,7 @@ export default function FileExplorerExample() {
                   variant="ghost"
                   aria-disabled={!selected || undefined}
                   onClick={() => {
-                    if (selected) openDeleteDialog();
+                    if (selected) openDeleteDialog(false);
                   }}
                 >
                   <Button.Icon>
@@ -749,7 +757,13 @@ export default function FileExplorerExample() {
           }
         }}
         initialFocusRef={newFileInputRef}
-        restoreFocusRef={newFileRestore === 'heading' ? detailHeadingRef : undefined}
+        restoreFocusRef={
+          newFileRestore === 'heading'
+            ? detailHeadingRef
+            : newFileFromMenu
+              ? menuTriggerRef
+              : undefined
+        }
       >
         <Dialog.Title>
           {targetFolder ? `New file in ${targetFolder.name}` : 'New file in workspace'}
@@ -787,8 +801,12 @@ export default function FileExplorerExample() {
           deleteRestore === 'heading'
             ? detailHeadingRef
             : deleteRestore === 'reset'
-              ? resetButtonRef
-              : undefined
+              ? sidebarWidth > 0
+                ? resetButtonRef
+                : sidebarToggleRef
+              : deleteFromMenu
+                ? menuTriggerRef
+                : undefined
         }
         onOpenChange={(open) => {
           if (!open) {

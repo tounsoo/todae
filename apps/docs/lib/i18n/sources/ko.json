@@ -795,8 +795,8 @@
     "# File explorer": "ae493d1e8d0d",
     "## Keep Tree items free of nested controls": "441bdc9fa7b9",
     "## Context menu with visible trigger parity": "89ecf94c3069",
-    "## Syncing Breadcrumbs, creation, and deletion focus": "3048360e976d",
-    "## Accessible composition": "e814940b8603",
+    "## Syncing Breadcrumbs, creation, and deletion focus": "cc37bddf32da",
+    "## Accessible composition": "d6fd880b61b1",
     "## When to use": "cbe6bf66524f",
     "(section order)": "ff27470cf708"
   },

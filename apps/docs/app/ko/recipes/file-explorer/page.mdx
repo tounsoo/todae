@@ -1,6 +1,6 @@
 import FileExplorerExample from '../../../../examples/recipes/file-explorer/FileExplorerExample';
 
-export const description = '접이식 Splitter의 Tree, Breadcrumbs 경로 동기화, Menu.ContextTrigger, useInlineEdit 이름 바꾸기, Dialog를 조합하는 File explorer 레시피입니다.';
+export const description = '접이식 Splitter의 Tree, Breadcrumbs 경로, 버튼과 짝짓는 Menu.ContextTrigger, useInlineEdit, Dialog를 조합하는 File explorer 레시피입니다.';
 
 # File explorer
 
@@ -42,15 +42,15 @@ const syncContextTarget = (target: EventTarget | null) => {
 
 ## Breadcrumbs 동기화와 생성·삭제 후 포커스
 
-트리에서 조상 경로를 계산해 상위 폴더는 `Breadcrumbs.Item` 안의 `Link.Root`로, 현재 선택된 항목은 `current`로 렌더링합니다. 상위 폴더를 클릭하면 해당 항목을 선택하고 `Tree.Root`에서 펼침 상태를 유지합니다. 새 파일을 만들거나 `role="alertdialog"` 삭제를 확정할 때는 커밋 이후에도 유효한 `restoreFocusRef`를 미리보기 제목(`tabIndex={-1}`)에, 마지막 루트 항목이 지워졌을 때는 빈 상태 복원 버튼에 연결해 메뉴에서 대화 상자를 열었더라도 닫힌 뒤 포커스가 매끄럽게 돌아오게 합니다.
+트리에서 조상 경로를 계산해 상위 폴더는 `Breadcrumbs.Item` 안의 `Link.Root`로, 현재 선택된 항목은 `current`로 렌더링합니다. 상위 폴더를 클릭하면 해당 항목을 선택하고 `Tree.Root`에서 펼침 상태를 유지합니다. `Menu.Item`에서 `New file`이나 `Delete`를 열 때는 메뉴가 닫히며 메뉴 항목이 언마운트되므로 취소 시 보이는 `Menu.Trigger`를 `restoreFocusRef`로 넘기고, 확정 뒤에는 미리보기 제목(`tabIndex={-1}`), 빈 상태 복원 버튼, 또는 사이드바가 접힌 경우 사이드바 토글 버튼으로 포커스를 되돌립니다.
 
 ## 접근성을 지키는 조합
 
 **Todae가 맡는 것:** `Tree.Root`의 로빙 포커스, `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight`, `Home` / `End`, 타이프어헤드, `aria-expanded`, `aria-selected`, 그리고 접힌 `Tree.Group` 하위 트리의 `hidden`·`aria-hidden`·`inert` 숨김. `Breadcrumbs.Root`의 `nav` 랜드마크, 목록 시맨틱, `aria-current="page"`, 스크린 리더에서 숨긴 구분자. `Menu.ContextTrigger`의 포인터 및 `Shift+F10` / `ContextMenu` 열기, 메뉴 키보드 탐색, 포커스 복원. `Splitter.Handle`의 키보드 크기 조절과 `Enter` 접기. 넘치는 패널을 위한 `ScrollArea.Root`의 키보드 스크롤 정지점. `useInlineEdit`의 포커스, IME 안전성, `Enter` 저장, `Escape` 취소, 트리거 포커스 복귀. `Dialog.Root`의 네이티브 최상위 모달리티, `alertdialog` 안전 버튼 포커스, `restoreFocusRef`.
 
-**직접 제공할 것:** `Tree.Item` 키와 값으로 쓸 안정적인 노드 ID, `Tree.Label` 안의 순수 텍스트와 `Tree.Icon`, 같은 `Menu.Root` 안에서 `Menu.ContextTrigger` 옆에 두는 보이는 `Menu.Trigger`, `Tree.Root`·`Breadcrumbs.Root`·`Toolbar.Root`·`Splitter.Handle`·`ScrollArea.Root`·스크롤 가능한 `CodeBlock.Root`(`tabIndex={0}` + `role="region"`)의 `aria-label`, 이름 바꾸기와 생성 시 형제 중복·경로 문자 검증, 메뉴에서 연 대화 상자용 커밋 후 `restoreFocusRef` 대상.
+**직접 제공할 것:** `Tree.Item` 키와 값으로 쓸 안정적인 노드 ID, `Tree.Label` 안의 순수 텍스트와 `Tree.Icon`, 같은 `Menu.Root` 안에서 `Menu.ContextTrigger` 옆에 두는 보이는 `Menu.Trigger`, `Tree.Root`·`Breadcrumbs.Root`·`Toolbar.Root`·`Splitter.Handle`·`ScrollArea.Root`·스크롤 가능한 `CodeBlock.Root`(`tabIndex={0}` + `role="region"`)의 `aria-label`, 이름 바꾸기와 생성 시 형제 중복·경로 문자 검증, 메뉴에서 연 대화 상자의 확정과 취소 모두를 위한 `restoreFocusRef` 대상.
 
-**주의할 점:** `Tree.Label` 안에 버튼이나 이름 바꾸기 입력을 넣어 `role="treeitem"` 키보드 탐색을 깨뜨리는 것. 안정적인 ID 대신 파일 경로를 `Tree.Item` 키로 써서 이름을 바꿀 때 가지가 접히거나 다시 마운트되는 것. 보이는 `Menu.Trigger` 없이 `Menu.ContextTrigger`만 두어 iOS Safari 사용자나 `Shift+F10`을 쓰지 않는 사용자를 막는 것. 항목을 지우는 `Dialog`를 `Menu.Item`에서 열면서 `restoreFocusRef`를 비워 두어 닫힌 뒤 포커스가 떨어지는 것.
+**주의할 점:** `Tree.Label` 안에 버튼이나 이름 바꾸기 입력을 넣어 `role="treeitem"` 키보드 탐색을 깨뜨리는 것. 안정적인 ID 대신 파일 경로를 `Tree.Item` 키로 써서 이름을 바꿀 때 가지가 접히거나 다시 마운트되는 것. 보이는 `Menu.Trigger` 없이 `Menu.ContextTrigger`만 두어 iOS Safari 사용자나 `Shift+F10`을 쓰지 않는 사용자를 막는 것. `Menu.Item`에서 `Dialog`를 열면서 취소용 `restoreFocusRef`를 비워 두어 Escape나 Cancel 시 포커스가 떨어지는 것.
 
 ## 언제 쓰나요
 
