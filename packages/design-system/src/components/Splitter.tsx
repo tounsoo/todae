@@ -19,7 +19,9 @@ import {
 import { useControlledState } from '../hooks/useControlledState.js';
 import { useStrings } from '../providers/StringsProvider.js';
 import { composeHandlers, cx, useComposedRefs } from '../internal/props.js';
+import { activeIn, focusLost } from '../internal/activeElement.js';
 import { focusWithoutScroll, revealRing } from '../internal/revealRing.js';
+import { firstTabbable } from '../overlay/tabbables.js';
 import {
   clampSize,
   DEFAULT_SIZE,
@@ -171,6 +173,8 @@ function Root({
   show = 'both',
   className,
   style,
+  onFocusCapture,
+  onBlurCapture,
   ref,
   ...props
 }: SplitterRootProps) {
@@ -290,6 +294,42 @@ function Root({
     }
   }, [empty]);
 
+  const prevShowRef = useRef(show);
+  const focusedSideRef = useRef<'start' | 'end' | 'handle' | null>(null);
+
+  useLayoutEffect(() => {
+    const prev = prevShowRef.current;
+    prevShowRef.current = show;
+    if (prev === show || show === 'both') return;
+    const root = rootRef.current;
+    const handleEl = handleRef.current;
+    if (!root || !handleEl) return;
+    const hiddenSide = show === 'start' ? 'end' : 'start';
+    const hiddenPanel = siblingPanel(handleEl, hiddenSide === 'start' ? 'previous' : 'next');
+    const shownPanel = siblingPanel(handleEl, show === 'start' ? 'previous' : 'next');
+    if (!(shownPanel instanceof HTMLElement)) return;
+    const active = activeIn(root);
+    const doc = root.ownerDocument;
+    const inHidden =
+      active === handleEl ||
+      Boolean(active && hiddenPanel?.contains(active)) ||
+      (focusLost(doc) && (focusedSideRef.current === hiddenSide || focusedSideRef.current === 'handle'));
+    if (!inHidden) return;
+    focusedSideRef.current = null;
+    queueMicrotask(() => {
+      if (!shownPanel.isConnected) return;
+      const now = activeIn(root);
+      const stillLost = now === handleEl || Boolean(now && hiddenPanel?.contains(now)) || focusLost(doc);
+      if (!stillLost) return;
+      const target =
+        firstTabbable(shownPanel, (el) => {
+          const current = el.getAttribute('aria-current');
+          return Boolean(current && current !== 'false');
+        }) ?? firstTabbable(shownPanel);
+      if (target) focusWithoutScroll(target);
+    });
+  }, [show]);
+
   // The sheet and the handle's lookups rely on the exact shape, so check it whenever the root's children change,
   // whoever renders them.
   useEffect(() => {
@@ -359,6 +399,25 @@ function Root({
         data-empty={empty}
         data-show={show}
         style={{ ...style, '--_size': `${size}px` } as CSSProperties}
+        onFocusCapture={composeHandlers(onFocusCapture, (event: FocusEvent<HTMLDivElement>) => {
+          const target = event.target;
+          const handleEl = handleRef.current;
+          if (!handleEl || !(target instanceof Node)) return;
+          if (target === handleEl) {
+            focusedSideRef.current = 'handle';
+          } else if (siblingPanel(handleEl, 'previous')?.contains(target)) {
+            focusedSideRef.current = 'start';
+          } else if (siblingPanel(handleEl, 'next')?.contains(target)) {
+            focusedSideRef.current = 'end';
+          } else {
+            focusedSideRef.current = null;
+          }
+        })}
+        onBlurCapture={composeHandlers(onBlurCapture, (event: FocusEvent<HTMLDivElement>) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            focusedSideRef.current = null;
+          }
+        })}
       />
     </SplitterContext.Provider>
   );

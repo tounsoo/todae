@@ -108,6 +108,30 @@ describe('Splitter with one panel shown', () => {
     render(<Layout orientation="vertical" defaultValue={60} primary="end" show="start" />);
     expect(box('first').height).toBe(box('host').height);
   });
+
+  it('rescues focus into the shown panel when show hides the focused panel or handle', async () => {
+    const FocusCase = ({ show }: { show: 'both' | 'start' }) => (
+      <div style={{ inlineSize: 600, blockSize: 200 }}>
+        <Splitter.Root show={show} defaultValue={200} style={{ blockSize: '100%' }}>
+          <Splitter.Panel>
+            <button type="button">First</button>
+            <button type="button" aria-current="true">
+              Selected
+            </button>
+          </Splitter.Panel>
+          <Splitter.Handle aria-label="Resize" />
+          <Splitter.Panel>
+            <button type="button">Detail</button>
+          </Splitter.Panel>
+        </Splitter.Root>
+      </div>
+    );
+
+    const { rerender } = render(<FocusCase show="both" />);
+    screen.getByRole('button', { name: 'Detail' }).focus();
+    rerender(<FocusCase show="start" />);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Selected' })));
+  });
 });
 
 describe('Splitter dragging', () => {

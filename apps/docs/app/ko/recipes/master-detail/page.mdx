@@ -47,7 +47,7 @@ const requestSelect = (id: string) => {
 
 ## 접근성을 지키는 조합
 
-**Todae가 맡는 것:** `Splitter.Handle`의 키보드 크기 조절과 패널 크기 계산. 포커스 가능한 컨트롤이 없는 콘텐츠가 넘칠 때 `ScrollArea.Root`의 키보드 스크롤. `Drawer.Root`, `BottomSheet.Root`, `Dialog.Root`의 네이티브 최상위 모달리티, 배경 비활성화, `aria-labelledby`와 `aria-describedby`, `Escape` 처리, `restoreFocusRef` 포커스 복원. `Tabs`의 로빙 포커스와 `aria-controls` 연결. `Form.Root`의 네이티브 유효성 검사, `aria-invalid`와 `aria-describedby` 연결, 첫 오류 필드 포커스. 활성 컨트롤 언마운트 시 `useFocusHandoff`의 포커스 복구, `aria-disabled` 상태에서의 `Button.Root` 클릭 차단, `useAnnouncer`의 정중한 알림.
+**Todae가 맡는 것:** `Splitter.Handle`의 키보드 크기 조절, 패널 크기 계산, 그리고 `show`가 포커스된 패널이나 핸들을 숨길 때 `Splitter.Root`의 표시 패널로의 포커스 복구. 포커스 가능한 컨트롤이 없는 콘텐츠가 넘칠 때 `ScrollArea.Root`의 키보드 스크롤. `Drawer.Root`, `BottomSheet.Root`, `Dialog.Root`의 네이티브 최상위 모달리티, 배경 비활성화, `aria-labelledby`와 `aria-describedby`, `Escape` 처리, `restoreFocusRef` 포커스 복원. `Tabs`의 로빙 포커스와 `aria-controls` 연결. `Form.Root`의 네이티브 유효성 검사, `aria-invalid`와 `aria-describedby` 연결, 첫 오류 필드 포커스. 활성 컨트롤 언마운트 시 `useFocusHandoff`의 포커스 복구, `aria-disabled` 상태에서의 `Button.Root` 클릭 차단, `useAnnouncer`의 정중한 알림.
 
 **직접 제공할 것:** 클릭 가능한 `<tr>` 대신 각 행의 `<th scope="row">` 안에 넣고 활성 레코드에 `aria-current="true"`를 붙인 실제 버튼, 반응형 레이아웃 전환 위로 끌어올린 초안 상태, 한 번에 하나만 마운트되는 검사기 본문, `Splitter.Handle`·`ScrollArea.Root`·`Tabs.List`·`DataList.Root`·`Form.Root`의 `aria-label`, 폐기 확인용 `role="alertdialog"`·`Dialog.Description`·`restoreFocusRef`, 보관으로 드로어나 시트가 닫힐 때의 `restoreFocusRef` 갱신.
 

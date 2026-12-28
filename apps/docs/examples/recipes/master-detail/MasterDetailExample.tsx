@@ -27,7 +27,7 @@ import {
   type BadgeTone,
 } from '@tounsoo/todae';
 import { Archive, Inbox, RotateCcw } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import styles from './MasterDetail.module.css';
 
 type IssueStatus = 'open' | 'investigating' | 'resolved';
@@ -137,8 +137,6 @@ export default function MasterDetailExample() {
   const notesId = useId();
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const handleRef = useRef<HTMLDivElement>(null);
-  const detailPanelRef = useRef<HTMLDivElement>(null);
   const detailHeadingRef = useRef<HTMLElement>(null);
   const resetButtonRef = useRef<HTMLButtonElement>(null);
   const rowButtonRefs = useRef(new Map<string, HTMLButtonElement | null>());
@@ -178,16 +176,9 @@ export default function MasterDetailExample() {
       draft.owner !== selected.owner ||
       draft.notes !== selected.notes);
 
-  const detailHandoffTargetRef = useRef<HTMLElement | null>(null);
-  const detailHandoff = useFocusHandoff({ to: detailHandoffTargetRef });
-
-  useLayoutEffect(() => {
-    detailHandoffTargetRef.current =
-      items.length === 0 ? resetButtonRef.current : detailHeadingRef.current;
-  }, [items.length, selectedId, isSplit]);
-
-  const prevPresentationRef = useRef<Presentation>(presentation);
-  const splitHadFocusRef = useRef(false);
+  const detailHandoff = useFocusHandoff({
+    to: items.length === 0 ? resetButtonRef : detailHeadingRef,
+  });
 
   const rowButtonOf = (id: string | null) => (id ? (rowButtonRefs.current.get(id) ?? null) : null);
 
@@ -200,21 +191,6 @@ export default function MasterDetailExample() {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  useLayoutEffect(() => {
-    const prev = prevPresentationRef.current;
-    prevPresentationRef.current = presentation;
-    if (prev !== 'split' || isSplit || overlayOpen) return;
-    const active = containerRef.current?.ownerDocument.activeElement;
-    const inHiddenSplit =
-      splitHadFocusRef.current ||
-      active === handleRef.current ||
-      Boolean(active && detailPanelRef.current?.contains(active));
-    splitHadFocusRef.current = false;
-    if (!inHiddenSplit) return;
-    const target = rowButtonOf(selectedId) ?? resetButtonRef.current;
-    target?.focus();
-  }, [isSplit, overlayOpen, presentation, selectedId]);
 
   const overlayRestoreTarget = items.length === 0 ? resetButtonRef : overlayRestoreRef;
 
@@ -601,18 +577,8 @@ export default function MasterDetailExample() {
         max={400}
       >
         <Splitter.Panel>{renderMasterList()}</Splitter.Panel>
-        <Splitter.Handle ref={handleRef} aria-label="Resize queue and inspector panes" />
-        <Splitter.Panel
-          ref={detailPanelRef}
-          onFocusCapture={() => {
-            splitHadFocusRef.current = true;
-          }}
-          onBlurCapture={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-              splitHadFocusRef.current = false;
-            }
-          }}
-        >
+        <Splitter.Handle aria-label="Resize queue and inspector panes" />
+        <Splitter.Panel>
           {isSplit ? (
             <ScrollArea.Root className={styles.detailScroll} aria-label="Issue inspector">
               <div className={styles.detailPane}>
