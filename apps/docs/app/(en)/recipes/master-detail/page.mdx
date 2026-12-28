@@ -12,7 +12,7 @@ Choose an issue from the queue, edit its fields, try switching rows with unsaved
 
 ## One inspector across responsive presentations
 
-Lift the queue records, selected ID, form draft, validation errors, and active tab above the layout switch so moving between desktop [Splitter](/splitter), narrow [Drawer](/drawer), and touch [BottomSheet](/bottomsheet) preserves every unsaved edit. Keep `Splitter.Root` mounted and pass `show={presentation === 'split' ? 'both' : 'start'}` so switching to an overlay keeps the master list's scroll position instead of remounting it. Pair container width from `ResizeObserver` with [useSheetPresentation](/utilities/use-sheet-presentation) so coarse pointers or narrow viewports choose a sheet, narrow fine-pointer containers choose a drawer, and wide containers show both panes at once. Mount the inspector body in only one branch at a time so inputs and IDs never duplicate in the DOM.
+Lift the queue records, selected ID, form draft, and active tab above the layout switch so moving between desktop [Splitter](/splitter), narrow [Drawer](/drawer), and touch [BottomSheet](/bottomsheet) preserves unsaved edits. Keep `Splitter.Root` mounted and pass `show={presentation === 'split' ? 'both' : 'start'}` so switching to an overlay keeps the master list's scroll position instead of remounting it. Pair container width from `ResizeObserver` with [useSheetPresentation](/utilities/use-sheet-presentation) so coarse pointers or narrow viewports choose a sheet, narrow fine-pointer containers choose a drawer, and wide containers show both panes at once. Mount the inspector body in one active branch at a time so inputs and IDs stay unique in the DOM.
 
 ```tsx
 const { isSheet } = useSheetPresentation();
@@ -30,7 +30,7 @@ const presentation =
 
 Derive `dirty` by comparing the form draft against the selected record. When `dirty` is true, intercept both row clicks and overlay close requests (`onOpenChange(false)`) to store the pending action and open a top-level `Dialog.Root` with `role="alertdialog"`. Because `Dialog.Root` renders outside the drawer, sheet, and form, its native `<dialog>` stacks cleanly in the top layer and focuses `Dialog.Close` ("Keep editing") by default. Keep `Save` and `Revert` focusable with `aria-disabled={!dirty || undefined}` instead of native `disabled` so saving or reverting leaves keyboard focus on the button.
 
-```tsx
+```ts
 const requestSelect = (id: string) => {
   if (id === selectedId) return;
   if (dirty) {
@@ -43,7 +43,7 @@ const requestSelect = (id: string) => {
 
 ## Focus handoff when archiving a record
 
-In split mode, key the inspector body by `selected.id` and attach [useFocusHandoff](/utilities/use-focus-handoff) pointing at the persistent inspector heading (`tabIndex={-1}`). When `Archive` removes the current item and switches `selected.id`, React unmounts the old branch while the archive button holds focus, and `useFocusHandoff` moves focus to the heading instead of dropping it to `document.body`. In `Drawer` and `BottomSheet` modes, close the overlay and pass `restoreFocusRef` pointing at the next surviving row button, or at the empty-state reset button when the queue becomes empty.
+In split mode, key the inspector body by `selected.id` and attach [useFocusHandoff](/utilities/use-focus-handoff) pointing at the persistent inspector heading (`tabIndex={-1}`), or at the empty-state reset button when the queue becomes empty. When `Archive` removes the current item and switches `selected.id`, React unmounts the old branch while the archive button holds focus, and `useFocusHandoff` moves focus to that target instead of dropping it to `document.body`. In `Drawer` and `BottomSheet` modes, close the overlay and pass `restoreFocusRef` pointing at the next surviving row button, or at the empty-state reset button when the queue becomes empty.
 
 ## Accessible composition
 

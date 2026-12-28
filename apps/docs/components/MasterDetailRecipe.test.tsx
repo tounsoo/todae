@@ -126,10 +126,17 @@ describe('Master-detail recipe example', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    const lastArchiveBtn = screen.getByRole('button', { name: 'Archive' });
+    lastArchiveBtn.focus();
+    fireEvent.click(lastArchiveBtn);
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(screen.getByText('Queue cleared')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Restore sample issues' }));
+    const restoreBtn = screen.getByRole('button', { name: 'Restore sample issues' });
+    expect(document.activeElement).toBe(restoreBtn);
+    fireEvent.click(restoreBtn);
     expect(screen.getByRole('button', { name: /ISS-104/ })).toBeTruthy();
   });
 });

@@ -158,16 +158,16 @@ export default function MasterDetailExample() {
   const announce = useAnnouncer();
   const { isSheet } = useSheetPresentation();
 
-  const presentation: Presentation =
-    layoutMode !== 'auto'
-      ? layoutMode
-      : isSheet
-        ? 'sheet'
-        : containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT
-          ? 'drawer'
-          : 'split';
+  const autoPresentation: Presentation = isSheet
+    ? 'sheet'
+    : containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT
+      ? 'drawer'
+      : 'split';
 
-  if (presentation === 'split' && overlayOpen) setOverlayOpen(false);
+  const presentation: Presentation = layoutMode !== 'auto' ? layoutMode : autoPresentation;
+  const isSplit = presentation === 'split';
+
+  if (isSplit && overlayOpen) setOverlayOpen(false);
 
   const selected = items.find((item) => item.id === selectedId) ?? null;
 
@@ -178,7 +178,18 @@ export default function MasterDetailExample() {
       draft.owner !== selected.owner ||
       draft.notes !== selected.notes);
 
-  const detailHandoff = useFocusHandoff({ to: detailHeadingRef });
+  const detailHandoffTargetRef = useRef<HTMLElement | null>(null);
+  const detailHandoff = useFocusHandoff({ to: detailHandoffTargetRef });
+
+  useLayoutEffect(() => {
+    detailHandoffTargetRef.current =
+      items.length === 0 ? resetButtonRef.current : detailHeadingRef.current;
+  }, [items.length, selectedId, isSplit]);
+
+  const prevPresentationRef = useRef<Presentation>(presentation);
+  const splitHadFocusRef = useRef(false);
+
+  const rowButtonOf = (id: string | null) => (id ? (rowButtonRefs.current.get(id) ?? null) : null);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -191,15 +202,19 @@ export default function MasterDetailExample() {
   }, []);
 
   useLayoutEffect(() => {
-    if (presentation === 'split') return;
+    const prev = prevPresentationRef.current;
+    prevPresentationRef.current = presentation;
+    if (prev !== 'split' || isSplit || overlayOpen) return;
     const active = containerRef.current?.ownerDocument.activeElement;
-    if (!active) return;
     const inHiddenSplit =
-      active === handleRef.current || Boolean(detailPanelRef.current?.contains(active));
+      splitHadFocusRef.current ||
+      active === handleRef.current ||
+      Boolean(active && detailPanelRef.current?.contains(active));
+    splitHadFocusRef.current = false;
     if (!inHiddenSplit) return;
-    const target = (selectedId ? rowButtonRefs.current.get(selectedId) : null) ?? resetButtonRef.current;
+    const target = rowButtonOf(selectedId) ?? resetButtonRef.current;
     target?.focus();
-  }, [presentation, selectedId]);
+  }, [isSplit, overlayOpen, presentation, selectedId]);
 
   const overlayRestoreTarget = items.length === 0 ? resetButtonRef : overlayRestoreRef;
 
@@ -207,15 +222,15 @@ export default function MasterDetailExample() {
     const next = items.find((item) => item.id === id) ?? null;
     setSelectedId(id);
     setDraft(draftFromIssue(next));
-    overlayRestoreRef.current = rowButtonRefs.current.get(id) ?? null;
-    if (presentation !== 'split') setOverlayOpen(true);
+    overlayRestoreRef.current = rowButtonOf(id);
+    if (!isSplit) setOverlayOpen(true);
     if (next) announce(`Selected ${next.id}, ${next.summary}`);
   };
 
   const requestSelect = (id: string) => {
     if (id === selectedId) {
-      if (presentation !== 'split') {
-        overlayRestoreRef.current = rowButtonRefs.current.get(id) ?? null;
+      if (!isSplit) {
+        overlayRestoreRef.current = rowButtonOf(id);
         setOverlayOpen(true);
       }
       return;
@@ -245,7 +260,7 @@ export default function MasterDetailExample() {
     const action = pendingAction;
     if (!action) return;
     if (action.kind === 'select') {
-      discardRestoreRef.current = presentation === 'split' ? detailHeadingRef.current : null;
+      discardRestoreRef.current = isSplit ? detailHeadingRef.current : null;
       setPendingAction(null);
       commitSelection(action.id);
       announce('Discarded unsaved changes');
@@ -262,13 +277,12 @@ export default function MasterDetailExample() {
     if (!nextMode) return;
     const mode = nextMode as LayoutMode;
     setLayoutMode(mode);
-    if (mode === 'drawer' || mode === 'sheet') {
-      if (selected) {
-        overlayRestoreRef.current = rowButtonRefs.current.get(selected.id) ?? null;
-        setOverlayOpen(true);
-      }
-    } else {
+    const nextPresentation = mode === 'auto' ? autoPresentation : mode;
+    if (nextPresentation === 'split') {
       setOverlayOpen(false);
+    } else if (selected && (mode !== 'auto' || overlayOpen || dirty)) {
+      overlayRestoreRef.current = rowButtonOf(selected.id);
+      setOverlayOpen(true);
     }
   };
 
@@ -322,10 +336,8 @@ export default function MasterDetailExample() {
     setSelectedId(next?.id ?? null);
     setDraft(draftFromIssue(next));
 
-    if (presentation !== 'split') {
-      overlayRestoreRef.current = next
-        ? (rowButtonRefs.current.get(next.id) ?? null)
-        : resetButtonRef.current;
+    if (!isSplit) {
+      overlayRestoreRef.current = next ? rowButtonOf(next.id) : resetButtonRef.current;
       setOverlayOpen(false);
     }
 
@@ -463,7 +475,7 @@ export default function MasterDetailExample() {
                 </DataList.Item>
               </DataList.Root>
 
-              <Form.Root key={selected.id} onSubmit={handleSave} aria-label={`Edit ${selected.id}`}>
+              <Form.Root onSubmit={handleSave} aria-label={`Edit ${selected.id}`}>
                 <Stack.Root gap="condensed">
                   <Field.Group>
                     <Label.Root htmlFor={summaryId}>Summary</Label.Root>
@@ -583,7 +595,7 @@ export default function MasterDetailExample() {
 
       <Splitter.Root
         className={styles.frame}
-        show={presentation === 'split' ? 'both' : 'start'}
+        show={isSplit ? 'both' : 'start'}
         value={listWidth}
         onValueChange={setListWidth}
         min={220}
@@ -591,8 +603,18 @@ export default function MasterDetailExample() {
       >
         <Splitter.Panel>{renderMasterList()}</Splitter.Panel>
         <Splitter.Handle ref={handleRef} aria-label="Resize queue and inspector panes" />
-        <Splitter.Panel ref={detailPanelRef}>
-          {presentation === 'split' ? (
+        <Splitter.Panel
+          ref={detailPanelRef}
+          onFocusCapture={() => {
+            splitHadFocusRef.current = true;
+          }}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              splitHadFocusRef.current = false;
+            }
+          }}
+        >
+          {isSplit ? (
             <ScrollArea.Root className={styles.detailScroll} aria-label="Issue inspector">
               <div className={styles.detailPane}>
                 <Text.Root
