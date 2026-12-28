@@ -9,7 +9,6 @@ import { MenuIcon } from './icons';
 import { SiteNav } from './SiteNav';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
-/** The sidebar in a drawer, for screens too narrow to show it. */
 export function MobileNav({ locale }: { locale: Locale }) {
   const dict = DICTIONARIES[locale];
   const [open, setOpen] = useState(false);

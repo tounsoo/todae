@@ -2,7 +2,6 @@ import { crc32, deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { unzipFiles, zipFiles } from './zip';
 
-/** Reads a stored ZIP back through its central directory. */
 function unzip(bytes: Uint8Array): Record<string, string> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const end = bytes.length - 22;

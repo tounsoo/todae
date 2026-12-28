@@ -80,12 +80,6 @@ function labelsOf(el: HTMLElement | null): HTMLElement[] {
   return labels ? [...labels] : [];
 }
 
-/**
- * The engine behind usePopover, Menu, useCombobox, useMentions and Mention's
- * peek. `restoreOnOutside` false skips the outside-click focus return.
- * `initialFocus` false leaves focus where it is when the popover opens, for a
- * peek a hover opened.
- */
 export function usePopoverInternal(
   options: UsePopoverOptions,
   restoreOnOutside: boolean,

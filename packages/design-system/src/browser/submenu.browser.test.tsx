@@ -46,11 +46,9 @@ const rootMenu = () => document.getElementById(screen.getByRole('button', { name
 // Each menu by its trigger's aria-controls: a closed menu is hidden, so it
 // has no accessible name to find it by.
 const submenu = () => document.getElementById(item('Share').getAttribute('aria-controls')!)!;
-/** Waits out the open scale on both menus, so a box measured is where the menu sits. */
 const settled = () => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
 const shown = (el: HTMLElement) => el.matches(':popover-open') && el.hasAttribute('data-entered');
 
-/** Opens the menu from its trigger with a click, then moves focus to Share. */
 async function openOnShare() {
   await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
   await waitFor(() => expect(shown(rootMenu())).toBe(true));

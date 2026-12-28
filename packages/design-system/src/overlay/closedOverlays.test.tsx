@@ -25,7 +25,6 @@ class FakeResizeObserver {
   }
 }
 
-/** Scrollers holding scroll arrows that a live observer watches. */
 const arrowObservers = () =>
   new Set([...alive.values()].flatMap((watched) => [...watched]).filter((el) => el.querySelector(':scope > [data-todae-scroll-edges]')))
     .size;
@@ -43,7 +42,6 @@ afterEach(() => {
 
 const rails = () => document.querySelectorAll('[data-todae-scroll-edges]');
 
-/** Counts the layout reads made while `run` runs. */
 function layoutReads(run: () => void) {
   const style = vi.spyOn(window, 'getComputedStyle');
   const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect');

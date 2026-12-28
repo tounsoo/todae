@@ -1,9 +1,4 @@
 // @vitest-environment jsdom
-/**
- * An older build may lack a part a case uses. Vite's shim makes that export
- * undefined, and React 19 reports the render error instead of throwing it, so
- * the page has to turn it into a failed run rather than measure an empty case.
- */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeAll, expect, it, vi } from 'vitest';

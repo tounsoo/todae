@@ -42,7 +42,6 @@ const CSS_VAR = /(?<![\w-])--todae-[A-Za-z0-9_-]*[A-Za-z0-9_]-?\*?(?![\w-])/g;
 // A code span: a run of backticks, its text, and a run of the same length (CommonMark).
 const CODE_SPAN = /(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g;
 
-/** The Markdown and MDX files whose words the docs check reads, as repo paths. */
 function docFiles(root) {
   const files = [];
   const walk = (dir, filter) => {
@@ -79,8 +78,6 @@ function lineAt(text, index) {
   return text.slice(0, index).split('\n').length;
 }
 
-/** The text with fenced code blocks blanked, so line numbers stay. A fence closes on a run of its own
- * character at least as long as the one that opened it. */
 function withoutFences(text) {
   const lines = text.split('\n');
   let fence = null;
@@ -101,7 +98,6 @@ function withoutFences(text) {
 
 const escape = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
 
-/** A regex for the paths a span names: itself, a group under it, or a path that ends with it. */
 function spanPattern(span) {
   const body = span
     .split('.')
@@ -116,7 +112,6 @@ function expandBraces(span) {
   return match[1].split(',').flatMap((alt) => expandBraces(span.slice(0, match.index) + alt.trim() + span.slice(match.index + match[0].length)));
 }
 
-/** The closest real path: the shortest that holds the span's segments in order, else the nearest by edits. */
 function suggest(span, paths) {
   const want = span.split('.');
   const holds = paths
@@ -152,7 +147,6 @@ function distance(a, b) {
   return row[b.length];
 }
 
-/** Every token path or `--todae-*` name the docs give that no token has. */
 export function checkTokenNames(root) {
   const tokens = readJson(root, TOKENS_FILE, { tokens: [] }).tokens;
   const paths = [...new Set(tokens.map((t) => t.path))].sort();
@@ -194,7 +188,6 @@ export function checkTokenNames(root) {
   return problems;
 }
 
-/** Which exports hold or read Temporal, and every export name, from the code. */
 export async function readTemporalFacts(root) {
   const scripts = path.join(root, 'packages/design-system/scripts');
   const { temporalExports } = await import(pathToFileURL(path.join(root, TEMPORAL_SCRIPT)).href);
@@ -205,14 +198,12 @@ export async function readTemporalFacts(root) {
 
 const WORD = /[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g;
 
-/** The export names a text gives. `Calendar` names every `Calendar.*` part. */
 function namedIn(text, known) {
   return new Set([...text.matchAll(WORD)].map((m) => m[0]).filter((word) => known.has(word)));
 }
 
 const covers = (named, name) => named.has(name) || named.has(name.split('.')[0]);
 
-/** What is wrong with one list: the expected names it leaves out, and the names it gives that aren't expected. */
 function compare(text, expected, known) {
   const named = namedIn(text, known);
   const missing = expected.filter((name) => !covers(named, name));
@@ -223,7 +214,6 @@ function compare(text, expected, known) {
 const notFound = (file) =>
   `${file}: not found, so its claims can't be compared with the code. Restore it, or move its path in scripts/docs-claims.mjs.`;
 
-/** The READMEs' and /platform's lists of exports that need Temporal, against the code. */
 export function checkTemporalLists(root, facts) {
   const known = new Set(facts.names.flatMap((name) => [name, name.split('.')[0]]));
   const fix = `${TEMPORAL_SCRIPT} reads them from the code.`;
@@ -286,7 +276,6 @@ export function checkTemporalLists(root, facts) {
   return problems;
 }
 
-/** The features the design system's sheets use, as stylelint/platform-features.mjs names them. */
 export async function usedFeatures(root) {
   const used = new Set();
   const collect = stylelint.createPlugin('todae/collect-platform-features', () => (sheet) => {
@@ -308,7 +297,6 @@ export async function usedFeatures(root) {
   return used;
 }
 
-/** /platform against the features the sheets use. */
 export function checkPlatformPage(root, used, page = PAGE, polish = POLISH) {
   const problems = [];
   // Stylelint skips the generated token sheet, so its unclassed features fail here.
@@ -349,7 +337,6 @@ export function checkPlatformPage(root, used, page = PAGE, polish = POLISH) {
   return problems;
 }
 
-/** Every docs claim this module checks, against the checkout at root. */
 export async function checkDocClaims(root) {
   return [
     ...checkTokenNames(root),

@@ -1,10 +1,4 @@
 // @vitest-environment jsdom
-/**
- * `--against` runs every case on an older build too, where a newer export is
- * undefined. A case that calls a todae export while its module loads would
- * break the whole page on such a build, not just its own case, so this loads
- * the page with every export gone except two the docs' billing demo reads at load.
- */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeAll, expect, it, vi } from 'vitest';

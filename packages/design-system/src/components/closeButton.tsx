@@ -4,17 +4,9 @@ import { useButtonName } from './buttonName.js';
 import { CrossGlyph, glyphOr } from './glyphs.js';
 
 export type CloseButtonProps = ButtonActionProps & {
-  /** The name it falls back to when its own text doesn't name it, such as the `close` or `dismiss` string. */
   fallbackName: string;
 };
 
-/**
- * The close part Dialog, Drawer, BottomSheet, Toast, Alert and Attachment
- * share: a ghost Button.Root that shows the close glyph when it has no content
- * of its own. Text a screen reader reads, such as "Cancel", names it;
- * `fallbackName` names one without, such as the glyph. Each caller adds its
- * own class, marker and click action.
- */
 export function CloseButton({ fallbackName, 'aria-label': ariaLabel, children, ref, ...props }: CloseButtonProps) {
   const [label, refs] = useButtonName(children, ariaLabel, ref, fallbackName);
   const { close } = useGlyphs();

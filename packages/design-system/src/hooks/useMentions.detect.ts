@@ -30,14 +30,6 @@ export type MentionQuery = {
 
 const SPACE = /\s/;
 
-/**
- * The trigger word the caret is in, if any. The word runs from a trigger
- * character to the next whitespace. With `position: 'word'` the trigger sits
- * at the start of the text or after whitespace; with `'start'` only
- * whitespace comes before it. The nearest trigger character before the caret
- * that may start a word there starts it. A word inside a committed token is
- * not one.
- */
 export function findQuery(
   text: string,
   caret: number,
@@ -70,13 +62,6 @@ export function findQuery(
 
 type Span = { from: number; prevTo: number; nextTo: number };
 
-/**
- * The changed span between two texts: where the change starts, and where it
- * ends in each. With the caret after the edit, the span that ends at the
- * caret wins, so typing `@` right before `@Bob` is an insertion before the
- * token, not inside it. Without one, or when the texts don't fit it, the
- * longest common start and end decide.
- */
 export function changedSpan(prev: string, next: string, caret?: number | null): Span {
   if (caret != null) {
     const nextTo = caret;
@@ -96,11 +81,6 @@ export function changedSpan(prev: string, next: string, caret?: number | null): 
   return { from, prevTo: prev.length - tail, nextTo: next.length - tail };
 }
 
-/**
- * Moves the character at `index` through an edit from `prev` to `next`: one
- * before the change stays, one after it shifts by the change in length, and
- * one the change replaced or removed is gone.
- */
 export function shiftIndex(prev: string, next: string, index: number, caret?: number | null): number | null {
   if (prev === next) return index;
   const { from, prevTo, nextTo } = changedSpan(prev, next, caret);
@@ -109,12 +89,6 @@ export function shiftIndex(prev: string, next: string, index: number, caret?: nu
   return null;
 }
 
-/**
- * Carries tokens through an edit from `prev` to `next`. Tokens before the
- * change stay, tokens after it shift, and tokens the change touches are
- * dropped. Every token left must still hold its own text. `caret` is where
- * the caret is after the edit, when the edit came from typing.
- */
 export function shiftTokens(
   prev: string,
   next: string,
@@ -132,7 +106,6 @@ export function shiftTokens(
   return validTokens(next, moved);
 }
 
-/** The tokens whose range holds their text, in order, without overlaps. */
 export function validTokens(text: string, tokens: readonly MentionToken[]): MentionToken[] {
   const sorted = [...tokens].sort((a, b) => a.start - b.start);
   const kept: MentionToken[] = [];

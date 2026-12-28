@@ -55,7 +55,6 @@ export type UseDropzoneResult = {
   getInputProps: () => UseDropzoneInputProps;
 };
 
-/** Whether a file matches an accept string: a `.ext` rule matches the file name, other rules match its MIME type. */
 export function acceptsFile(file: Pick<File, 'name' | 'type'>, accept: string | undefined): boolean {
   const rules = (accept ?? '')
     .split(',')
@@ -71,7 +70,6 @@ export function acceptsFile(file: Pick<File, 'name' | 'type'>, accept: string | 
   });
 }
 
-/** Dropped or pasted files, without dropped folders, which browsers list as typeless files. */
 function transferFiles(data: DataTransfer): File[] {
   const items = Array.from(data.items ?? []);
   if (items.length === 0) return Array.from(data.files);
@@ -92,7 +90,6 @@ export function useDropzone(options: UseDropzoneOptions = {}): UseDropzoneResult
   const [dragging, setDragging] = useState(false);
   const active = dragging && !disabled;
 
-  /** Picked files skip the accept check: the picker already applied it, with OS type rules the hook can't see. */
   const take = (files: readonly File[], checkType: boolean) => {
     const { maxSize, minSize, maxFiles, onFiles } = options;
     const limit = multiple ? (maxFiles ?? Infinity) : 1;

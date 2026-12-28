@@ -23,12 +23,6 @@ export function formatDate(date: Temporal.PlainDate, options: DateTextOptions = 
   return date.withCalendar('iso8601').toLocaleString(options.locale, NUMERIC);
 }
 
-/**
- * Text as dates are compared: compatibility forms folded (full-width digits
- * become ASCII), case folded, accents that Greek capitals drop removed, every
- * script's digits as ASCII, and each run of anything but letters and digits
- * as one space.
- */
 export function normalize(text: string) {
   return fold(text)
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
@@ -66,10 +60,6 @@ const NAME_STYLES: Intl.DateTimeFormatOptions[] = /* @__PURE__ */ TEMPLATE_STYLE
   { weekday: 'short' },
 ]);
 
-/**
- * The date styles as patterns for each month, or, with `noYear`, the same
- * patterns without the year.
- */
 function templatesFor(
   locale: string | undefined,
   styles: Intl.DateTimeFormatOptions[],
@@ -256,7 +246,6 @@ export function parseDate(text: string, options: DateTextOptions = {}): Temporal
   return readDate(text, options)?.date ?? null;
 }
 
-/** The date `parseDate` reads in typed text, and the number it read as the year, as typed. */
 export function readDate(text: string, options: DateTextOptions = {}): { date: Temporal.PlainDate; year: string } | null {
   const { order, shortOrder, shortYearOrder, templates, weekdays } = localeText(options.locale);
   const input = normalize(text);
@@ -294,13 +283,6 @@ export function readDate(text: string, options: DateTextOptions = {}): { date: T
   return found.size === 1 ? found.values().next().value! : null;
 }
 
-/**
- * Whether typed text is a month and a day without a year, as the locale
- * writes one in numbers, or in one of its date styles with the year left out
- * or its styles without a year, with any of the month's names and any
- * weekday. Text `parseDate` reads with a two-digit year may also be one, as
- * "10/13 12" is October 13 and the 12 of a time.
- */
 export function isMonthDay(text: string, options: DateTextOptions = {}): boolean {
   const { monthDayOrders, monthDayTemplates } = localeText(options.locale);
   const input = normalize(text);

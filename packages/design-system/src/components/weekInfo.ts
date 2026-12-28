@@ -9,7 +9,6 @@ type WeekInfoLocale = Intl.Locale & {
   weekInfo?: { firstDay: number };
 };
 
-/** The first day of `locale`'s week, or of the runtime's own locale when not set. Sunday when Intl can't say. */
 export function localeFirstDay(locale?: string): DayOfWeek {
   try {
     const info = new Intl.Locale(locale ?? new Intl.DateTimeFormat().resolvedOptions().locale) as WeekInfoLocale;

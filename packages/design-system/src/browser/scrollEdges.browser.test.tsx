@@ -27,7 +27,6 @@ const frames = (n: number) => new Promise<void>((resolve) => {
   next(n);
 });
 
-/** The edge's box against the scroller's padding box, which is what scrolls. */
 function offsets(node: HTMLElement, scroller: HTMLElement) {
   const box = node.getBoundingClientRect();
   const port = scroller.getBoundingClientRect();
@@ -598,7 +597,6 @@ describe('scroll edge arrows', () => {
       );
     }
     const tab = (n: number) => screen.getByRole('tab', { name: `Section ${n}` });
-    /** The list's scroll numbers, for a failure to report what the browser did. */
     function where(list: HTMLElement) {
       const rail = list.querySelector<HTMLElement>('[data-todae-scroll-edges]');
       const first = tab(1).getBoundingClientRect();
@@ -615,7 +613,6 @@ describe('scroll edge arrows', () => {
         `rail translate '${rail?.style.translate ?? ''}'`,
       ].join(', ');
     }
-    /** The list's scrollport, less the band of each arrow that shows. */
     function clear(list: HTMLElement) {
       const box = list.getBoundingClientRect();
       const left = box.left + list.clientLeft;
@@ -625,11 +622,6 @@ describe('scroll edge arrows', () => {
       const [atLeft, atRight] = rtl ? [band('inline-end'), band('inline-start')] : [band('inline-start'), band('inline-end')];
       return { left: atLeft?.right ?? left, right: atRight?.left ?? right };
     }
-    /**
-     * Where the list's indicator is drawn on screen. Its computed insets are
-     * from its containing block, the list's scrolled content, whose origin a
-     * box at left 0 finds in every engine and direction.
-     */
     function indicator(list: HTMLElement) {
       if (list.hasAttribute('data-flat-indicator')) {
         // Each tab's own indicator, placed in the selected tab.

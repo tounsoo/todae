@@ -5,7 +5,6 @@ import { Fragment, useId } from 'react';
 
 type Source = { title: string; site: string; url: string };
 
-/** A reply as a product's renderer might hand it over: text runs and the sources they cite. */
 type Run = string | { cite: Source };
 
 const POPOVER_API: Source = {

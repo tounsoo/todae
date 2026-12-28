@@ -56,12 +56,6 @@ export function parseScope(selector: string): string {
   return scope;
 }
 
-/**
- * Rules for a scope element without the modifier's attribute, outside
- * `@scope (S)`: it takes the context of the nearest element around it that
- * has the attribute (the `to` limit stops at a nearer one), the same under
- * "system" in `media`, or the default when no element has the attribute.
- */
 export function scopeFallbacks(
   scope: string,
   attribute: string,

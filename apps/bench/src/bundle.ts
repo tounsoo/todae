@@ -1,15 +1,9 @@
-/**
- * What an app pays in bytes for each import: the main entry bundled with
- * esbuild, minified, React left out, in production mode, then gzipped. These
- * are exact counts, so they compare against any record.
- */
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { metric, type CaseResult } from './record.ts';
 
-/** The imports measured, one bundle each. */
 export const BUNDLE_IMPORTS = [
   'Badge',
   'Button',
@@ -70,7 +64,6 @@ function message(error: unknown): string {
   return first ?? (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? 'failed';
 }
 
-/** Measures each import against the built package in `todaeDir` (a folder with `dist/`). */
 export async function measureBundles(todaeDir: string, imports: readonly string[] = BUNDLE_IMPORTS): Promise<CaseResult[]> {
   const root = resolve(todaeDir);
   const entry = join(root, 'dist', 'index.js');

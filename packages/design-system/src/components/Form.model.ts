@@ -5,18 +5,12 @@ import { describeValidity, focusTargetFor, isValidityCarrier, reachTarget, type 
 export const SCOPE_ATTRIBUTE = 'data-todae-validation-scope';
 export const SCOPE_SELECTOR = '[data-todae-validation-scope]';
 
-/** The server error for a name, unless the person has edited since that very text arrived. An empty text is none. */
 export function serverErrorFor(name: string, errors: FormErrors | undefined, dismissal: Dismissal): string | undefined {
   const text = name ? errors?.[name] : undefined;
   if (!text) return undefined;
   return dismissal.get(name) === text ? undefined : text;
 }
 
-/**
- * What a scope shows: the first server error, in document order, that no edit
- * has hidden, since the server knows what the browser can't and needs no
- * reveal; else, once the scope is revealed, the first native problem.
- */
 export function pickShown(
   readings: readonly Reading[],
   errors: FormErrors | undefined,
@@ -52,12 +46,6 @@ export function sameReadings(a: readonly Reading[], b: readonly Reading[]): bool
   return a.length === b.length && a.every((reading, i) => b[i] !== undefined && sameReading(reading, b[i]));
 }
 
-/**
- * The form controls inside `root`. `own` keeps those whose nearest scope is
- * `root`, not those of a scope inside it. A control takes part when it
- * validates, or, with `named`, when it has a name, since a server error is for
- * a name.
- */
 export function carriersIn(root: Element, { own, named = false }: { own: boolean; named?: boolean }): ValidityCarrier[] {
   return [...root.querySelectorAll('input, select, textarea')].filter(
     (node): node is ValidityCarrier =>
@@ -67,19 +55,16 @@ export function carriersIn(root: Element, { own, named = false }: { own: boolean
 
 const EMPTY_KEY = '[]';
 
-/** What `errors` says, apart from which object says it: its non-empty entries by name. */
 export function errorsKey(errors: FormErrors | undefined): string {
   const entries = Object.entries(errors ?? {}).filter(([, text]) => text);
   if (entries.length === 0) return EMPTY_KEY;
   return JSON.stringify(entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
-/** Whether a refresh would leave an entry as it is. */
 export function sameEntry(a: SummaryEntry, b: SummaryEntry): boolean {
   return a.scopeId === b.scopeId && a.error.kind === b.error.kind && a.error.message === b.error.message && sameReading(a.reading, b.reading);
 }
 
-/** The controls some scope of `form` reads: the ones a scope can show. */
 export function scopedControls(form: Element): Set<Element> {
   const read = new Set<Element>();
   for (const scope of form.querySelectorAll(SCOPE_SELECTOR)) for (const control of carriersIn(scope, { own: true, named: true })) read.add(control);
@@ -96,7 +81,6 @@ function textOf(ids: string | null, from: Element): string {
     .join(' ');
 }
 
-/** Names a control for a person: its fieldset's legend, a radio group's name, its label, then `aria-labelledby` and `aria-label`. */
 export function labelOf(carrier: ValidityCarrier, scope: Element): string {
   if (scope instanceof HTMLFieldSetElement) {
     const legend = scope.querySelector(':scope > legend')?.textContent?.trim();
@@ -109,7 +93,6 @@ export function labelOf(carrier: ValidityCarrier, scope: Element): string {
   return label || textOf(from.getAttribute('aria-labelledby'), from) || from.getAttribute('aria-label') || carrier.name;
 }
 
-/** What a scope's controls say now. */
 export function readScope(scope: Element, strings: Strings): Reading[] {
   return carriersIn(scope, { own: true, named: true }).map((carrier) => {
     // A value input is not what a person reaches: its field's control is.
@@ -118,11 +101,6 @@ export function readScope(scope: Element, strings: Strings): Reading[] {
   });
 }
 
-/**
- * The scopes of a form that show an error, read from the page itself, in
- * document order of their controls. `native` says whether a control's own
- * problem counts, or only a server error.
- */
 export function failingEntries(
   form: Element,
   errors: FormErrors | undefined,

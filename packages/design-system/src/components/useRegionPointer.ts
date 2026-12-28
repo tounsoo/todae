@@ -12,17 +12,10 @@ import {
 import { eventInside } from '../overlay/eventInside.js';
 import { alongside, composeHandlers } from '../internal/props.js';
 
-/** Whether `event` comes from a pointer that hovers: a mouse, or a pen above the screen. */
 function hovers(event: ReactPointerEvent): boolean {
   return event.pointerType === 'mouse' || (event.pointerType !== 'touch' && event.buttons === 0);
 }
 
-/**
- * Whether a click ends a tap. A click from the keyboard, assistive
- * technology or click() has no detail and names no pointer. One that names
- * a finger or a pen is a tap unless that pen hovers. Otherwise the last
- * press on the region decides: Safari names a finger's click a mouse's.
- */
 function isTap(event: ReactMouseEvent, tapPressed: boolean, hoverIds: ReadonlySet<number>): boolean {
   const { pointerType, pointerId } = event.nativeEvent as Partial<PointerEvent>;
   if (event.detail === 0 || pointerType === '') return false;
@@ -32,7 +25,6 @@ function isTap(event: ReactMouseEvent, tapPressed: boolean, hoverIds: ReadonlySe
 
 type Handler<E> = ((event: E) => void) | undefined;
 
-/** The consumer's handlers the region's pointer model runs alongside. */
 export type RegionPointerHandlers = {
   onPointerEnter?: Handler<ReactPointerEvent<HTMLElement>>;
   onPointerMove?: Handler<ReactPointerEvent<HTMLElement>>;
@@ -42,18 +34,6 @@ export type RegionPointerHandlers = {
   onKeyDown?: Handler<ReactKeyboardEvent<HTMLElement>>;
 };
 
-/**
- * The toast region's pointer model. A pointer that hovers spreads the stack
- * while it rests on the region. A tap from a pointer that can't hover, such
- * as a finger, spreads it until a press outside the region or no toast is
- * open, so the toasts behind can be used; it spreads on the tap's click,
- * which the browser has already aimed at what was under the finger. While
- * such a pointer is down on the region, `pressed` holds the timers. Each
- * pointer counts on its own: a mouse can rest on the stack while a finger
- * taps it. `syncHovered` reads hover again a frame later (and once more, if it still shows), for a resting
- * pointer that something moved or removed from under it, which sends no
- * pointerleave; it runs by itself when `listKey` changes.
- */
 export function useRegionPointer(
   sectionRef: RefObject<HTMLElement | null>,
   { hasOpen, listKey }: { hasOpen: boolean; listKey: string },

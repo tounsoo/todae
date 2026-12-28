@@ -1,26 +1,18 @@
 // Plain JavaScript: remarkPageMetadata.mjs, which next.config.mjs loads, imports it. It has no file paths, so the docs MCP route can bundle it.
 
-/**
- * Widest description a page gets, in `descriptionWidth` units. Search results
- * cut a snippet by its drawn width, near 160 Latin letters, so a longer
- * description loses its end there.
- */
 export const DESCRIPTION_LIMIT = 160;
 
-/** Narrowest description a page gets, in the same units. A shorter one says too little to tell the page apart in a search result. */
 export const DESCRIPTION_MIN = 50;
 
 // Hangul, CJK and full-width forms draw about twice as wide as a Latin letter.
 const WIDE = /[ᄀ-ᇿ⺀-鿿가-힯豈-﫿＀-｠￠-￦]/u;
 
-/** How wide `text` draws, counting a wide character as two Latin letters. */
 export function descriptionWidth(text) {
   let width = 0;
   for (const char of text) width += WIDE.test(char) ? 2 : 1;
   return width;
 }
 
-/** A node's text as a reader sees it: code keeps its text, markup and JSX attributes drop out. */
 function plainText(node) {
   if (node.type === 'text' || node.type === 'inlineCode') return node.value;
   if (node.type === 'break') return ' ';
@@ -35,12 +27,6 @@ const SENTENCE_END = /[.!?。！？]["'”’)\]」』]*$/;
 
 const ABBREVIATION = /\b(?:e\.g|i\.e|vs|etc|cf|approx)$/i;
 
-/**
- * The paragraph's opening sentences, as many whole ones as fit in `limit`.
- * Empty when even the first sentence does not fit: a description never stops
- * mid-sentence. A paragraph that ends in anything else, such as a colon
- * leading into a list, loses that unfinished part too.
- */
 export function summarize(text, limit = DESCRIPTION_LIMIT) {
   const flat = text.replace(/\s+/g, ' ').trim();
   if (descriptionWidth(flat) <= limit && SENTENCE_END.test(flat)) return flat;
@@ -54,7 +40,6 @@ export function summarize(text, limit = DESCRIPTION_LIMIT) {
   return fits;
 }
 
-/** The page's title (its `# heading`) and description (the first paragraph between it and the next heading, or empty). */
 export function pageSummary(tree, limit = DESCRIPTION_LIMIT) {
   const index = tree.children.findIndex((node) => node.type === 'heading' && node.depth === 1);
   if (index < 0) return null;

@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 const pkgDir = join(import.meta.dirname, '..');
 const read = (file: string) => readFileSync(join(pkgDir, file), 'utf8');
 
-/** Every package file a published script imports, following relative imports. */
 function closure(file: string, seen = new Set<string>()): Set<string> {
   if (seen.has(file)) return seen;
   seen.add(file);

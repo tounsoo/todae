@@ -1,9 +1,3 @@
-/**
- * Every public component, hook and Field control of the built package has a
- * bench case, or points at the part whose cases render it, or says why it
- * can't be measured. The typecheck enforces the same list from the source;
- * this checks it against what the package really exports.
- */
 import * as todae from '@tounsoo/todae';
 import { describe, expect, it } from 'vitest';
 import { COVERAGE, GROUPS } from './coverage.ts';

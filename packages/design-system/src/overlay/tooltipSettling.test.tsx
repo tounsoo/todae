@@ -16,7 +16,6 @@ afterEach(() => {
   delete (document as unknown as { getAnimations?: unknown }).getAnimations;
 });
 
-/** A popover-like box that is still scaling open (a running finite `scale` transition). */
 function stubScalingBox(box: Element) {
   const anim = {
     playState: 'running' as AnimationPlayState,

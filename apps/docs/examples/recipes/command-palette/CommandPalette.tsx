@@ -22,7 +22,6 @@ const COMMANDS: ComboboxOption[] = [
   { value: 'sign-out', label: 'Sign out' },
 ];
 
-/** Commands whose label starts with the text come first, then the others that hold it. */
 const rankCommands: ComboboxFilterOptions = (options, query) => {
   const needle = query.toLowerCase();
   const holds = options.filter((option) => option.label.toLowerCase().includes(needle));
@@ -30,7 +29,6 @@ const rankCommands: ComboboxFilterOptions = (options, query) => {
   return [...starts, ...holds.filter((option) => !starts.includes(option))];
 };
 
-/** `onRun` is called with the value of each command that runs. */
 export default function CommandPalette({ onRun }: { onRun?: (value: string) => void } = {}) {
   const [ran, setRan] = useState<string | null>(null);
   const cb = useCombobox({

@@ -17,12 +17,6 @@ const DEFAULTS: Record<MediaFeature['name'], MediaFeature['value']> = {
   'prefers-color-scheme': 'light',
 };
 
-/**
- * Makes the page report `features`, in any engine, and resets every feature the
- * list leaves out, so `emulateMedia([])` undoes the last call. Throws when the
- * engine didn't take a value within a few frames, so a test never passes against
- * the wrong media.
- */
 export async function emulateMedia(features: MediaFeature[]): Promise<void> {
   await commands.emulateMedia(features);
   // Every feature, so a reset waits too: a feature left out goes back to its default.

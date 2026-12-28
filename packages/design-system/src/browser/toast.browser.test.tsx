@@ -36,7 +36,6 @@ function Region({ toaster, layout = 'list', limit }: { toaster: Toaster; layout?
   );
 }
 
-/** The element a click at the middle of `el` lands on is `el` or inside it. */
 function receivesPointer(el: Element): boolean {
   const r = el.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -52,10 +51,6 @@ function isPopoverShown(el: Element): boolean {
   return el.matches(':popover-open');
 }
 
-/**
- * The tip is shown and placed by its trigger. Behind a layer shown after it,
- * its anchor is unusable and it sits at the viewport's corner.
- */
 async function expectTipByTrigger(trigger: HTMLElement): Promise<void> {
   await waitFor(() => {
     const tip = tipFor(trigger);
@@ -70,7 +65,6 @@ async function expectTipByTrigger(trigger: HTMLElement): Promise<void> {
   });
 }
 
-/** A region whose toasts hold a button with a tip held open. */
 function TipRegion({ toaster }: { toaster: Toaster }) {
   return (
     <Toast.Region toaster={toaster}>
@@ -88,7 +82,6 @@ function hostOf(el: Element): HTMLElement {
   return el.closest('[popover]') as HTMLElement;
 }
 
-/** A region whose toasts have one action, "Close it", that calls `onClose` and stays. */
 function ClosingRegion({ toaster, onClose }: { toaster: Toaster; onClose: () => void }) {
   return (
     <Toast.Region toaster={toaster}>
@@ -109,7 +102,6 @@ function ClosingRegion({ toaster, onClose }: { toaster: Toaster; onClose: () => 
   );
 }
 
-/** Adds a toast inside the open `dialog`, focuses its action by keyboard and presses it. */
 async function closeFromToast(toaster: Toaster, dialog: HTMLDialogElement): Promise<HTMLElement> {
   await waitFor(() => expect(dialog.matches(':modal')).toBe(true));
   act(() => void toaster.add({ title: 'Saved' }));
@@ -995,12 +987,10 @@ describe('Toast in the top layer', () => {
   });
 });
 
-/** The parts of the Toast.Root in a stack item, past any held tip. */
 function parts(item: HTMLElement): Element[] {
   return [...item.querySelector('[data-tone]')!.children].filter((el) => !el.hasAttribute('popover'));
 }
 
-/** The distinct opacities of the parts of the Toast.Root in a stack item. */
 function opacities(item: HTMLElement): string[] {
   return [...new Set(parts(item).map((el) => getComputedStyle(el).opacity))];
 }
@@ -1404,10 +1394,6 @@ describe('Tooltip in a layer shown again', () => {
   });
 });
 
-/**
- * The tip that describes `trigger` is shown just above it, centered over it,
- * once the toasts have stopped moving, so a check mid-motion can't pass.
- */
 async function expectTipAbove(trigger: HTMLElement): Promise<void> {
   await waitFor(() => expect(document.getAnimations()).toHaveLength(0));
   await waitFor(() => {
@@ -1422,7 +1408,6 @@ async function expectTipAbove(trigger: HTMLElement): Promise<void> {
   });
 }
 
-/** A stacked region whose toasts each hold a close button and, on the toast titled `tipped`, a button with a tip held open. */
 function StackRegion({ toaster, placement, tipped }: { toaster: Toaster; placement: ToastPlacement; tipped?: string }) {
   return (
     <Toast.Region toaster={toaster} layout="stack" placement={placement}>

@@ -2,7 +2,6 @@
 const UNTYPED_INPUTS =
   '[type=button], [type=checkbox], [type=color], [type=file], [type=image], [type=radio], [type=range], [type=reset], [type=submit]';
 
-/** Whether a key pressed in `target` types there, so a typing hotkey leaves it alone. */
 export function typesIn(target: EventTarget | null, { key, modifiers }: Hotkey): boolean {
   // A function key types nothing anywhere, nor does a chord with Meta or
   // Ctrl. Ctrl with Alt is AltGr on Windows, which types.
@@ -10,7 +9,6 @@ export function typesIn(target: EventTarget | null, { key, modifiers }: Hotkey):
   return isTextEntry(target);
 }
 
-/** Whether `target` takes typed text: a text field, a select or editable content. */
 export function isTextEntry(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || target.matches(`textarea, select, input:not(${UNTYPED_INPUTS})`);
@@ -37,10 +35,6 @@ const KEY_NAMES = /* @__PURE__ */ new Map([['space', ' ']]);
 
 export type Hotkey = { key: string; modifiers: ReadonlySet<Modifier> };
 
-/**
- * The key and modifiers of a hotkey such as "Alt+T", or null when it names a
- * modifier this doesn't know, so a typo never turns into the bare key.
- */
 export function parseHotkey(hotkey: string): Hotkey | null {
   const parts = hotkey.split('+').map((part) => part.trim().toLowerCase());
   const name = parts.pop();
@@ -55,7 +49,6 @@ export function parseHotkey(hotkey: string): Hotkey | null {
   return { key, modifiers };
 }
 
-/** Whether `event` is `hotkey`, such as "F8" or "Alt+T", with exactly those modifiers. */
 export function matchesHotkey(event: KeyboardEvent, hotkey: string): boolean {
   const parsed = parseHotkey(hotkey);
   return parsed !== null && matchesParsed(event, parsed);

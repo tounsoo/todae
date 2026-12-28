@@ -33,7 +33,6 @@ function failureLine(
   return `${head}\n    fix: set preset override "${fix.path}" lightness from ${formatLightness(fix.from)} to ${formatLightness(fix.to)} (Lc ${fix.lc.toFixed(1)})`;
 }
 
-/** Every preset pair below its contract minimum, in light and dark, with the nearest lightness that passes. */
 export function contrastFailures(): { count: number; lines: string[] } {
   const dir = join(import.meta.dirname, '../../../../packages/design-system/tokens');
   const pairs = contractPairs(JSON.parse(readFileSync(join(dir, 'resolver.json'), 'utf8')) as unknown);

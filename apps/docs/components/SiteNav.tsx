@@ -9,10 +9,6 @@ import { renderSiteLink } from './SiteLink';
 
 const GLYPHS = { chevron: <ChevronIcon /> };
 
-/**
- * The sidebar, built from Nav. A link with child pages stays a link; a branch after it shows the child pages,
- * open on a page in the group and opened when navigation moves into it; a branch closed inside the group stays closed.
- */
 export function SiteNav({ locale }: { locale: Locale }) {
   const path = usePathname();
   const dict = DICTIONARIES[locale];

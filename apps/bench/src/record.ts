@@ -1,18 +1,3 @@
-/**
- * The shape of one benchmark record, the JSON file each run writes, and the
- * statistics every metric carries.
- */
-
-/**
- * How far a metric can be compared between records.
- * - `count`: exact counts that don't depend on the machine (DOM nodes, live
- *   listeners and observers, bundle bytes). They compare against any record.
- * - `engine`: counts the browser itself reports, such as style recalcs,
- *   layouts and heap size. They compare when the browser's major version is
- *   the same.
- * - `time`: milliseconds. They compare only between runs on the same machine
- *   type.
- */
 export type MetricKind = 'count' | 'engine' | 'time';
 
 export type Stats = {
@@ -27,16 +12,13 @@ export type Stats = {
 export type Metric = Stats & { kind: MetricKind; unit: string };
 
 export type CaseResult = {
-  /** Stable id, such as `menu-closed/100` or `bundle/Field`. */
   id: string;
   title: string;
   metrics: Record<string, Metric>;
-  /** Set when the case couldn't run, for example on an older ref without that component. */
   error?: string;
 };
 
 export type Machine = {
-  /** Timings compare only between records with the same type. */
   type: string;
   os: string;
   arch: string;
@@ -48,11 +30,9 @@ export type Machine = {
 
 export type BenchRecord = {
   schema: 1;
-  /** File name without `.json`. */
   name: string;
   date: string;
   todae: { version: string; sha: string; ref: string; dirty: boolean };
-  /** The commit the bench code itself ran from. */
   bench: { sha: string };
   machine: Machine;
   browser: { name: string; version: string };
@@ -61,7 +41,6 @@ export type BenchRecord = {
   cases: CaseResult[];
 };
 
-/** Quantile by linear interpolation, on a sorted copy. */
 function quantile(sorted: number[], q: number): number {
   if (sorted.length === 0) return Number.NaN;
   const at = (sorted.length - 1) * q;
@@ -91,8 +70,6 @@ export function metric(kind: MetricKind, unit: string, samples: readonly number[
   return { kind, unit, ...stats(samples) };
 }
 
-/** Turns a ref or label into a safe file-name part. */
-/** A lower-case name that is safe as a file name and as one part of a git branch name. */
 export function slug(text: string): string {
   let name = text
     .toLowerCase()
@@ -108,17 +85,11 @@ export function slug(text: string): string {
   return name;
 }
 
-/**
- * Whether a case id is picked by a `--cases` entry. An entry with a slash names
- * whole id parts, so `button/100` picks `button/100` and not `button/1000`. One
- * without a slash is a prefix, so `menu` picks every `menu-closed` size.
- */
 export function matchesCase(id: string, entry: string): boolean {
   if (!entry.includes('/')) return id.startsWith(entry);
   return id === entry || id.startsWith(`${entry}/`);
 }
 
-/** The default record name: date, then the version or ref, then the short SHA. */
 export function recordName(record: Pick<BenchRecord, 'date' | 'todae'>, label?: string): string {
   const day = record.date.slice(0, 10);
   const short = record.todae.sha.slice(0, 7);
@@ -128,7 +99,6 @@ export function recordName(record: Pick<BenchRecord, 'date' | 'todae'>, label?: 
   return [day, isSha ? '' : ref, short].filter(Boolean).join('-');
 }
 
-/** Throws with a readable message when a parsed file is not a record this code can read. */
 export function assertRecord(value: unknown, source: string): asserts value is BenchRecord {
   const record = value as Partial<BenchRecord> | null;
   if (!record || typeof record !== 'object') throw new Error(`${source}: not a JSON object`);

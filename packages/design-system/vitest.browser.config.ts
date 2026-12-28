@@ -13,10 +13,6 @@ import base from './vite.config';
 
 if (process.env.VITEST) pinTestLocale();
 
-/**
- * Runs `todae-tokens build --scope` on the acme fixture, or on a company layer
- * that changes nothing, adding `core` as a core set when given.
- */
 const scopedThemeCss: BrowserCommand<[scope: string, options: { empty?: boolean; core?: Record<string, unknown>; brand?: Record<string, unknown> }]> = async (
   _context,
   scope,
@@ -54,12 +50,6 @@ type MediaFeature =
   | { name: 'forced-colors'; value: 'active' | 'none' }
   | { name: 'prefers-color-scheme'; value: 'light' | 'dark' };
 
-/**
- * Sets the media features the page reports, through Playwright so every engine
- * takes it. The list replaces the last one: a feature it leaves out goes back
- * to the page's starting value (no reduced motion, no forced colors, light),
- * not the host's, so every test starts from the same media in every engine.
- */
 const emulateMedia: BrowserCommand<[features: MediaFeature[]]> = async ({ page }, features) => {
   const value = (name: MediaFeature['name']) => features.find((feature) => feature.name === name)?.value;
   await page.emulateMedia({
@@ -71,12 +61,6 @@ const emulateMedia: BrowserCommand<[features: MediaFeature[]]> = async ({ page }
 
 type MouseStep = { type: 'move'; x: number; y: number } | { type: 'down' } | { type: 'up' };
 
-/**
- * Drives the real mouse through `steps`, at points in the test frame's own
- * coordinates, as `clientX` and `clientY` give them. Unlike `userEvent`, it
- * targets no element, so a press or drag lands on whatever the browser hit
- * tests there, a native scrollbar included.
- */
 const mouse: BrowserCommand<[steps: MouseStep[]]> = async ({ page, iframe, frame }, steps) => {
   // Where the frame is, read only for a move, so a press or release goes out at once.
   let place: { x: number; y: number; scale: number } | undefined;

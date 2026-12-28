@@ -15,7 +15,6 @@ import { emulateMedia } from '../test/media.js';
 // for that. Tree's group moves by a grid row, in every engine.
 const sizesToAuto = CSS.supports('block-size', 'calc-size(auto, size)');
 
-/** Whether the engine answers a container style query, which CSS.supports can't say. */
 function hasStyleQueries(): boolean {
   const sheet = document.createElement('style');
   sheet.textContent = '@container style(--probe-on: 1) { .style-query-probe { --probe-hit: 1; } }';
@@ -34,7 +33,6 @@ function hasStyleQueries(): boolean {
   }
 }
 
-/** Slow, even motion, so a frame partway through lands well inside it. */
 function slow(component: string, phases: ('enter' | 'exit')[] = ['enter', 'exit']): CSSProperties {
   const style: Record<string, string> = {};
   for (const phase of phases) {
@@ -58,7 +56,6 @@ const frames = async (count: number) => {
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const height = (el: Element) => el.getBoundingClientRect().height;
 
-/** A disclosure, and twins that show the heights it opens and closes to. */
 function Disclosures({ style, open }: { style?: CSSProperties; open?: boolean }) {
   return (
     <Themed style={style}>
@@ -85,11 +82,6 @@ function Disclosures({ style, open }: { style?: CSSProperties; open?: boolean })
   );
 }
 
-/**
- * Opens `moving` and checks it takes the height of `reference`, which was always
- * open, in the same task, before any frame, so the check never rests on when the
- * browser starts a transition, and that it still has it two frames later.
- */
 async function opensAtOnce(moving: HTMLDetailsElement, reference: Element) {
   expect(height(moving)).toBeLessThan(height(reference));
   moving.open = true;
@@ -98,7 +90,6 @@ async function opensAtOnce(moving: HTMLDetailsElement, reference: Element) {
   expect(height(moving)).toBeCloseTo(height(reference), 0);
 }
 
-/** Whether a press at the middle of `el` lands on it. */
 function hits(el: Element): boolean {
   const r = el.getBoundingClientRect();
   return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
@@ -241,7 +232,6 @@ describe('Nav branch height', () => {
 });
 
 describe('Tree group height', () => {
-  /** `moving` starts as `open` says; `reference` is always open and `closed` never is. */
   function Trees({ style, open = false }: { style?: CSSProperties; open?: boolean }) {
     const children = (
       <Tree.Group>
@@ -513,7 +503,6 @@ describe('Toast list gap', () => {
     );
   }
 
-  /** Bottom placement: adds three, and returns the oldest's top, with the newest's height and the gap above it. */
   async function three(style?: CSSProperties) {
     const toaster = createToaster({ duration: Infinity });
     render(<Region toaster={toaster} style={style} />);

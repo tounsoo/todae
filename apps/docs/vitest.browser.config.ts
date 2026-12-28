@@ -19,11 +19,6 @@ type MediaFeature =
   | { name: 'forced-colors'; value: 'active' | 'none' }
   | { name: 'prefers-color-scheme'; value: 'light' | 'dark' };
 
-/**
- * Sets the media features the page reports, as the package's browser config
- * does, so the package's `emulateMedia` test helper works here too. A feature
- * the list leaves out goes back to the page's starting value.
- */
 const emulateMedia: BrowserCommand<[features: MediaFeature[]]> = async ({ page }, features) => {
   const value = (name: MediaFeature['name']) => features.find((feature) => feature.name === name)?.value;
   await page.emulateMedia({

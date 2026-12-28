@@ -1,19 +1,7 @@
 import { tokensOf } from './units';
 
-/**
- * Below the point where Claude Code spills a tool result into a file (50_000
- * characters). The cap is on the JSON the tool returns, applied in `deliver`,
- * so a tool cannot trim its own text and stay quiet about it.
- */
 export const MAX_RESPONSE_CHARS = 40_000;
 
-/**
- * A default page read past this returns the outline and the intro.
- * 4_000 tokens is 16_000 characters, under half of the response budget, so the
- * next call (a section, or an example) still fits beside it. Claude Code warns
- * above 10_000 tokens. The median docs page is about 1_000 tokens, so the
- * common read is still the whole page. The count is chars/4 of the JSON.
- */
 export const LARGE_PAGE_TOKENS = 4_000;
 
 const FALLBACK = Symbol('todae.mcp.fallback');
@@ -32,10 +20,6 @@ export type Nav = {
 
 type WithNav = { nav?: Nav };
 
-/**
- * Writes the JSON size onto `nav` only. A result often has its own `tokens`
- * list (the catalog) or `chars` field, and a size written on the body would replace it.
- */
 export function seal<T extends WithNav>(body: T): T {
   const nav = body.nav;
   if (!nav) return body;
@@ -59,10 +43,6 @@ export function envelope<T extends Record<string, unknown>>(
   return seal({ ...data, nav });
 }
 
-/**
- * The longest leading slice of `items` whose projected JSON fits the budget,
- * leaving room for the nav `ok` adds. `cursor.offset` is the next index.
- */
 export function fitSlice<T, R extends object>(
   items: readonly T[],
   offset: number,
@@ -91,7 +71,6 @@ export function fitSlice<T, R extends object>(
   return build(best);
 }
 
-/** A smaller body `deliver` returns when `body` does not fit. Hidden from JSON. */
 export function withFallback<T extends object>(body: T, fallback: unknown): T {
   Object.defineProperty(body, FALLBACK, { value: fallback, enumerable: false });
   return body;
@@ -121,11 +100,6 @@ function continuationNote(field: string, nextOffset: number): string {
   return `Continued at ${field} offset ${nextOffset}. Pass that offset to read the rest. Nothing was dropped without this cursor.`;
 }
 
-/**
- * The longest prefix of `record[field]` that fits once the note and cursor are in the JSON.
- * `record.offset` is where this text starts in the original field. `resumeBuild` has already
- * sliced a continuation, so the offset on the record is that start.
- */
 function shrinkField(record: Record<string, unknown>, field: string): Record<string, unknown> | null {
   const text = record[field];
   if (typeof text !== 'string' || text.length < 2) return null;
@@ -210,11 +184,6 @@ function shrink(body: unknown): unknown {
   return null;
 }
 
-/**
- * The JSON a tool returns. Over the budget, returns the attached outline or a
- * continuation cursor. It never slices a string and presents the slice as the
- * whole result.
- */
 export function deliver(body: unknown): string {
   const ready = body && typeof body === 'object' && 'nav' in body ? seal(body as WithNav) : body;
   const text = JSON.stringify(ready);

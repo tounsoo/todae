@@ -15,7 +15,6 @@ export type PageDoc = {
 export type WhenCopy = {
   whenToUse: string | null;
   whenNotToUse: string | null;
-  /** True when the copy is the page section, not a `### Name` subsection. */
   shared: boolean;
 };
 
@@ -26,7 +25,6 @@ export const EN_WHEN = {
   whenNot: '**When not:**',
 };
 
-/** Names with no props table of their own, whose copy is only a `### Name` block on another page. */
 const PART_PAGE: Record<string, string> = {
   ThemeProvider: 'tokens',
   DensityProvider: 'tokens',
@@ -38,7 +36,6 @@ const PART_PAGE: Record<string, string> = {
   useGlyphs: 'utilities/glyphs-provider',
 };
 
-/** Page-level When copy written for these names in addition to `page.title` and its `.Root`. */
 const PAGE_OWNERS: Record<string, readonly string[]> = {
   radio: ['RadioGroup', 'RadioGroup.Root', 'RadioGroup.Item'],
 };
@@ -59,18 +56,12 @@ type Range = { from: number; to: number };
 
 type Outline = {
   markdown: string;
-  /** Top-level headings, with their text as written after the `#`s. */
   headings: (Range & { depth: number; text: string })[];
-  /** Top-level paragraphs. */
   paragraphs: Range[];
 };
 
 const outlines = new Map<string, Outline>();
 
-/**
- * The page's top-level headings and paragraphs as the MDX compiler parses them, so a `## heading`
- * or `**When:**` line inside a code fence or a JSX element is none. Pages load once, so each is parsed once.
- */
 function outline(markdown: string): Outline {
   let found = outlines.get(markdown);
   if (!found) {
@@ -104,7 +95,6 @@ function text(page: Outline, range: Range): string {
   return absolutize(page.markdown.slice(range.from, range.to).trim());
 }
 
-/** The body of the `## heading` section, up to the next heading of level 1 or 2. */
 function section(page: Outline, heading: string): Range | null {
   const index = page.headings.findIndex((item) => item.depth === 2 && item.text === heading);
   if (index < 0) return null;
@@ -112,7 +102,6 @@ function section(page: Outline, heading: string): Range | null {
   return { from: page.headings[index]!.to, to: next?.from ?? page.markdown.length };
 }
 
-/** The rest of the first paragraph line in `range` that starts with `prefix`. A line, since pages write `**When:**` and `**When not:**` on adjacent lines of one paragraph. */
 function marker(page: Outline, range: Range, prefix: string): string | null {
   for (const paragraph of page.paragraphs) {
     if (paragraph.from < range.from || paragraph.to > range.to) continue;
@@ -125,7 +114,6 @@ function marker(page: Outline, range: Range, prefix: string): string | null {
   return null;
 }
 
-/** `range` split at its `### name` headings: the part before the first one, and each one's body by name. */
 function h3Blocks(page: Outline, range: Range): { preamble: Range; blocks: Map<string, Range> } {
   const h3s = page.headings.filter((item) => item.depth === 3 && item.from >= range.from && item.to <= range.to);
   const blocks = new Map<string, Range>();
@@ -142,7 +130,6 @@ function labeled(page: Outline, body: Range, separate: string | null): Pick<When
   return { whenToUse: text(page, body) || null, whenNotToUse: separate || null };
 }
 
-/** Page section, or only the `### name` subsection. A dotted name or token provider with no h3 is missing. */
 export function parseWhen(markdown: string, name: string): WhenCopy | null {
   const page = outline(markdown);
   const sectionBody = section(page, EN_WHEN.heading);
@@ -164,7 +151,6 @@ function staysInside(root: string, full: string): boolean {
   return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
 }
 
-/** Nested `page.mdx` slugs under `appDir`. Skips symlinks and refuses paths that leave `appDir`. */
 function pageSlugs(appDir: string): string[] {
   const slugs: string[] = [];
   const walk = (dir: string) => {

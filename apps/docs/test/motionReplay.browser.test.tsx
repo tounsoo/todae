@@ -53,11 +53,6 @@ type Ran = { property: string; duration: number; easing: string; from: string };
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
-/**
- * Every CSS transition that runs on `target()`, and with `subtree` inside it,
- * from now until it has been still for a few frames. A CSS animation counts
- * as `animation:<name>`.
- */
 async function transitionsOn(target: () => Element | null | undefined, { subtree = false } = {}): Promise<Ran[]> {
   const seen = new Map<string, Ran>();
   const start = performance.now();
@@ -102,7 +97,6 @@ function timing(ran: Record<string, Ran>, property: string) {
 const MOVES = ['transform', 'translate', 'scale', 'rotate', 'top', 'bottom', 'inset-block-start', 'margin-top', 'margin-bottom', 'margin-block-start', 'margin-block-end'];
 
 const play = () => screen.getByRole('button', { name: copy.play });
-/** The popover, which is in the page only while it shows. */
 const popoverEl = () => screen.queryByRole('dialog', { name: 'Popover', hidden: true });
 const popoverOpen = () => popoverEl()?.matches(':popover-open') ?? false;
 const tipEl = () => screen.queryByRole('tooltip', { name: copy.tip, hidden: true });
@@ -111,10 +105,6 @@ const toastItem = () => screen.queryByText(copy.toast)?.closest('li');
 
 const playDialog = () => screen.getByRole('button', { name: copy.playDialog });
 
-/**
- * Presses Play motion, with focus on it, and reads each act's enter as it plays: the popover and
- * tip, then the toast. Meanwhile it watches every frame for focus leaving the button or a dialog showing.
- */
 async function replay() {
   const button = play();
   button.focus();
@@ -143,7 +133,6 @@ async function replay() {
   return { popover: popover!, tip: tip!, toast };
 }
 
-/** Presses Play dialog, with focus on it, reads the dialog's enter, and waits until it has gone. */
 async function dialogReplay() {
   const button = playDialog();
   button.focus();
@@ -287,7 +276,6 @@ describe('Slow motion', () => {
 });
 
 describe('Opt-in motion', () => {
-  /** Turns the opt-in motions on and presses Play motion, then reads each small surface as it opens. */
   async function optInReplay(choice: MotionChoice) {
     render(<Stage overrides={stageOverrides('graphite', choice)} />);
     screen.getByRole('switch', { name: copy.optIn }).click();

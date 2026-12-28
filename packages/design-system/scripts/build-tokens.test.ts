@@ -30,7 +30,6 @@ import {
 } from './tokens/shared.ts';
 import { buildPackageTokens } from './package-tokens.ts';
 
-/** The selectors of a build's top-level and once-nested CSS blocks, in order. */
 function catalogSelectors(css: string): string[] {
   const selectors: string[] = [];
   let depth = 0;
@@ -1141,7 +1140,6 @@ describe('company token build', () => {
     return css.slice(start, css.indexOf('\n}', start));
   }
 
-  /** The system rule inside `@media <media>`, which holds that context's tokens again. */
   function systemOf(css: string, media: string): string {
     const start = css.indexOf(`@media ${media} {\n  [data-appearance="system"] {`);
     expect(start, media).toBeGreaterThan(-1);
@@ -1191,10 +1189,6 @@ describe('company token build', () => {
     expect(todaeTokensRoot()).toBe(tokensDir);
   });
 
-  /**
-   * Only the re-declared block reads override inputs, and every token in it
-   * does; the only other lines are consume aliases of tokens in the block.
-   */
   function expectOverrideInputs(css: string, rescopedSelector: string) {
     const rescoped = blockOf(css, rescopedSelector);
     const lines = rescoped.split('\n').filter((line) => /^ {2}--todae-[a-z0-9-]+: /.test(line));

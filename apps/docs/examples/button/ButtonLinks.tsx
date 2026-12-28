@@ -3,7 +3,6 @@
 import { Button } from '@tounsoo/todae';
 import { ArrowRight } from 'lucide-react';
 
-/** Links drawn as buttons through render. The one without href looks disabled. */
 export default function ButtonLinks() {
   return (
     <>

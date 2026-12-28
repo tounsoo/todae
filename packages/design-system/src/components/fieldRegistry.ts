@@ -344,13 +344,6 @@ export function createFieldRegistry(): FieldRegistry {
   return new Store();
 }
 
-/**
- * One answer from the registry, re-read when it changes. `server` is the
- * answer the server rendered with, which hydration must repeat: the server
- * knows of no control, counter or stepper, since they register on commit, and
- * a part that hydrates late (in a Suspense boundary) must not read what the
- * client's registry learned meanwhile.
- */
 export function useRegistryValue<T>(
   registry: FieldRegistry,
   read: (registry: FieldRegistry) => T,
@@ -366,13 +359,11 @@ export function useRegistryValue<T>(
 export const hasControl = (registry: FieldRegistry) => registry.hasControl();
 export const hasCounter = (registry: FieldRegistry) => registry.hasCounter();
 export const readStepper = (registry: FieldRegistry) => registry.stepper();
-/** The server snapshot of every yes-or-no question: nothing has registered there. */
 export const serverNo = () => false;
 
 export const readPicks = (registry: FieldRegistry) => registry.picks();
 export const readServerPicks = (registry: FieldRegistry) => registry.serverPicks();
 
-/** Publishes what a typed input holds, for a Field.Picker beside it, and seeds it for the server's render. */
 export function usePublishPicks(registry: FieldRegistry, entry: FieldPicks): void {
   const [owner] = useState(() => ({}));
   registry.seedPicks(entry);
@@ -380,12 +371,6 @@ export function usePublishPicks(registry: FieldRegistry, entry: FieldPicks): voi
   useLayoutEffect(() => () => registry.publishPicks(owner, null), [registry, owner]);
 }
 
-/**
- * Publishes a Field.NumberInput's entry, for Field.Increment and
- * Field.Decrement. One input's entry replaces another's, with a warning in
- * development, and an input that goes away withdraws only its own entry, so
- * the one that replaced it is left.
- */
 export function usePublishStepper(registry: FieldRegistry, entry: StepperEntry): void {
   const [owner] = useState(() => ({}));
   useLayoutEffect(() => {

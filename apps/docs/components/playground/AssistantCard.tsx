@@ -38,16 +38,11 @@ function CopyButton({ label, icon, copiedIcon, text }: { label: string; icon: Re
   );
 }
 
-/** A message already sent that names Mina, as a composer would have left it. */
 function mentionOfMina(copy: PreviewCopy): MentionDraft {
   const text = `@${copy.directory.mina.name}`;
   return { text: `${text}${copy.mentionTail}`, tokens: [{ char: '@', value: 'mina', text, start: 0, end: text.length }] };
 }
 
-/**
- * A chat with the billing assistant: a question, a reply with its actions, and
- * a composer where @ suggests people. A sent message shows its mentions.
- */
 export function AssistantCard({ kit, actionLibrary, className }: { kit: Kit; actionLibrary: IconLibrary; className?: string }) {
   const { copy, locale } = kit;
   const actionIcons = actionLibrary.icons;

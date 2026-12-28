@@ -6,7 +6,6 @@ function containerOf(node: Node): Element | ShadowRoot | null {
   return parent instanceof Element || parent instanceof ShadowRoot ? parent : null;
 }
 
-/** Whether `outer` is or holds `inner`, through shadow roots too. */
 export function holds(outer: Element, inner: Element): boolean {
   for (let at: Node | null = inner; at; at = at instanceof ShadowRoot ? at.host : at.parentNode) {
     if (at === outer) return true;
@@ -41,15 +40,6 @@ function onLiftedClose(event: Event): void {
   rewalk();
 }
 
-/**
- * Lifts `dialog` out of what an `inertOutside` call holds inert, until it
- * closes. Call it right before the dialog opens: a dialog moves focus in as
- * it opens, and focus can't land in an inert element, so one a coachmark's
- * target opens, such as a combobox's dialog, has to be usable by then,
- * wherever it sits. Todae's modal surfaces call it themselves, and a dialog
- * of the page's own that a browser reports with `beforetoggle` is lifted too,
- * while a call holds.
- */
 export function liftDialog(dialog: Element): void {
   if (lifted.has(dialog)) return;
   lifted.add(dialog);
@@ -61,11 +51,6 @@ function isLifted(dialog: Element): boolean {
   return lifted.has(dialog) && dialog.isConnected;
 }
 
-/**
- * The innermost dialog `event` happened in, through shadow roots too, that
- * opened as `liftDialog` says and so stands apart from the dim page, such as
- * the one holding a dialog of its own that never opened through it.
- */
 export function liftedDialogOf(event: Event): Element | null {
   for (const at of event.composedPath()) {
     if (at instanceof Element && at.localName === 'dialog' && isLifted(at)) return at;
@@ -73,25 +58,6 @@ export function liftedDialogOf(event: Event): Element | null {
   return null;
 }
 
-/**
- * Makes everything in `keep`'s document inert except the elements `keep`
- * returns, what they hold, the elements around them, guest layers such as
- * Toast.Region's host, popovers, and dialogs that opened (see `liftDialog`).
- * It walks from each kept element up to the body, through shadow roots, and
- * marks every sibling on the way that holds nothing kept, so a kept element stays usable while the rest of the page can't be
- * pressed, focused or read. An element added beside the path while it holds,
- * such as a sibling a product renders later, is marked too, unless `keep`
- * returns it or it is a guest layer or a popover by then; one that brings a
- * kept element with it has only what sits beside that element marked.
- *
- * A popover stays as it is because its own trigger opens it: one that an inert
- * trigger owns can't open, and one the kept element owns, such as its tooltip
- * or its menu, has to stay usable beside it. A closed dialog is part of the
- * page until it opens, and an open one that isn't modal stays part of it.
- *
- * Only elements it marked itself are unmarked by the returned call: an
- * `inert` the page set stays.
- */
 export function inertOutside(keep: () => readonly Element[]): () => void {
   const first = keep();
   const doc = first[0]?.ownerDocument;

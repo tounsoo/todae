@@ -4,7 +4,6 @@
 // Firefox, each after a test that returned early outside Chromium. This rule fails a browser test of an
 // anchored overlay that skips an engine, or skips its assertions there, by the engine's name.
 
-/** Exports that render or position an anchored overlay, wherever a test imports them from. */
 const ANCHORED_EXPORTS = new Set([
   'Popover',
   'usePopover',
@@ -19,7 +18,6 @@ const ANCHORED_EXPORTS = new Set([
   'useMentions',
 ]);
 
-/** Modules whose every export is about an anchored overlay. */
 const ANCHORED_MODULE =
   /(?:^|\/)(?:components\/(?:Popover|Tooltip|Menu|ChipList|Coachmark|Mention|MentionText|Field\.Picker)|hooks\/(?:usePopover|useTooltip|useChipList|useMentions|useMentionPeek)|overlay\/(?:popover\w*|tooltip\w*|coachmark|usePopoverSync|anchorName))(?:\.[cm]?[jt]sx?)?$/;
 
@@ -28,7 +26,6 @@ const SUITE_CALLS = new Set(['describe', 'suite']);
 
 const SKIP_KEYS = new Set(['parent', 'loc', 'range', 'tokens', 'comments']);
 
-/** Calls `visit` on node and every node under it, in source order; `visit` returning false skips a subtree. */
 function walk(node, visit) {
   if (!node || typeof node.type !== 'string') return;
   if (visit(node) === false) return;
@@ -43,7 +40,6 @@ function walk(node, visit) {
 const isFunction = (node) =>
   node?.type === 'FunctionDeclaration' || node?.type === 'FunctionExpression' || node?.type === 'ArrowFunctionExpression';
 
-/** The identifier at the root of `a.b.c`, or of a call such as `a.b(x).c`. */
 function rootName(node) {
   let current = node;
   while (current) {
@@ -57,7 +53,6 @@ function rootName(node) {
 
 const isTestCallee = (callee) => TEST_CALLS.has(rootName(callee));
 
-/** Whether an identifier here names a binding, rather than a property, key or JSX attribute. */
 function isReference(node) {
   const parent = node.parent;
   if (!parent) return true;
@@ -85,7 +80,6 @@ const anchoredRule = {
   create(context) {
     const anchoredNames = new Set();
     const fieldNames = new Set();
-    /** Each identifier that reads a binding, to the nodes that give that binding its value in this file. */
     let targets = null;
     function targetsOf(identifier) {
       if (!targets) {
@@ -107,7 +101,6 @@ const anchoredRule = {
       return targets.get(identifier) ?? [];
     }
 
-    /** Whether a node, or a value or function of this file that it reads, has a part `match` finds. */
     function reaches(node, match, seen = new Set()) {
       if (seen.has(node)) return false;
       seen.add(node);
@@ -131,7 +124,6 @@ const anchoredRule = {
       return found;
     }
 
-    /** Whether a node renders or calls an anchored overlay. */
     const anchored = (node) =>
       reaches(node, (child) => {
         if ((child.type === 'Identifier' || child.type === 'JSXIdentifier') && isReference(child)) return anchoredNames.has(child.name);
@@ -140,7 +132,6 @@ const anchoredRule = {
         return fieldNames.has(object.name) && typeof property.name === 'string' && property.name.endsWith('Picker');
       });
 
-    /** Whether a condition reads the engine. */
     const readsEngine = (node) =>
       reaches(node, (child) => {
         if (child.type !== 'MemberExpression' || child.computed || child.property.type !== 'Identifier') return false;
@@ -148,10 +139,8 @@ const anchoredRule = {
         return (object === 'server' && child.property.name === 'browser') || (object === 'navigator' && child.property.name === 'userAgent');
       });
 
-    /** Whether a node drives Chromium's DevTools session, through cdp(). */
     const drivesCdp = (node) => reaches(node, (child) => child.type === 'Identifier' && child.name === 'cdp' && isReference(child));
 
-    /** Whether a branch has a part `match` finds, outside the functions it defines. */
     function holds(node, match) {
       let found = false;
       walk(node, (child) => {
@@ -165,24 +154,17 @@ const anchoredRule = {
 
     const isExpect = (child) => child.type === 'CallExpression' && rootName(child.callee) === 'expect';
 
-    /** It asserts, itself, in a callback such as waitFor's, or through a function of this file that it calls. */
     const asserts = (node) => !!node && reaches(node, isExpect);
 
     const isSkip = (child) =>
       child.type === 'CallExpression' &&
       (rootName(child.callee) === 'skip' || (child.callee.type === 'MemberExpression' && !child.callee.computed && child.callee.property.name === 'skip'));
 
-    /** The nearest function around a node. */
     function enclosingFunction(node) {
       for (let current = node.parent; current; current = current.parent) if (isFunction(current)) return current;
       return null;
     }
 
-    /**
-     * It skips the test, or returns from a function that asserts, such as a test body or a waitFor
-     * callback, so its assertions run in some engines only. A return from a helper that picks a value
-     * skips nothing.
-     */
     function leaves(node, gate) {
       if (!node) return false;
       if (holds(node, isSkip)) return true;
@@ -191,32 +173,23 @@ const anchoredRule = {
       return !!around && asserts(around.body);
     }
 
-    /**
-     * Whether a choice between two branches skips assertions in some engine: one branch skips the test or
-     * returns from one that asserts, or only one of them asserts. Two branches that each assert give each
-     * engine its own expectation.
-     */
     const skipsAssertions = (gate, one, other) => leaves(one, gate) || leaves(other, gate) || asserts(one) !== asserts(other);
 
     const lastFunction = (call) => [...call.arguments].reverse().find(isFunction) ?? null;
 
-    /** Names bound to a test call, such as `const motionIt = it.runIf(...)`. */
     const testAliases = new Set();
     const suiteAliases = new Set();
     const isTestCall = (call) => call?.type === 'CallExpression' && (isTestCallee(call.callee) || testAliases.has(rootName(call.callee)));
     const testCalls = [];
 
-    /** The test bodies a body holds, or the body itself when it is a test: a suite runs its tests. */
     function testsIn(body) {
       const inner = testCalls.map(lastFunction).filter((fn) => fn && fn !== body && fn.range[0] >= body.range[0] && fn.range[1] <= body.range[1]);
       const leavesOnly = inner.filter((fn) => !inner.some((other) => other !== fn && other.range[0] >= fn.range[0] && other.range[1] <= fn.range[1]));
       return leavesOnly.length > 0 ? leavesOnly : [body];
     }
 
-    /** Whether any of these bodies tests an anchored overlay without driving CDP. */
     const anchoredTests = (bodies) => bodies.flatMap(testsIn).some((body) => !drivesCdp(body) && anchored(body));
 
-    /** Whether a call is a suite, `describe` or `suite`, directly or through an alias of one. */
     function isSuiteCall(call) {
       const name = rootName(call.callee);
       if (SUITE_CALLS.has(name)) return true;
@@ -224,11 +197,6 @@ const anchoredRule = {
       return suiteAliases.has(name);
     }
 
-    /**
-     * The test bodies that run a node: the test it sits in, even inside a callback such as waitFor's; or,
-     * for a helper of this file, whether declared at the top or inside a suite, every test that calls it;
-     * or a suite's tests, for a gate in the suite's own body.
-     */
     function bodiesRunning(node) {
       let helper = null;
       for (let current = node.parent; current; current = current.parent) {
@@ -250,7 +218,6 @@ const anchoredRule = {
         .filter((fn) => reaches(fn, (child) => child === helper));
     }
 
-    /** The outermost call in a chain such as `it.runIf(x).each(rows)(name, fn)`, from its first link. */
     function outerCall(node) {
       let current = node;
       let call = null;

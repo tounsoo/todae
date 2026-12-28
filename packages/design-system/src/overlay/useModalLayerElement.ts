@@ -5,12 +5,6 @@ import { inGuestLayerWithin } from './tabbables.js';
 import { initialFocusTarget } from './useInitialFocus.js';
 import { reshowHeldInside } from './usePopoverSync.js';
 
-/**
- * useModalLayer for a caller that already holds the element. `shownModal`
- * says the caller opens it with showModal() itself, so it counts whenever it
- * is open, also in an engine without :modal, and puts the popovers held
- * inside back in front after each show.
- */
 export function useModalLayerElement(el: HTMLDialogElement | null, open: boolean, shownModal = false): void {
   const latest = useRef({ open, shownModal });
   const syncRef = useRef<() => void>(() => undefined);

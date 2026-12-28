@@ -16,7 +16,6 @@ import { useEffect, useRef } from 'react';
 import type { Invoice } from './billing';
 import { daysLate, STATUS_TONE, type InvoiceActions, type Kit } from './kit';
 
-/** Where the invoice is on its way from draft to paid, as three steps. */
 function progress(status: Invoice['status']): readonly [StepsStatus, StepsStatus, StepsStatus] {
   switch (status) {
     case 'draft':
@@ -78,7 +77,6 @@ function DetailBody({ invoice, kit }: { invoice: Invoice; kit: Kit }) {
   );
 }
 
-/** What can happen next to the invoice: send a draft, or chase or settle one that is owed. */
 function DetailActions({ invoice, kit, actions }: { invoice: Invoice; kit: Kit; actions: InvoiceActions }) {
   const { row } = kit.copy;
   if (invoice.status === 'draft') return <Button.Root onClick={() => actions.send(invoice.id)}>{row.send}</Button.Root>;
@@ -92,10 +90,6 @@ function DetailActions({ invoice, kit, actions }: { invoice: Invoice; kit: Kit; 
   );
 }
 
-/**
- * One invoice's details: a drawer at the end on a wide screen, a bottom sheet
- * on a phone. The invoice shown stays while the panel closes.
- */
 export function InvoiceDetail({
   invoice,
   open,

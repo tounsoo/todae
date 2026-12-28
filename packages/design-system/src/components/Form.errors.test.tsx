@@ -197,7 +197,6 @@ describe('an error nothing can show', () => {
   function warnings() {
     return vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   }
-  /** Sends a valid form, then answers with `errors`. */
   async function reply(children: ReactNode, errors: Record<string, string>) {
     const ui = (e: Record<string, string>) => (
       <SignUp errors={e}>

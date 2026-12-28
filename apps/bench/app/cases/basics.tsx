@@ -1,4 +1,3 @@
-/** Content and display parts: text, buttons, badges, cards, status and feedback. */
 import { useState } from "react";
 import {
   Alert,

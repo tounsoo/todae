@@ -3,20 +3,12 @@ import type { MdxJsxFlowElement } from 'mdast-util-mdx';
 import { parseMdx } from './mdxAst';
 import { defaultImports, exampleBlocks, exampleFile } from './remarkExamples.mjs';
 
-/** The name an `<Example of={Name}>` element shows, or null for any other node. */
 export function exampleOf(node: Node): string | null {
   if (node.type !== 'mdxJsxFlowElement' || (node as MdxJsxFlowElement).name !== 'Example') return null;
   const of = (node as MdxJsxFlowElement).attributes.find((attribute) => attribute.type === 'mdxJsxAttribute' && attribute.name === 'of');
   return of && typeof of.value === 'object' && of.value ? of.value.value.trim() : null;
 }
 
-/**
- * The page at `pagePath` as a reader sees it: each `<Example of={Name} />` gets the code of its
- * example file in a fence above it, followed by each stylesheet that file imports from its folder
- * and the page has not shown yet, as
- * `remarkExamples` renders it. For tools that read the MDX itself, such as the MCP and the code
- * block checks.
- */
 export function withExampleCode(pagePath: string, mdx: string): string {
   const tree = parseMdx(mdx);
   const imports = defaultImports(tree);

@@ -1,4 +1,3 @@
-/** Layout, navigation and data parts, and the providers an app wraps them in. */
 import {
   Button,
   Card,
@@ -33,7 +32,6 @@ import { first, many, PAGE_SIZES, range, type CaseProps, type CoverageGroup, typ
 const arrowRight = (element: HTMLElement) =>
   element.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
 
-/** One table of invoices: `copies` rows under a header whose first column sorts. */
 function TableCase({ copies, tick }: CaseProps) {
   const [sort, setSort] = useState<TableSort>('ascending');
   const rows = range(copies);
@@ -69,7 +67,6 @@ function TableCase({ copies, tick }: CaseProps) {
   );
 }
 
-/** A file tree of `copies` top-level entries; every third is a folder with two files. */
 function TreeCase({ copies, tick }: CaseProps) {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [value, setValue] = useState<string | null>(null);
@@ -102,11 +99,6 @@ function TreeCase({ copies, tick }: CaseProps) {
   );
 }
 
-/**
- * The same tree, holding its own selection and open folders, as a tree does
- * whose owner only listens: a click there renders the tree's own parts, not
- * the owner's markup.
- */
 function TreeOwnStateCase({ copies, tick }: CaseProps) {
   return (
     <Tree.Root aria-label="Files" defaultValue={null}>
@@ -137,7 +129,6 @@ function TreeOwnStateCase({ copies, tick }: CaseProps) {
   );
 }
 
-/** A side nav of `copies` links; every fourth sits in a branch with two sub-pages. */
 function NavCase({ copies, tick }: CaseProps) {
   return (
     <Nav.Root aria-label="App">
@@ -163,7 +154,6 @@ function NavCase({ copies, tick }: CaseProps) {
   );
 }
 
-/** A table of contents beside a page, with `copies` section links. */
 function ContentsItem({ copies, tick }: CaseProps) {
   return (
     <Contents.Root label={`On this page ${tick}`}>
@@ -176,7 +166,6 @@ function ContentsItem({ copies, tick }: CaseProps) {
   );
 }
 
-/** A scroll box over a list of links, taller inside than out. */
 function ScrollAreaItem({ index, tick }: ItemProps) {
   return (
     <ScrollArea.Root aria-label={`Guide ${index}`} style={{ blockSize: '9rem', inlineSize: '14rem' }}>
@@ -289,7 +278,6 @@ function ToolbarItem({ index, tick }: ItemProps) {
   );
 }
 
-/** What an app puts under a provider: a button, a stepper field and a menu. */
 function ProviderSubtree({ index, tick }: ItemProps) {
   const id = useId();
   const [quantity, setQuantity] = useState<number | null>(2);

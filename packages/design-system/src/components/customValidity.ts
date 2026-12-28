@@ -1,13 +1,10 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { ValidityCarrier } from './validity.js';
 
-/** For each control, the message of each part that owns a say in it, by the part's element. */
 const owners = new WeakMap<ValidityCarrier, Map<Element, string>>();
 
-/** The message Todae last wrote to each control, so only that is ever cleared. */
 const written = new WeakMap<ValidityCarrier, string>();
 
-/** A control has one custom validity: the first non-empty message, innermost owner first. It is written only when it changes. */
 function settle(carrier: ValidityCarrier) {
   const messages = [...(owners.get(carrier) ?? [])];
   // Every owner encloses the control, so they nest.
@@ -35,15 +32,6 @@ function release(carrier: ValidityCarrier, owner: Element) {
   if (owners.get(carrier)?.delete(owner)) settle(carrier);
 }
 
-/**
- * Gives `message` to the control `find` returns, after every commit, so a
- * control that remounts or a rule that changes is followed. Parts that share a
- * control (a Fieldset around a Field.Root) don't clobber each other: the
- * control's own part wins, then each fieldset outward. An empty message is no
- * rule, as is none. Todae writes only when its message changes, and clears only
- * what it wrote, so a product's own `setCustomValidity` on a control stays.
- * With `part`, a message that finds no control warns in development, once.
- */
 export function useCustomValidity(
   owner: RefObject<Element | null>,
   find: () => ValidityCarrier | null | undefined,

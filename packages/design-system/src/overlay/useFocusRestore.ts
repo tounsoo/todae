@@ -9,11 +9,6 @@ export function useFocusRestore(
   }: {
     restoreTo?: RefObject<HTMLElement | null>;
     containerRef?: RefObject<HTMLElement | null>;
-    /**
-     * The overlay closes a modal <dialog>, which returns focus to the opener by
-     * itself. That return still gives way to restoreTo; focus the person put
-     * on the opener in any other overlay is kept.
-     */
     nativeReturn?: boolean;
   } = {},
 ): void {

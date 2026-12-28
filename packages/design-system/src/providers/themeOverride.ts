@@ -103,14 +103,7 @@ export type ThemeOverride = { [K in ThemeOverrideKey]?: ThemeOverrideValue };
 export type ThemeOverrideTypes<Key extends string = string> = Readonly<Record<Key, ThemeOverrideType>>;
 
 const KEYS = /* @__PURE__ */ new Set<string>(THEME_OVERRIDE_KEYS);
-/** The curve a spring falls back to under reduced motion; it can't be a spring itself. */
 const PLAIN_ENTER_KEY = 'motion.easing.enter';
-/**
- * The token stylesheet sets this to the plain enter curve under
- * `prefers-reduced-motion: reduce`, and nowhere else. An override spring reads
- * it first, so reduced motion is followed in CSS: no script reads the setting,
- * and the server's markup is already right.
- */
 const SPRING_REDUCED = '--_todae--spring-reduced';
 const DEV = process.env.NODE_ENV !== 'production';
 const HEX = /^#[0-9a-fA-F]{6}$/;

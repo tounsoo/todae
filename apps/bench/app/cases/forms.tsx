@@ -1,4 +1,3 @@
-/** Field, its controls and sub-parts, and the form structure around them. */
 import {
   Button,
   Calendar,
@@ -18,7 +17,6 @@ import {
 import { useId, useState } from 'react';
 import { click, first, focus, many, PAGE_SIZES, range, type CoverageGroup, type ItemProps } from './types.tsx';
 
-/** Sets a control's value the way typing does, so React's onChange fires. */
 const type = (selector: string, text: string) => (container: HTMLElement) => {
   const element = first<HTMLInputElement | HTMLTextAreaElement>(container, selector);
   const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;

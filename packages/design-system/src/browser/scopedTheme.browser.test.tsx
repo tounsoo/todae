@@ -5,7 +5,6 @@ import { ThemeProvider } from '../index.js';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    /** An empty scope builds without `--scope`. */
     scopedThemeCss: (scope: string, options: { empty?: boolean; core?: Record<string, unknown>; brand?: Record<string, unknown> }) => Promise<string>;
   }
 }
@@ -15,7 +14,6 @@ const ACME_DARK = 'oklch(0.78 0.13 25)';
 const ACME_INK = 'oklch(0.19 0.03 140)';
 const styles: HTMLStyleElement[] = [];
 
-/** The computed color an element gets from `value`, so token values compare as the browser writes them. */
 function computed(value: string): string {
   const probe = document.createElement('i');
   probe.style.color = value;

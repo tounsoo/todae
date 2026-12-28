@@ -5,7 +5,6 @@ import { LICENSE } from '../lib/license';
 import { RELEASE } from '../lib/version';
 import { SiteLink } from './SiteLink';
 
-/** The footer on every page: the license, the package version with its changelog, and the copyright. */
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dict = DICTIONARIES[locale];
   const [licenseBefore, licenseAfter] = dict.license.split('{license}');

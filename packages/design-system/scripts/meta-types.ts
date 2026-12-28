@@ -44,7 +44,6 @@ const probeFile = join(srcDir, '__meta-types-probe__.ts');
 const reactTypes = ['ReactNode', 'ReactElement', 'Ref', 'RefObject', 'RefCallback', 'ChangeEvent', 'CSSProperties'];
 const ELLIPSIS = /\s*\|\s*…\s*$/;
 
-/** Every meta in the package, as `pnpm schema` reads them. */
 export async function loadMetas(): Promise<ComponentMeta[]> {
   const files = readdirSync(srcDir, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.meta.ts'))
@@ -72,7 +71,6 @@ function exportedTypeNames(program: ts.Program): Set<string> {
   return names;
 }
 
-/** The export a meta describes, as the probe file writes it: `Button.Root`, `useTooltip`. */
 function exportPath(name: string) {
   return name.split('.').map((part) => (/^[A-Za-z_$][\w$]*$/.test(part) ? part : JSON.stringify(part)));
 }
@@ -93,10 +91,8 @@ function typeParametersOf(program: ts.Program, name: string): ts.TypeParameterDe
   return declaration?.typeParameters ? [...declaration.typeParameters] : [];
 }
 
-/** One mismatch: the meta it is in, and a line that names the part, the prop and what differs. */
 export type MetaTypeProblem = { meta: ComponentMeta; text: string };
 
-/** Checks the metas against the TypeScript types and returns each mismatch. */
 export function checkMetaTypes(metas: readonly ComponentMeta[]): MetaTypeProblem[] {
   const options = compilerOptions();
   const base = ts.createProgram([indexFile], options);
@@ -256,7 +252,6 @@ export function checkMetaTypes(metas: readonly ComponentMeta[]): MetaTypeProblem
 }
 
 type Shape = { params: readonly ts.Symbol[]; first: ts.Type | undefined; declaration: ts.SignatureDeclaration | undefined };
-/** A literal default in the code, as JSON. `initializer` is false for one found only after `?? `, which a meta may leave out. */
 type Default = { value: string; initializer: boolean };
 type Found = { type: ts.Type; optional: boolean; default: Default | undefined };
 
@@ -283,7 +278,6 @@ function shapesOf(checker: ts.TypeChecker, fnType: ts.Type, at: ts.Node): Shape[
   });
 }
 
-/** The one function declaration the hook's body returns by name, such as `return announce`. */
 function returnedImplementation(checker: ts.TypeChecker, signatures: readonly ts.Signature[]): ts.SignatureDeclaration | undefined {
   const found = new Set<ts.SignatureDeclaration>();
   for (const signature of signatures) {
@@ -351,13 +345,6 @@ function lookup(checker: ts.TypeChecker, shape: Shape, name: string, at: ts.Node
   return defined(found.type).length > 0 ? found : undefined;
 }
 
-/**
- * The literal default the code gives `key` of parameter `index`: in the
- * parameter's destructuring, in a top-level `const { key = … } = param`, or as
- * the one literal the body puts after `key ?? …`. When the function has none
- * and hands the prop on, to a component as `{...props}` or `key={key}` or to a
- * function as an argument, the default is the one that function gives.
- */
 function bindingDefault(
   checker: ts.TypeChecker,
   declaration: ts.SignatureDeclaration | undefined,
@@ -453,7 +440,6 @@ function bindingDefault(
   return found.size === 1 ? [...found.values()][0] : undefined;
 }
 
-/** The literal default the code gives parameter `index`, as its initializer or after `name ?? …` in the body. */
 function paramDefault(checker: ts.TypeChecker, declaration: ts.SignatureDeclaration | undefined, index: number): Default | undefined {
   const implementation = implementationOf(declaration);
   const param = implementation?.parameters[index];
@@ -463,7 +449,6 @@ function paramDefault(checker: ts.TypeChecker, declaration: ts.SignatureDeclarat
   return ts.isIdentifier(name) ? coalesceDefault(checker, implementation, (left) => ts.isIdentifier(left) && left.text === name.text) : undefined;
 }
 
-/** The one literal the body puts after `name ?? …`, such as `type ?? 'button'`; undefined when there is none or more than one. */
 function coalesceDefault(checker: ts.TypeChecker, implementation: ts.FunctionLikeDeclaration, matches: (left: ts.Expression) => boolean): Default | undefined {
   const values = new Set<string | undefined>();
   const visit = (node: ts.Node) => {
@@ -486,7 +471,6 @@ function initializerDefault(checker: ts.TypeChecker, node: ts.Expression): Defau
   return value === undefined ? undefined : { value, initializer: true };
 }
 
-/** The overload's implementation, which holds the parameter defaults. */
 function implementationOf(declaration: ts.SignatureDeclaration | undefined): ts.FunctionLikeDeclaration | undefined {
   if (!declaration) return undefined;
   if (ts.isFunctionDeclaration(declaration) && !declaration.body && declaration.name) {
@@ -501,7 +485,6 @@ function implementationOf(declaration: ts.SignatureDeclaration | undefined): ts.
   return undefined;
 }
 
-/** A literal, or a name the checker reads as one, such as a `const` set to `"primary"`, as JSON; undefined for anything else. */
 function literalValue(checker: ts.TypeChecker, node: ts.Expression): string | undefined {
   const text = literalText(node);
   if (text !== undefined || !(ts.isIdentifier(node) || ts.isPropertyAccessExpression(node))) return text;
@@ -524,7 +507,6 @@ function literalValue(checker: ts.TypeChecker, node: ts.Expression): string | un
   return undefined;
 }
 
-/** A literal written out, as JSON, such as `"primary"`, `false` or `300`; undefined for anything else. */
 function literalText(node: ts.Expression): string | undefined {
   while (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node)) node = node.expression;
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return JSON.stringify(node.text);
@@ -547,7 +529,6 @@ function literalTypeOf(checker: ts.TypeChecker, json: string): ts.Type | undefin
   return undefined;
 }
 
-/** A meta default that is a plain literal, as JSON; undefined for prose such as "tooltip.delay.show (300ms)". */
 function parseLiteral(text: string | undefined): string | undefined {
   if (text === undefined) return undefined;
   const normalized = /^'[^'"\\]*'$/.test(text) ? `"${text.slice(1, -1)}"` : text;

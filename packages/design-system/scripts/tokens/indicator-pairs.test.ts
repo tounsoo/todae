@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 // measured it, so each one is held to a contrast pair on what it lies on.
 const INDICATOR = /\.(indicator\.color|marker\.color|fill(\.[a-z-]+)?)$/;
 
-/** Indicators with no pair, and why none can be written. */
 const UNPAIRED: Record<string, string> = {
   'slider.fill': 'a native range input: the browser paints its track, so there is no track token to measure the fill on',
 };

@@ -76,15 +76,6 @@ type Draft<Value> = { text: string; base: Value | null; failed?: boolean };
 const same = <Value,>(a: Value | null, b: Value | null, equals: (a: Value, b: Value) => boolean) =>
   a === null || b === null ? a === b : equals(a, b);
 
-/**
- * A text input the person types a value into freely, in the locale's own
- * words. It reads the text on blur, Enter and a submit of its form, rewrites
- * it and calls `onValueChange`; text that says no value stays, and blocks a
- * submit. The value goes in a native input the browser validates, so
- * `required`, `min` and `max` block a submit and Form.Root shows them.
- * Field.DateInput, Field.TimeInput, Field.DateTimeInput and
- * Field.DateRangeInput are this input with their own format.
- */
 export function TypedInput<Value>({
   format,
   value,

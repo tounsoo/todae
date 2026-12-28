@@ -3,11 +3,6 @@ import { firstTabbable } from './tabbables.js';
 
 const isClosePart = (el: HTMLElement) => el.hasAttribute('data-todae-close');
 
-/**
- * Where an overlay puts focus when it opens: initialFocusRef, else, in an
- * alertdialog, its first tabbable close part, the least destructive choice,
- * else its first tabbable, else itself.
- */
 export function initialFocusTarget(
   container: HTMLElement,
   initialFocusRef?: RefObject<HTMLElement | null>,

@@ -3,11 +3,6 @@ import { LAYER_RANK, didYouMean, entryTokens, fail, sameKind, type EntryToken, t
 
 const LAYER_ORDER = Object.keys(LAYER_RANK).join(' < ');
 
-/**
- * Refs must exist, form no cycle, and point at a lower layer, or at a token
- * `inScope` allows: one declared alongside in the same set or modifier
- * context, or in an earlier entry of the same layer.
- */
 export function validateRefs(
   tokens: FlatToken[],
   known: Map<string, Layer>,
@@ -63,14 +58,12 @@ export function validateRefs(
   }
 }
 
-/** Who declares each path: its owner's label, its resolutionOrder position and its layer. */
 type Declarations = {
   owner: Map<string, string>;
   position: Map<string, number>;
   known: Map<string, Layer>;
 };
 
-/** Graph-level checks: one owner per token, refs, layer and resolution order. Returns every token. */
 export function checkGraph(entries: ResolvedEntry[]): EntryToken[] {
   const declarations: Declarations = { owner: new Map(), position: new Map(), known: new Map() };
   const { owner, position, known } = declarations;
@@ -109,11 +102,6 @@ export function checkGraph(entries: ResolvedEntry[]): EntryToken[] {
   return all;
 }
 
-/**
- * A path is a token or a group, never both, and no two tokens share a CSS
- * variable. Either would let a token package that still writes a renamed
- * path, such as `focus.ring.width` after `focus.ring-width`, build silently.
- */
 function checkPathShapes(owner: Map<string, string>, all: EntryToken[]): void {
   const types = new Map(all.map((token) => [token.path, token.type]));
   const byVar = new Map<string, string>();
@@ -160,11 +148,6 @@ function checkTypes(all: EntryToken[]): void {
   }
 }
 
-/**
- * Sets before the first scoped modifier are declared on :root alone, so an
- * alias there resolves once: an override of its target below :root, on a
- * provider or a [data-*] element, would never reach it.
- */
 function checkRootAliases(rootOnly: FlatToken[]): void {
   const rootAlias = rootOnly.find((token) => token.refs.length > 0);
   if (rootAlias) {
@@ -175,13 +158,6 @@ function checkRootAliases(rootOnly: FlatToken[]): void {
   }
 }
 
-/**
- * An alpha must land in [0, 1] in every context its number token takes.
- * Each alpha target is walked once, with its own `seen` set, so a loop
- * across contexts (light reads b, dark reads a) ends the walk. The walk
- * keeps its own stack, so a long alias chain cannot overflow the call
- * stack, and visits literals in the order a depth-first walk reaches them.
- */
 function checkAlphaRanges(all: EntryToken[]): void {
   const byPath = new Map<string, FlatToken[]>();
   for (const token of all) {
@@ -226,12 +202,6 @@ function checkAlphaRanges(all: EntryToken[]): void {
   }
 }
 
-/**
- * CSS places each entry by its resolutionOrder position, so an alias to a
- * later entry would resolve before that entry's context is applied. Scoped
- * modifier blocks are not re-declared when another modifier's context
- * changes, so they may not alias each other either.
- */
 function checkOrder(entries: ResolvedEntry[], all: EntryToken[], { owner, position }: Declarations): void {
   const scoped = (entry: ResolvedEntry | undefined) => entry?.kind === 'modifier' && !entry.extension.alias;
   // Paths that read others, so a walk can run from what is read back to its readers.
@@ -290,13 +260,6 @@ function checkOrder(entries: ResolvedEntry[], all: EntryToken[], { owner, positi
   }
 }
 
-/**
- * Each context of an alias modifier, and `<root>.base`, feed the consume vars
- * components read (`button.primary.bg.default` and `button.base.radius` feed
- * `--todae-button-bg-default` and `--todae-button-radius`). A token whose own
- * var is one of those would fight it. A context and the base feeding the same
- * var is caught earlier, in `validateEntries`.
- */
 function checkConsumeVars(entries: ResolvedEntry[], all: EntryToken[]): void {
   const groups = aliasGroups(entries);
   if (groups.length === 0) return;

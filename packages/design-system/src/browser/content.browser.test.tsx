@@ -39,13 +39,11 @@ import {
 } from '../index.js';
 import { emulateMedia } from '../test/media.js';
 
-/** axe without its WCAG 2 contrast rule: Todae checks contrast with APCA when tokens build. */
 async function violations(): Promise<string[]> {
   const result = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } });
   return result.violations.map((v) => `${v.id}: ${v.help}\n  ${v.nodes.map((n) => n.target.join(' ')).join('\n  ')}`);
 }
 
-/** The background of the first rule that styles `pseudo` on the Progress or Meter class alone. */
 function pseudoBackground(pseudo: string): string | undefined {
   const element = pseudo.includes('meter') ? 'meter' : 'progress';
   const selector = new RegExp(`^\\.todae_${element}_[0-9a-f]+${pseudo}$`);

@@ -194,16 +194,10 @@ const subscribeNothing = () => () => {};
 const todayNow = () => Temporal.Now.plainDateISO().toString();
 const todayOnServer = () => null;
 
-/** The day or year that holds the grid's Tab stop. */
 export const CALENDAR_TAB_STOP = '[data-todae-calendar-cell][tabindex="0"]';
 
-/** The grid is laid out in ISO months, so names come from the Gregorian calendar whatever the locale's own. */
 export const GREGORY = 'gregory';
 
-/**
- * The date in the ISO calendar, which the grid is laid out in. A date in
- * another calendar, such as Japanese, names the same day.
- */
 export function isoDate<T extends Temporal.PlainDate | null | undefined>(date: T): T {
   return (date && date.calendarId !== 'iso8601' ? date.withCalendar('iso8601') : date) as T;
 }
@@ -215,18 +209,12 @@ const compare = (a: Temporal.PlainDate, b: Temporal.PlainDate) => Temporal.Plain
 
 const rangeText = (range: DateRange) => `${range.start}/${range.end}`;
 
-/** The range in the ISO calendar, its ends in order. */
 function isoRange(range: DateRange | null | undefined): DateRange | null | undefined {
   return range && spanOf(isoDate(range.start), isoDate(range.end));
 }
 
 const oneDay = (date: Temporal.PlainDate | null | undefined) => date && { start: date, end: date };
 
-/**
- * Either mode's value props as a range: single mode holds its date as a
- * one-day range. The value is made once for each pair of dates, so a
- * controlled value keeps one object across renders.
- */
 function useRangeProps(props: CalendarRootProps) {
   const range = props.mode === 'range' ? isoRange(props.value) : oneDay(isoDate(props.value));
   const text = range ? rangeText(range) : range;
@@ -610,7 +598,6 @@ const LAST_YEAR = 275760;
 const FIRST_DAY = '-271821-06-01';
 const LAST_DAY = '+275760-08-31';
 
-/** The first year of the page of years that holds the year. */
 const yearPage = (year: number) => year - (((year % YEARS_PER_PAGE) + YEARS_PER_PAGE) % YEARS_PER_PAGE);
 
 const numberFormats = /* @__PURE__ */ new Map<string, Intl.NumberFormat>();
@@ -631,7 +618,6 @@ const MONTH_NAME = { month: 'long', year: 'numeric' } as const;
 type DateStyle = typeof DAY_NAME | typeof WEEKDAY_LONG | typeof WEEKDAY_SHORT | typeof MONTH_NAME;
 
 const dateFormats = /* @__PURE__ */ new Map<DateStyle, Map<string, Intl.DateTimeFormat>>();
-/** The date as `toLocaleString` writes it in the Gregorian calendar, from a formatter made once. */
 function dateText(date: Temporal.PlainDate, locale: string, style: DateStyle) {
   let byLocale = dateFormats.get(style);
   if (!byLocale) dateFormats.set(style, (byLocale = new Map()));
@@ -883,12 +869,6 @@ function Day({ date, renderDay }: { date: Temporal.PlainDate; renderDay?: Calend
   );
 }
 
-/**
- * A page of years, four to a row, in the same grid pattern as the days: arrow
- * keys by year and row, Home and End to the row's ends, Page Up and Page Down
- * by page. Picking a year shows its month again, with the month and day kept
- * where they can be.
- */
 function YearGrid({ className, onKeyDown, ref: refProp, ...props }: CalendarGridProps) {
   const cal = useCalendar('Grid');
   const ref = useRef<HTMLTableElement>(null);

@@ -22,13 +22,11 @@ export type { TableBodyProps, TableCaptionProps, TableCellProps, TableFootProps,
  */
 export type TableSortButtonProps = ComponentPropsWithRef<'button'>;
 
-/** What a header cell's sort attributes say: `aria-sort` for a sorted column, else none. */
 function sortOf(cell: Element): 'ascending' | 'descending' | 'none' {
   const value = cell.getAttribute('aria-sort');
   return value === 'ascending' || value === 'descending' ? value : 'none';
 }
 
-/** The column's name: the button's `aria-label`, else its text without the glyph. */
 function columnName(button: HTMLElement): string {
   const label = button.getAttribute('aria-label')?.trim();
   if (label) return label;

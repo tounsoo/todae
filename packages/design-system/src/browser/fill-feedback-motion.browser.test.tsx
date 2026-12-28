@@ -54,7 +54,6 @@ const fillColors = {
   inlineSize: '20rem',
 } satisfies CSSProperties;
 
-/** Whether the bar shows fill, rather than track, three quarters of the way along. */
 async function filledAtThreeQuarters(bar: HTMLElement): Promise<boolean> {
   const shot = await page.screenshot({ element: bar, save: false });
   const image = new Image();

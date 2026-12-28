@@ -1,11 +1,3 @@
-/**
- * Builds the benchmark page against one todae build and serves built pages.
- *
- * `@tounsoo/todae` and its subpaths point at the `dist/` of the given package
- * folder, so the same page measures this checkout or an older ref's build.
- * React always comes from the bench's own install, so both sides run the same
- * React.
- */
 import { readFile, stat } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -17,7 +9,6 @@ export const APP_DIR = join(BENCH_DIR, 'app');
 
 type Exports = Record<string, string | { import?: string; default?: string }>;
 
-/** Aliases for every export the package at `todaeDir` declares, longest subpath first. */
 export async function todaeAliases(todaeDir: string): Promise<Alias[]> {
   const manifest = JSON.parse(await readFile(join(todaeDir, 'package.json'), 'utf8')) as { exports?: Exports };
   if (!manifest.exports) throw new Error(`${todaeDir}/package.json has no exports`);
@@ -74,7 +65,6 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png',
 };
 
-/** Serves each folder under its own prefix, such as `/before/` and `/after/`. */
 export async function serve(roots: Record<string, string>): Promise<{ origin: string; close(): Promise<void> }> {
   const server: Server = createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');

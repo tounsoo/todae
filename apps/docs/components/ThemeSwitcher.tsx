@@ -12,7 +12,6 @@ const CHOICES = [
   ['dark', MoonIcon],
 ] as const;
 
-/** System, light or dark for the whole site. */
 export function ThemeSwitcher({ locale }: { locale: Locale }) {
   const words = DICTIONARIES[locale].theme;
   const { appearance, setAppearance } = useAppearanceChoice();

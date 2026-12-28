@@ -31,7 +31,6 @@ function tipOf(trigger: HTMLElement): HTMLElement | null {
 
 type Frame = { dx: number; gap: number; x: number; y: number };
 
-/** The tip's offset from its trigger: center to center across, edge to edge along. */
 function measure(trigger: HTMLElement): Frame | null {
   const tip = tipOf(trigger);
   if (!tip) return null;
@@ -50,14 +49,6 @@ function measure(trigger: HTMLElement): Frame | null {
   return { dx: (t.left + t.right) / 2 - (a.left + a.right) / 2, gap: above ? a.top - t.bottom : t.top - a.bottom, x: a.left, y: a.top };
 }
 
-/**
- * Every frame's offset, from now until no transition is left running. An
- * overlay's enter starts two frames after it shows, and then only once React
- * renders data-entered, which a busy runner can put off by another frame. So
- * the frames before any motion runs don't count as quiet: they would end the
- * sampling before the motion starts. Pass `waitForStart: false` where the
- * motion is already over.
- */
 async function sampleMotion(trigger: () => HTMLElement | null, { waitForStart = true } = {}): Promise<Frame[]> {
   const frames: Frame[] = [];
   const start = performance.now();
@@ -78,11 +69,6 @@ async function sampleMotion(trigger: () => HTMLElement | null, { waitForStart = 
 
 const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
 
-/**
- * Each sampled frame has the tip centered on its trigger, at one gap, and
- * the motion was caught: at least `minFrames` frames, the trigger moving at
- * least `minTravel` pixels across them.
- */
 function expectTipFollowed(frames: Frame[], { minFrames = 4, minTravel = 0 } = {}) {
   expect(frames.length).toBeGreaterThanOrEqual(minFrames);
   expect(Math.max(spread(frames.map((f) => f.x)), spread(frames.map((f) => f.y)))).toBeGreaterThanOrEqual(minTravel);
@@ -95,7 +81,6 @@ function expectTipFollowed(frames: Frame[], { minFrames = 4, minTravel = 0 } = {
   }
 }
 
-/** Opens the tip one frame after mount, as hover or focus does once the overlay shows. */
 function useOpenNextFrame(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {

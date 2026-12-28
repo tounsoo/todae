@@ -35,9 +35,7 @@ function Board({
   axis?: 'block';
   width?: number;
   smooth?: boolean;
-  /** Puts a sticky 100px name before each lane, which the board's scroll-padding marks, inside a 4px border. */
   names?: boolean;
-  /** Draws the board at this scale with a transform, as a dialog's opening does. */
   scale?: number;
 }) {
   const [talks, setTalks] = useState<Talk[]>([{ id: 't1', at: { lane: 'a', start: 10, end: 20 } }]);
@@ -115,7 +113,6 @@ const pointer = (type: string, target: EventTarget, x: number, y: number, pointe
     target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y }));
   });
 
-/** The point `units` along the lane `lane`, in its middle across. */
 function along(lane: string, units: number, axis: 'inline' | 'block' = 'inline') {
   const box = screen.getByTestId(`lane-${lane}`).getBoundingClientRect();
   const rtl = getComputedStyle(screen.getByTestId(`lane-${lane}`)).direction === 'rtl';
@@ -244,7 +241,6 @@ it('cancels a drag on Escape before a dialog around the board, which stays open'
   expect(onDrop).not.toHaveBeenCalled();
 });
 
-/** Presses empty space in lane a, drags to `end`, and leaves the pointer down. */
 function pressCreate(start: { x: number; y: number }, end: { x: number; y: number }, pointerType: 'mouse' | 'touch' | 'pen' = 'mouse') {
   const lane = screen.getByTestId('lane-a');
   pointer('pointerdown', lane, start.x, start.y, pointerType);

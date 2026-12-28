@@ -142,7 +142,6 @@ export type DialogShell = {
 
 type PointerSpot = { target: EventTarget | null; clientX: number; clientY: number };
 
-/** Whether a pointer event landed on the backdrop: on the `<dialog>` itself, and outside its box when it is its own panel. */
 function onBackdrop(dialog: HTMLDialogElement | null, event: PointerSpot, panel: boolean): boolean {
   if (!dialog || event.target !== dialog) return false;
   if (panel) return true;

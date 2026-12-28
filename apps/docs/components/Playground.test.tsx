@@ -302,7 +302,6 @@ describe('Playground', () => {
     expect(within(drawer).getByRole('button', { name: 'Mark paid' })).toBeTruthy();
   });
 
-  /** The invoice list's table: the stage's other table is the motion readout, named by its caption. */
   const invoiceTable = () => within(stage()).getAllByRole('table').find((table) => table.querySelector('caption') === null)!;
 
   it('makes a new invoice only once the form holds a customer and an amount', async () => {

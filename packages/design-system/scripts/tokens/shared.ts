@@ -11,29 +11,17 @@ export function byCodePoint(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/**
- * The two easing types. A `linearEasing` may stand in for a `cubicBezier`: one
- * context of a path may be a spring while the default stays a curve, and a
- * curve token may alias a spring. The public type of such a path is `cubicBezier`.
- */
 export const EASING_TYPES: readonly string[] = ['cubicBezier', 'linearEasing'];
 
-/** Whether two `$type`s may share a path or a reference. */
 export function sameKind(a: string, b: string): boolean {
   return a === b || (EASING_TYPES.includes(a) && EASING_TYPES.includes(b));
 }
 
-/**
- * The public `$type` of a path whose contexts declare `seen` and `next`, or
- * null when they can't share it: a curve and a spring together are a
- * `cubicBezier`.
- */
 export function publicType(seen: string | undefined, next: string): string | null {
   if (seen === undefined || seen === next) return next;
   return sameKind(seen, next) ? 'cubicBezier' : null;
 }
 
-/** `; did you mean "x"?` for the known path closest to `path`, when one is close. */
 export function didYouMean(path: string, known: Iterable<string>): string {
   let best: { path: string; distance: number } | null = null;
   for (const candidate of known) {
@@ -141,11 +129,6 @@ export function pathToPointer(path: string): string {
   return `#/${path.split('.').join('/')}/$value`;
 }
 
-/**
- * Parses a DTCG 2025.10 JSON Pointer alias (`#/color/gray/50/$value`) into the
- * dot path of the token it names. Only whole-value aliases are supported here;
- * color channels use {@link parseComponentPointer}.
- */
 export function pointerToPath(pointer: string, loc: string): string {
   if (!pointer.startsWith('#/')) {
     const hint = PATH_RE.test(pointer) ? `; write "${pathToPointer(pointer)}"` : '';
@@ -171,10 +154,6 @@ export function pointerToPath(pointer: string, loc: string): string {
 
 const OKLCH_CHANNELS = ['l', 'c', 'h'] as const;
 
-/**
- * Parses a property-level pointer to one OKLCH channel of another color token,
- * `#/color/accent/default/$value/components/0`, into its token path and channel.
- */
 export function parseComponentPointer(pointer: string, loc: string): { path: string; channel: 'l' | 'c' | 'h' } {
   const match = typeof pointer === 'string' ? pointer.match(/^(#\/.+\/\$value)\/components\/([0-2])$/) : null;
   if (!match) fail(`${loc} component $ref "${String(pointer)}" must point at "#/<token>/$value/components/0|1|2"`);

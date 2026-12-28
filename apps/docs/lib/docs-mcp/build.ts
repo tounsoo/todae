@@ -9,39 +9,26 @@ const SOURCE = 'todae-docs' as const;
 
 export const MAX_FILES = 64;
 export const MAX_BYTES = 512 * 1024;
-/** A build that runs longer is stopped. */
 export const BUILD_TIMEOUT_MS = 10_000;
-/** Theme CSS or override types larger than this are not returned. */
 export const MAX_CSS_BYTES = 1024 * 1024;
 const BUILD_MEMORY_MB = 256;
-/** How much of a failed build's error output is kept. */
 export const MAX_ERROR_BYTES = 64 * 1024;
-/** Builds one server instance runs at once; a call past this is refused, not queued. */
 export const MAX_CONCURRENT_BUILDS = 2;
 let running = 0;
 const FILE_RE = /^(?:[a-z0-9][a-z0-9._-]*\/)*[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*\.json$/i;
 
-/**
- * Todae's own `tokens/` directory. The docs app's dependency link resolves in
- * development and tests; the workspace path is the one a deployment traces.
- */
 export function todaeTokensDir(cwd = process.cwd()): string {
   const found = packageFile(cwd, 'tokens', 'resolver.json');
   if (!found) throw new Error("Could not find Todae's tokens/resolver.json");
   return dirname(found);
 }
 
-/** The built `todae-tokens` CLI, found the same way as the tokens directory. */
 export function todaeTokensCli(cwd = process.cwd()): string {
   const found = packageFile(cwd, 'dist', 'scripts', 'build-tokens.js');
   if (!found) throw new Error('Could not find the todae-tokens CLI; build @tounsoo/todae first');
   return found;
 }
 
-/**
- * Throws unless every key is a relative `.json` path, no path is a folder of
- * another, the resolver is one of them and the files fit the size limit.
- */
 export function checkFiles(files: Record<string, unknown>, resolver = 'resolver.json'): Map<string, string> {
   const names = Object.keys(files);
   if (names.length > MAX_FILES) throw new Error(`At most ${MAX_FILES} files`);
@@ -64,7 +51,6 @@ export function checkFiles(files: Record<string, unknown>, resolver = 'resolver.
   return out;
 }
 
-/** Drops the temporary folder from a message, which may name files by absolute or cwd-relative path. */
 function scrub(message: string, root: string): string {
   let out = message;
   for (const prefix of [relative(process.cwd(), root), root]) {
@@ -88,7 +74,6 @@ function cutErrors(text: string): string {
   return `${kept ? `${kept}\n` : ''}The build printed more errors than fit, and the rest were cut`;
 }
 
-/** Runs the CLI in its own Node process, which is killed once `timeout` passes or its heap fills. */
 export function childProcess(cli: string): TokensRunner {
   return ({ resolver, base, scope, css, catalog, types, cwd, timeout }) =>
     new Promise((resolve) => {
@@ -127,12 +112,6 @@ export const runInProcess: TokensRunner = async ({ resolver, base, scope, css, c
   }
 };
 
-/**
- * Runs `todae-tokens build` on a company's token files, given as contents by
- * path relative to the folder they sit in, with `resolver` naming the
- * resolver among them and `scope`, when given, passed as `--scope`. By default the build runs in a child process with a
- * time and memory limit, in a temporary folder that is removed when it ends.
- */
 export async function buildTokenFiles(
   files: Record<string, unknown>,
   {
@@ -188,11 +167,6 @@ export async function buildTokenFiles(
 
 type BuiltFiles = { ok: true; css: string; overrideTypes: string };
 
-/**
- * The next slice of a build that `deliver` split. A css cursor means the types
- * were already in that response, so the next slice is css only. A types cursor
- * means the css was already whole.
- */
 export function resumeBuild<T extends { ok: boolean }>(built: T, cursor?: { field?: 'css' | 'overrideTypes'; offset?: number }): T {
   const offset = cursor?.offset ?? 0;
   if (!built.ok || offset <= 0) return built;
@@ -201,7 +175,6 @@ export function resumeBuild<T extends { ok: boolean }>(built: T, cursor?: { fiel
   return { ...files, css: files.css.slice(offset), overrideTypes: '', offset };
 }
 
-/** Todae's own contrast pairs, measured on its base theme. */
 export async function baseContrast(base = todaeTokensDir()) {
   const pairs = contrastResults(await resolveEntries(base)).map(({ fg, bg, over, min, where, lc }) => ({
     fg,

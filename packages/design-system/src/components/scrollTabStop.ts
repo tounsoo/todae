@@ -13,12 +13,6 @@ function overflows(el: HTMLElement, axis: ScrollAxis): boolean {
   return axis === 'block' ? block : axis === 'inline' ? inline : block || inline;
 }
 
-/**
- * Whether a scroller takes a Tab stop, so a keyboard can scroll it: while its
- * content overflows, and, unless `focusable` is true, only when nothing inside
- * can take focus. `focusable` false never takes one. Call `setFocused` from
- * the scroller's own focus and blur, so a resize never drops focus from it.
- */
 export function useScrollTabStop(
   scroller: RefObject<HTMLElement | null>,
   content: RefObject<HTMLElement | null>,

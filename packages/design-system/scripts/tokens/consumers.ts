@@ -175,7 +175,6 @@ function varsInValue(cssValue: string): CssVar[] {
   return found;
 }
 
-/** The alias groups the snapshots' rows were declared in, as the build derives them from its entries. */
 function aliasGroupsOf(...snapshots: Snapshot[]): AliasGroup[] {
   const groups = new Map<string, Set<string>>();
   for (const snapshot of snapshots) {

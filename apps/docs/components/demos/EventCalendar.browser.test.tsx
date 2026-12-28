@@ -108,7 +108,6 @@ function spoken(node: Node): string {
   return [...node.childNodes].map((child) => spoken(child)).join('');
 }
 
-/** A month day's button. A day is named by its full date, then what it shows, a space apart. */
 function dayButton(date: string): HTMLElement {
   return screen.getByRole('button', { name: (name) => name === date || name.startsWith(`${date} `) });
 }
@@ -795,12 +794,10 @@ describe('multi-day bars', () => {
   });
 });
 
-/** A month day's full date: the day is named by it, then by what it shows. */
 function dateOf(button: Element | null | undefined): string | undefined {
   return button?.querySelector(':scope > span:first-child')?.textContent ?? undefined;
 }
 
-/** The box of the day number the grid draws, the button's line hidden from its name. */
 function dayNumberBox(button: HTMLElement): DOMRect {
   const number = button.querySelector(':scope > [aria-hidden="true"]');
   if (!number?.textContent?.trim()) throw new Error(`no day number on ${dateOf(button)}`);

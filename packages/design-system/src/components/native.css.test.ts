@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 const sheet = (name: string) =>
   readFileSync(join(import.meta.dirname, `${name}.module.css`), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-/** The declarations of the first rule whose selector is exactly `selector`. */
 function rule(css: string, selector: string): string {
   const start = css.indexOf(`${selector} {`);
   expect(start, selector).toBeGreaterThanOrEqual(0);

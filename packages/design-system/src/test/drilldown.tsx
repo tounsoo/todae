@@ -9,7 +9,6 @@ import { Drilldown, type DrilldownChangeReason } from '../components/Drilldown.j
 import { Popover } from '../components/Popover.js';
 import { usePopover } from '../hooks/usePopover.js';
 
-/** vitest types the session without its methods; Playwright's session has `send`. */
 export function Themed({ dir, children }: { dir?: 'rtl'; children: ReactNode }) {
   return (
     <div data-appearance="light" data-density="comfortable" dir={dir}>

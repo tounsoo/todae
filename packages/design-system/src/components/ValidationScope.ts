@@ -17,7 +17,6 @@ import { pickShown, readScope, sameReadings, SCOPE_ATTRIBUTE, SCOPE_SELECTOR } f
 import type { FieldsetContextValue } from './Fieldset.context.js';
 import type { FormFieldError } from './validity.js';
 
-/** When a scope started to show what its controls say: after a change and the focus leaving, per reset. */
 type Reveal = { epoch: number; touched: boolean; revealed: boolean };
 
 const NO_READINGS: readonly Reading[] = [];
@@ -30,26 +29,13 @@ type ScopeHandlers<E extends HTMLElement> = {
 };
 
 export type ValidationScope<E extends HTMLElement> = {
-  /** Null outside a Form.Root: the scope does nothing there. */
   value: ValidationScopeValue | null;
-  /** Spread on the scope's element. Outside a Form.Root it is the marker alone. */
   props: ScopeHandlers<E> & { 'data-todae-validation-scope': string };
-  /** Whether the scope shows an error now. */
   invalid: boolean;
-  /** The id the scope's controls list in `aria-describedby`: set while the error shows and an ErrorMessage.Root is there to hold it. */
   errorId: string | undefined;
-  /** What the controls inside see: the surrounding fieldset's state, with the scope's error added. */
   extend: (outer: FieldsetContextValue) => FieldsetContextValue;
 };
 
-/**
- * Makes an element a validation scope for the controls inside it, in a
- * Form.Root. It reads their native validity, decides when to show it, and hands
- * the result to its ErrorMessage.Root and to the controls' `invalid` and
- * `aria-describedby`. Inert outside a Form.Root. A scope whose own element lists
- * the error id in `aria-describedby` (`describesElement`) leaves it off its
- * controls, so the error is not announced twice.
- */
 export function useValidationScope<E extends HTMLElement>(
   ref: RefObject<E | null>,
   handlers: ScopeHandlers<E>,

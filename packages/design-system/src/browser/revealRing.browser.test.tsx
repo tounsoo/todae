@@ -25,14 +25,12 @@ function Themed({ children }: { children: ReactNode }) {
   );
 }
 
-/** The nearest element from `el` up that draws an outline. */
 function ringed(el: HTMLElement): HTMLElement {
   let node = el;
   while (getComputedStyle(node).outlineStyle === 'none' && node.parentElement) node = node.parentElement;
   return node;
 }
 
-/** Edges of `area`'s padding box that the ring around `el` crosses. */
 function cutEdges(el: HTMLElement, area: HTMLElement): string[] {
   const ring = ringed(el);
   const style = getComputedStyle(ring);
@@ -49,13 +47,11 @@ function cutEdges(el: HTMLElement, area: HTMLElement): string[] {
   return edges;
 }
 
-/** Waits out open animations, such as a popover growing open, so rects and sizes agree. */
 async function motionSettled() {
   const finite = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
   await Promise.all(finite.map((a) => a.finished.catch(() => undefined)));
 }
 
-/** Scrolls `area` so `el`'s own box ends a pixel inside its bottom edge: wholly visible, so focus does not scroll it. */
 function justFit(area: HTMLElement, el: HTMLElement) {
   const port = area.getBoundingClientRect();
   const bottom = port.top + area.clientTop + area.clientHeight;
@@ -83,7 +79,6 @@ function PopoverArea({ children }: { children: ReactNode }) {
 const byTestId = () => screen.getByTestId('area');
 const panel = () => screen.getByRole('document');
 
-/** Each scroll container, holding `content`, and how to find it. */
 const containers: [string, (content: ReactNode) => ReactNode, () => HTMLElement][] = [
   [
     'ScrollArea.Root',
@@ -134,7 +129,6 @@ const containers: [string, (content: ReactNode) => ReactNode, () => HTMLElement]
   ['Popover.Root', (content) => <PopoverArea>{content}</PopoverArea>, byTestId],
 ];
 
-/** Shows keyboard focus on `el` the way Tab would, from elsewhere, without the browser's own scroll. */
 async function keyboardFocus(el: HTMLElement) {
   // Overlays focus their first control on open; start from elsewhere.
   el.blur();

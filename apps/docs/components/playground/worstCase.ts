@@ -1,15 +1,9 @@
 import type { ActivityEntry, Invoice } from './billing';
 
-/**
- * Which data the preview starts with. `worst` and `empty` are a dev-only
- * stress test (Emil Kowalski's break-ui): realistic worst-case values enter
- * where the demo data does, so a layout that only fits kind data shows it.
- */
 export type PreviewDataMode = 'demo' | 'worst' | 'empty';
 
 export type PreviewData = { invoices: readonly Invoice[]; activity: readonly ActivityEntry[] };
 
-/** `?data=worst` or `?data=empty` outside production; the demo everywhere else. */
 export function previewDataMode(search: string, production: boolean): PreviewDataMode {
   if (production) return 'demo';
   const asked = new URLSearchParams(search).get('data');

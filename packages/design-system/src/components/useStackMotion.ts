@@ -144,12 +144,6 @@ type UseStackMotionResult = {
   reset: (stack: Stack) => void;
 };
 
-/**
- * The stack on screen as it follows `stack`: which view enters, which leave
- * and which wait below, the scroll, and the viewport's height. Each moving
- * view settles when its own transitions and animations finish, so a change
- * during a slide lets the views already moving finish theirs.
- */
 export function useStackMotion({ stack, viewportRef, elementOf, onChange }: UseStackMotionOptions): UseStackMotionResult {
   const [{ shown, change, entering, reentering, leaving }, dispatch] = useReducer(motionReducer, {
     shown: stack,

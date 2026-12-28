@@ -15,11 +15,6 @@ function colorPattern(): RegExp {
   );
 }
 
-/**
- * Parses a computed color: `rgb()`/`rgba()`, `oklch()` or `color(srgb …)`,
- * which is how browsers serialize Todae's colors. Returns null for any other
- * color space, which the check then skips.
- */
 export function parseComputedColor(value: string): Rgba | null {
   const match = COLOR_RE.exec(value.trim());
   if (!match) return null;
@@ -46,18 +41,11 @@ export type ContrastFailure = { fg: string; bg: string; over?: string; min: numb
 
 export type ContrastMeasure = {
   failures: ContrastFailure[];
-  /** Pairs not measured: a color this check can't read, or a translucent background with no surface under it. */
   skipped: string[];
 };
 
 const pairKey = ({ fg, bg, over }: { fg: string; bg: string; over?: string }) => `${fg} on ${bg}${over ? ` over ${over}` : ''}`;
 
-/**
- * Measures Todae's declared contrast pairs where `element` sits, from the
- * colors the browser computes there, so aliases, relative colors and
- * overrides all resolve as they render. A token not defined there, or a color
- * in a space this check can't read, skips its pair.
- */
 export function measureContrast(element: HTMLElement): ContrastMeasure {
   const probe = element.ownerDocument.createElement('span');
   probe.hidden = true;
@@ -109,14 +97,6 @@ export function measureContrast(element: HTMLElement): ContrastMeasure {
   return { failures, skipped };
 }
 
-/**
- * The pairs that fail on `element` with its overrides but pass on the same
- * element without them: a pair that already fails without them, from the page
- * around it, a class or the caller's style, isn't blamed on the overrides.
- * `names` are the custom properties the overrides set on `element`'s inline
- * style; `underneath` holds the caller's own value for any of those names,
- * which an override replaced.
- */
 export function overrideContrastFailures(element: HTMLElement, names: readonly string[], underneath: Readonly<Record<string, string>>): ContrastFailure[] {
   // Measure with the overrides first: that style flush is the one newly mounted
   // elements take as their first style, so nothing transitions from the defaults.
@@ -146,12 +126,10 @@ export function overrideContrastFailures(element: HTMLElement, names: readonly s
   return failures.filter((failure) => !before.has(pairKey(failure)));
 }
 
-/** A key for a set of failures, the same while the same pairs fail. */
 export function failureKey(failures: readonly ContrastFailure[]): string {
   return failures.map(pairKey).sort().join('|');
 }
 
-/** The message naming the pairs the overrides push below Todae's minimum. */
 export function overrideContrastMessage(failures: ContrastFailure[], appearance: string): string {
   const lines = failures.map(({ fg, bg, over, min, lc }) => `${pairKey({ fg, bg, over })} is Lc ${lc.toFixed(1)}, below ${min}`);
   return (

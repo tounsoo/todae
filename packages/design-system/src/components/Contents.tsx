@@ -57,7 +57,6 @@ const FAR = 1_000_000;
 
 const SCROLL_KEYS = /* @__PURE__ */ new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
-/** The id a fragment names, or null without one. */
 function fragmentOf(href: string | undefined): string | null {
   const at = href?.indexOf('#') ?? -1;
   if (!href || at < 0 || at === href.length - 1) return null;
@@ -68,7 +67,6 @@ function fragmentOf(href: string | undefined): string | null {
   }
 }
 
-/** Whether `href` points into the page that is showing, so its fragment names an element here. */
 function onThisPage(href: string, doc: Document): boolean {
   let there: URL;
   try {
@@ -80,7 +78,6 @@ function onThisPage(href: string, doc: Document): boolean {
   return there.origin === here.origin && there.pathname === here.pathname && there.search === here.search;
 }
 
-/** The nearest ancestor that scrolls `el`, or null when the page itself does. */
 function scrollerOf(el: Element): Element | null {
   const { body, documentElement } = el.ownerDocument;
   for (let node = el.parentElement; node && node !== body && node !== documentElement; node = node.parentElement) {
@@ -91,11 +88,6 @@ function scrollerOf(el: Element): Element | null {
   return null;
 }
 
-/**
- * Whether `key` on `target` edits or presses a control rather than scrolling:
- * any key in a field, or Space on a button. Widgets that take arrow keys for
- * themselves cancel the key, which the listener checks instead.
- */
 function ownsKey(target: EventTarget | undefined, key: string): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return true;
@@ -109,14 +101,6 @@ type FollowOptions = {
   onTargetsChange: () => void;
 };
 
-/**
- * Follows the sections `ids` name and reports the one being read: the last
- * whose top has passed its line, where a fragment link scrolls it to (the
- * scroller's `scroll-padding-block-start` plus the section's own
- * `scroll-margin-block-start`). A section picked through a link, or named by
- * the page's hash, holds until the person scrolls on their own or it leaves
- * the view, so a short last section can be current too.
- */
 function followSections(
   nav: HTMLElement,
   ids: readonly string[],

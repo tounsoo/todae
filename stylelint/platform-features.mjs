@@ -106,7 +106,6 @@ export const BASELINE = new Set([
   'oklch', 'radial-gradient', 'repeat', 'rotate', 'saturate', 'steps', 'translatex', 'var', 'lh',
 ]);
 
-/** How a feature is classed: 'page', 'polish', 'baseline', or undefined when it is not classed yet. */
 export function classOf(feature) {
   if (Object.hasOwn(PAGE, feature)) return 'page';
   if (Object.hasOwn(POLISH, feature)) return 'polish';
@@ -125,7 +124,6 @@ function pseudosIn(selector, node, found) {
   for (const match of selector.replace(STRING, '').replace(/\[[^\]]*\]/g, '').matchAll(PSEUDO)) found(match[0].toLowerCase(), node);
 }
 
-/** The index just past the `)` that closes the `(` before `from`, or the text's end. */
 function closing(text, from) {
   let depth = 1;
   let i = from;
@@ -136,7 +134,6 @@ function closing(text, from) {
   return i;
 }
 
-/** The text inside each `selector(…)` of an @supports condition, with its parentheses balanced. */
 function supportsSelectors(params) {
   const clean = params.replace(STRING, '');
   return [...clean.matchAll(/\bselector\(/gi)].map((match) => {
@@ -146,12 +143,6 @@ function supportsSelectors(params) {
   });
 }
 
-/**
- * The kinds of query in an @container condition, such as `style` and `scroll-state`: each function at the
- * condition's level. A function inside one, such as `var()` in `style(--a: var(--b))`, and a size feature
- * in parentheses, such as `(min-width: calc(20rem + 1px))`, add none. Parentheses that group, as in
- * `(style(--a: 1) and scroll-state(stuck: top))`, are read inside.
- */
 function containerQueries(params) {
   const clean = params.replace(STRING, '');
   const kinds = [];
@@ -170,10 +161,6 @@ function containerQueries(params) {
   return kinds;
 }
 
-/**
- * Calls `found(feature, node)` for every feature a stylesheet root uses. A feature inside a comment or a
- * string isn't one.
- */
 export function walkFeatures(root, found) {
   root.walkAtRules((rule) => {
     const name = rule.name.toLowerCase();

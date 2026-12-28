@@ -9,14 +9,11 @@ const { POST } = await import('./route');
 const README_PATH = 'packages/design-system/README.md';
 const README = readFileSync(new URL(`../../../../../${README_PATH}`, import.meta.url), 'utf8');
 const ROUTE = 'apps/docs/lib/docs-mcp/route.ts';
-/** The MCP server bullet, with any lines it wraps onto, up to a blank line, the next item or a heading. */
 const MCP_BULLET = /^- \*\*MCP server:\*\*.*(?:\n(?!\n|- |#).*)*/m;
 const FENCE = /^```[\s\S]*?^```/gm;
 const SNAKE_CASE = /`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/g;
-/** A backticked `name: value` argument, such as `includeCode: true` or `start_line: 1`. */
 const ARGUMENT = /`([a-zA-Z_][a-zA-Z0-9_]*): [^`]+`/g;
 
-/** The first call for a guide that starts at this tool. */
 const SEEDS: Record<string, Record<string, unknown>> = {
   search_docs: { query: 'tooltip' },
   get_docs_page: { name: 'Tooltip' },
@@ -58,12 +55,10 @@ async function call(name: string, args: Record<string, unknown>): Promise<Body> 
   return JSON.parse(text) as Body;
 }
 
-/** True when a result is example source (get_example's shape), not a page with example stubs. */
 function hasExampleCode(body: Body): boolean {
   return body.kind === 'example' && typeof body.code === 'string';
 }
 
-/** The arguments the previous result gives for a call to `tool`, the way the README says to pass them. */
 function argumentsFor(previousTool: string, previous: Body, tool: string): Record<string, unknown> | undefined {
   const named = previous.nav?.next.find((next) => next.tool === tool);
   if (named) return named.arguments;
@@ -75,10 +70,6 @@ function argumentsFor(previousTool: string, previous: Body, tool: string): Recor
   return undefined;
 }
 
-/**
- * Problems with a README's agent guide: tool names the route does not register, arguments a tool does
- * not take, and a reading flow (the tools in the MCP server bullet, in order) that does not reach example code.
- */
 async function readmeProblems(readme: string): Promise<string[]> {
   const tools = await registeredTools();
   const problems: string[] = [];

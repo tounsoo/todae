@@ -44,7 +44,6 @@ export type UseSelectionResult<K extends string | number> = {
 
 const NO_KEYS: readonly never[] = [];
 
-/** The keys from `from` to `to`, both included, in `keys` order; null when either is not in `keys`. */
 function keysBetween<K>(keys: readonly K[], from: K, to: K): K[] | null {
   const start = keys.indexOf(from);
   const end = keys.indexOf(to);
@@ -52,7 +51,6 @@ function keysBetween<K>(keys: readonly K[], from: K, to: K): K[] | null {
   return keys.slice(Math.min(start, end), Math.max(start, end) + 1);
 }
 
-/** `value` after setting `targets` to `selected`, new keys added once each in the order given. The same array when nothing changes. */
 function withSelected<K>(value: readonly K[], targets: readonly K[], selected: boolean): readonly K[] {
   const present = new Set(value);
   const changed = new Set(targets.filter((key) => present.has(key) !== selected));

@@ -11,10 +11,6 @@ const SECTIONS = [
   { id: 'demo-ship', title: 'Ship', text: 'Publish the package with a changeset.' },
 ] as const;
 
-/**
- * Scrolls only the guide's own box to the section, as a router's link would handle the click, so the page
- * around the guide stays put and its address keeps no hash.
- */
 function BoxLink(props: LinkRenderProps) {
   return (
     <a
@@ -34,7 +30,6 @@ function BoxLink(props: LinkRenderProps) {
   );
 }
 
-/** A guide that scrolls in its own box, with its sections listed beside it. The last section is short, so only a click marks it. */
 export default function ContentsGuide() {
   return (
     <Stack.Root direction="row" gap="spacious" style={{ inlineSize: '100%', maxInlineSize: '40rem' }}>

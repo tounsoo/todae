@@ -2,14 +2,6 @@ const MOVES = ['transform', 'translate', 'scale', 'rotate'] as const;
 
 const noop = () => undefined;
 
-/**
- * A promise that settles when every finite transform-like motion running on
- * `el` or an element around it ends, or null when none runs or is about to.
- * Anchor
- * positioning places against the untransformed box, so a tooltip shown while
- * its trigger scales, as an opening popover does, would sit where the
- * trigger lands instead of where it is.
- */
 export function transformsSettling(el: Element | null): Promise<void> | null {
   const doc = el?.ownerDocument;
   if (!el || !doc) return null;

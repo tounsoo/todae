@@ -107,7 +107,6 @@ export type UseTooltipResult<I extends boolean = false> = {
 const SHOW_DELAY_MS = 300;
 const HIDE_DELAY_MS = 100;
 
-/** The delay policy a tooltip or a mention peek reads from the trigger. */
 export function readTooltipPolicy(
   node: Element | null,
   options: { showDelay?: number; hideDelay?: number; delayFocus?: boolean } = {},
@@ -121,7 +120,6 @@ export function readTooltipPolicy(
   };
 }
 
-/** Runs one step's commands. The delay timer lives here so a peek does not keep its own. */
 export function applyTooltipCommands(
   commands: readonly TooltipCommand[],
   timerRef: { current: number | null },
@@ -160,25 +158,15 @@ export function applyTooltipCommands(
   }
 }
 
-/**
- * Whether focus on `el` came from a pointer, not from keys: the last input was
- * a press, or the browser left `:focus-visible` off. Focus a click put there,
- * or that a menu or other overlay closed by a click hands back, opens no tip;
- * the pointer has the hover tip. Focus from keys, or handed back after keys,
- * still opens it. The press is read as well as the ring because browsers
- * differ on the ring for focus a script moves after a press.
- */
 export function pointerFocus(el: Element): boolean {
   return lastInputWasPointer() || (el.matches(':focus') && !el.matches(':focus-visible'));
 }
 
-/** `ids` with `id` added at the end, unless it already lists it. */
 function joinId(ids: string | undefined, id: string): string {
   const list = ids?.split(/\s+/).filter(Boolean) ?? [];
   return list.includes(id) ? list.join(' ') : [...list, id].join(' ');
 }
 
-/** The engine behind useTooltip, with the options and holds of {@link TooltipInternalOptions} and {@link TooltipInternalResult}. */
 export function useTooltipInternal<I extends boolean = false>(
   options: UseTooltipOptions<I> = {} as UseTooltipOptions<I>,
   internal: TooltipInternalOptions = {},

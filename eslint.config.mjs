@@ -19,8 +19,9 @@ export default tseslint.config(
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
     },
-    plugins: { 'react-hooks': reactHooks, 'eslint-comments': eslintComments },
+    plugins: { 'react-hooks': reactHooks, 'eslint-comments': eslintComments, todae },
     rules: {
+      'todae/private-api-jsdoc': 'error',
       // The classic hook rules. The React Compiler rules in the plugin's
       // recommended preset flag the latest-value ref pattern used across the
       // overlays, so they stay off until that pattern is reworked.

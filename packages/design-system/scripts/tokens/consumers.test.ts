@@ -28,7 +28,6 @@ type FixtureRow = {
   context?: string | null;
   type?: string;
   layer?: 'core' | 'appearance' | 'density' | 'contract';
-  /** The button variant context that declares it. */
   alias?: string;
 };
 

@@ -49,7 +49,6 @@ export async function buildTokensGraph(tokensRoot: string): Promise<BuildTokensR
   };
 }
 
-/** Walks up from this file to the package that ships Todae's `tokens/resolver.json`. */
 export function todaeTokensRoot(from = import.meta.dirname): string {
   for (let dir = from; ; dir = dirname(dir)) {
     if (existsSync(join(dir, 'tokens', 'resolver.json')) && existsSync(join(dir, 'package.json'))) {

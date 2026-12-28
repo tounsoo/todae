@@ -8,10 +8,6 @@ export type TokenApiSnapshot = { version: 1; tokens: readonly TokenApiEntry[] };
 
 const EMPTY_SNAPSHOT: TokenApiSnapshot = { version: 1, tokens: [] };
 
-/**
- * One entry per path. The same path in two contexts keeps a single type.
- * Two types for one path fail the build.
- */
 export function tokenApiSnapshot(tokens: readonly { path: string; type: string }[]): TokenApiSnapshot {
   const types = new Map<string, string>();
   for (const token of tokens) {
@@ -68,7 +64,6 @@ function uniqueEntries(entries: readonly TokenApiEntry[], label: string, hint: s
   return { version: 1, tokens };
 }
 
-/** Parses `tokens/api.json`. Invalid JSON never becomes a snapshot. */
 export function parseTokenApiSnapshot(input: unknown, options: TokenApiFormatOptions = {}): TokenApiSnapshot {
   const label = options.label ?? DEFAULT_SNAPSHOT_LABEL;
   const hint = options.hint === undefined ? DEFAULT_SNAPSHOT_HINT : options.hint;
@@ -76,11 +71,6 @@ export function parseTokenApiSnapshot(input: unknown, options: TokenApiFormatOpt
   return uniqueEntries(entries, label, hint);
 }
 
-/**
- * Parses either an `api.json` snapshot or a `tokens.catalog.json` file.
- * A catalog carries per-context rows (`context` / `cssVar`) that collapse to one
- * type per path through `tokenApiSnapshot`; a plain API snapshot rejects repeated paths.
- */
 export function parseTokenApiInput(input: unknown, options: TokenApiFormatOptions = {}): TokenApiSnapshot {
   const label = options.label ?? DEFAULT_SNAPSHOT_LABEL;
   const hint = options.hint === undefined ? DEFAULT_SNAPSHOT_HINT : options.hint;
@@ -92,7 +82,6 @@ export function emptyTokenApiSnapshot(): TokenApiSnapshot {
   return EMPTY_SNAPSHOT;
 }
 
-/** Paths present in `base` and absent in `head`. An added path is not a removal. */
 export function removedPublicTokenPaths(base: TokenApiSnapshot, head: TokenApiSnapshot): string[] {
   const headPaths = new Set(head.tokens.map((token) => token.path));
   return base.tokens.map((token) => token.path).filter((path) => !headPaths.has(path)).sort(byCodePoint);
@@ -115,7 +104,6 @@ function typesOf(snapshot: TokenApiSnapshot): Map<string, string> {
   return new Map(snapshot.tokens.map((token) => [token.path, token.type]));
 }
 
-/** Removals and type changes from `before` to `after`. An added path is neither. */
 export function tokenApiBreaks(before: TokenApiSnapshot, after: TokenApiSnapshot): TokenApiBreak[] {
   const afterTypes = typesOf(after);
   const breaks: TokenApiBreak[] = [];
@@ -131,10 +119,6 @@ function breakKey(item: TokenApiBreak): string {
   return item.kind === 'removed' ? `removed\u0000${item.path}` : `retyped\u0000${item.path}\u0000${item.from}\u0000${item.to}`;
 }
 
-/**
- * Removals and type changes between successive snapshots. Putting a path or
- * its old type back later does not clear the break. The check has no changeset input.
- */
 export function auditTokenApiHistory(snapshots: readonly TokenApiSnapshot[]): TokenApiBreak[] {
   const found = new Map<string, TokenApiBreak>();
   for (let index = 1; index < snapshots.length; index += 1) {
@@ -155,7 +139,6 @@ export function emptyTokenApiApprovals(): TokenApiApprovals {
   return EMPTY_APPROVALS;
 }
 
-/** Parses an approved-removals JSON file. An empty `approved` note fails. */
 export function parseTokenApiApprovals(input: unknown, options: TokenApiFormatOptions = {}): TokenApiApprovals {
   const label = options.label ?? DEFAULT_APPROVALS_LABEL;
   const hint = options.hint === undefined ? APPROVAL_HINT : options.hint;
@@ -178,7 +161,6 @@ export function parseTokenApiApprovals(input: unknown, options: TokenApiFormatOp
   return { version: 1, removals };
 }
 
-/** Drops breaks whose path is listed in `approvals`. Other breaks stay, changeset or not. */
 export function withoutApprovals(breaks: readonly TokenApiBreak[], approvals: TokenApiApprovals): TokenApiBreak[] {
   const allowed = new Set(approvals.removals.map((entry) => entry.path));
   return breaks.filter((item) => !allowed.has(item.path));

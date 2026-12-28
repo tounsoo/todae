@@ -65,7 +65,6 @@ export type ValidationScopeValue = {
 
 export const ValidationScopeContext = /* @__PURE__ */ createContext<ValidationScopeValue | null>(null);
 
-/** Re-reads the nearest scope's controls after every commit of the caller: a value set with no event still changes validity. */
 export function useRevalidate(): void {
   const scope = useContext(ValidationScopeContext);
   const revalidate = scope?.revalidate;

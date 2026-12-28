@@ -32,7 +32,6 @@ function isHeading(tag: TextAs): tag is TextHeading {
   return HEADINGS.has(tag);
 }
 
-/** `lines` when it can clamp: a whole number of one or more. Anything else clamps nothing. */
 export function clampLines(lines: number | undefined): number | undefined {
   return lines !== undefined && Number.isInteger(lines) && lines >= 1 ? lines : undefined;
 }

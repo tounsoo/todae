@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 
 const PLAN = ['Read the failing test', 'Find where the date is parsed', 'Write the fix', 'Run the test suite'];
 
-/** Where each step is when `done` steps have finished, and whether the last run failed. */
 function statusOf(index: number, done: number, failed: boolean): StepsStatus {
   if (index < done) return 'done';
   if (index === done) return failed ? 'error' : 'current';

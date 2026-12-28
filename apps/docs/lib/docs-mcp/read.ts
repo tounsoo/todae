@@ -9,14 +9,8 @@ import { closeNames, normalizeSlug, SOURCE, tokensOf } from './units';
 
 export type ReadOptions = {
   section?: string;
-  /** Inline example source. The response budget still applies. */
   includeCode?: boolean;
-  /** Continuation offset into a section or an inlined page, in characters. */
   offset?: number;
-  /**
-   * Return the whole page when it is over LARGE_PAGE_TOKENS.
-   * The response budget still applies. Used when one read has to carry a mapping and its example.
-   */
   whole?: boolean;
   startLine?: number;
   endLine?: number;
@@ -30,7 +24,6 @@ function decodeAnchor(value: string): string {
   }
 }
 
-/** Pulls a #anchor out of a slug, path or docs URL. A `ko/` prefix names the English page. */
 export function parseTarget(query: string): { slug: string; anchor?: string; fromKorean: boolean } {
   let path = query.trim();
   // A docs URL from any origin, including a preview deploy, names the same page.
@@ -114,7 +107,6 @@ function sectionMiss(page: PageRecord, section: string): Error {
   return new Error(`No section "${section}" on ${page.locale}/${page.slug}. ${hint}`);
 }
 
-/** A Korean anchor names the English section in the same position. */
 function sectionFor(page: PageRecord, asked: string, fromKorean: boolean): SectionRecord | undefined {
   const direct = matchSection(page, asked);
   if (direct) return direct;
@@ -278,7 +270,6 @@ function sectionBody(page: PageRecord, section: SectionRecord, offset = 0) {
   );
 }
 
-/** A page, one section, or an outline when the stubbed page is over LARGE_PAGE_TOKENS. */
 export function readPage(query: string, options: ReadOptions = {}) {
   const { page, section } = resolvePage(query, options);
   if (section) return sectionBody(page, section, options.offset ?? 0);
@@ -316,7 +307,6 @@ function findExample(page: PageRecord, file: string): ExampleFile | null {
   );
 }
 
-/** Numbered source for one example file. A long file returns a window and a cursor. */
 export function readExample(pageQuery: string, file: string, options: Pick<ReadOptions, 'startLine' | 'endLine'> = {}) {
   const { page } = resolvePage(pageQuery);
   const example = findExample(page, file);

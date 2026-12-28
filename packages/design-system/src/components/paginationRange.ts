@@ -16,7 +16,6 @@ function range(from: number, to: number): number[] {
   return Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 }
 
-/** A whole number from `min`. NaN gives `min`; Infinity stays, so `siblings: Infinity` shows every page. */
 function whole(value: number, min: number): number {
   return Number.isNaN(value) ? min : Math.max(min, Math.floor(value));
 }

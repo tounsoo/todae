@@ -54,7 +54,6 @@ function sameSelection(a: CodeSelection | null, b: CodeSelection | null) {
   return a === b || (a !== null && b !== null && a.start === b.start && a.end === b.end);
 }
 
-/** The index of the box whose center is nearest `clientX`, the number of boxes when `clientX` is past the last one, or -1 without boxes. */
 function nearestBox(slots: HTMLCollection | undefined, clientX: number) {
   const boxes = [...(slots ?? [])];
   const last = boxes.at(-1)?.getBoundingClientRect();

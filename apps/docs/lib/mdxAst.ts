@@ -3,7 +3,6 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { mdxFromMarkdown } from 'mdast-util-mdx';
 import { mdxjs } from 'micromark-extension-mdxjs';
 
-/** `mdx` as the MDX compiler parses it. */
 export function parseMdx(mdx: string): Root {
   return fromMarkdown(mdx, { extensions: [mdxjs()], mdastExtensions: [mdxFromMarkdown()] });
 }
@@ -11,7 +10,6 @@ export function parseMdx(mdx: string): Root {
 const start = (node: Node) => node.position!.start.offset!;
 const end = (node: Node) => node.position!.end.offset!;
 
-/** The source of every code block in `mdx`, at any depth, and `mdx` with them removed. */
 export function codeBlocks(mdx: string, tree: Root = parseMdx(mdx)): { code: string[]; rest: string } {
   const code: string[] = [];
   let rest = '';

@@ -1,4 +1,3 @@
-/** Modal <dialog> elements in Todae's stack, in the order they were shown, so the last one is in front. */
 const open: HTMLDialogElement[] = [];
 const listeners = /* @__PURE__ */ new Set<(reshown: boolean) => void>();
 // When each element was last shown, as a running count.
@@ -30,10 +29,6 @@ function deliver(records: MutationRecord[]): void {
   for (const [el, added] of touched) for (const watcher of [...(watchers.get(el) ?? [])]) watcher(added && el.open);
 }
 
-/**
- * Calls `watcher` after `el` opens or closes, with whether it was shown,
- * which showModal() and show() do. Returns a function that stops.
- */
 export function watchOpen(el: HTMLDialogElement, watcher: (shown: boolean) => void): () => void {
   observer ??= new MutationObserver(deliver);
   observer.observe(el, { attributes: true, attributeFilter: ['open'], attributeOldValue: true });
@@ -46,19 +41,10 @@ export function watchOpen(el: HTMLDialogElement, watcher: (shown: boolean) => vo
   };
 }
 
-/** Handles opens and closes not handled yet, so the stack has every show before it reads their order. */
 export function flushOpens(): void {
   if (observer) deliver(observer.takeRecords());
 }
 
-/**
- * Holds `el` in the order the elements were last shown, so the one shown
- * last is in front, and one that joins late goes behind those shown after
- * it. `reshown` says it was shown again: it moves to where that show puts
- * it, and notifies even when it already was there, as showModal() again
- * puts it last in the top layer. Without it, a held element stays where it
- * is. One with no show counted counts as shown now.
- */
 export function pushModal(el: HTMLDialogElement, reshown = false): void {
   const index = open.indexOf(el);
   if (index !== -1 && !reshown) return;
@@ -76,10 +62,6 @@ export function dropModal(el: HTMLDialogElement): void {
   notify();
 }
 
-/**
- * Calls `listener` whenever the stack changes or an element in it is shown
- * again, with `reshown` true for the latter.
- */
 export function subscribeModals(listener: (reshown: boolean) => void): () => void {
   listeners.add(listener);
   return () => {
@@ -89,7 +71,6 @@ export function subscribeModals(listener: (reshown: boolean) => void): () => voi
 
 let modalPseudo: boolean | undefined;
 
-/** Whether `dialog` is shown as a modal: with showModal(), not show(). */
 export function isModal(dialog: Element): boolean {
   // An engine without :modal, such as jsdom, falls back to aria-modal. Asked
   // once, not tried: jsdom takes :modal, then recurses until its call stack
@@ -99,10 +80,6 @@ export function isModal(dialog: Element): boolean {
   return dialog.getAttribute('aria-modal') === 'true';
 }
 
-/**
- * The modal in the stack that is in front and still open and in the document,
- * skipping any that `skip` returns true for.
- */
 export function frontModal(skip?: (el: HTMLDialogElement) => boolean): HTMLDialogElement | null {
   for (let i = open.length - 1; i >= 0; i--) {
     const el = open[i]!;
@@ -111,7 +88,6 @@ export function frontModal(skip?: (el: HTMLDialogElement) => boolean): HTMLDialo
   return null;
 }
 
-/** The elements the stack holds, the one in front last. */
 export function heldModals(): readonly HTMLDialogElement[] {
   return open;
 }

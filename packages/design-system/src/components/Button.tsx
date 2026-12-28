@@ -430,15 +430,6 @@ type ButtonTipProps = {
   waiting: RefObject<Waiting>;
 };
 
-/**
- * A Button's tip, after it, mounted only while it can show, so a Button the
- * person never reaches carries no tooltip state. Root reaches its holds
- * through `holds`. The tip shows the button's own name, so it is for the eye
- * alone: it describes nothing, or a screen reader would read the name twice.
- * It takes the holds still `waiting` each time it mounts, so the one that
- * turned it on, and StrictMode's second mount, open it; once it opens, none
- * are left waiting.
- */
 function ButtonTip({ target, anchor, text, holds, waiting }: ButtonTipProps) {
   const tip = useTooltipInternal({}, { anchorName: anchor });
   const { triggerRef, holdHover, releaseHover, holdFocus, releaseFocus } = tip;

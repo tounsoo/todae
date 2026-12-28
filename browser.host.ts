@@ -24,16 +24,12 @@
 // from one of the macOS behaviors above. ISSUE_367 is the one exception, and says so. A test that fails because of the code is a bug, not an entry here.
 // packages/design-system/scripts/macos-host.test.ts fails on an entry that names no test.
 
-/** The engines the browser tests run in. */
 export const ENGINES = ['chromium', 'firefox', 'webkit'] as const;
 export type Engine = (typeof ENGINES)[number];
 
 export interface MacosEntry {
-  /** Test file, relative to the repo root. */
   file: string;
-  /** Vitest's name for the test without the file: its describe blocks and its own name, joined by " > ". */
   test: string;
-  /** The engines where macOS changes the behavior. */
   engines: readonly Engine[];
   reason: string;
 }
@@ -268,7 +264,6 @@ export const macosOnly: readonly MacosEntry[] = [
   },
 ];
 
-/** The entry that skips this test on this host, if any. `filepath` is Vitest's absolute path of the test file. */
 export function macosEntry(platform: string, browser: string, filepath: string, test: string | undefined): MacosEntry | undefined {
   if (platform !== 'darwin' || test === undefined) return undefined;
   const file = filepath.replaceAll('\\', '/');
@@ -282,7 +277,6 @@ interface TestContext {
   skip(note: string): never;
 }
 
-/** A browser setup's beforeEach: skips a listed test, with its reason, when the browsers run on macOS. `server` is Vitest's. */
 export function skipOnMacosHost(context: TestContext, server: { platform: string; browser: string }): void {
   const entry = macosEntry(server.platform, server.browser, context.task.file.filepath, context.task.fullTestName);
   if (entry) context.skip(`macOS host: ${entry.reason}`);

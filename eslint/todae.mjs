@@ -1,5 +1,6 @@
 import path from 'node:path';
 import anchoredOverlayEngines from './anchored-overlay-engines.mjs';
+import privateApiJsdoc from './private-api-jsdoc.mjs';
 import scrollerPointer from './scroller-pointer.mjs';
 
 const FORBIDDEN_PROP_NAMES = new Set(['isDisabled', 'isInvalid', 'isOpen', 'error', 'hasError']);
@@ -75,7 +76,6 @@ function isNotDevIdent(node, devAlias) {
   return expr?.type === 'UnaryExpression' && expr.operator === '!' && isDevIdent(expr.argument, devAlias);
 }
 
-/** The consequent runs only when the build is not production. */
 function consequentIsDevOnly(test, devAlias) {
   return split(test, '&&').some((part) => {
     const expr = unwrap(part);
@@ -84,7 +84,6 @@ function consequentIsDevOnly(test, devAlias) {
   });
 }
 
-/** Entering this `if` returns in production, so the statements after it are development-only. */
 function isDevReturn(statement, devAlias) {
   if (statement?.type !== 'IfStatement' || statement.alternate) return false;
   const body = statement.consequent;
@@ -337,7 +336,6 @@ const devOnlyDiagnostics = {
 
 const SELF = '@tounsoo/todae';
 
-/** The top-level entry under src/ a specifier lands on, or null when it leaves src/. */
 function layerOf(specifier, filename, src) {
   if (specifier === SELF || specifier.startsWith(`${SELF}/`)) return 'index';
   if (!specifier.startsWith('.')) return null;
@@ -429,6 +427,7 @@ const plugin = {
     'layer-imports': layerImports,
     'anchored-overlay-engines': anchoredOverlayEngines,
     'scroller-pointer': scrollerPointer,
+    'private-api-jsdoc': privateApiJsdoc,
   },
 };
 

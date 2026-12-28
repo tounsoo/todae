@@ -70,7 +70,6 @@ const PUNCTUATION = /[^\p{L}\p{M}\p{N}\s]/u;
 const written = (locale: string | undefined, style: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale, { ...style, calendar: 'gregory', timeZone: 'UTC' }).formatToParts(Date.UTC(2026, 9, 13, 21, 30, 15));
 
-/** The punctuation in text, such as "/" and ":" in en-US, or ":" in a month's name in sa. */
 const punctuation = (text: string) => [...fold(text)].filter((char) => PUNCTUATION.test(char));
 
 const join = (parts: Intl.DateTimeFormatPart[]) => parts.map((part) => part.value).join('');
@@ -178,13 +177,10 @@ function atoms(text: string): Atom[] {
   return out;
 }
 
-/** The punctuation, symbols or spaces after the last number or letter of text. */
 const trailing = (text: string) => /[^\p{L}\p{M}\p{N}]*$/u.exec(fold(text))![0];
 
-/** A gap with its spaces as one space. */
 const spaced = (gap: string) => gap.replace(/\s+/gu, ' ');
 
-/** The gaps between each two numbers that follow each other. */
 const numberGaps = (list: Atom[]) =>
   list.flatMap((atom, index) => (index > 0 && atom.number && list[index - 1]!.number ? [spaced(atom.gap)] : []));
 

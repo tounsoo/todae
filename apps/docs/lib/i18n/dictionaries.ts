@@ -4,37 +4,22 @@ import { localizePath, type Locale } from './config';
 
 type GroupId = (typeof SITE_GROUPS)[number]['id'];
 
-/** The site's own words: everything around the page content. Page text lives in each page's MDX. */
 export type Dictionary = {
-  /** Accessible name of the sidebar. */
   siteNav: string;
-  /** Name of the sidebar toggle that shows or hides a page's child pages. `{name}` is the page's link text. */
   subpages: string;
-  /** Accessible name of the top bar's links. */
   mainNav: string;
-  /** The top bar's links. */
   topLinks: Record<'start' | 'components' | 'playground', string>;
-  /** First link on every page, shown on focus. */
   skipToContent: string;
-  /** Title and accessible name of a page's list of its own sections. */
   onThisPage: string;
-  /** The button that opens the sidebar on narrow screens, and the drawer's close button. */
   openMenu: string;
   closeMenu: string;
-  /** The light and dark switch in the top bar. */
   theme: Record<'label' | 'system' | 'light' | 'dark', string>;
-  /** Accessible name of the GitHub link. */
   github: string;
-  /** The footer's license line; `{license}` is where the link to the license goes, and `licenseName` is its text. */
   license: string;
   licenseName: string;
-  /** The footer's release line; `{version}` is the package version, `{changelog}` is where the link to the changelog goes, and `changelog` is its text. */
   release: string;
   changelog: string;
-  /** The home page's opening section. */
-  /** `description` is the home page's description in search results and link previews: `lead` runs too wide for one. */
   hero: Record<'eyebrow' | 'title' | 'lead' | 'description' | 'start' | 'playground' | 'showcase', string>;
-  /** Copy inside the live panel on the home page. Component names in `docs` stay in English. */
   homeShowcase: {
     workspace: string;
     members: string;
@@ -54,26 +39,18 @@ export type Dictionary = {
     cancel: string;
     save: string;
     saved: string;
-    /** Accessible name of the links under the panel. */
     docsLabel: string;
     docs: Record<'card' | 'tabs' | 'field' | 'switch', string>;
   };
-  /** One line under each section on the home page. */
   groupBlurbs: Record<GroupId, string>;
-  /** Pages in a section; `{count}` is the number. */
   groupCount: string;
   groupCountOne: string;
-  /** Accessible name of the language switcher. */
   languageNav: string;
-  /** Shown above a page that has no translation yet. */
   untranslated: string;
   contribute: string;
-  /** The 404 page, which shows every language. */
   notFound: string;
   home: string;
-  /** Accessible name of each live example. */
   example: string;
-  /** The playground's interface. */
   playground: Record<
     | 'appearance'
     | 'density'
@@ -137,9 +114,7 @@ export type Dictionary = {
     | 'stage',
     string
   >;
-  /** Why npm would refuse the Playground's package name, one sentence per rule `packageNameProblem` checks. */
   packageNameProblems: Record<PackageNameProblem, string>;
-  /** The Playground stage's motion replay. Todae's part names in the readout stay in English. The label lists name the replay's tabs, steps and options. */
   motionLab: Record<
     | 'title'
     | 'lead'
@@ -172,7 +147,6 @@ export type Dictionary = {
     string
   > &
     Record<'tabLabels' | 'stepLabels' | 'optionLabels', readonly string[]>;
-  /** Accessible names of scrollable code examples and tables, before the nearest heading. */
   regions: Record<'code' | 'table', string>;
   a2uiSandbox: Record<
     | 'region'
@@ -196,15 +170,10 @@ export type Dictionary = {
     | 'cycleDetected',
     string
   >;
-  /** The button under a long code block that shows the rest of it, and hides it again. */
   codeFold: Record<'show' | 'hide', string>;
-  /** Token catalog headings. */
   tokensTable: Record<'path' | 'context' | 'cssVar' | 'value' | 'ref', string>;
-  /** Props table caption and column headings; `required` labels a badge on the name and `default` labels a line under the description. `{name}` in the caption is the component name. */
   propsTable: Record<'caption' | 'name' | 'type' | 'required' | 'default' | 'description', string>;
-  /** Section names; a missing one keeps its English name from `siteGroups.ts`. */
   groups: Partial<Record<GroupId, string>>;
-  /** Link text by href; a missing one keeps its English text. Component, hook and pattern names (Button, useField, Combobox, ChipList) stay in English. */
   links: Partial<Record<SiteHref, string>>;
 };
 
@@ -643,7 +612,6 @@ const ko: Dictionary = {
 
 export const DICTIONARIES: Record<Locale, Dictionary> = { en, ko };
 
-/** SITE_GROUPS with section names, link text and hrefs in `locale`. Each link's third element is its child pages, localized the same way. */
 export function localizedGroups(locale: Locale) {
   const dict = DICTIONARIES[locale];
   const localize = ([href, label]: readonly [SiteHref, string, ...unknown[]]) => [localizePath(href, locale), dict.links[href] ?? label] as const;

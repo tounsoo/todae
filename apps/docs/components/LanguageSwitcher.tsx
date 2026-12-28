@@ -21,7 +21,6 @@ function subscribe(onChange: () => void) {
 const getSuffix = () => window.location.search + window.location.hash;
 const getServerSuffix = () => '';
 
-/** Links to the current page in each language, or to each home page with `toHome`. Each name is written in its own language. */
 export function LanguageSwitcher({ locale, toHome = false }: { locale: Locale; toHome?: boolean }) {
   // Null outside the app router, such as in a component test.
   const path = usePathname() ?? '/';

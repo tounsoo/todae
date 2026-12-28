@@ -16,7 +16,6 @@ class FakeResizeObserver {
   disconnect() {
     this.watched.clear();
   }
-  /** Reports a size for `targets`, as the browser would. */
   report(targets: Element[], inlineSize = 100) {
     const entries = targets.map((target) => ({
       target,

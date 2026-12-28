@@ -22,7 +22,6 @@ export type BreadcrumbsItemProps = {
   current?: boolean;
 } & ComponentPropsWithRef<'li'>;
 
-/** A CSS string literal for `text`: quotes, backslashes and control characters escaped. */
 function cssString(text: string): string {
   // Control characters are the point: CSS reads them differently from JS.
   // eslint-disable-next-line no-control-regex -- control characters are the point, because CSS reads them differently from JS
@@ -57,7 +56,6 @@ function Root({
   );
 }
 
-/** Item, with a separator glyph drawn before it in place of the separator text. The main entry passes it. */
 export function ItemWithGlyph({
   separatorGlyph,
   current = false,

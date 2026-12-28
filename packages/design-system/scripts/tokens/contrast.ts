@@ -18,14 +18,12 @@ export { apcaContrast, oklchToSrgb };
 
 type Oklch = { l: number; c: number; h: number; alpha: number };
 
-/** Paints `top` with its alpha over an opaque `bottom`, in gamma-encoded sRGB as browsers composite. */
 export function composite(top: Oklch, bottom: Rgb): Rgb {
   return compositeSrgb([...oklchToSrgb(top), top.alpha], bottom);
 }
 
 const CHANNEL_INDEX = { l: 0, c: 1, h: 2 } as const;
 
-/** The literal OKLCH a color token resolves to in one view of the graph. */
 function resolveOklch(path: string, view: Map<string, FlatToken>, stack: string[] = []): Oklch {
   if (stack.includes(path)) fail(`contrast: color "${path}" refers to itself through ${stack.join(' → ')}`);
   const token = view.get(path);
@@ -46,7 +44,6 @@ function resolveOklch(path: string, view: Map<string, FlatToken>, stack: string[
   return { l: channels[0]!, c: channels[1]!, h: channels[2]!, alpha };
 }
 
-/** The literal a number token resolves to in one view of the graph. */
 function resolveNumber(path: string, view: Map<string, FlatToken>, stack: string[]): number {
   if (stack.includes(path)) fail(`contrast: number "${path}" refers to itself through ${stack.join(' → ')}`);
   const token = view.get(path);
@@ -56,11 +53,6 @@ function resolveNumber(path: string, view: Map<string, FlatToken>, stack: string
   return token.value as number;
 }
 
-/**
- * APCA Lc of `fg` painted on `bg`. A translucent `fg` is composited over the
- * background. `bg` must be opaque, unless `over` names the opaque surface it
- * is composited over first.
- */
 export function contrastOf(fg: string, bg: string, view: Map<string, FlatToken>, over?: string): number {
   const back = resolveOklch(bg, view);
   let base: Rgb;
@@ -87,7 +79,6 @@ export type ContrastResult = Omit<ContrastPair, 'over'> & {
 /** A result with the view of the graph it was measured in and every token its colors read. */
 type Measured = { result: ContrastResult; view: Map<string, EntryToken>; reads: Set<string> };
 
-/** Every token `path`'s value reads, at any depth, `path` included. */
 function readsOf(path: string, view: Map<string, EntryToken>, out = new Set<string>()): Set<string> {
   if (out.has(path)) return out;
   out.add(path);
@@ -102,12 +93,6 @@ function readsOf(path: string, view: Map<string, EntryToken>, out = new Set<stri
   return out;
 }
 
-/**
- * Measures every declared contrast pair. Each pair runs once per combination
- * of the declaring modifier's contexts and every color-scheme modifier's
- * contexts, so a set's pairs are checked in light and dark too, and once per
- * `over` surface in each. Other modifiers stay at their defaults.
- */
 function measureContrast(entries: ResolvedEntry[]): Measured[] {
   const measured: Measured[] = [];
   for (const declaring of entries) {
@@ -162,10 +147,6 @@ export function contrastResults(entries: ResolvedEntry[]): ContrastResult[] {
 /** `todae` is true when the literal is in Todae's own token files, which a company overrides rather than edits. */
 type LightnessFix = { side: 'fg' | 'bg'; token: string; entry: string; from: number; to: number; lc: number; todae: boolean };
 
-/**
- * The token whose literal OKLCH holds the lightness `path` resolves to, or
- * null when its lightness is read from another channel.
- */
 function lightnessSource(path: string, view: Map<string, EntryToken>): string | null {
   const value = view.get(path)!.value;
   if (isRef(value)) return lightnessSource(pointerToPath(value.$ref, `Token "${path}"`), view);
@@ -175,13 +156,6 @@ function lightnessSource(path: string, view: Map<string, EntryToken>): string | 
   return ref.channel === 'l' ? lightnessSource(ref.path, view) : null;
 }
 
-/**
- * The lightness nearest the current one, in steps of 0.001, at which the
- * failing pair reaches its minimum and every pair that passes now still
- * does, changing only the token that holds `side`'s literal lightness; null
- * when there is none, and 'derived' when that lightness is read from another
- * channel. A token both sides read moves both, as it would in the file.
- */
 function lightnessFix(side: 'fg' | 'bg', failing: Measured, all: Measured[], todae: Set<EntryToken>): LightnessFix | 'derived' | null {
   const { result, view } = failing;
   const token = lightnessSource(result[side], view);
@@ -215,7 +189,6 @@ function lightnessFix(side: 'fg' | 'bg', failing: Measured, all: Measured[], tod
   }
 }
 
-/** Every token a measured pair's colors read, filled in once. */
 function guardReads(measured: Measured): Set<string> {
   const { result, view, reads } = measured;
   for (const path of [result.fg, result.bg, ...(result.over ? [result.over] : [])]) readsOf(path, view, reads);
@@ -228,11 +201,6 @@ function describeFix({ side, token, entry, from, to, lc, todae }: LightnessFix, 
   return `set the lightness of "${token}" (${where}) from ${from} to ${to}, for Lc ${lc.toFixed(1)}`;
 }
 
-/**
- * Fails with every contrast pair below its minimum, and for each the nearest
- * lightness of its fg or its bg that passes without failing another pair that
- * passes now, nearest first.
- */
 export function validateContrast(entries: ResolvedEntry[], todae: Set<EntryToken> = new Set()): void {
   const measured = measureContrast(entries);
   let previous = '';

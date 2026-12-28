@@ -24,40 +24,22 @@ export type TextRootProps = ServerTextRootProps & { tooltip?: boolean };
 // focus finds it cut until one finds it fits.
 const CUT_ATTR = 'data-todae-cut';
 
-/** The text of `el` as one line. innerText leaves out text that isn't rendered, such as `display: none`; jsdom has no innerText. */
 function fullText(el: HTMLElement): string {
   return (el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
-/**
- * Whether focus on `el` can show the tip of a cut text inside it: a tab stop
- * or a roving item that can take focus now, such as a link, a row or a menu
- * item. A container focused by script, such as a dialog or a skip link's
- * target, is neither. A roving item still has tabIndex -1 when it takes
- * focus, so it counts by its marker. An `aria-activedescendant` host, such as
- * a listbox, keeps focus while its active item moves, so it shows no tip
- * rather than the wrong one. Chromium gives an `a` without `href` tabIndex 0.
- */
 function isHolder(el: Element): boolean {
   if (!(el instanceof HTMLElement) || el.hasAttribute('aria-activedescendant')) return false;
   if (el instanceof HTMLAnchorElement && !el.hasAttribute('href')) return false;
   return (el.tabIndex >= 0 || el.hasAttribute('data-todae-roving')) && canFocusNow(el);
 }
 
-/** The nearest holder around `el`, so a parent tree item doesn't show its child's tip. */
 function holderOf(el: Element): Element | null {
   let node = el.parentElement;
   while (node && !isHolder(node)) node = node.parentElement;
   return node;
 }
 
-/**
- * Whether focus on `el` came from keys, so it shows the ring. Browsers ring
- * any focus on an editable element (`:read-write`), such as a contenteditable
- * Text, so a tap or click there rings too; there the last input is read as
- * well, so a press opens no tip, as it opens none for any tooltip, until a
- * key that has no Ctrl, Meta or Alt held.
- */
 function keyFocus(el: Element): boolean {
   return el.matches(':focus-visible') && !(el.matches(':read-write') && lastInputWasPointer());
 }
@@ -66,7 +48,6 @@ function isCut(el: HTMLElement): boolean {
   return el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
 }
 
-/** The full text of a clamped `el` when it is cut, or null when it fits. */
 function readCut(el: HTMLElement | null): string | null {
   return el && isCut(el) ? fullText(el) || null : null;
 }
@@ -147,12 +128,6 @@ type ClampTipProps = {
   waiting: RefObject<Waiting>;
 };
 
-/**
- * The tip of a clamped Text, after it, mounted only while a hover or keyboard
- * focus has found the text cut. Text.Root renders the same element with or
- * without it, so gaining a tip never remounts the text; Root reaches its hover
- * holds through `hoverRef`, and the hold that turned it on waits in `waiting`.
- */
 function ClampTip({ target, anchor, text, hoverRef, waiting }: ClampTipProps) {
   // Keyboard focus on the text, or on the nearest holder around it when this
   // is the text that focus on the holder found first.

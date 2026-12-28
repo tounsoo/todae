@@ -6,7 +6,6 @@ import { Field } from '../components/Field.js';
 import { Form, type FormErrors } from '../components/Form.js';
 import { Label } from '../components/Label.js';
 
-/** Renders, then lets the scopes read their controls: they do so in a microtask after each commit. */
 export async function mount(ui: ReactNode) {
   const result = render(ui);
   await settle();
@@ -31,7 +30,6 @@ export async function blur(el: HTMLElement) {
   });
 }
 
-/** Resets the form, then waits the task a control waits to learn whether a handler cancelled the reset. */
 export async function reset(form: HTMLFormElement) {
   await act(async () => {
     form.reset();
@@ -45,7 +43,6 @@ export async function submit(form: HTMLElement) {
   });
 }
 
-/** Every id an aria-describedby names must exist in the page. */
 export function expectNoDanglingIds() {
   for (const el of document.querySelectorAll('[aria-describedby]')) {
     for (const id of el.getAttribute('aria-describedby')!.split(/\s+/)) {

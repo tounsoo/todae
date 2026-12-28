@@ -32,7 +32,6 @@ export function oklchToSrgb({ l, c, h }: { l: number; c: number; h: number }): R
   ];
 }
 
-/** Paints `top` with its alpha over an opaque `bottom`, in gamma-encoded sRGB as browsers composite. */
 export function compositeSrgb(top: Readonly<Rgba>, bottom: Readonly<Rgb | Rgba>): Rgb {
   const alpha = top[3];
   return [0, 1, 2].map((i) => top[i]! * alpha + bottom[i]! * (1 - alpha)) as Rgb;

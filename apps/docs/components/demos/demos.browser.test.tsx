@@ -39,13 +39,6 @@ const APPEARANCES = ['light', 'dark'] as const;
 
 const OPEN_OVERLAY = 'dialog[open], :popover-open';
 
-/**
- * axe finds nothing, and no visible text paints below its APCA floor, in the
- * appearance showing. With `overlay`, an overlay has to be open, and the
- * contrast check has to have measured text in each open overlay that holds
- * text, so one still invisible at the start of its entry can't pass by being
- * skipped. The ColorPicker popover holds only sliders, so it has none.
- */
 async function expectAccessible(appearance: (typeof APPEARANCES)[number], { overlay = false } = {}) {
   expect(document.documentElement.getAttribute('data-appearance')).toBe(appearance);
   expect(await violations()).toEqual([]);
@@ -320,7 +313,6 @@ function openOverlay(): boolean {
   return document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], :popover-open') != null;
 }
 
-/** The Drilldown views an overlay shows: not hidden below the stack, not leaving it. */
 function shownViews(overlay: HTMLElement | null): HTMLElement[] {
   // A view is a labelled group that takes focus from script.
   return [...(overlay?.querySelectorAll<HTMLElement>('[role="group"][aria-label][tabindex="-1"]') ?? [])].filter(
@@ -330,13 +322,11 @@ function shownViews(overlay: HTMLElement | null): HTMLElement[] {
 
 const TOASTS = 'ol[aria-live] > li[data-entered]:not([data-todae-exiting])';
 
-/** The titles of the toasts the region shows, top to bottom. */
 function shownToastTitles(): string[] {
   // Toast.Title is the toast's first paragraph.
   return [...document.querySelectorAll(TOASTS)].map((toast) => toast.querySelector('p')?.textContent ?? '');
 }
 
-/** Dismisses every toast, one at a time, as the region brings held-back ones forward. */
 async function clearToasts() {
   // The region shows no toast until it goes live, a task after it mounts.
   await settle();

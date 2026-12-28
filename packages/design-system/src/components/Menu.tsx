@@ -244,7 +244,6 @@ function inside([x, y]: Point, area: readonly Point[]): boolean {
   return hit;
 }
 
-/** The pointer is still on its way to a submenu. Drops a grace that ran out or that the pointer left. */
 function inGrace(level: MenuLevelValue, event: PointerEvent<HTMLElement>): boolean {
   const grace = level.grace.current;
   if (!grace) return false;
@@ -454,10 +453,6 @@ function isContextKey(event: KeyboardEvent<HTMLElement>): boolean {
   return event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
 }
 
-/**
- * The box a key's request opens the menu below: that of `target` or its
- * nearest ancestor with one, unlike a `display: contents` wrapper.
- */
 function keyBox(target: Element): ContextOpen['box'] {
   let el: Element | null = target;
   while (el && el.getClientRects().length === 0) el = el.parentElement;
@@ -518,12 +513,6 @@ function ContextTrigger({ render, ref, onContextMenu, onKeyDown, ...props }: Men
   return render ? render(wire) : <div {...(wire as ComponentPropsWithRef<'div'>)} />;
 }
 
-/**
- * The box a context request put the menu at, in the top layer so its
- * viewport coordinates hold whatever transforms its ancestors have, and the
- * menu stays put if the element it came from goes away. It shows before the
- * menu, which can only anchor to what is earlier in the top layer.
- */
 function BoxAnchor({
   box,
   name,
@@ -926,9 +915,7 @@ function RadioItem({ children, value, closeOnSelect = false, ...props }: MenuRad
   );
 }
 
-/** How long the pointer rests on a Menu.SubmenuTrigger before its submenu opens, where no token says. */
 const SUBMENU_SHOW_DELAY_MS = 100;
-/** How long the pointer has to reach an open submenu across the items between, where no token says. */
 const SUBMENU_GRACE_MS = 300;
 
 type SubmenuContextValue = {
@@ -955,7 +942,6 @@ function useSubmenu(part: string): SubmenuContextValue {
   return ctx;
 }
 
-/** Whether `el` reads right to left, so the arrow keys toward the line's start and end swap. */
 function isRtl(el: Element): boolean {
   return getComputedStyle(el).direction === 'rtl';
 }

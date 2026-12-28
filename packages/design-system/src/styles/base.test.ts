@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 const base = readFileSync(join(import.meta.dirname, 'base.css'), 'utf8');
 const todae = readFileSync(join(import.meta.dirname, 'todae.css'), 'utf8');
 
-/** Splits a selector list on the commas that are not inside parentheses. */
 function splitTopLevel(list: string): string[] {
   const parts: string[] = [];
   let depth = 0;
@@ -23,7 +22,6 @@ function splitTopLevel(list: string): string[] {
   return parts;
 }
 
-/** Every style rule's selector list, with comments and at-rule preludes left out. */
 function selectors(css: string): string[] {
   const out: string[] = [];
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');

@@ -1,11 +1,6 @@
 import type { Metadata } from 'next';
 import type { ComponentType } from 'react';
 
-/**
- * Every English page except the home page, by slug. A locale serves one of
- * these, under an "untranslated" notice, until it has its own page. Add a
- * line here when you add a docs page; a test fails until you do.
- */
 export const ENGLISH_PAGES: Record<string, () => Promise<{ default: ComponentType; metadata?: Metadata }>> = {
   'alert': () => import('../../app/(en)/alert/page.mdx'),
   'attachment': () => import('../../app/(en)/attachment/page.mdx'),

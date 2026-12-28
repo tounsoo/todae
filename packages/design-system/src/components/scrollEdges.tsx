@@ -50,20 +50,6 @@ function px(value: string): number {
   return Number.parseFloat(value) || 0;
 }
 
-/**
- * Arrows at each edge of a scroller where its content is cut off. Render it as
- * the scroller's first child: a sticky box of no size keeps the arrows on the
- * scroller's edges while its content moves, in block and flex layouts. An
- * arrow shows only while there is more to scroll toward its edge, and a mouse
- * or pen resting on it scrolls that way, faster the longer it rests. Touch
- * and keys scroll as before, so the arrows are hidden from assistive
- * technology and never take focus.
- *
- * An overlay passes `active` as its open state, so a closed one does no
- * work: the rail mounts on its first open, and it measures and watches only
- * while open. On close it stops where it is, so the arrows fade out with the
- * overlay as they were.
- */
 export function ScrollEdges({ axis, active = true }: { axis: ScrollAxis; active?: boolean }) {
   const rail = useRef<HTMLSpanElement>(null);
   const { chevron } = useGlyphs();

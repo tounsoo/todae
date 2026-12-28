@@ -75,7 +75,6 @@ function MultiCreateBox({ onChange }: { onChange?: (value: string[]) => void } =
   );
 }
 
-/** Runs `run` with Vitest's unhandled-rejection listeners set aside, and returns the reasons it left unhandled. */
 async function captureUnhandled(run: () => Promise<unknown>): Promise<unknown[]> {
   const reasons: unknown[] = [];
   const listeners = process.listeners('unhandledRejection');
@@ -94,7 +93,6 @@ async function captureUnhandled(run: () => Promise<unknown>): Promise<unknown[]>
   return reasons;
 }
 
-/** Runs `run` with a `reportError` the page would have, and returns what it reported and what it left unhandled. */
 async function captureReported(run: () => Promise<unknown>): Promise<{ reported: unknown[]; unhandled: unknown[] }> {
   const reportError = vi.fn();
   vi.stubGlobal('reportError', reportError);
@@ -821,7 +819,6 @@ describe('useCombobox sheet props', () => {
 });
 
 describe('useCombobox dialog presentation', () => {
-  /** A palette whose input sits in a `<dialog>` that stays open while it closes, as Dialog does. */
   function DialogBox({
     onValueChange,
     onReady,

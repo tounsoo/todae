@@ -1,16 +1,9 @@
 import { apcaContrast, compositeSrgb, type Rgb, type Rgba } from '../color/apca.js';
 
-/**
- * The APCA floors painted text has to reach: Lc 60 for text below 24px (or
- * below 18.67px when bold), the content-text floor of the token contrast pairs
- * in `tokens/resolver.json`, and Lc 45 above that, the floor the pairs keep for
- * large type and accent text.
- */
 export const PAINTED_TEXT_MIN = { text: 60, large: 45 } as const;
 
 let context: CanvasRenderingContext2D | null = null;
 
-/** Any CSS color the browser computes (rgb, oklch, color-mix results) as gamma-encoded sRGB in [0, 1] with alpha. */
 function toRgba(color: string): Rgba {
   if (!context) {
     const canvas = document.createElement('canvas');
@@ -35,11 +28,6 @@ function toRgba(color: string): Rgba {
   return [r! / 255, g! / 255, b! / 255, a! / 255];
 }
 
-/**
- * The background `el` paints its text on: its own background color and each
- * ancestor's, composited from the first opaque one up. Background images are
- * left out, so the Example frame's dot grid reads as its surface color.
- */
 function backdropOf(el: Element): Rgb | null {
   const layers: Rgba[] = [];
   for (let node: Element | null = el; node; node = node.parentElement) {
@@ -55,7 +43,6 @@ function backdropOf(el: Element): Rgb | null {
   return null;
 }
 
-/** An ancestor that fades its subtree, such as a dimmed or animating part: its painted color is not the computed one. */
 function faded(el: Element): boolean {
   for (let node: Element | null = el; node; node = node.parentElement) {
     if (Number.parseFloat(getComputedStyle(node).opacity) < 1) return true;
@@ -83,20 +70,8 @@ function describe(el: Element): string {
   return `${el.tagName.toLowerCase()}${classes} "${text.slice(0, 30)}"`;
 }
 
-/** What `paintedContrast` found: each text below its floor, and every element whose text it measured. */
 export type PaintedContrast = { low: string[]; checked: Element[] };
 
-/**
- * Measures each element under `root` whose own visible text paints on an
- * opaque background, and lists those below their APCA floor, in whatever
- * appearance is showing. `checked` lets a test prove the part it opened was
- * measured, not skipped as hidden or still fading in.
- * The token build checks declared token pairs; this checks what components
- * actually paint, so a part that pairs tokens the contract never declared, or
- * a theme that only one appearance gets wrong, still fails. Disabled text is
- * exempt, as WCAG and APCA exempt it, and so is text under a fading ancestor,
- * whose painted color is not its computed one.
- */
 export function paintedContrast(root: ParentNode = document.body): PaintedContrast {
   const low: string[] = [];
   const checked: Element[] = [];

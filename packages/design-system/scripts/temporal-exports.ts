@@ -16,7 +16,6 @@ import ts from 'typescript';
 const root = join(import.meta.dirname, '..');
 
 export type TemporalExports = { values: string[]; reads: string[] };
-/** The code to read: the package's own by default, or a test fixture's. */
 export type TemporalSource = { srcDir: string; indexFile: string };
 const PACKAGE_SOURCE: TemporalSource = { srcDir: join(root, 'src'), indexFile: join(root, 'src', 'index.ts') };
 
@@ -30,7 +29,6 @@ function program(indexFile: string) {
   return ts.createProgram([indexFile], options);
 }
 
-/** The symbol of `X` or of part `X.Y` of the main entry. */
 function exportSymbol(checker: ts.TypeChecker, source: ts.SourceFile, name: string): ts.Symbol | undefined {
   const [head, part] = name.split('.');
   const module = checker.getSymbolAtLocation(source)!;
@@ -45,7 +43,6 @@ function resolve(checker: ts.TypeChecker, symbol: ts.Symbol) {
   return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 }
 
-/** True when the type, through its signatures, members, unions and type arguments declared in the package, holds a Temporal type. */
 function holdsTemporal(checker: ts.TypeChecker, start: ts.Type, at: ts.Node, inSource: InSource): boolean {
   const seen = new Set<ts.Type>();
   const visit = (type: ts.Type): boolean => {
@@ -74,7 +71,6 @@ function holdsTemporal(checker: ts.TypeChecker, start: ts.Type, at: ts.Node, inS
   return visit(start);
 }
 
-/** True when code reachable from the declarations reads the global Temporal at run time. */
 function readsTemporal(checker: ts.TypeChecker, declarations: readonly ts.Declaration[], inSource: InSource): boolean {
   const seen = new Set<ts.Node>();
   const queue: ts.Node[] = declarations.filter(inSource);
@@ -114,7 +110,6 @@ function readsTemporal(checker: ts.TypeChecker, declarations: readonly ts.Declar
   return false;
 }
 
-/** The meta names whose exports hold or read Temporal, each list sorted. */
 export function temporalExports(metas: readonly { name: string }[], code: TemporalSource = PACKAGE_SOURCE): TemporalExports {
   const inSource: InSource = (node) => node.getSourceFile().fileName.startsWith(code.srcDir);
   const built = program(code.indexFile);

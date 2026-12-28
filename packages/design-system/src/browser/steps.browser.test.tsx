@@ -9,7 +9,6 @@ function markerOf(item: HTMLElement): DOMRect {
   return item.querySelector('[aria-hidden="true"]')!.getBoundingClientRect();
 }
 
-/** The line drawn after an item, joining its marker to the next one. */
 function lineOf(item: HTMLElement): { top: number; bottom: number; centre: number; width: number } {
   const style = getComputedStyle(item, '::after');
   const box = item.getBoundingClientRect();

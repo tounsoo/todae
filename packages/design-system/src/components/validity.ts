@@ -20,7 +20,6 @@ export type FormFieldError = { kind: ValidityKind; message: string };
 /** The native form controls that take part in constraint validation. */
 export type ValidityCarrier = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
-/** Matches what the browser lets take part in constraint validation; `willValidate` says whether this one does now. */
 export function isValidityCarrier(node: EventTarget | null): node is ValidityCarrier {
   return node instanceof HTMLInputElement || node instanceof HTMLSelectElement || node instanceof HTMLTextAreaElement;
 }
@@ -41,23 +40,19 @@ const valueInputs = /* @__PURE__ */ new WeakMap<ValidityCarrier, ValueInputEntry
 // The kind Todae's own custom message on a value input stands for, such as a typed input's unreadable text or a range out of bounds, so Form.Root reports it as the native flag would be.
 const customKinds = /* @__PURE__ */ new WeakMap<ValidityCarrier, { message: string; kind: ValidityKind }>();
 
-/** Records, or with null forgets, which kind Todae's custom `message` on `el` stands for. */
 export function markCustomKind(el: ValidityCarrier, mark: { message: string; kind: ValidityKind } | null): void {
   if (mark) customKinds.set(el, mark);
   else customKinds.delete(el);
 }
 
-/** Makes `el` a value input. */
 export function registerValueInput(el: ValidityCarrier, entry: ValueInputEntry): void {
   valueInputs.set(el, entry);
 }
 
-/** The element focus goes to for a control: its field's visible control for a value input, else itself. */
 export function focusTargetFor(el: ValidityCarrier): HTMLElement {
   return valueInputs.get(el)?.owner() ?? el;
 }
 
-/** What a person reaches for a control, and whether they can: a value input is hidden, so it is its field's control, which must be enabled too. */
 export function reachTarget(el: ValidityCarrier): { target: HTMLElement; disabled: boolean } {
   const target = focusTargetFor(el);
   return { target, disabled: el.matches(':disabled') || target.matches(':disabled') };
@@ -120,11 +115,6 @@ function message(el: ValidityCarrier, kind: Exclude<ValidityKind, 'server'>, str
   }
 }
 
-/**
- * The first failed flag of the control's `validity`, as Todae's words in the
- * page's language. A `customError` keeps the control's own `validationMessage`.
- * Null when the control is valid or barred from validation.
- */
 export function describeValidity(el: ValidityCarrier, strings: Strings): FormFieldError | null {
   if (!el.willValidate || el.validity.valid) return null;
   // Todae's own message keeps its words, already in the page's language, and says the kind it stands for. It comes before the native flags, which read the value last committed: text that says no value is not a missing value.

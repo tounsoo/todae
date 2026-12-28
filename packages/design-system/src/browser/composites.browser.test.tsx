@@ -15,7 +15,6 @@ import { useField } from '../components/useField.js';
 import { useRovingFocus } from '../hooks/useRovingFocus.js';
 import { settle } from '../test/settle.js';
 
-/** A day button's name: it is named by its content, the date, and its number is hidden from that name. */
 function dayName(day: Element | null | undefined) {
   if (!day) return null;
   const copy = day.cloneNode(true) as Element;

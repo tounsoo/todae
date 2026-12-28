@@ -53,7 +53,6 @@ const spaceWords = (text: string) =>
 
 const split = (text: string) => spaceWords(normalize(text));
 
-/** The words and numbers of typed text, normalized, split where `split` splits them. */
 export const splitWords = (text: string) => split(text).split(' ').filter(Boolean);
 
 function localeTime(locale: string | undefined): LocaleTime {

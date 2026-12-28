@@ -107,11 +107,6 @@ export function useField(): UseFieldResult {
   return useFieldControl({ role: 'control' });
 }
 
-/**
- * useField for a part with its own `role` in the field, as the pickers have,
- * and a picker's `toggle`, which a press on the shell calls. Not exported from
- * the package.
- */
 export function useFieldControl({ role, toggle }: { role: FieldControlRole; toggle?: () => void }): UseFieldResult {
   const ctx = useFieldContext();
   const { registry } = ctx;

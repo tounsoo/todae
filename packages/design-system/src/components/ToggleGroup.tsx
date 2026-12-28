@@ -281,7 +281,6 @@ function clearRowMarks(container: HTMLElement, itemClass: string) {
 
 type RowMark = { item: HTMLElement; start: boolean; end: boolean };
 
-/** The first and last item of each line, once the group has wrapped. One line stays unmarked. */
 function planWrappedRows(container: HTMLElement, itemClass: string): RowMark[] {
   const items = rowItems(container, itemClass);
   const rows: HTMLElement[][] = [];

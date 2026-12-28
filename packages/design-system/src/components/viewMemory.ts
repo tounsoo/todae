@@ -18,7 +18,6 @@ export type ViewMemory = {
   clear: () => void;
 };
 
-/** A Drilldown's memory of the triggers that pushed and of the views it covered while they showed. */
 export function createViewMemory(): ViewMemory {
   const covered = new Map<string, Covered>();
   const triggers = new Map<string, { trigger: HTMLElement; holder: string }>();

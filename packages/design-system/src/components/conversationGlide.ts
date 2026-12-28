@@ -9,7 +9,6 @@ const MIN_STEP = 4;
 // imports nothing from Todae keeps nothing of this module.
 const FRAMES_PER_MS = 0.06;
 
-/** How far to move in a frame `ms` long, with `left` pixels to the end. */
 export function glideStep(left: number, ms: number): number {
   const frames = ms * FRAMES_PER_MS;
   const share = 1 - (1 - SHARE) ** frames;

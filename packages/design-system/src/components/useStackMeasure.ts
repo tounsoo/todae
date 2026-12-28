@@ -1,14 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
 
-/**
- * Stack offsets from each toast's own height, as CSS variables on the list
- * and its items, so the stack layout needs no measuring of its own:
- * `--toast-index`, `--toast-offset`, `--toast-front-height` and
- * `--toast-count`. Read from the toast inside each item, which the collapsed
- * layout clips to the front toast's height but never squeezes; an observer
- * reads it again as the stack narrows and widens it. `listKey` changes with
- * the items, which the observer doesn't see. Returns the list's ref.
- */
 export function useStackMeasure(listKey: string): (list: HTMLOListElement | null) => void {
   const [list, setList] = useState<HTMLOListElement | null>(null);
   useLayoutEffect(() => {

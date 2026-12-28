@@ -9,11 +9,6 @@ const NUMERIC = { year: 'numeric', month: 'numeric', day: 'numeric', calendar: '
 
 const separators = /* @__PURE__ */ new Map<string, string>();
 
-/**
- * What the locale writes between the two dates of a range, such as ` – ` in
- * en-US and ` ~ ` in ko, read from a range over two years so no part of the
- * dates is shared.
- */
 function separatorFor(locale: string | undefined): string {
   const key = locale ?? '';
   const cached = separators.get(key);

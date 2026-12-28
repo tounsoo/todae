@@ -1,10 +1,3 @@
-/**
- * Public hooks that apps call on their own, without a todae component that
- * wraps them. Each case wires its hook to plain HTML where the hook allows, so
- * the numbers are the hook's own cost, and its id starts with `use-`. A hook
- * that only reaches apps through one component points at that component's
- * cases with `via`.
- */
 import {
   Checkbox,
   Chip,
@@ -62,7 +55,6 @@ const PLANS: ComboboxOption[] = [
   { value: 'enterprise', label: 'Enterprise' },
 ];
 
-/** A closed single-select combobox with Field, Popover and OptionList, and a plain label. */
 function ComboboxItem({ index, tick }: ItemProps) {
   const cb = useCombobox({ options: PLANS, presentation: 'popover' });
   return (
@@ -84,7 +76,6 @@ function ComboboxItem({ index, tick }: ItemProps) {
   );
 }
 
-/** A three-button toolbar of plain buttons. */
 function RovingFocusItem({ index, tick }: ItemProps) {
   const roving = useRovingFocus({ orientation: 'horizontal' });
   return (
@@ -104,7 +95,6 @@ function RovingFocusItem({ index, tick }: ItemProps) {
 
 const noop = () => {};
 
-/** A plain button with its own keyboard shortcut. */
 function HotkeyItem({ index, tick }: ItemProps) {
   const keys = ['Control+K', 'Meta+K'];
   useHotkey(keys, noop);
@@ -115,7 +105,6 @@ function HotkeyItem({ index, tick }: ItemProps) {
   );
 }
 
-/** A paragraph that highlights a search term, under its own highlight name as the docs ask. */
 function HighlightItem({ index, tick }: ItemProps) {
   const found = useHighlight({ name: `bench-search-${index}`, query: 'invoice' });
   return (
@@ -125,7 +114,6 @@ function HighlightItem({ index, tick }: ItemProps) {
   );
 }
 
-/** A name with a Rename button that opens a plain input in place. */
 function InlineEditItem({ index, tick }: ItemProps) {
   const [name, setName] = useState(`Report ${index}`);
   const edit = useInlineEdit({ value: name, onCommit: setName });
@@ -151,7 +139,6 @@ function InlineEditItem({ index, tick }: ItemProps) {
   );
 }
 
-/** Sets a controlled input's or textarea's value the way typing does, so React sees the change. */
 function typeInto(element: HTMLInputElement | HTMLTextAreaElement, value: string) {
   const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(prototype, 'value')!.set!.call(element, value);
@@ -162,7 +149,6 @@ function typeInto(element: HTMLInputElement | HTMLTextAreaElement, value: string
 const key = (target: Element, name: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
 
-/** A button that announces a saved message. */
 function AnnouncerItem({ index, tick }: ItemProps) {
   const announce = useAnnouncer();
   return (
@@ -206,7 +192,6 @@ function AppearanceCase({ copies, tick }: CaseProps) {
   );
 }
 
-/** A tag field whose chips and input value come from the hook. */
 function ChipFieldItem({ index, tick }: ItemProps) {
   const field = useChipField({ initialChips: ['react'] });
   return (
@@ -220,7 +205,6 @@ let tagCount = 0;
 
 const SKILLS = ['design systems', 'accessibility', 'typography', 'motion', 'research', 'prototyping'];
 
-/** A row of chips folded to one line, with the measure row the docs ask for. */
 function ChipListItem({ index, tick }: ItemProps) {
   const { listRef, measureRef, visible, hidden, measured } = useChipList({ chips: SKILLS, maxRows: 1 });
   const { moreChips } = useStrings();
@@ -269,7 +253,6 @@ function useClipboardStub() {
   }, []);
 }
 
-/** A copy button for a command, with its result beside it. */
 function ClipboardItem({ index, tick }: ItemProps) {
   useClipboardStub();
   const { copy, status } = useClipboard();
@@ -284,7 +267,6 @@ function ClipboardItem({ index, tick }: ItemProps) {
   );
 }
 
-/** A filter with a value prop, a default and a change callback, owned by its parent. */
 function Filter({ value, onValueChange }: { value?: string; onValueChange?: (next: string) => void }) {
   const [current, change] = useControlledState(value, 'all', onValueChange);
   return (
@@ -305,7 +287,6 @@ function ControlledStateItem({ index, tick }: ItemProps) {
   );
 }
 
-/** The densities the provider and its readers pass along. */
 function DensityReader({ index, tick }: ItemProps) {
   const density = useDensity();
   return (
@@ -325,7 +306,6 @@ function DensityCase({ copies, tick }: CaseProps) {
   );
 }
 
-/** The motion preset the provider and its readers pass along. */
 function MotionReader({ index, tick }: ItemProps) {
   const motion = useMotion();
   return (
@@ -352,7 +332,6 @@ function dropEvent(type: string, files: File[]) {
   });
 }
 
-/** A label that takes images by drop, with the names it took beside it. */
 function DropzoneItem({ index, tick }: ItemProps) {
   const [names, setNames] = useState<string[]>([]);
   const zone = useDropzone({
@@ -370,7 +349,6 @@ function DropzoneItem({ index, tick }: ItemProps) {
   );
 }
 
-/** A custom rating joined to Field.Root, as the docs show. */
 function Stars({ value, onChange }: { value: number; onChange: (value: number) => void }) {
   const field = useField();
   const { disabled } = field;
@@ -408,7 +386,6 @@ function FieldItem({ index, tick }: ItemProps) {
   );
 }
 
-/** Two sets of buttons that hand focus to the button that replaces them. */
 function FocusHandoffItem({ index, tick }: ItemProps) {
   const [answer, setAnswer] = useState<'allowed' | null>(null);
   const allow = useRef<HTMLButtonElement>(null);
@@ -466,7 +443,6 @@ const MENTION_TRIGGERS: MentionTrigger[] = [
   },
 ];
 
-/** A message box that suggests people after @. */
 function MentionsItem({ index, tick }: ItemProps) {
   const mentions = useMentions({ triggers: MENTION_TRIGGERS });
   return (
@@ -485,7 +461,6 @@ function MentionsItem({ index, tick }: ItemProps) {
   );
 }
 
-/** A dialog of the app's own, in the modal stack. */
 function ModalLayerItem({ index, tick }: ItemProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
@@ -513,7 +488,6 @@ function ModalLayerItem({ index, tick }: ItemProps) {
 
 const CHANNELS = ['general', 'design', 'releases', 'support'];
 
-/** A list of rows, each dragged by its own handle. */
 function ReorderItem({ index, tick }: ItemProps) {
   const [channels, setChannels] = useState(CHANNELS);
   const reorder = useReorder({
@@ -543,7 +517,6 @@ const LANES = [
   ['releases', 'support'],
 ];
 
-/** One lane of a ReorderGroupItem: a list in the group, with its own handles. */
 function Lane({ lane, rows, group, move }: { lane: number; rows: string[]; group: ReorderGroup<number>; move: (from: ReorderPlace<number>, to: ReorderPlace<number>) => void }) {
   const reorder = useReorder({ group, list: lane, onMove: (from, to) => move({ list: lane, index: from }, { list: lane, index: to }) });
   return (
@@ -560,7 +533,6 @@ function Lane({ lane, rows, group, move }: { lane: number; rows: string[]; group
   );
 }
 
-/** Two lists in one group, so a row can move from one to the other. */
 function ReorderGroupItem({ index, tick }: ItemProps) {
   const [lanes, setLanes] = useState(LANES);
   const move = (from: ReorderPlace<number>, to: ReorderPlace<number>) =>
@@ -579,7 +551,6 @@ function ReorderGroupItem({ index, tick }: ItemProps) {
   );
 }
 
-/** Mouse down on the first lane's first handle, then drag it to the lower half of the other lane's last row and drop. */
 function dragToOtherLane(container: HTMLElement) {
   const handle = first<HTMLElement>(container, '[data-bench-handle]');
   const lanes = handle.closest('[role="group"]')!.querySelectorAll('ol');
@@ -602,7 +573,6 @@ function dragToOtherLane(container: HTMLElement) {
   drag('drop', target, box.top + box.height * 0.75);
 }
 
-/** Mouse down on the first row's handle, then drag it to the lower half of the third row and drop. */
 function dragFirstRowDown(container: HTMLElement) {
   const handle = first<HTMLElement>(container, '[data-bench-handle]');
   const rows = handle.closest('ol')!.querySelectorAll('li');
@@ -634,13 +604,11 @@ const SLOTS: Slot[] = [
   { id: 'forms', at: { lane: 'side', start: 30, end: 75 } },
 ];
 
-/** Where a drag would put a slot in one lane, read with useLaneDragState. */
 function LanePreview({ drag, lane }: { drag: UseLaneDragResult['drag']; lane: string }) {
   const to = useLaneDragState(drag, (state) => (state?.to?.lane === lane ? state.to : null));
   return to ? <span data-bench-preview>{`${to.start} to ${to.end}`}</span> : null;
 }
 
-/** Two lanes over a 240-unit day with three slots, each with a move handle, and a preview in each lane. */
 function LaneBoardItem({ index, tick }: ItemProps) {
   const [slots, setSlots] = useState(SLOTS);
   const lanes = useLaneDrag({
@@ -677,7 +645,6 @@ function LaneBoardItem({ index, tick }: ItemProps) {
   );
 }
 
-/** Presses the first slot's handle and drags it, in steps, to a free place in the other lane, then drops it. */
 function dragSlotToOtherLane(container: HTMLElement) {
   const handle = first<HTMLElement>(container, '[data-bench-handle]');
   const lanes = handle.closest('[role="group"]')!.querySelectorAll('[data-bench-lane]');
@@ -694,7 +661,6 @@ function dragSlotToOtherLane(container: HTMLElement) {
 
 const FILES = ['report.pdf', 'budget.xlsx', 'notes.txt', 'logo.svg', 'deck.pptx'];
 
-/** A file list with a select-all box and a box for each row. */
 function SelectionItem({ index, tick }: ItemProps) {
   const selection = useSelection({ keys: FILES });
   return (
@@ -709,7 +675,6 @@ function SelectionItem({ index, tick }: ItemProps) {
   );
 }
 
-/** The presentation a combobox would pick here. */
 function SheetPresentationItem({ index, tick }: ItemProps) {
   const { presentation } = useSheetPresentation();
   return (

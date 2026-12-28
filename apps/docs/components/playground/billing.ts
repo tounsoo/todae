@@ -1,26 +1,17 @@
-/**
- * The playground preview's billing app: made-up invoices and what can happen to them.
- * State lives in the page, nothing is sent anywhere, and a reload starts over.
- */
-
 export type InvoiceStatus = 'draft' | 'due' | 'overdue' | 'paid';
 
-/** Where Move to files an invoice. Null is the main list. */
 export type Folder = 'review' | 'disputed';
 
 export type Invoice = {
   id: string;
   customer: string;
-  /** In the locale's currency, in whole units with cents as decimals. */
   amount: number;
-  /** An ISO date, such as 2026-10-02. */
   due: string;
   status: InvoiceStatus;
   flagged: boolean;
   folder: Folder | null;
 };
 
-/** One line in the Activity card, newest first. */
 export type ActivityEntry =
   | { kind: 'paid'; id: string; customer: string }
   | { kind: 'reminded'; id: string; customer: string }
@@ -31,7 +22,6 @@ export type ActivityEntry =
 
 export type BillingState = {
   invoices: readonly Invoice[];
-  /** Archived invoices, kept so Undo can put one back where it was. */
   archived: readonly { invoice: Invoice; index: number }[];
   activity: readonly ActivityEntry[];
 };
@@ -139,7 +129,6 @@ export function billingReducer(state: BillingState, action: BillingAction): Bill
   }
 }
 
-/** Paid money, money still owed, and how many invoices are late. */
 export function totals(invoices: readonly Invoice[]) {
   let paid = 0;
   let open = 0;
@@ -172,7 +161,6 @@ export function sortInvoices(invoices: readonly Invoice[], sort: Sort): Invoice[
   return [...invoices].sort((a, b) => (sort.direction === 'ascending' ? order(a, b) : order(b, a)));
 }
 
-/** The next free invoice number after the highest one there is, archived ones included. */
 export function nextInvoiceId(state: BillingState): string {
   const all = [...state.invoices, ...state.archived.map((entry) => entry.invoice)];
   const highest = Math.max(0, ...all.map((invoice) => Number(invoice.id.replace(/\D/g, '')) || 0));

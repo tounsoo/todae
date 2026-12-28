@@ -11,7 +11,6 @@ function Themed({ children }: { children: ReactNode }) {
   );
 }
 
-/** An icon as a library renders one: an svg with its own size attributes. */
 function LibraryIcon({ testId }: { testId?: string }) {
   return (
     <svg data-testid={testId} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">

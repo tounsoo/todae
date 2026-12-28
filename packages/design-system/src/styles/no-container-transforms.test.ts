@@ -12,7 +12,6 @@ const sheets = [
 
 const MOVES = new Set(['transform', 'translate', 'scale', 'rotate']);
 
-/** Splits a selector list on the commas that are not inside parentheses. */
 function splitTopLevel(list: string): string[] {
   const parts: string[] = [];
   let depth = 0;
@@ -34,11 +33,9 @@ type Block = { prelude: string };
 
 const isKeyframes = (prelude: string) => /^@(?:-[a-z]+-)?keyframes\b/.test(prelude);
 
-/** The pseudo-elements that hold none of the element's own children. */
 const LEAF_PSEUDO =
   /::(?:-[a-z]+-)?(?:before|after|backdrop|marker|placeholder|selection|file-selector-button|first-letter|first-line)$/;
 
-/** The last compound of a selector: what it styles. */
 function subject(selector: string): string {
   let depth = 0;
   let start = 0;
@@ -51,7 +48,6 @@ function subject(selector: string): string {
   return selector.slice(start);
 }
 
-/** The list inside a compound that is only :where(…) or :is(…), else null. */
 function wrappedIn(compound: string): string | null {
   const open = /^:(?:where|is)\(/.exec(compound);
   if (!open) return null;
@@ -65,13 +61,6 @@ function wrappedIn(compound: string): string | null {
   return null;
 }
 
-/**
- * A selector whose subject has no element inside it that could be a trigger:
- * a pseudo-element such as ::before or ::backdrop, a <progress>, which
- * renders none of its children, or a [data-todae-glyph] wrapper, which holds
- * only an aria-hidden glyph. :where() and :is() are looked through; any
- * other functional pseudo-class, such as :has(progress), is not the subject.
- */
 function isLeaf(part: string): boolean {
   const compound = subject(part.trim());
   if (LEAF_PSEUDO.test(compound)) return true;
@@ -80,7 +69,6 @@ function isLeaf(part: string): boolean {
   return /^(?:progress(?![\w-])|\[data-todae-glyph\])/.test(compound);
 }
 
-/** Walks the sheet, calling `visit` with each declaration and the blocks it is in, outermost first. */
 function walk(css: string, visit: (text: string, stack: readonly Block[]) => void): void {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const stack: Block[] = [];
@@ -98,13 +86,11 @@ function walk(css: string, visit: (text: string, stack: readonly Block[]) => voi
   }
 }
 
-/** A declaration's property, without a vendor prefix, and its value. */
 function parse(text: string): { property: string; value: string } | null {
   const match = /^\s*(?:-[a-z]+-)?([a-z-]+)\s*:([\s\S]*)$/.exec(text);
   return match ? { property: match[1]!, value: match[2]!.trim() } : null;
 }
 
-/** The names of the @keyframes in `css` that have a transform-like declaration. */
 function movingKeyframes(css: string): Set<string> {
   const moving = new Set<string>();
   walk(css, (text, stack) => {
@@ -117,34 +103,18 @@ function movingKeyframes(css: string): Set<string> {
   return moving;
 }
 
-/** A sheet can run keyframes another sheet defines, so collect them from every sheet. */
 const MOVING_KEYFRAMES = new Set(sheets.flatMap(({ css }) => [...movingKeyframes(css)]));
 
-/** Whether every selector in `prelude` styles an overlay only before it has entered, or as it exits. */
 function notEnteredOnly(prelude: string): boolean {
   return splitTopLevel(prelude).every((part) => subject(part.trim()).includes(':not([data-entered])'));
 }
 
-/**
- * A scale a popover only has on its way in or out: the style it shows with
- * before it has entered, which it also shrinks back to as it closes. An open
- * popover is never scaled, and a tooltip that opens while its trigger still
- * scales waits for it to settle (transformsSettling), so no tip is placed
- * against a box that is still moving.
- */
 function isOpenCloseScale(property: string, stack: readonly Block[]): boolean {
   if (property !== 'scale') return false;
   const rule = [...stack].reverse().find((b) => !b.prelude.startsWith('@'));
   return rule !== undefined && notEnteredOnly(rule.prelude);
 }
 
-/**
- * A scale a Button root has only while it is pressed (button.base.motion.press.scale).
- * A button holds no other interactive content, so no trigger sits inside it,
- * and a tip anchored to the button itself follows its drawn box, keeping its
- * gap (opt-in-motion.browser.test.tsx). Only Button's sheet passes `pressScale`, so another sheet's :active
- * scale still fails.
- */
 function isPressScale(property: string, stack: readonly Block[]): boolean {
   if (property !== 'scale') return false;
   const rule = [...stack].reverse().find((b) => !b.prelude.startsWith('@'));
@@ -157,12 +127,6 @@ function isPressScale(property: string, stack: readonly Block[]): boolean {
   );
 }
 
-/**
- * Every transform-like declaration on an element that could hold a trigger,
- * as "selector { declaration }": outside @keyframes, or an animation that
- * runs @keyframes with one. A popover's open and close scale is allowed, and
- * with `pressScale`, a pressed Button's scale.
- */
 function containerMoves(css: string, moving = movingKeyframes(css), { pressScale = false } = {}): string[] {
   const out: string[] = [];
   walk(css, (text, stack) => {

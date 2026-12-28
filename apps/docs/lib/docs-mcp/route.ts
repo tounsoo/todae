@@ -30,7 +30,6 @@ import { getComponent, getDocsPage, listComponents, whenToUse } from './tools';
 import { RELEASE } from '../version';
 
 const name = z.string().trim().min(1).max(80);
-/** The longest file name build_tokens takes. */
 const MAX_FILE_NAME = 200;
 const pageQuery = z.string().trim().min(1).max(300);
 const sectionName = z.string().trim().min(1).max(160).optional();
@@ -41,7 +40,6 @@ const tokenPath = z.string().trim().min(1).max(120);
 const contextName = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/).max(40);
 const oklch = z.tuple([z.number().min(0).max(1), z.number().min(0).max(0.5), z.number().min(0).max(360)]);
 const colorMap = z.record(tokenPath, oklch);
-/** Token values by path, each a DTCG `$value` or a `$ref` alias; the token build checks each against its type. */
 const tokenValues = z.record(tokenPath, z.union([z.number(), z.string(), z.array(z.unknown()), z.record(z.string(), z.unknown())]));
 const version = z.string().trim().regex(VERSION_RE, 'Use a version such as 0.2.0');
 
@@ -331,17 +329,12 @@ function jsonRpcError(status: number, code: number, message: string, id: string 
   return Response.json({ jsonrpc: '2.0', error: { code, message }, id }, { status, headers: { 'cache-control': NO_STORE } });
 }
 
-/** The id of a body that is one JSON-RPC request, so an error about it can name it; a batch gets null. */
 function requestId(body: unknown): string | number | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const { id } = body as { id?: unknown };
   return typeof id === 'string' || typeof id === 'number' ? id : null;
 }
 
-/**
- * The MCP endpoint's GET and POST. `run` runs the token builds of build_tokens and scaffold_design_system, in a child
- * process by default. The handlers are made on the first request, since mcp-handler starts a timer when it makes one.
- */
 export function createMcpRoute({ run }: { run?: TokensRunner } = {}) {
   let handlersByCap: { tool: (request: Request) => Promise<Response>; build: (request: Request) => Promise<Response> } | undefined;
   // One cap for every server would let any tool take as many elements as build_tokens' files can hold, and zod 3

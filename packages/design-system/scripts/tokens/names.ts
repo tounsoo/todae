@@ -2,20 +2,10 @@ import { cssVarOf, dependents, readsOf, type ConsumerFile, type CssVar, type Sna
 import { matchesGroup } from './rules.ts';
 import type { Layer, SlotRules } from './shared.ts';
 
-/** A name is component, up to three parts, the property, and an optional state. */
 const MAX_PARTS = 3;
 
 const WORD_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/**
- * The one state model. `states` are the words any stateful property takes,
- * from tokens/name-schema.json. A component adds its own words by listing
- * them in a slot for that property (`"option.bg": ["default", "selected"]`
- * in tokens/resolver.json), and the build holds the group to that list.
- * A state is another value of its property, so each stateful property
- * names the `$type` its states hold: a word whose token has another type,
- * or that is itself a property, is a sub-property, not a state.
- */
 export type Schema = {
   states: ReadonlySet<string>;
   statefulProperties: ReadonlyMap<string, string>;
@@ -51,7 +41,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Whether `word` is a state of the stateful property group `group`. */
 function knownState(schema: Schema, group: string, word: string): boolean {
   if (schema.states.has(word)) return true;
   for (const [pattern, words] of Object.entries(schema.slots)) {
@@ -81,7 +70,6 @@ export function isConsumerPath(file: string): boolean {
   return base.endsWith('.css') || base.endsWith('.ts') || base.endsWith('.tsx');
 }
 
-/** `slots` are the contract layer's slot rules, where components declare their own state words. */
 export function parseSchema(json: unknown, slots: SlotRules = {}): Schema {
   if (!isRecord(json)) throw new Error('name schema must be an object');
   if (json.version !== 2) throw new Error('name schema version must be 2');
@@ -156,10 +144,6 @@ export function formatGrandfather(found: readonly Violation[]): string {
   return `${JSON.stringify({ version: 1, entries }, null, 2)}\n`;
 }
 
-/**
- * Splits a name at its first stateful property that has a word after it.
- * That word is the state, and the name ends there.
- */
 function stateOf(
   segments: readonly string[],
   schema: Schema,
@@ -172,7 +156,6 @@ function stateOf(
   return null;
 }
 
-/** `type` is the token's `$type`; a state holds the same type as its property. */
 export function nameViolations(path: string, type: string, schema: Schema): Violation[] {
   const segments = path.split('.');
   const state = stateOf(segments, schema);
@@ -190,7 +173,6 @@ export function nameViolations(path: string, type: string, schema: Schema): Viol
   return violations;
 }
 
-/** Layers whose tokens are named per component rather than steps of a scale: the contract, and the motion presets that set component curves. */
 const COMPONENT_LAYERS: ReadonlySet<Layer> = new Set<Layer>(['motion', 'contract']);
 
 function representatives(snapshot: Snapshot): Map<string, { layer: Layer; type: string; cssVars: [CssVar, ...CssVar[]] }> {

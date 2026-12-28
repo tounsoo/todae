@@ -18,7 +18,6 @@ const namedBy = (input: HTMLInputElement): Element[] => [...referenced(input), .
 const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
 const textOf = (elements: Iterable<Element>) => squash([...elements].map(spokenText).join(' '));
 
-/** What names an input, as accessible name computation does: the text of the elements its `aria-labelledby` points at, when there is some, else its `aria-label`, else its `<label>`s. Empty without one. */
 export function labelOf(input: HTMLInputElement | null): string {
   if (!input) return '';
   return textOf(referenced(input)) || squash(input.getAttribute('aria-label') ?? '') || textOf(input.labels ?? []);
@@ -104,17 +103,6 @@ function handle(registry: Registry, records: MutationRecord[]) {
   }
 }
 
-/**
- * Calls `onChange` with the input's label text now and whenever it changes: its
- * `<label>`s or the elements its `aria-labelledby` names, as their text or
- * attributes change, and the input's own `aria-label` and `aria-labelledby`.
- * One observer per document, shared by every watched input, finds out when a
- * label mounts, is replaced or goes anywhere in the page, so the label is
- * followed with no render of the input. It reads again only the inputs whose
- * naming elements changed, and only when an added or removed node is, or holds,
- * a label or an element an `aria-labelledby` names, so unrelated changes to
- * the page cost no label read. `stop` ends the watch.
- */
 export function watchLabel(input: HTMLInputElement | null, onChange: (label: string) => void): { stop: () => void } {
   if (!input) return { stop: () => {} };
   const watch: Watch = { input, onChange, named: namedBy(input) };

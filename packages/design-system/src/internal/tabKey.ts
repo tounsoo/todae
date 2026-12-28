@@ -33,7 +33,6 @@ export type TabWatch = {
   stop(): void;
 };
 
-/** Starts following Tab presses for one part. */
 export function watchTabKey(): TabWatch {
   if (watchers++ === 0) window.addEventListener('keydown', onKey, true);
   // This watch hears the presses that reach the shared listener after it

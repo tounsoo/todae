@@ -54,11 +54,6 @@ export type PopoverNativeProps = Omit<
 
 export type PopoverRootProps = PopoverWire & PopoverChrome & PopoverNativeProps;
 
-/**
- * Popover.Root's element. Mention's peek uses `as="span"`, a phrasing
- * element, so a mention and its always-mounted peek can sit inside a
- * paragraph, as Tooltip.Root's span does. Not exported from the package.
- */
 export function PopoverSurface({
   as = 'div',
   id,

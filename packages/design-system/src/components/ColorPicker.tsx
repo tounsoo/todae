@@ -58,11 +58,6 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 // One arrow key moves one percent; Shift or Page Up and Down move ten.
 const snap = (n: number) => clamp(Math.round(n * 100) / 100);
 
-/**
- * The HSV for `value`. Hex alone loses the hue of a gray and the saturation
- * of black, so while `value` is still the color `last` makes, `last` wins.
- * Otherwise a gray keeps `last`'s hue, and black its hue and saturation.
- */
 function resolveHsv(value: string, last: Hsv): Hsv {
   const hex = normalizeHex(value);
   if (hex === null || hex === hsvToHex(last)) return last;

@@ -6,14 +6,7 @@ import { cdp, server } from 'vitest/browser';
 import { Calendar, OptionList } from '../index.js';
 import { settle } from '../test/settle.js';
 
-/**
- * WCAG 2.5.3 Label in Name: a control's accessible name holds the text it
- * shows, so a speech user can say what they see. axe's
- * label-content-name-mismatch checks it, and Chromium's own accessibility
- * tree is the name a screen reader reads.
- */
 
-/** vitest types the session without its methods; Playwright's session has `send`. */
 const session = () => cdp() as unknown as { send(method: string, params?: object): Promise<unknown> };
 
 type AXNode = { role?: { value?: string }; name?: { value?: string }; description?: { value?: string } };
@@ -21,7 +14,6 @@ type AXNode = { role?: { value?: string }; name?: { value?: string }; descriptio
 type FrameTree = { frame: { id: string }; childFrames?: FrameTree[] };
 const frameIds = (tree: FrameTree): string[] => [tree.frame.id, ...(tree.childFrames ?? []).flatMap(frameIds)];
 
-/** The name and description Chromium's accessibility tree gives each node of a role, in every frame. */
 async function axNodes(role: string): Promise<{ name: string; description: string }[]> {
   const { frameTree } = (await session().send('Page.getFrameTree')) as { frameTree: FrameTree };
   const found: { name: string; description: string }[] = [];
@@ -39,13 +31,6 @@ async function mismatches(): Promise<string[]> {
   return result.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
 }
 
-/**
- * Each piece of text on screen is in the name, in the order it shows. Pieces
- * are runs of letters and digits, so punctuation and spaces don't count. A
- * piece starts one of the name's words, and a number is not followed by more
- * digits, so "1" matches the "1" of Korean "1일" and not the start of "10월":
- * browsers' word segmenters disagree on whether "1일" is one word.
- */
 const pieces = (text: string) => text.toLocaleLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function shownInName(shown: string, name: string) {
@@ -65,7 +50,6 @@ function shownInName(shown: string, name: string) {
 const axeText = axe.commons.text as typeof axe.commons.text & { visibleVirtual(node: unknown): string };
 const axeUtils = axe.utils as typeof axe.utils & { getNodeFromTree(element: Element): unknown };
 
-/** What the element shows and what it is named, both as axe reads them: text clipped or hidden on screen is not shown. */
 function shownAndNamed(element: HTMLElement) {
   axe.setup(document.body);
   try {
@@ -166,7 +150,6 @@ function DetailedList({ lang }: { lang: keyof typeof FRUIT }) {
   );
 }
 
-/** A company's own detail line around OptionList.OptionDetail, which the option finds after commit. */
 function AcmeDetail({ children }: { children: string }) {
   return <OptionList.OptionDetail>{children}</OptionList.OptionDetail>;
 }

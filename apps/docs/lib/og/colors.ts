@@ -1,6 +1,5 @@
 import tokens from '@tounsoo/todae/tokens.json';
 
-/** `oklch(L C h)` as `#rrggbb`. The image renderer reads only sRGB colors, and Todae's tokens are OKLCH. */
 export function oklchToHex(value: string): string {
   const match = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(value.trim());
   if (!match) throw new Error(`Not an oklch() color: ${value}`);
@@ -30,14 +29,12 @@ export function oklchToHex(value: string): string {
     .join('')}`;
 }
 
-/** A core color token, such as `gray.900`, as hex. */
 export function coreColor(path: string): string {
   const token = tokens.tokens.find((row) => row.path === `color.${path}` && row.layer === 'core');
   if (!token) throw new Error(`No core color token color.${path}`);
   return oklchToHex(token.cssValue);
 }
 
-/** An appearance color token, such as `fg.default`, as the site resolves it in `context`, as hex. */
 export function appearanceColor(path: string, context: 'light' | 'dark'): string {
   const token = tokens.tokens.find((row) => row.path === `color.${path}` && row.layer === 'appearance' && row.context === context);
   if (!token?.ref?.startsWith('color.')) throw new Error(`No ${context} appearance color token color.${path} aliasing a core color`);

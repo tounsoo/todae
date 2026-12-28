@@ -1,8 +1,3 @@
-/**
- * Describes the machine a run happens on. Timings only compare between runs
- * whose `type` matches, so the type names what changes a timing: where it ran,
- * the CPU model and how many cores it had.
- */
 import os from 'node:os';
 import type { Machine } from './record.ts';
 

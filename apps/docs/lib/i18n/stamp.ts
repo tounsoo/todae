@@ -4,12 +4,6 @@ import { sourceRecord, staleSections } from './sections.ts';
 
 export type Sources = Record<string, Record<string, string>>;
 
-/**
- * `sources` with each slug's record set to the current English, for `pnpm --filter docs i18n:stamp`,
- * and a line per slug saying what changed. A recorded slug whose English and translated pages are both
- * gone has its record dropped. Throws, changing nothing, for any other slug that is not the folder of an
- * `app/<locale>` page.mdx exactly as the file system lists it, or that has no English page.mdx.
- */
 export function stamp(appDir: string, locale: string, sources: Sources, slugs: readonly string[]): { sources: Sources; log: string[] } {
   const next: Sources = { ...sources };
   const log: string[] = [];

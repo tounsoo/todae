@@ -195,7 +195,6 @@ export function parseNumber(text: string, options: NumberTextOptions = {}): numb
   return Number.isFinite(number) ? number + 0 : null;
 }
 
-/** Whether a text could become a number by more typing: a sign, digits, group separators and one decimal separator, in any amount. An empty text is. */
 export function isPartialNumber(text: string, options: NumberTextOptions = {}): boolean {
   return scan(text, options, true) !== null;
 }
@@ -231,14 +230,12 @@ function indexOf(value: number, base: number, step: number): number {
   return Math.abs(guarded - raw) <= 2 * error ? guarded : raw;
 }
 
-/** Whether a value sits on the `step` grid, counted from `min`, or from 0 without one. True with no `step`. */
 export function onGrid(value: number, { min, step }: NumberRange): boolean {
   return step === undefined || Number.isInteger(indexOf(value, min ?? 0, step));
 }
 
 const roundersByDigits = /* @__PURE__ */ new Map<number, Intl.NumberFormat>();
 
-/** The decimals the text shows, as the value's own: a percent shows two fewer than the fraction has. Undefined where the text keeps every digit. */
 export function shownDecimals(options: NumberTextOptions = {}): number | undefined {
   const formatter = formatterFor(options);
   if (formatter.shown) return formatter.shown.decimals;
@@ -265,13 +262,6 @@ function roundToShown(value: number, options: NumberTextOptions): number {
   return Number(rounder.format(value));
 }
 
-/**
- * The keypad a phone shows: `numeric` for a whole grid from a `min` of 0 or
- * more in a format that shows no fraction digits (`shown` is 0, or undefined
- * where the text keeps every digit), `decimal` for any other `min` of 0 or
- * more, and `text` otherwise, since the number keypads have no minus key and
- * the digit one no separator.
- */
 export function keypadFor({ min, step, shown }: { min?: number; step?: number; shown?: number }): 'numeric' | 'decimal' | 'text' {
   if (min === undefined || min < 0) return 'text';
   return step !== undefined && Number.isInteger(step) && Number.isInteger(min) && !shown ? 'numeric' : 'decimal';
@@ -293,11 +283,6 @@ function nearestPoint(value: number, range: NumberRange, step: number): number {
   return Math.abs(upper) >= Math.abs(lower) ? upper : lower;
 }
 
-/**
- * The lowest and highest value a commit can give: `min`, and `max`, or the
- * highest point of the `step` grid within it. A `max` below `min` gives way to
- * `min`. Undefined where there is no bound.
- */
 export function boundsOf(range: NumberRange): { low?: number; high?: number } {
   const { min, max, step } = range;
   if (max === undefined) return { low: min };
@@ -326,15 +311,6 @@ export function boundsOf(range: NumberRange): { low?: number; high?: number } {
   return { low: min, high: min !== undefined && high < min ? min : high };
 }
 
-/**
- * A value as the field holds it, within `min` and `max`. With a `step` it is
- * the nearest point of the grid (a tie goes away from zero, as the text
- * rounds), with the decimals of the step and of `min` so that 0.1 + 0.2 is
- * 0.3; the grid wins over the text's digits. Without one it is rounded to the
- * decimals the text shows, so a currency or a percent holds what it says, and
- * with no digit options keeps all its digits. Where `max` is off the grid, the
- * highest point on it.
- */
 export function commitNumber(value: number, range: NumberRange, text: NumberTextOptions = {}): number {
   const { step } = range;
   const { low, high } = boundsOf(range);
@@ -347,12 +323,6 @@ export function commitNumber(value: number, range: NumberRange, text: NumberText
   return result + 0;
 }
 
-/**
- * Whether a step of `by` from `from` changes anything, as a native input's
- * `stepUp` and `stepDown` find it: not from the bound it moves toward, nor
- * from a value outside the range, away from it, nor where a double has no
- * next grid point. From no value, always.
- */
 export function canStep(from: number | null, by: number, range: NumberRange, text: NumberTextOptions = {}): boolean {
   if (from === null) return true;
   const { low, high } = boundsOf(range);
@@ -360,19 +330,6 @@ export function canStep(from: number | null, by: number, range: NumberRange, tex
   return stepNumber(from, by, range, text) !== from;
 }
 
-/**
- * The value a step of `by` from `from` gives, committed. With a `step`, the
- * next point of the grid strictly beyond `from` in the direction of `by` (one
- * more per further step of `by`), so 2.5 up is 3 and 7 down by 5 is 5. Without
- * one, the same on the unit the text shows (a percent: 0.01), or, where it
- * keeps every digit, `from + by` rounded to the decimals of the two so that
- * 1.1 - 1 is 0.1.
- * From a value outside `min` and `max`, a step toward the range lands on the
- * bound. From no value, an increase starts at `min`, or at `by` without one,
- * and a decrease starts at `by`. A step never lands on the wrong side of
- * `from`: where the grid index is past 2^53, or no double holds a next point,
- * it gives `from` back, so `canStep` is false and the buttons disable.
- */
 export function stepNumber(from: number | null, by: number, range: NumberRange, text: NumberTextOptions = {}): number {
   if (from === null) return commitNumber(by > 0 && range.min !== undefined ? range.min : by, range, text);
   const { low, high } = boundsOf(range);

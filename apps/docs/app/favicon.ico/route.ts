@@ -2,10 +2,6 @@ import { brandTile } from '../../lib/og/brandTile';
 
 export const dynamic = 'force-static';
 
-/**
- * /favicon.ico, which browsers and crawlers ask for without reading the page's
- * icon links: the 32px PNG favicon in an ICO file, which may hold a PNG as is.
- */
 export async function GET() {
   const tile = brandTile(32, 6);
   const png = new Uint8Array(await tile.arrayBuffer());

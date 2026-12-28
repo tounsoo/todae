@@ -6,13 +6,11 @@ type Entry = {
   handle: () => void;
   takes: (target: Element | null) => boolean;
   passesKey: (event: KeyboardEvent) => boolean;
-  /** Null while the layer's element isn't mounted, so every caller checks it. */
   element: () => Element | null;
   popup: boolean;
   closeRequests: boolean;
 };
 
-/** A layer's passesKey: a key a popup or field inside already took. */
 export function handledInside(event: KeyboardEvent): boolean {
   return event.defaultPrevented;
 }
@@ -21,12 +19,6 @@ const stack: Entry[] = [];
 const watchers = /* @__PURE__ */ new Set<() => void>();
 let listening = false;
 
-/**
- * The layer that answers first: the one registered last, or, when other
- * layers sit inside it in the DOM, the innermost of them. Registration order
- * alone fails when an inner layer registers first, as nested ones do when
- * they mount together.
- */
 function innermost(layers: readonly Entry[]): Entry | undefined {
   let top = layers.at(-1);
   while (top !== undefined) {
@@ -48,22 +40,11 @@ function contains(outer: Entry, inner: Entry): boolean {
   return Boolean(el && outer.element()?.contains(el));
 }
 
-/**
- * The one selection for Escape and close requests, over the enabled layers:
- * the innermost, where a layer that isn't a popup, such as a Drilldown going
- * back, yields to every popup whose element doesn't contain it, so a menu or
- * tooltip the person sees beside it closes first.
- */
 function select(enabled: readonly Entry[]): Entry | undefined {
   const popups = enabled.filter((entry) => entry.popup && entry.element());
   return innermost(enabled.filter((entry) => entry.popup || popups.every((popup) => contains(popup, entry))));
 }
 
-/**
- * The modal <dialog> in front: the one the key was pressed in, or, when focus
- * has fallen back to the body, the one Todae opened last. Failing that, any
- * open modal counts.
- */
 function modalsInFront(target: EventTarget | null): Element[] {
   let node = target instanceof Element ? target.closest('dialog[open]') : null;
   while (node && !isModal(node)) node = node.parentElement?.closest('dialog[open]') ?? null;
@@ -78,13 +59,6 @@ function inside(scope: Element, entry: Entry): boolean {
   return Boolean(el && scope.contains(el));
 }
 
-/**
- * The layers that take a request with focus on `target`, inside one of
- * `scope` or anywhere when it is null: for the Escape key `event`, those that
- * don't pass it on, and without one, a modal's close request, those that take
- * close requests. A disabled layer keeps its place in the stack but is left
- * out, so the request falls through to the next one.
- */
 function candidates(scope: readonly Element[] | null, target: Element | null, event?: KeyboardEvent): Entry[] {
   return stack.filter(
     (entry) =>
@@ -108,11 +82,6 @@ function onKeyDown(event: KeyboardEvent) {
   top.handle();
 }
 
-/**
- * Gives a close request of the modal `dialog`, such as the Android back
- * gesture, to the layer inside it that Escape pressed where focus is would
- * reach, and returns whether one took it.
- */
 export function takeCloseRequest(dialog: Element): boolean {
   const top = select(candidates([dialog], dialog.ownerDocument.activeElement));
   top?.handle();
@@ -124,11 +93,6 @@ function subscribe(watcher: () => void): () => void {
   return () => watchers.delete(watcher);
 }
 
-/**
- * Whether a layer that takes close requests sits inside `element`, kept
- * current as layers come and go. Registration only: whether a layer takes a
- * request is read when one comes.
- */
 export function useLayerInside(element: Element | null): boolean {
   return useSyncExternalStore(
     subscribe,
@@ -155,23 +119,6 @@ function push(entry: Entry): () => void {
   };
 }
 
-/**
- * Calls `handler` on Escape, and on a close request of a modal `<dialog>` it
- * sits in, while `active && enabled`. Overlays stack: only one layer handles
- * it, so Escape in a popover inside a sheet closes the popover first. The
- * most recently activated layer goes first, unless another layer's element is
- * inside its own: then the innermost does. `enabled` may be a function of the
- * element with focus, the key's target or, for a close request, the
- * document's active element, so both reach the same layer. An Escape that
- * belongs to an IME composition reaches no layer. `passesKey` lets a layer
- * pass on what only a key carries, such as a key a field inside already
- * handled. `elementRef` places the
- * layer: a layer left behind a modal `<dialog>` opened later skips the key,
- * and the dialog gets it. A layer with `popup: false` yields to every open
- * popup whose element doesn't contain its own. A layer with
- * `closeRequests: false`, such as a tooltip, answers the Escape key only, and
- * a modal's close requests pass it by.
- */
 export function useEscapeKey(
   active: boolean,
   enabled: boolean | ((target: Element | null) => boolean),

@@ -4,13 +4,6 @@ import { formatTime } from './timeText.js';
 
 const MINUTES_PER_DAY = 24 * 60;
 
-/**
- * The times every `step` minutes from midnight between `min` and `max`, with
- * `value` among them when it is in range. With `overnight`, a `min` later
- * than `max` is a range from `min` through midnight to `max`, as a native time
- * input reads it, so the list offers what the browser accepts. Without it, such
- * a range lists nothing, as for the times of one day beside a calendar.
- */
 export function timeSlots(
   step: number,
   min?: Temporal.PlainTime,

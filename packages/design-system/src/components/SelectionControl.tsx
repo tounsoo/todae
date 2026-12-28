@@ -25,12 +25,10 @@ export type SelectionControlProps = {
   children: ReactNode;
   disabled?: boolean;
   invalid?: boolean;
-  /** A message for a rule the browser can't check, set with `setCustomValidity`. Empty or undefined means the rule holds. */
   customValidity?: string;
   name?: string;
   value?: string;
   className?: string;
-  /** Checkboxes only: the mixed state, drawn with the `indeterminate` glyph. */
   indeterminate?: boolean;
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
   ref?: Ref<HTMLInputElement>;

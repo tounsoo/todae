@@ -28,10 +28,6 @@ export function useChipList(options: UseChipListOptions): UseChipListResult {
   return result;
 }
 
-/**
- * Not re-exported from the package index. `settled()`, read in a layout
- * effect after this hook, is false while a measure is about to re-render.
- */
 export function useChipListInternal({
   chips,
   maxRows,

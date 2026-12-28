@@ -90,12 +90,6 @@ type Loaded = {
 
 const EMPTY: readonly ComboboxOption[] = [];
 
-/**
- * The option-list engine `useCombobox` and `useMentions` share: sync or async
- * rows for a query, stale loads discarded, loading, error and retry, the
- * active row and the arrow keys. The consumer adds its own rows' meaning and
- * the keys that pick.
- */
 export function useOptionList(config: OptionListConfig): OptionList {
   const { listboxId, loadKey, canPick, preferred = null } = config;
   const query = config.query === null ? null : config.query.trim();

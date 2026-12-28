@@ -34,7 +34,6 @@ function subscribeReduce(onChange: () => void) {
   return () => query.removeEventListener('change', onChange);
 }
 
-/** Todae's part names, which stay in English like the presets'. */
 const PART_NAMES: Record<Surface, string> = {
   popover: 'Popover',
   tooltip: 'Tooltip',
@@ -56,15 +55,6 @@ function TimingCell({ timing, off }: { timing: Timing; off: string }) {
   );
 }
 
-/**
- * The Playground stage's motion replay, above whatever it wraps. Play motion
- * runs once through the surfaces that appear and go under `overrides`, the
- * stage's theme with its Motion feel, and never moves focus. The dialog, whose
- * modal takes focus, has its own button that gets focus back. Slow motion and
- * the opt-in motions are laid over the wrapped preview too, so a surface opened
- * by hand shows them. The Playground owns the opt-in switch's state, since the
- * copied JSON carries those values while it is on; slow motion never reaches it.
- */
 export function MotionStage({
   overrides,
   optIn,

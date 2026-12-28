@@ -65,14 +65,6 @@ function sizeRegistry(): SizeRegistry | null {
   return created;
 }
 
-/**
- * Calls `listener` with each resize the browser reports for `target`,
- * starting with its size now, as an observer of its own would. A target is
- * observed once however many listen; a listener that joins one already
- * observed has it observed afresh, so the browser reports its size again to
- * every listener, which take a report of an unchanged size as nothing new.
- * Returns the stop.
- */
 export function observeSize(target: Element, listener: SizeListener): () => void {
   const registry = sizeRegistry();
   if (!registry) return () => {};
@@ -101,18 +93,14 @@ export function observeSize(target: Element, listener: SizeListener): () => void
   };
 }
 
-/** Calls `listener` after children are added to or removed from `target`. Returns the stop. */
 export function observeChildren(target: Node, listener: () => void): () => void {
   return observeMutations(target, { childList: true }, () => listener()).stop;
 }
 
-/** A scroller's content box from its resize report, fraction kept. */
 export type ScrollerBox = { inline: number; block: number };
 
 type ScrollerListener = {
-  /** The scroller or one of its children resized; `box` is the scroller's latest content box. */
   resized?: (box: ScrollerBox | null) => void;
-  /** Children were added to or removed from the scroller. */
   children?: () => void;
 };
 type Scroller = {
@@ -123,13 +111,6 @@ type Scroller = {
 };
 const scrollers = new WeakMap<Element, Scroller>();
 
-/**
- * Follows a scroller as its scroll arrows and a tab list need it: its own
- * size and each child's, which together decide what overflows, and children
- * coming and going. Every part watching one scroller shares the watch.
- * Returns the stop, and the scroller's latest content box for a part that
- * starts watching after the first report.
- */
 export function watchScroller(el: Element, listener: ScrollerListener): { stop: () => void; box: () => ScrollerBox | null } {
   let scroller = scrollers.get(el);
   if (!scroller) {
