@@ -339,4 +339,32 @@ describe('Popover closing with an exit fade', () => {
     act(() => vi.advanceTimersByTime(200));
     expect(screen.getByTestId('title').textContent).toBe('Settings');
   });
+
+  it('falls back to triggerRef on Escape close when opened from body, and guards closed display in CSS', async () => {
+    expect(css).toMatch(/\.content:not\(:popover-open\):not\(\[data-popover-open\]\)\s*\{\s*display:\s*none !important;/);
+    function Controlled() {
+      const [open, setOpen] = useState(false);
+      const popover = usePopover({ open, onOpenChange: setOpen });
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Hotkey
+          </button>
+          <button type="button" {...popover.getTriggerProps()}>
+            Bell
+          </button>
+          <Popover.Root {...popover.getPopoverProps()} role="dialog" aria-label="Inbox">
+            <button type="button">Inside</button>
+          </Popover.Root>
+        </>
+      );
+    }
+    render(<Controlled />);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    fireEvent.click(screen.getByRole('button', { name: 'Hotkey' }));
+    screen.getByRole('button', { name: 'Inside' }).focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await Promise.resolve();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bell' }));
+  });
 });

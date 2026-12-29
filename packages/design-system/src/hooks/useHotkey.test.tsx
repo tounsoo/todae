@@ -1,5 +1,6 @@
-import { cleanup, render, renderHook } from '@testing-library/react';
+import { cleanup, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Dialog } from '../components/Dialog.js';
 import { useHotkey } from './useHotkey.js';
 
 afterEach(cleanup);
@@ -127,5 +128,29 @@ describe('useHotkey', () => {
     press({ key: 'j', code: 'KeyJ', ctrlKey: true });
     expect(handler).toHaveBeenCalledTimes(1);
     error.mockRestore();
+  });
+
+  it('skips shortcuts while a modal dialog is open unless allowInModal is true', () => {
+    const blocked = vi.fn();
+    const allowed = vi.fn();
+    function ModalHarness() {
+      useHotkey('Alt+Shift+N', blocked);
+      useHotkey('Alt+Shift+M', allowed, { allowInModal: true });
+      return (
+        <Dialog.Root open onOpenChange={() => undefined} aria-label="Confirm">
+          <button type="button">Inside</button>
+        </Dialog.Root>
+      );
+    }
+    render(<ModalHarness />);
+    const inside = screen.getByRole('button', { name: 'Inside' });
+    expect(press({ key: 'N', code: 'KeyN', altKey: true, shiftKey: true }, inside)).toBe(true);
+    expect(blocked).not.toHaveBeenCalled();
+    expect(press({ key: 'M', code: 'KeyM', altKey: true, shiftKey: true }, inside)).toBe(false);
+    expect(allowed).toHaveBeenCalledTimes(1);
+    const dialog = screen.getByRole('dialog', { name: 'Confirm' });
+    dialog.setAttribute('data-todae-exiting', '');
+    expect(press({ key: 'N', code: 'KeyN', altKey: true, shiftKey: true }, inside)).toBe(false);
+    expect(blocked).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { Profiler, StrictMode, useState } from 'react';
+import { Profiler, StrictMode, useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Kbd, Menu, type MenuRootProps } from '../index.js';
 
@@ -247,6 +247,44 @@ describe('Menu', () => {
     fireEvent.click(item('Delete'));
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(isOpen()).toBe(false);
+  });
+
+  it('moves focus to restoreFocusRef when a Menu.Item unmounts its own row and Menu.Root', async () => {
+    function RowMenus() {
+      const [rows, setRows] = useState(['First', 'Second']);
+      const nextRef = useRef<HTMLButtonElement | null>(null);
+      const restoreRef = useRef<HTMLElement | null>(null);
+      return (
+        <div>
+          {rows.map((row) => (
+            <div key={row}>
+              <button type="button" ref={row === 'Second' ? nextRef : undefined}>
+                {row}
+              </button>
+              <Menu.Root restoreFocusRef={restoreRef}>
+                <Menu.Trigger>Actions {row}</Menu.Trigger>
+                <Menu.Content>
+                  <Menu.Item
+                    onSelect={() => {
+                      restoreRef.current = nextRef.current;
+                      setRows((prev) => prev.filter((r) => r !== row));
+                    }}
+                  >
+                    Remove {row}
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu.Root>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    render(<RowMenus />);
+    fireEvent.click(screen.getByRole('button', { name: 'Actions First' }));
+    await raf();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remove First' }));
+    await Promise.resolve();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Second' }));
   });
 
   it('renders an item as a link that Enter follows, and a disabled one goes nowhere', async () => {

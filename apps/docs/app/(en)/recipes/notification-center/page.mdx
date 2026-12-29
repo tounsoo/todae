@@ -1,0 +1,78 @@
+import NotificationCenterExample from '../../../../examples/recipes/notification-center/NotificationCenterExample';
+
+export const description = 'Header notification inbox pairing Popover, Drilldown views, Skeleton loading, formatRelativeTime, useRovingFocus, and Toast undo.';
+
+# Notification center
+
+A recipe, not a package namespace. A header inbox composing [Popover](/popover) and [usePopover](/utilities/use-popover), [Drilldown](/drilldown), [Tabs](/tabs), [ScrollArea](/scroll-area), [Skeleton](/skeleton), [formatRelativeTime](/utilities/format-relative-time), [useRovingFocus](/utilities/use-roving-focus), [Menu](/menu), [Toast](/toast) with `createToaster`, [Avatar](/avatar), [Badge](/badge), [Switch](/switch), [EmptyState](/empty-state), [useHotkey](/utilities/use-hotkey), [useFocusHandoff](/utilities/use-focus-handoff), and [useAnnouncer](/utilities/use-announcer).
+
+<Example of={NotificationCenterExample} block />
+
+## Drilldown views inside a Popover
+
+Place `Drilldown.Root` inside `Popover.Root` with `arrows={false}` so clicking a notification or the preferences trigger slides in a detail view while only the inner `ScrollArea.Root` scrolls. `Drilldown.Back` and `Escape` return focus to the trigger that pushed the view, resetting a controlled stack while the popover closes snaps without sliding, and `usePopover` falls back to its trigger when closed after a hotkey open.
+
+```tsx
+const titleId = useId();
+const popover = usePopover({ open, onOpenChange: handleOpenChange });
+
+<Popover.Root {...popover.getPopoverProps()} arrows={false} role="dialog" aria-labelledby={titleId}>
+  <Drilldown.Root value={stack} onValueChange={setStack}>
+    <Drilldown.Back />
+    <Text.Root as="h2" id={titleId}>
+      <Drilldown.Label />
+    </Text.Root>
+    <Drilldown.Viewport>
+      <Drilldown.View value="inbox" label="Notifications">…</Drilldown.View>
+      <Drilldown.View value="detail" label="Thread">…</Drilldown.View>
+      <Drilldown.View value="preferences" label="Notification preferences">…</Drilldown.View>
+    </Drilldown.Viewport>
+  </Drilldown.Root>
+</Popover.Root>
+```
+
+## Roving focus, relative timestamps, and Skeleton loading
+
+Wire `useRovingFocus` onto `<Stack.Root as="ul">` so `ArrowDown` and `ArrowUp` move across notification triggers while Safari VoiceOver keeps list semantics and each row's `Menu.Trigger` stays a sibling control. Pass `restoreFocusRef` on `Menu.Root` so archiving or snoozing a row moves focus to the neighboring row or refresh button when the row unmounts. Format each timestamp with `formatRelativeTime` inside a `<time dateTime={…}>` element, announce unread rows with `VisuallyHidden.Root`, and wrap loading `Skeleton.Root` rows with `aria-hidden="true"`, a `VisuallyHidden.Root` loading label, and `aria-busy` on the feed container.
+
+```tsx
+<Stack.Root as="ul" gap="condensed" {...roving.getContainerProps({ ref: feedHandoffRef })}>
+  {visibleItems.map((item) => (
+    <li key={item.id}>
+      <Drilldown.Trigger value="detail" {...roving.getItemProps(item.id, { textValue: item.title })}>
+        <Avatar.Root tone={categoryTone(item.author)}>
+          <Avatar.Fallback>{item.initials}</Avatar.Fallback>
+        </Avatar.Root>
+        <Stack.Root as="span" gap="none">
+          <Text.Root as="span">
+            {item.title}
+            {item.unread ? <VisuallyHidden.Root> unread</VisuallyHidden.Root> : null}
+          </Text.Root>
+          <Text.Root as="span" tone="muted">
+            {item.author} · <time dateTime={time.iso}>{time.label}</time>
+          </Text.Root>
+        </Stack.Root>
+      </Drilldown.Trigger>
+      <Menu.Root restoreFocusRef={menuRestoreRef}>…</Menu.Root>
+    </li>
+  ))}
+</Stack.Root>
+```
+
+## Undoable actions with Toast and inline parity
+
+Archive, snooze, and mark-all-read update the inbox immediately and replace a single persistent `Toast.Action` (`id`, `duration: Infinity`) that performs a surgical undo without clobbering intermediate edits. Because clicking outside a `Popover.Root` closes it, pair the toast with an inline Undo strip that calls `toaster.dismiss(id)` when used, omit a duplicate `useAnnouncer` call on toasted actions, and keep focus inside the popover with `aria-disabled` on toolbar buttons, `Menu.Root restoreFocusRef` on row removals, and `useFocusHandoff` on the list, Undo strip, and empty state.
+
+## Accessible composition
+
+**Todae handles:** `usePopover` anchors the dialog popover and falls back to the header bell on close even when opened by `Alt+Shift+N`, `Drilldown` names each view, snaps controlled resets while closed, and handles Escape-to-back before closing the popover, `useRovingFocus` manages vertical arrow keys and typeahead on notification triggers, `Menu.Root` hands focus to `restoreFocusRef` when a row action removes the trigger, `useHotkey` stays quiet while a modal dialog is open, `Skeleton.Root` stops animation under reduced motion, and `Toast.Region` announces toasted actions politely in the top layer.
+
+**You supply:** An unread count in the bell trigger and unread status in each row via `VisuallyHidden.Root`, `aria-hidden="true"` around loading `Skeleton.Root` rows paired with `VisuallyHidden.Root` loading text and `aria-busy`, sibling row action menus outside the row trigger button, phrasing `as="span"` wrappers inside triggers, `aria-disabled` on self-disabling toolbar buttons, and `restoreFocusRef` plus `useFocusHandoff` targets for removals.
+
+**Watch for:** Leaving `Popover.Root` scroll arrows enabled around an inner `ScrollArea.Root`, pairing `useAnnouncer` or `role="status"` with a `Toast.Region` on the same action, nesting a `Menu.Trigger` inside a `Drilldown.Trigger` button, or using a single-character hotkey that collides with `useRovingFocus` typeahead.
+
+## When to use
+
+**When:** A compact header inbox that lets users triage alerts, inspect thread details, adjust notification channels, and undo bulk or per-item removals without leaving the current page.
+
+**When not:** Full-page triage with persistent side-by-side editing → [Master-detail](/recipes/master-detail). Long streaming assistant conversations → [AI workspace](/recipes/ai-workspace).

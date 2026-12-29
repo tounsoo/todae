@@ -3364,6 +3364,12 @@
           "description": "Fires on open and close. reason is trigger, context, escape, outside, select or tab. Leaving open unchanged is a veto."
         },
         {
+          "name": "restoreFocusRef",
+          "type": "React.RefObject<HTMLElement | null>",
+          "required": false,
+          "description": "Where focus moves on close or unmount when the trigger is gone or another target should take focus."
+        },
+        {
           "name": "children",
           "type": "React.ReactNode",
           "required": false,
@@ -5985,7 +5991,7 @@
     },
     {
       "name": "useHotkey",
-      "description": "useHotkey(hotkey, handler, options). Listens for keydown on the document and runs handler when a key matches hotkey, after preventing its default. It skips keys something else already prevented, keys pressed while an IME composes, held keys, and, in a text field, every key except a function key or a chord with Meta, or with Control but not Alt.",
+      "description": "useHotkey(hotkey, handler, options). Listens for keydown on the document and runs handler when a key matches hotkey, after preventing its default. It skips keys something else already prevented, keys pressed while an IME composes, held keys, keys pressed while a modal dialog is open unless allowInModal is true, and, in a text field, every key except a function key or a chord with Meta, or with Control but not Alt.",
       "props": [
         {
           "name": "hotkey",
@@ -6005,6 +6011,13 @@
           "required": false,
           "description": "Listen only while true.",
           "default": "true"
+        },
+        {
+          "name": "options.allowInModal",
+          "type": "boolean",
+          "required": false,
+          "description": "Run even while a modal dialog is open.",
+          "default": "false"
         }
       ]
     },

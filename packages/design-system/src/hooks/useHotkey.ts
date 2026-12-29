@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react';
+import { frontModal } from '../overlay/modalStack.js';
 import { matchesParsed, parseHotkey, typesIn, type Hotkey } from './hotkey.js';
 
 export type UseHotkeyOptions = {
   /** Listen only while true. */
   enabled?: boolean;
+  /** Run even while a modal dialog is open. */
+  allowInModal?: boolean;
 };
 
 /**
@@ -16,7 +19,7 @@ export function useHotkey(
   handler: (event: KeyboardEvent) => void,
   options: UseHotkeyOptions = {},
 ): void {
-  const { enabled = true } = options;
+  const { enabled = true, allowInModal = false } = options;
   // Read at key time, so an inline handler never resubscribes.
   const latest = useRef(handler);
   latest.current = handler;
@@ -35,8 +38,9 @@ export function useHotkey(
     const hotkeys = (JSON.parse(key) as string[]).map(parseHotkey).filter((parsed): parsed is Hotkey => parsed !== null);
     if (hotkeys.length === 0) return;
     const onKey = (event: KeyboardEvent) => {
-      // Not a key something else handled, an IME composing, or a held key.
+      // Not a key something else handled, an IME composing, a held key, or behind an open modal dialog.
       if (event.defaultPrevented || event.isComposing || event.repeat) return;
+      if (!allowInModal && frontModal((el) => el.hasAttribute('data-todae-exiting')) !== null) return;
       const match = hotkeys.some((parsed) => matchesParsed(event, parsed) && !typesIn(event.target, parsed));
       if (!match) return;
       event.preventDefault();
@@ -44,5 +48,5 @@ export function useHotkey(
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [enabled, key]);
+  }, [allowInModal, enabled, key]);
 }

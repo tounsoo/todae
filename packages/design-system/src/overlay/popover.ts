@@ -124,7 +124,11 @@ export function usePopoverInternal(
     [setOpen],
   );
 
-  useFocusRestore(enabled && open, { restoreTo: restoreFocusRef, containerRef: popoverRef });
+  useFocusRestore(enabled && open, {
+    restoreTo: restoreFocusRef,
+    fallbackTo: initialFocus ? triggerRef : undefined,
+    containerRef: popoverRef,
+  });
   useInitialFocus(popoverRef, enabled && open && initialFocus, initialFocusRef);
   useEscapeKey(open, enabled, useCallback(() => requestClose('escape'), [requestClose]), popoverRef);
 

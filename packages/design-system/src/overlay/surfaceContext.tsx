@@ -5,6 +5,12 @@ import { ToolbarContext } from '../internal/toolbarContext.js';
 export type SurfaceListeners = Set<() => void>;
 
 const SurfaceClosedContext = /* @__PURE__ */ createContext<SurfaceListeners | undefined>(undefined);
+const SurfaceOpenContext = /* @__PURE__ */ createContext(true);
+
+/** Whether the nearest overlay surface around this part is open (true outside an overlay). */
+export function useSurfaceOpen(): boolean {
+  return useContext(SurfaceOpenContext);
+}
 
 /**
  * Calls `onClosed` once each time the overlay surface around this part
@@ -41,11 +47,21 @@ export function useSurfaceClosedSignal(): [listeners: SurfaceListeners, closed: 
   return [listeners, closed];
 }
 
-/** Wraps an overlay surface's children: lets them hear when it finishes closing, and keeps a Toolbar around the surface from reaching in. */
-export function SurfaceChildren({ listeners, children }: { listeners: SurfaceListeners; children: ReactNode }) {
+/** Wraps an overlay surface's children: lets them hear when it finishes closing, tells them whether it is open, and keeps a Toolbar around the surface from reaching in. */
+export function SurfaceChildren({
+  listeners,
+  open = true,
+  children,
+}: {
+  listeners: SurfaceListeners;
+  open?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <SurfaceClosedContext.Provider value={listeners}>
-      <ToolbarContext.Provider value={null}>{children}</ToolbarContext.Provider>
-    </SurfaceClosedContext.Provider>
+    <SurfaceOpenContext.Provider value={open}>
+      <SurfaceClosedContext.Provider value={listeners}>
+        <ToolbarContext.Provider value={null}>{children}</ToolbarContext.Provider>
+      </SurfaceClosedContext.Provider>
+    </SurfaceOpenContext.Provider>
   );
 }

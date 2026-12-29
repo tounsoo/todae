@@ -127,6 +127,8 @@ type UseStackMotionOptions = {
   stack: Stack;
   viewportRef: RefObject<HTMLElement | null>;
   elementOf: (view: string) => HTMLElement | undefined;
+  /** False while the enclosing overlay surface is closed, so controlled resets snap without sliding. */
+  animate?: boolean;
   /**
    * Runs as each change starts, before the views move, given the scroll
    * offset before it. Returns the offset to bring back, or none to show the
@@ -150,7 +152,7 @@ type UseStackMotionResult = {
  * view settles when its own transitions and animations finish, so a change
  * during a slide lets the views already moving finish theirs.
  */
-export function useStackMotion({ stack, viewportRef, elementOf, onChange }: UseStackMotionOptions): UseStackMotionResult {
+export function useStackMotion({ stack, viewportRef, elementOf, animate = true, onChange }: UseStackMotionOptions): UseStackMotionResult {
   const [{ shown, change, entering, reentering, leaving }, dispatch] = useReducer(motionReducer, {
     shown: stack,
     change: null,
@@ -158,7 +160,7 @@ export function useStackMotion({ stack, viewportRef, elementOf, onChange }: UseS
     reentering: false,
     leaving: [],
   });
-  if (!sameStack(stack, shown)) dispatch({ type: 'show', stack });
+  if (!sameStack(stack, shown)) dispatch({ type: animate ? 'show' : 'reset', stack });
   const latest = useRef({ elementOf, onChange });
   latest.current = { elementOf, onChange };
   // An effect created again on a tree that already shows the change, as an

@@ -53,6 +53,8 @@ export type MenuRootProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean, reason: MenuOpenChangeReason) => void;
+  /** Where focus moves on close or unmount when the trigger is gone or another target should take focus. */
+  restoreFocusRef?: RefObject<HTMLElement | null>;
   children?: ReactNode;
 };
 
@@ -255,7 +257,7 @@ function inGrace(level: MenuLevelValue, event: PointerEvent<HTMLElement>): boole
   return false;
 }
 
-function Root({ open: openProp, defaultOpen, onOpenChange, children }: MenuRootProps) {
+function Root({ open: openProp, defaultOpen, onOpenChange, restoreFocusRef: restoreFocusRefProp, children }: MenuRootProps) {
   const [open, setOpenValue] = useControlledState(openProp, defaultOpen ?? false, onOpenChange);
   // Set while the input that asked for a close is still being handled, so
   // the focus move that same input makes does not ask a second time.
@@ -309,12 +311,15 @@ function Root({ open: openProp, defaultOpen, onOpenChange, children }: MenuRootP
       document.removeEventListener('keydown', drop, true);
     };
   }, [context, open, setContext]);
-  // Focus goes back to what had it when a context request came, while it is
-  // still in the page and can take focus, else to the trigger.
+  // Focus goes back to an explicit restoreFocusRef, else what had it when a
+  // context request came while it is still in the page and can take focus,
+  // else to the trigger.
   const restoreTarget = useCallback(() => {
+    const explicit = restoreFocusRefProp?.current;
+    if (explicit?.isConnected && canFocusNow(explicit)) return explicit;
     const opener = contextRef.current?.opener;
     return opener?.isConnected && canFocusNow(opener) ? opener : triggerRef.current;
-  }, []);
+  }, [restoreFocusRefProp]);
   // usePopover reads `current` when it restores focus, and only focuses it,
   // which an SVG element does as an HTML one does.
   const restoreFocusRef = useMemo<RefObject<HTMLElement | null>>(

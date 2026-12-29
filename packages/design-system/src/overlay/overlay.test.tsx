@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
+import { StrictMode, useLayoutEffect, useRef } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getTabbables } from './tabbables.js';
 import { useFocusRestore } from './useFocusRestore.js';
@@ -20,6 +21,21 @@ function Restore({
   return active ? <button type="button">inside</button> : null;
 }
 
+function AutoFocusOverlay({ active }: { active: boolean }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const insideRef = useRef<HTMLButtonElement | null>(null);
+  useFocusRestore(active, { containerRef });
+  useLayoutEffect(() => {
+    if (active) insideRef.current?.focus();
+  }, [active]);
+  return active ? (
+    <div ref={containerRef}>
+      <button ref={insideRef} type="button">
+        inside
+      </button>
+    </div>
+  ) : null;
+}
 
 describe('useFocusRestore', () => {
   it('returns focus to the trigger after close', async () => {
@@ -33,6 +49,28 @@ describe('useFocusRestore', () => {
     await Promise.resolve();
     expect(document.activeElement).toBe(trigger);
     trigger.remove();
+  });
+
+  it('keeps focus inside a freshly opened overlay under StrictMode and still restores the opener on close', async () => {
+    const opener = document.createElement('button');
+    opener.textContent = 'open';
+    document.body.appendChild(opener);
+    opener.focus();
+    const { rerender } = render(
+      <StrictMode>
+        <AutoFocusOverlay active />
+      </StrictMode>,
+    );
+    await Promise.resolve();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'inside' }));
+    rerender(
+      <StrictMode>
+        <AutoFocusOverlay active={false} />
+      </StrictMode>,
+    );
+    await Promise.resolve();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
   });
 
   it('keeps focus the person put on the opener, unless a closing dialog put it there', async () => {
@@ -79,6 +117,21 @@ describe('useFocusRestore', () => {
     await Promise.resolve();
     expect(document.activeElement).toBe(document.body);
     restore.current.remove();
+  });
+
+  it('uses fallbackTo when opened with focus on body and restores when unmounted while active', async () => {
+    const fallback = { current: document.createElement('button') };
+    document.body.appendChild(fallback.current);
+    function WithFallback({ active }: { active: boolean }) {
+      useFocusRestore(active, { fallbackTo: fallback });
+      return active ? <button type="button">inside</button> : null;
+    }
+    const { unmount } = render(<WithFallback active />);
+    screen.getByText('inside').focus();
+    unmount();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(fallback.current);
+    fallback.current.remove();
   });
 });
 

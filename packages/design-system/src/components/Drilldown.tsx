@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { useControlledState } from '../hooks/useControlledState.js';
 import { frontModal } from '../overlay/modalStack.js';
-import { useSurfaceClosed } from '../overlay/surfaceContext.js';
+import { useSurfaceClosed, useSurfaceOpen } from '../overlay/surfaceContext.js';
 import { handledInside, useEscapeKey } from '../overlay/useEscapeKey.js';
 import { canFocusNow, firstTabbable } from '../overlay/tabbables.js';
 import { useGlyphs } from '../providers/GlyphsProvider.js';
@@ -98,27 +98,41 @@ function focusableIn(el: HTMLElement | null | undefined, view: HTMLElement): el 
   return Boolean(el?.isConnected && view.contains(el) && canFocusNow(el));
 }
 
-// Focus moves with the views when it was on them, on Back, on the overlay's
-// own element, or lost; not from another control, such as the product's own
-// that set a controlled stack.
-function movesFocus(active: Element | null, viewport: HTMLElement | null, leaving: HTMLElement | undefined, back: HTMLElement | null): boolean {
+function sameSurface(el: HTMLElement, view: HTMLElement): boolean {
+  return el.closest('dialog, [popover]') === view.closest('dialog, [popover]');
+}
+
+// Focus moves with the views when it was on them, on Back, on the trigger that
+// pushed the view, on the overlay's own element, or lost; not from another
+// control, such as the product's own that set a controlled stack.
+function movesFocus(
+  active: Element | null,
+  viewport: HTMLElement | null,
+  leaving: HTMLElement | undefined,
+  back: HTMLElement | null,
+  trigger: HTMLElement | null,
+): boolean {
   return (
     !active ||
     active === active.ownerDocument.body ||
     active === viewport?.closest('dialog, [popover]') ||
     leaving?.contains(active) === true ||
-    back === active
+    back === active ||
+    trigger === active
   );
 }
 
 /**
- * Where focus goes in the view a change shows: the trigger it remembers, else
- * its initialFocusRef, else its first tab stop, else the view itself.
+ * Where focus goes in the view a change shows: the trigger it remembers (inside
+ * the view or in a persistent chrome bar of the same surface), else its
+ * initialFocusRef, else its first tab stop, else the view itself.
  */
 function focusTarget(view: HTMLElement, remembered: Covered | undefined, initialFocus: HTMLElement | null | undefined): HTMLElement {
-  for (const el of [remembered?.trigger, initialFocus]) {
-    if (focusableIn(el, view)) return el;
+  const trigger = remembered?.trigger;
+  if (trigger?.isConnected && canFocusNow(trigger) && (view.contains(trigger) || sameSurface(trigger, view))) {
+    return trigger;
   }
+  if (focusableIn(initialFocus, view)) return initialFocus;
   return firstTabbable(view) ?? view;
 }
 
@@ -131,20 +145,24 @@ function Root({ value, defaultValue = EMPTY, onValueChange, escape = 'back', chi
   const [labels, setLabels] = useState<ReadonlyMap<string, string>>(() => new Map());
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const backRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
 
   const onChange = (next: StackChange, { entering, leaving }: StackViews, offset: number) => {
     const remembered = memory.follow(next, offset);
     const viewport = viewportRef.current;
     const active = viewport?.ownerDocument.activeElement ?? null;
-    if (entering && movesFocus(active, viewport, leaving, backRef.current)) {
+    const trigger = lastTriggerRef.current;
+    lastTriggerRef.current = null;
+    if (entering && movesFocus(active, viewport, leaving, backRef.current, trigger)) {
       const top = next.to.at(-1);
       const initialFocus = top === undefined ? null : views.current.get(top)?.initialFocusRef?.current;
       focusWithoutScroll(focusTarget(entering, remembered, initialFocus));
     }
     return remembered?.offset;
   };
+  const surfaceOpen = useSurfaceOpen();
   const elementOf = (view: string) => views.current.get(view)?.element;
-  const { shown, direction, statusOf, reset } = useStackMotion({ stack, viewportRef, elementOf, onChange });
+  const { shown, direction, statusOf, reset } = useStackMotion({ stack, viewportRef, elementOf, animate: surfaceOpen, onChange });
 
   const push = useCallback(
     (next: string, trigger: HTMLElement) => {
@@ -156,6 +174,7 @@ function Root({ value, defaultValue = EMPTY, onValueChange, escape = 'back', chi
       }
       const holder = stack.at(-1);
       if (holder !== undefined) memory.pushed(next, trigger, holder);
+      lastTriggerRef.current = trigger;
       change([...stack, next], 'push');
     },
     [change, memory, stack],
@@ -200,8 +219,8 @@ function Root({ value, defaultValue = EMPTY, onValueChange, escape = 'back', chi
   }, [shown]);
 
   useSurfaceClosed(() => {
-    if (value !== undefined || sameStack(stack, defaultValue)) return;
     memory.clear();
+    if (value !== undefined || sameStack(stack, defaultValue)) return;
     change(defaultValue, 'reset');
     reset(defaultValue);
   });

@@ -1,13 +1,21 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
+type FocusableElement = HTMLElement | SVGElement;
+
+function isFocusableElement(el: Element | null): el is FocusableElement {
+  return el instanceof HTMLElement || el instanceof SVGElement;
+}
+
 export function useFocusRestore(
   active: boolean,
   {
     restoreTo,
+    fallbackTo,
     containerRef,
     nativeReturn = false,
   }: {
     restoreTo?: RefObject<HTMLElement | null>;
+    fallbackTo?: RefObject<HTMLElement | null>;
     containerRef?: RefObject<HTMLElement | null>;
     /**
      * The overlay closes a modal <dialog>, which returns focus to the opener by
@@ -17,35 +25,49 @@ export function useFocusRestore(
     nativeReturn?: boolean;
   } = {},
 ): void {
-  const prior = useRef<HTMLElement | null>(null);
-  const wasActive = useRef(false);
+  const prior = useRef<FocusableElement | null>(null);
+  const pendingClose = useRef(false);
+  const generation = useRef(0);
+  const latest = useRef({ restoreTo, fallbackTo, containerRef, nativeReturn });
+  latest.current = { restoreTo, fallbackTo, containerRef, nativeReturn };
 
   useLayoutEffect(() => {
-    if (active) {
-      // Only when it opens: a new restoreTo while it is open runs this again, with focus already inside.
-      if (wasActive.current) return;
-      wasActive.current = true;
+    if (!active) return;
+    generation.current += 1;
+    if (!pendingClose.current) {
       const current = document.activeElement;
-      prior.current = current instanceof HTMLElement ? current : null;
-      return;
+      prior.current = isFocusableElement(current) ? current : null;
     }
-    // Restore only when an open overlay closes, never on a closed first render.
-    if (!wasActive.current) return;
-    wasActive.current = false;
-    const fallback = restoreTo?.current ?? prior.current;
-    const container = containerRef?.current;
-    queueMicrotask(() => {
-      const moved = document.activeElement;
-      if (
-        moved instanceof HTMLElement &&
-        moved !== document.body &&
-        moved !== fallback &&
-        !(nativeReturn && moved === prior.current) &&
-        (!container || !container.contains(moved))
-      ) {
-        return;
-      }
-      fallback?.focus();
-    });
-  }, [active, containerRef, restoreTo, nativeReturn]);
+    pendingClose.current = false;
+    return () => {
+      const token = ++generation.current;
+      pendingClose.current = true;
+      const { restoreTo: to, fallbackTo: backup, containerRef: container, nativeReturn: native } = latest.current;
+      const box = container?.current ?? null;
+      const saved = prior.current;
+      const explicitNow = to?.current ?? null;
+      const backupNow = backup?.current ?? null;
+      queueMicrotask(() => {
+        if (generation.current !== token) return;
+        pendingClose.current = false;
+        prior.current = null;
+        const explicit = explicitNow?.isConnected ? explicitNow : to?.current?.isConnected ? to.current : null;
+        const opener = saved && saved !== document.body && saved.isConnected ? saved : null;
+        const fallbackEl = backupNow?.isConnected ? backupNow : backup?.current?.isConnected ? backup.current : null;
+        const fallback = explicit ?? opener ?? fallbackEl;
+        if (!fallback) return;
+        const moved = document.activeElement;
+        if (
+          isFocusableElement(moved) &&
+          moved !== document.body &&
+          moved !== fallback &&
+          !(native && moved === saved) &&
+          (!box || !box.contains(moved))
+        ) {
+          return;
+        }
+        fallback.focus();
+      });
+    };
+  }, [active]);
 }

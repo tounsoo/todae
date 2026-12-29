@@ -870,6 +870,16 @@
     "## When to use": "148d25ddb4dd",
     "(section order)": "5d35f792f9bf"
   },
+  "recipes/notification-center": {
+    "(top)": "bd4224e40201",
+    "# Notification center": "24e35dfd2938",
+    "## Drilldown views inside a Popover": "bb743fcd1879",
+    "## Roving focus, relative timestamps, and Skeleton loading": "e055a8fed4d3",
+    "## Undoable actions with Toast and inline parity": "112c6ec52bd7",
+    "## Accessible composition": "92267532cfdf",
+    "## When to use": "15e06e02d4a8",
+    "(section order)": "b332ec990bc1"
+  },
   "recipes/product-tour": {
     "(top)": "0da4cd6caf09",
     "# Product tour": "be2db27440c4",
@@ -1370,7 +1380,7 @@
   },
   "utilities/use-hotkey": {
     "(top)": "fc3c5275e847",
-    "# useHotkey": "68accf42c189",
+    "# useHotkey": "cc3d1099bdad",
     "## Accessible composition": "36a7e58b6717",
     "## When to use": "fe7a9ae7f4c7",
     "## Props": "a80f6dc00ca3",

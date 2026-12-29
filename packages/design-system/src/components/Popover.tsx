@@ -108,7 +108,9 @@ export function PopoverSurface({
       'aria-labelledby': role ? ariaLabelledby : undefined,
     },
     arrows && <ScrollEdges axis="block" active={open} />,
-    <SurfaceChildren listeners={closedListeners}>{opened ? children : null}</SurfaceChildren>,
+    <SurfaceChildren listeners={closedListeners} open={open}>
+      {opened ? children : null}
+    </SurfaceChildren>,
   );
 }
 
