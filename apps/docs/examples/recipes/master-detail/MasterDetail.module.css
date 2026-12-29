@@ -1,0 +1,104 @@
+.workspace {
+  inline-size: 100%;
+}
+
+.frame {
+  block-size: 32rem;
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-md);
+  background: var(--todae-color-bg-surface);
+}
+
+.listPane {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--todae-space-2);
+  padding: var(--todae-space-2) var(--todae-space-3);
+  border-block-end: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  background: var(--todae-color-bg-subtle);
+}
+
+.listScroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.detailScroll {
+  block-size: 100%;
+}
+
+.detailPane,
+.emptyStatePane {
+  display: flex;
+  flex-direction: column;
+  padding: var(--todae-space-3);
+  gap: var(--todae-space-3);
+  box-sizing: border-box;
+}
+
+.rowButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--todae-space-1);
+  inline-size: 100%;
+  padding: var(--todae-space-1) var(--todae-space-2);
+  border: 0;
+  border-inline-start: var(--todae-focus-ring-width) solid transparent;
+  border-radius: var(--todae-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rowButton[aria-current='true'] {
+  border-inline-start-color: var(--todae-color-accent-default);
+}
+
+.rowButton:focus-visible {
+  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
+  outline-offset: calc(-1 * var(--todae-focus-ring-width));
+}
+
+.detailHeading:focus-visible {
+  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
+  outline-offset: var(--todae-focus-ring-offset);
+  border-radius: var(--todae-radius-sm);
+}
+
+.activityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--todae-space-2);
+}
+
+.activityItem {
+  padding: var(--todae-space-2) var(--todae-space-3);
+  border: var(--todae-border-width) solid var(--todae-color-border-subtle);
+  border-radius: var(--todae-radius-sm);
+  background: var(--todae-color-bg-subtle);
+}
+
+@media (forced-colors: active) {
+  .rowButton[aria-current='true'] {
+    border-inline-start-color: Highlight;
+  }
+
+  .rowButton:focus-visible,
+  .detailHeading:focus-visible {
+    outline-color: Highlight;
+  }
+}

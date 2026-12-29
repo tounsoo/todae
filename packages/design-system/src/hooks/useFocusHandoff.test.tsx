@@ -153,3 +153,34 @@ it('leaves focus alone when the element is hidden in an Activity rather than rem
   // The browser decides where focus goes; the hook only stays out of it.
   expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Summary' }));
 });
+
+it('uses the updated target ref when to switches in the same commit as unmount', async () => {
+  function Queue() {
+    const heading = useRef<HTMLHeadingElement>(null);
+    const reset = useRef<HTMLButtonElement>(null);
+    const [count, setCount] = useState(1);
+    const handoff = useFocusHandoff<HTMLDivElement>({
+      to: count === 0 ? reset : heading,
+    });
+    return (
+      <>
+        <h2 ref={heading} tabIndex={-1}>
+          Heading
+        </h2>
+        {count === 0 ? (
+          <button ref={reset}>Restore</button>
+        ) : (
+          <div key={count} ref={handoff}>
+            <button onClick={() => setCount(0)}>Archive</button>
+          </div>
+        )}
+      </>
+    );
+  }
+  render(<Queue />);
+  const archive = screen.getByRole('button', { name: 'Archive' });
+  archive.focus();
+  act(() => archive.click());
+  await flush();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Restore' }));
+});

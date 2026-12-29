@@ -1,0 +1,60 @@
+import MasterDetailExample from '../../../../examples/recipes/master-detail/MasterDetailExample';
+
+export const description = 'Splitter, Table, 반응형 Drawer·BottomSheet, 미저장 변경 보호, 포커스 전달을 조합하는 Master-detail 레시피입니다.';
+
+# Master-detail
+
+패키지 네임스페이스가 아니라 레시피입니다. Master-detail 화면은 [Splitter](/splitter), [Table](/table), [Drawer](/drawer), [BottomSheet](/bottomsheet), [useSheetPresentation](/utilities/use-sheet-presentation), [DataList](/data-list), [Tabs](/tabs), [Form](/form), [Dialog](/dialog), [useFocusHandoff](/utilities/use-focus-handoff), [useAnnouncer](/utilities/use-announcer)를 조합해 넓은 화면에서는 목록과 편집 검사기를 나란히 보여 주고, 좁은 화면과 터치 화면에서는 모달 오버레이로 검사기를 엽니다. 레코드를 불러오고 저장하고 보관하는 방식은 제품의 몫입니다. `MasterDetail.*` 내보내기는 없습니다.
+
+대기열에서 이슈를 골라 필드를 수정하고, 저장하지 않은 상태로 다른 행을 눌러 확인 대화 상자를 시험하거나, 항목을 보관하고 `Split`, `Drawer`, `Sheet` 사이를 전환해 각 레이아웃을 확인해 보세요.
+
+<Example of={MasterDetailExample} block />
+
+## 반응형 레이아웃을 가로지르는 단일 검사기
+
+데스크톱 [Splitter](/splitter), 좁은 화면 [Drawer](/drawer), 터치 화면 [BottomSheet](/bottomsheet) 사이를 오가도 저장하지 않은 수정 내용이 유지되도록 대기열 레코드, 선택된 ID, 폼 초안, 활성 탭을 레이아웃 전환 위로 끌어올립니다. `Splitter.Root`를 마운트한 채 `show={presentation === 'split' ? 'both' : 'start'}`를 넘겨 오버레이로 전환할 때도 목록이 다시 마운트되지 않고 스크롤 위치를 유지하게 합니다. `ResizeObserver`의 컨테이너 너비와 [useSheetPresentation](/utilities/use-sheet-presentation)을 함께 사용해 거친 포인터나 좁은 뷰포트에서는 시트를, 좁은 정밀 포인터 컨테이너에서는 드로어를, 넓은 컨테이너에서는 두 패널을 동시에 보여 줍니다. 입력과 ID가 DOM에서 고유하게 유지되도록 검사기 본문은 활성 분기 하나에만 마운트합니다.
+
+```tsx
+const { isSheet } = useSheetPresentation();
+const presentation =
+  layoutMode !== 'auto'
+    ? layoutMode
+    : isSheet
+      ? 'sheet'
+      : containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT
+        ? 'drawer'
+        : 'split';
+```
+
+## 행 전환과 닫기 시 미저장 변경 보호
+
+폼 초안을 선택된 레코드와 비교해 `dirty` 상태를 계산합니다. `dirty`가 참이면 행 클릭과 오버레이 닫기 요청(`onOpenChange(false)`)을 가로채 보류 중인 동작을 저장하고 최상위 `Dialog.Root`(`role="alertdialog"`)를 엽니다. `Dialog.Root`를 드로어, 시트, 폼 바깥에 두면 네이티브 `<dialog>`가 최상위 레이어에 깔끔하게 쌓이고 기본적으로 `Dialog.Close`("Keep editing")에 포커스가 갑니다. 저장하거나 되돌릴 때 키보드 포커스가 버튼에 머무르도록 `Save`와 `Revert`에는 네이티브 `disabled` 대신 `aria-disabled={!dirty || undefined}`를 씁니다.
+
+```ts
+const requestSelect = (id: string) => {
+  if (id === selectedId) return;
+  if (dirty) {
+    setPendingAction({ kind: 'select', id });
+    return;
+  }
+  commitSelection(id);
+};
+```
+
+## 레코드 보관 시 포커스 전달
+
+분할 모드에서는 검사기 본문에 `selected.id` 키를 주고 항상 남아 있는 검사기 제목(`tabIndex={-1}`)이나, 대기열이 비면 빈 상태의 복원 버튼을 가리키는 [useFocusHandoff](/utilities/use-focus-handoff)를 붙입니다. `Archive`가 현재 항목을 제거하고 `selected.id`를 바꾸면 보관 버튼이 포커스를 쥔 채 이전 분기가 언마운트되고, `useFocusHandoff`가 포커스를 `document.body`로 떨어뜨리지 않고 해당 대상으로 옮깁니다. `Drawer`와 `BottomSheet` 모드에서는 오버레이를 닫고 `restoreFocusRef`가 다음 남은 행 버튼을 가리키게 하며, 대기열이 비면 빈 상태의 복원 버튼을 가리키게 합니다.
+
+## 접근성을 지키는 조합
+
+**Todae가 맡는 것:** `Splitter.Handle`의 키보드 크기 조절, 패널 크기 계산, 그리고 `show`가 포커스된 패널이나 핸들을 숨길 때 `Splitter.Root`의 표시 패널로의 포커스 복구. 포커스 가능한 컨트롤이 없는 콘텐츠가 넘칠 때 `ScrollArea.Root`의 키보드 스크롤. `Drawer.Root`, `BottomSheet.Root`, `Dialog.Root`의 네이티브 최상위 모달리티, 배경 비활성화, `aria-labelledby`와 `aria-describedby`, `Escape` 처리, `restoreFocusRef` 포커스 복원. `Tabs`의 로빙 포커스와 `aria-controls` 연결. `Form.Root`의 네이티브 유효성 검사, `aria-invalid`와 `aria-describedby` 연결, 첫 오류 필드 포커스. 활성 컨트롤 언마운트 시 `useFocusHandoff`의 포커스 복구, `aria-disabled` 상태에서의 `Button.Root` 클릭 차단, `useAnnouncer`의 정중한 알림.
+
+**직접 제공할 것:** 클릭 가능한 `<tr>` 대신 각 행의 `<th scope="row">` 안에 넣고 활성 레코드에 `aria-current="true"`를 붙인 실제 버튼, 반응형 레이아웃 전환 위로 끌어올린 초안 상태, 한 번에 하나만 마운트되는 검사기 본문, `Splitter.Handle`·`ScrollArea.Root`·`Tabs.List`·`DataList.Root`·`Form.Root`의 `aria-label`, 폐기 확인용 `role="alertdialog"`·`Dialog.Description`·`restoreFocusRef`, 보관으로 드로어나 시트가 닫힐 때의 `restoreFocusRef` 갱신.
+
+**주의할 점:** 포커스 가능한 행 버튼 없이 `Table.Row`에 `onClick`만 붙여 키보드 사용자가 행을 고르지 못하는 것. `Save`나 `Revert`에 네이티브 `disabled`를 써서 저장하거나 되돌리는 순간 키보드 포커스가 `document.body`로 떨어지는 것. `<Form.Root>`나 닫힌 `Drawer.Root` 안에 `Dialog.Root`를 렌더링해 제출이 꼬이거나 모달 레이어가 숨겨지는 것. `@media (forced-colors: active)`용 활성 테두리 표시 없이 행 배경색에만 의존하는 것.
+
+## 언제 쓰나요
+
+**쓸 때:** 데스크톱과 좁은 화면 모두에서 목록을 훑어보며 한 번에 한 항목을 검사하거나 편집하는 분류 대기열, 받은 편지함, 주문 목록, 레코드 관리 화면.
+
+**쓰지 않을 때:** 편집 가능한 측면 검사기 없이 다중 행 선택, 열 정렬, 페이지네이션이 중심인 목록 → [Data table](/recipes/data-table). 대화와 스트리밍 AI 아티팩트를 나란히 다루는 화면 → [AI workspace](/recipes/ai-workspace).
