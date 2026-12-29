@@ -117,6 +117,24 @@ describe('Contents', () => {
     );
     const containerLink = screen.getByRole('link', { name: 'Section 2' });
     expect(containerLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))).toBe(false);
-    expect(scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'auto' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'instant' });
+
+    box.style.scrollBehavior = 'smooth';
+    const originalMatchMedia = window.matchMedia;
+    let reduced = false;
+    window.matchMedia = ((query: string) =>
+      ({ matches: query === '(prefers-reduced-motion: reduce)' && reduced }) as MediaQueryList) as typeof window.matchMedia;
+    try {
+      scrollTo.mockClear();
+      expect(containerLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))).toBe(false);
+      expect(scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'smooth' });
+
+      reduced = true;
+      scrollTo.mockClear();
+      expect(containerLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))).toBe(false);
+      expect(scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'instant' });
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

@@ -481,7 +481,7 @@ function Link({ render, className, href, onClick, ref, 'aria-current': ariaCurre
           const win = scroller.ownerDocument.defaultView;
           const smooth = style.scrollBehavior === 'smooth' && !win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
           const targetTop = Math.max(0, top);
-          if (typeof scroller.scrollTo === 'function') scroller.scrollTo({ top: targetTop, behavior: smooth ? 'smooth' : 'auto' });
+          if (typeof scroller.scrollTo === 'function') scroller.scrollTo({ top: targetTop, behavior: smooth ? 'smooth' : 'instant' });
           else scroller.scrollTop = targetTop;
         }
       }
