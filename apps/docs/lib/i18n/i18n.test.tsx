@@ -31,7 +31,7 @@ import { stamp, type Sources } from './stamp';
 import schema from '@tounsoo/todae/schema/components.json';
 
 const path = vi.hoisted(() => ({ current: '/ko/button' }));
-vi.mock('next/navigation', () => ({ usePathname: () => path.current }));
+vi.mock('next/navigation', () => ({ usePathname: () => path.current, useRouter: () => ({ push: vi.fn() }) }));
 // Lets a test pretend a page is untranslated; every page is translated today.
 const untranslated = vi.hoisted(() => ({ current: undefined as Record<string, string[]> | undefined }));
 const untranslatedRead = vi.hoisted(() => ({ current: undefined as (() => void) | undefined }));
@@ -255,12 +255,20 @@ describe('docs locales', () => {
     path.current = '/ko/guides/build-on-todae';
     render(<SiteNav locale="ko" />);
     const nav = screen.getByRole('navigation', { name: '사이트' });
-    const hrefs = [...nav.querySelectorAll('a')].map((link) => link.getAttribute('href'));
-    expect(hrefs).toHaveLength(SITE_GROUPS.reduce((count, group) => count + flatLinks(group.links).length, 0));
-    expect(hrefs.every((href) => href?.startsWith('/ko/'))).toBe(true);
-    expect(screen.getByRole('list', { name: '컴포넌트' })).toBeTruthy();
+    const scopedHrefs = [...nav.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    expect(scopedHrefs.every((href) => href?.startsWith('/ko/'))).toBe(true);
+    expect(screen.getByRole('list', { name: '기초' })).toBeTruthy();
+    expect(screen.queryByRole('list', { name: '컴포넌트' })).toBeNull();
     const current = [...nav.querySelectorAll('[aria-current="page"]')];
     expect(current.map((link) => link.textContent)).toEqual(['Todae로 디자인 시스템 만들기']);
+    cleanup();
+
+    render(<SiteNav locale="ko" scope="all" />);
+    const allNav = screen.getByRole('navigation', { name: '사이트' });
+    const hrefs = [...allNav.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    expect(hrefs).toHaveLength(1 + SITE_GROUPS.reduce((count, group) => count + flatLinks(group.links).length, 0));
+    expect(hrefs.every((href) => href?.startsWith('/ko/'))).toBe(true);
+    expect(screen.getByRole('list', { name: '컴포넌트' })).toBeTruthy();
   });
 
   it('lists every section but Foundations alphabetically, in the same order in each language', () => {
@@ -273,10 +281,13 @@ describe('docs locales', () => {
         expect(children, link[0]).toEqual([...children].sort(byName));
       }
     }
-    const english = SITE_GROUPS.flatMap((group) => flatLinks(group.links).map(([href]) => href));
+    const english = SITE_GROUPS.flatMap((group) => [
+      ...(group.id === 'recipes' ? ['/recipes'] : []),
+      ...flatLinks(group.links).map(([href]) => href),
+    ]);
     for (const locale of LOCALES) {
       cleanup();
-      render(<SiteNav locale={locale} />);
+      render(<SiteNav locale={locale} scope="all" />);
       const hrefs = [...screen.getByRole('navigation').querySelectorAll('a')].map((link) => link.getAttribute('href'));
       expect(hrefs.map((href) => stripLocale(href ?? '')), locale).toEqual(english);
     }

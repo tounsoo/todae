@@ -5,18 +5,63 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@tounsoo/todae/todae.css';
 import '../app/globals.css';
 import { APPEARANCE_KEY, HTML_APPEARANCE_SCRIPT, SHELL_APPEARANCE_SCRIPT } from './appearanceScript';
+import { DocsSearch } from './DocsSearch';
 import { HomeContent } from './HomeContent';
+import { GitHubIcon } from './icons';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileNav } from './MobileNav';
 import { Playground } from './Playground';
 import { Providers } from './Providers';
 import { PropsTable } from './PropsTable';
 import { PropsTableView, type PropsTableRow } from './PropsTableView';
+import { RecipesCatalog } from './RecipesCatalog';
 import schema from '@tounsoo/todae/schema/components.json';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { Sidebar } from './Sidebar';
 import { SiteFooter } from './SiteFooter';
+import { SiteLink } from './SiteLink';
+import { TopLinks } from './TopLinks';
+import { BrandMark } from '../lib/brand';
+import type { RecipeCatalogItem } from '../lib/recipesCatalog';
+import type { DocsSearchEntry } from '../lib/searchIndex';
 import { axeViolations } from '../test/axeRun';
 import { clippedRings } from '../test/clippedRings';
+
+const SAMPLE_RECIPES: readonly RecipeCatalogItem[] = [
+  {
+    slug: 'notification-center',
+    href: '/recipes/notification-center',
+    title: 'Notification center',
+    description: 'Header inbox with drilldown thread details, preferences, and undo.',
+    category: 'layouts',
+    uses: ['Dialog', 'Drilldown', 'Menu', 'Popover', 'useFocusHandoff'],
+  },
+  {
+    slug: 'workspace-settings',
+    href: '/recipes/workspace-settings',
+    title: 'Workspace settings',
+    description: 'Multi-section settings form with live accent preview and quotas.',
+    category: 'forms',
+    uses: ['ColorPicker', 'Contents', 'Field', 'Form', 'Slider'],
+  },
+];
+
+const SAMPLE_SEARCH: readonly DocsSearchEntry[] = [
+  {
+    href: '/recipes',
+    title: 'All recipes',
+    section: 'Recipes',
+    description: 'Browse composable Todae recipes by category or primitive.',
+    keywords: 'recipes catalog',
+  },
+  {
+    href: '/button',
+    title: 'Button',
+    section: 'Components',
+    description: 'Triggers an action or toggles pressed state.',
+    keywords: 'Button button',
+  },
+];
 
 afterEach(cleanup);
 
@@ -28,7 +73,7 @@ beforeEach(() => {
 });
 
 const path = vi.hoisted(() => ({ current: '/' }));
-vi.mock('next/navigation', () => ({ usePathname: () => path.current }));
+vi.mock('next/navigation', () => ({ usePathname: () => path.current, useRouter: () => ({ push: vi.fn() }) }));
 
 async function violations(): Promise<string[]> {
   return axeViolations();
@@ -152,11 +197,159 @@ describe('docs site chrome under axe', () => {
     expect(Math.abs(primaryPreview.getBoundingClientRect().top - comparePreview.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
     expect(comparePreview.getBoundingClientRect().left).toBeGreaterThan(primaryPreview.getBoundingClientRect().left);
   });
+
+  it('recipes catalog in light and dark', async () => {
+    const root = document.documentElement;
+    const previous = root.dataset.appearance;
+    path.current = '/recipes';
+    try {
+      await page.viewport(1280, 800);
+      root.dataset.appearance = 'light';
+      render(
+        <Providers>
+          <div className="layout">
+            <Sidebar locale="en" />
+            <main>
+              <RecipesCatalog locale="en" items={SAMPLE_RECIPES} />
+            </main>
+          </div>
+        </Providers>,
+      );
+      await frame();
+      const searchShell = screen.getByRole('searchbox', { name: 'Search' }).parentElement!;
+      const selectShell = screen.getByRole('combobox', { name: 'Component or hook' }).parentElement!;
+      const searchLabel = screen.getByText('Search', { selector: 'label' });
+      const selectLabel = screen.getByText('Component or hook', { selector: 'label' });
+      expect(searchLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(searchShell.getBoundingClientRect().top);
+      expect(selectLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(selectShell.getBoundingClientRect().top);
+      expect(Math.abs(searchShell.getBoundingClientRect().top - selectShell.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(searchShell.getBoundingClientRect().height - selectShell.getBoundingClientRect().height)).toBeLessThanOrEqual(2);
+      expect(Math.abs(searchLabel.getBoundingClientRect().top - selectLabel.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+      expect(await violations()).toEqual([]);
+      root.dataset.appearance = 'dark';
+      await frame();
+      expect(await violations()).toEqual([]);
+    } finally {
+      path.current = '/';
+      if (previous === undefined) delete root.dataset.appearance;
+      else root.dataset.appearance = previous;
+    }
+  });
+
+  it('top bar, search dialog, and mobile drawer scope switcher', async () => {
+    path.current = '/recipes';
+    try {
+      await page.viewport(1280, 800);
+      render(
+        <Providers>
+          <header className="topbar">
+            <div className="topbar-inner">
+              <MobileNav locale="en" />
+              <SiteLink className="brand" href="/">
+                <BrandMark className="brand-mark" size={22} aria-hidden="true" />
+                Todae
+              </SiteLink>
+              <TopLinks locale="en" />
+              <div className="topbar-tools">
+                <DocsSearch locale="en" items={SAMPLE_SEARCH} />
+                <ThemeSwitcher locale="en" />
+                <LanguageSwitcher locale="en" />
+                <SiteLink className="topbar-icon-link" href="https://github.com/tounsoo/todae" aria-label="GitHub repository">
+                  <GitHubIcon size={18} />
+                </SiteLink>
+              </div>
+            </div>
+          </header>
+        </Providers>,
+      );
+      await frame();
+      expect(await violations()).toEqual([]);
+
+      await userEvent.click(screen.getByRole('button', { name: /Search/ }));
+      await frame();
+      expect(screen.getByRole('dialog', { name: 'Search documentation' })).toBeTruthy();
+      expect(await violations()).toEqual([]);
+      await userEvent.keyboard('{Escape}');
+      await frame();
+
+      await page.viewport(390, 800);
+      await frame();
+      await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+      await frame();
+      const drawer = screen.getByRole('dialog', { name: 'Todae' });
+      await userEvent.click(within(drawer).getByRole('button', { name: 'Components' }));
+      await frame();
+      expect(within(drawer).getByRole('link', { name: 'Button' })).toBeTruthy();
+      expect(await violations()).toEqual([]);
+    } finally {
+      path.current = '/';
+      await page.viewport(1280, 800);
+    }
+  });
 });
 
 describe('narrow screens', () => {
   afterEach(async () => {
     await page.viewport(1280, 800);
+  });
+
+  it('keeps the full top bar inside the viewport across phone, tablet, and desktop widths', async () => {
+    path.current = '/recipes';
+    try {
+      render(
+        <Providers>
+          <header className="topbar">
+            <div className="topbar-inner">
+              <MobileNav locale="en" />
+              <SiteLink className="brand" href="/">
+                <BrandMark className="brand-mark" size={22} aria-hidden="true" />
+                Todae
+              </SiteLink>
+              <TopLinks locale="en" />
+              <div className="topbar-tools">
+                <DocsSearch locale="en" items={SAMPLE_SEARCH} />
+                <ThemeSwitcher locale="en" />
+                <LanguageSwitcher locale="en" />
+                <SiteLink className="topbar-icon-link" href="https://github.com/tounsoo/todae" aria-label="GitHub repository">
+                  <GitHubIcon size={18} />
+                </SiteLink>
+              </div>
+            </div>
+          </header>
+        </Providers>,
+      );
+      for (const width of [320, 390, 768, 1280]) {
+        await page.viewport(width, 700);
+        await frame();
+        expect(pastEdge(), `overflow at ${width}px`).toEqual([]);
+        expect(document.documentElement.scrollWidth, `scrollWidth at ${width}px`).toBeLessThanOrEqual(innerWidth);
+      }
+    } finally {
+      path.current = '/';
+    }
+  });
+
+  it('keeps the recipes catalog and category tabs on one row inside the viewport on phones', async () => {
+    render(
+      <Providers>
+        <div className="layout">
+          <main>
+            <RecipesCatalog locale="en" items={SAMPLE_RECIPES} />
+          </main>
+        </div>
+      </Providers>,
+    );
+    for (const width of [320, 390]) {
+      await page.viewport(width, 800);
+      await frame();
+      const tabs = screen.getAllByRole('tab');
+      const firstTop = tabs[0]!.getBoundingClientRect().top;
+      for (const tab of tabs) {
+        expect(Math.abs(tab.getBoundingClientRect().top - firstTop), `tab wrapped at ${width}px`).toBeLessThanOrEqual(1);
+      }
+      expect(pastEdge(), `overflow at ${width}px`).toEqual([]);
+      expect(document.documentElement.scrollWidth, `scrollWidth at ${width}px`).toBeLessThanOrEqual(innerWidth);
+    }
   });
 
   it('keeps a theme switch in the drawer when the top bar drops its own', async () => {
@@ -574,20 +767,25 @@ describe('props table', () => {
 
 describe('focus rings in the site scroll containers', () => {
   it('keeps every sidebar link ring whole', async () => {
-    await page.viewport(1280, 600);
-    render(
-      <Providers>
-        <div className="layout">
-          <Sidebar locale="en" />
-          <main />
-        </div>
-      </Providers>,
-    );
-    await frame();
-    // The sidebar scrolls, so the last links start out of view and are scrolled in on focus.
-    const sidebar = document.querySelector<HTMLElement>('.sidebar-scroll')!;
-    expect(sidebar.scrollHeight).toBeGreaterThan(sidebar.clientHeight);
-    expect(clippedRings(sidebar)).toEqual([]);
+    path.current = '/button';
+    try {
+      await page.viewport(1280, 600);
+      render(
+        <Providers>
+          <div className="layout">
+            <Sidebar locale="en" />
+            <main />
+          </div>
+        </Providers>,
+      );
+      await frame();
+      // The sidebar scrolls, so the last links start out of view and are scrolled in on focus.
+      const sidebar = document.querySelector<HTMLElement>('.sidebar-scroll')!;
+      expect(sidebar.scrollHeight).toBeGreaterThan(sidebar.clientHeight);
+      expect(clippedRings(sidebar)).toEqual([]);
+    } finally {
+      path.current = '/';
+    }
   });
 
   it('keeps every ring in the playground rail whole', async () => {

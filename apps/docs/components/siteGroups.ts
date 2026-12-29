@@ -187,6 +187,18 @@ export const SITE_GROUPS = [
   },
 ] as const;
 
+export type SiteGroupId = (typeof SITE_GROUPS)[number]['id'];
+
+export type NavScope = 'guides' | 'components' | 'recipes';
+
+export const RECIPES_INDEX = '/recipes' as const;
+
+export const SCOPE_GROUP_IDS: Record<NavScope, readonly SiteGroupId[]> = {
+  guides: ['foundations', 'tools'],
+  components: ['components', 'utilities'],
+  recipes: ['recipes'],
+};
+
 type SiteGroupLink = (typeof SITE_GROUPS)[number]['links'][number];
 type ParentLink = Extract<SiteGroupLink, readonly [string, string, unknown]>;
 
@@ -201,4 +213,28 @@ export function childLinks(link: SiteGroupLink): readonly (readonly [SiteHref, s
 /** A group's links in sidebar order, each followed by its child pages. */
 export function flatLinks(links: readonly SiteGroupLink[]): (readonly [SiteHref, string])[] {
   return links.flatMap((link) => [[link[0], link[1]] as const, ...childLinks(link)]);
+}
+
+const COMPONENT_UTILITY_HREFS = new Set<string>(
+  SITE_GROUPS.filter((group) => group.id === 'components' || group.id === 'utilities').flatMap((group) =>
+    flatLinks(group.links).map(([href]) => href),
+  ),
+);
+
+const GUIDES_HREFS = new Set<string>(
+  SITE_GROUPS.filter((group) => group.id === 'foundations' || group.id === 'tools')
+    .flatMap((group) => flatLinks(group.links).map(([href]) => href))
+    .filter((href) => href !== '/playground'),
+);
+
+export function isGuidesPath(pathname: string | null | undefined): boolean {
+  const bare = (pathname ?? '/').replace(/^\/ko(?=\/|$)/, '') || '/';
+  return GUIDES_HREFS.has(bare);
+}
+
+export function scopeOfPath(pathname: string | null | undefined): NavScope {
+  const bare = (pathname ?? '/').replace(/^\/ko(?=\/|$)/, '') || '/';
+  if (bare === RECIPES_INDEX || bare.startsWith(`${RECIPES_INDEX}/`)) return 'recipes';
+  if (COMPONENT_UTILITY_HREFS.has(bare)) return 'components';
+  return 'guides';
 }

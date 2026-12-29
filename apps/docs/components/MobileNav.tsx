@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, Drawer } from '@tounsoo/todae';
+import { Button, Drawer, ToggleGroup } from '@tounsoo/todae';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 import { MenuIcon } from './icons';
+import { scopeOfPath, type NavScope } from './siteGroups';
 import { SiteNav } from './SiteNav';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -17,10 +18,16 @@ export function MobileNav({ locale }: { locale: Locale }) {
   // Null outside the app router, such as in a component test.
   const path = usePathname() ?? '/';
   const [openPath, setOpenPath] = useState(path);
+  const [drawerScope, setDrawerScope] = useState<NavScope>(() => scopeOfPath(path));
   if (path !== openPath) {
     setOpenPath(path);
     setOpen(false);
+    setDrawerScope(scopeOfPath(path));
   }
+  const handleOpenChange = (next: boolean) => {
+    if (next) setDrawerScope(scopeOfPath(path));
+    setOpen(next);
+  };
   return (
     <div className="mobile-nav">
       <Button.Root
@@ -28,13 +35,13 @@ export function MobileNav({ locale }: { locale: Locale }) {
         variant="ghost"
         aria-label={dict.openMenu}
         aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
+        onClick={() => handleOpenChange(true)}
       >
         <Button.Icon>
           <MenuIcon />
         </Button.Icon>
       </Button.Root>
-      <Drawer.Root open={open} onOpenChange={setOpen} side="start" className="mobile-nav-drawer">
+      <Drawer.Root open={open} onOpenChange={handleOpenChange} side="start" className="mobile-nav-drawer">
         <Drawer.Header>
           <Drawer.Title>Todae</Drawer.Title>
           <Drawer.Close aria-label={dict.closeMenu} />
@@ -47,7 +54,20 @@ export function MobileNav({ locale }: { locale: Locale }) {
             if (!elsewhere && (event.target as Element).closest('a[href]')) setOpen(false);
           }}
         >
-          <SiteNav locale={locale} />
+          <ToggleGroup.Root
+            required
+            className="mobile-nav-scopes"
+            aria-label={dict.mainNav}
+            value={drawerScope}
+            onValueChange={(next) => {
+              if (next) setDrawerScope(next as NavScope);
+            }}
+          >
+            <ToggleGroup.Item value="guides">{dict.topLinks.start}</ToggleGroup.Item>
+            <ToggleGroup.Item value="components">{dict.topLinks.components}</ToggleGroup.Item>
+            <ToggleGroup.Item value="recipes">{dict.topLinks.recipes}</ToggleGroup.Item>
+          </ToggleGroup.Root>
+          <SiteNav locale={locale} scope={drawerScope} />
         </Drawer.Body>
         {/* The top bar hides its theme switch on the narrowest screens; the drawer keeps one. */}
         <Drawer.Footer>

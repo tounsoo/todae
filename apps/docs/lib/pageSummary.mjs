@@ -64,3 +64,18 @@ export function pageSummary(tree, limit = DESCRIPTION_LIMIT) {
   const title = plainText(tree.children[index]).trim();
   return { title, description: paragraph ? summarize(plainText(paragraph), limit) : '' };
 }
+
+/** The string a page exports as `description`, or null when it exports none. */
+export function ownDescription(tree) {
+  for (const node of tree.children) {
+    if (node.type !== 'mdxjsEsm') continue;
+    for (const statement of node.data?.estree?.body ?? []) {
+      const declarations = statement.type === 'ExportNamedDeclaration' ? (statement.declaration?.declarations ?? []) : [];
+      const own = declarations.find((declaration) => declaration.id?.name === 'description');
+      if (!own) continue;
+      if (own.init?.type !== 'Literal' || typeof own.init.value !== 'string') throw new Error('`export const description` must be a plain string');
+      return own.init.value;
+    }
+  }
+  return null;
+}

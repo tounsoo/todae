@@ -31,12 +31,18 @@ export function ogPages(appDir = join(process.cwd(), 'app')): OgPage[] {
     const dict = DICTIONARIES[locale];
     const home: OgPage = { locale, slug: '', eyebrow: dict.hero.eyebrow, title: dict.hero.title };
     const playground: OgPage = { locale, slug: 'playground', eyebrow: sectionOf(locale, 'playground'), title: dict.playground.title };
+    const recipesIndex: OgPage = {
+      locale,
+      slug: 'recipes',
+      eyebrow: dict.groups.recipes ?? 'Recipes',
+      title: dict.recipesCatalog.allRecipes,
+    };
     const mdx = loadPages(join(appDir, LOCALE_DIRS[locale])).map((page) => ({
       locale,
       slug: page.slug,
       eyebrow: sectionOf(locale, page.slug),
       title: page.title,
     }));
-    return [home, playground, ...mdx];
+    return [home, playground, recipesIndex, ...mdx];
   });
 }
