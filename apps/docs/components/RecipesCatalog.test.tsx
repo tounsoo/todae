@@ -53,7 +53,7 @@ describe('RecipesCatalog', () => {
     expect(document.activeElement).toBe(search);
     expect(screen.getByRole('status').textContent).toBe(`${items.length} recipes`);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Scheduling' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Scheduling' }));
     expect(screen.getByRole('link', { name: 'Event calendar' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Scheduler' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Kanban' })).toBeNull();

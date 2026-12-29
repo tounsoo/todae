@@ -329,8 +329,7 @@ describe('narrow screens', () => {
     }
   });
 
-  it('keeps the recipes catalog inside the viewport on a phone', async () => {
-    await page.viewport(390, 800);
+  it('keeps the recipes catalog and category tabs on one row inside the viewport on phones', async () => {
     render(
       <Providers>
         <div className="layout">
@@ -340,9 +339,17 @@ describe('narrow screens', () => {
         </div>
       </Providers>,
     );
-    await frame();
-    expect(pastEdge()).toEqual([]);
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+    for (const width of [320, 390]) {
+      await page.viewport(width, 800);
+      await frame();
+      const tabs = screen.getAllByRole('tab');
+      const firstTop = tabs[0]!.getBoundingClientRect().top;
+      for (const tab of tabs) {
+        expect(Math.abs(tab.getBoundingClientRect().top - firstTop), `tab wrapped at ${width}px`).toBeLessThanOrEqual(1);
+      }
+      expect(pastEdge(), `overflow at ${width}px`).toEqual([]);
+      expect(document.documentElement.scrollWidth, `scrollWidth at ${width}px`).toBeLessThanOrEqual(innerWidth);
+    }
   });
 
   it('keeps a theme switch in the drawer when the top bar drops its own', async () => {

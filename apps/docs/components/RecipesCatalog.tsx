@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Card, EmptyState, Field, Grid, Label, Stack, Text, ToggleGroup, useFocusHandoff } from '@tounsoo/todae';
+import { Badge, Button, Card, EmptyState, Field, Grid, Label, Tabs, Text, useFocusHandoff } from '@tounsoo/todae';
 import { useId, useMemo, useRef, useState } from 'react';
 import type { Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
@@ -21,7 +21,8 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [primitive, setPrimitive] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const handoffToSearch = useFocusHandoff<HTMLDivElement>({ to: searchInputRef });
+  const clearHandoff = useFocusHandoff<HTMLDivElement>({ to: searchInputRef });
+  const emptyHandoff = useFocusHandoff<HTMLDivElement>({ to: searchInputRef });
 
   const primitiveCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -60,6 +61,55 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
     ? dict.count.replace('{shown}', String(filtered.length)).replace('{total}', String(items.length))
     : dict.countAll.replace('{total}', String(items.length));
 
+  const results =
+    filtered.length === 0 ? (
+      <div ref={emptyHandoff}>
+        <EmptyState.Root>
+          <EmptyState.Title as="h2">{dict.emptyTitle}</EmptyState.Title>
+          <EmptyState.Description>{dict.emptyBody}</EmptyState.Description>
+          <EmptyState.Actions>
+            <Button.Root variant="secondary" onClick={clearFilters}>
+              {dict.clearFilters}
+            </Button.Root>
+          </EmptyState.Actions>
+        </EmptyState.Root>
+      </div>
+    ) : (
+      <Grid.Root minItemSize="20rem">
+        {filtered.map((item) => {
+          const shown = item.uses.slice(0, MAX_SHOWN_PRIMITIVES);
+          const overflow = item.uses.length - shown.length;
+          return (
+            <Card.Root key={item.slug} className={styles.card}>
+              <div className={styles.cardHeader}>
+                <h2 className={styles.cardTitle}>
+                  <SiteLink className={styles.cardLink} href={item.href}>
+                    {item.title}
+                  </SiteLink>
+                </h2>
+                <Badge.Root tone="info">{dict.categories[item.category]}</Badge.Root>
+              </div>
+              <p className={styles.cardDesc}>{item.description}</p>
+              {shown.length > 0 ? (
+                <ul role="list" className={styles.uses} aria-label={dict.usesLabel}>
+                  {shown.map((name) => (
+                    <li key={name}>
+                      <Badge.Root tone="neutral">{name}</Badge.Root>
+                    </li>
+                  ))}
+                  {overflow > 0 ? (
+                    <li>
+                      <Badge.Root tone="neutral">{dict.morePrimitives.replace('{count}', String(overflow))}</Badge.Root>
+                    </li>
+                  ) : null}
+                </ul>
+              ) : null}
+            </Card.Root>
+          );
+        })}
+      </Grid.Root>
+    );
+
   return (
     <div className={`recipes-catalog ${styles.page}`}>
       <header className={styles.header}>
@@ -67,7 +117,7 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
         <p className={styles.lead}>{dict.lead}</p>
       </header>
 
-      <Stack.Root className={styles.controls} gap="normal">
+      <div className={styles.controls}>
         <div className={styles.inputs}>
           <Field.Group>
             <Label.Root htmlFor={searchId}>{dict.filterLabel}</Label.Root>
@@ -95,85 +145,36 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
             </Field.Root>
           </Field.Group>
         </div>
+      </div>
 
-        <div className={styles.categoryRow}>
-          <ToggleGroup.Root
-            required
-            aria-label={dict.categoryLabel}
-            value={category}
-            onValueChange={(next) => {
-              if (next) setCategory(next as CategoryFilter);
-            }}
-          >
-            {CATEGORY_ORDER.map((value) => (
-              <ToggleGroup.Item key={value} value={value}>
-                {dict.categories[value]}
-              </ToggleGroup.Item>
-            ))}
-          </ToggleGroup.Root>
-          {hasFilters ? (
-            <div ref={handoffToSearch}>
+      <Tabs.Root value={category} onValueChange={(next) => setCategory(next as CategoryFilter)}>
+        <Tabs.List aria-label={dict.categoryLabel}>
+          {CATEGORY_ORDER.map((value) => (
+            <Tabs.Tab key={value} value={value}>
+              {dict.categories[value]}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+
+        <div className={styles.statusRow}>
+          <Text.Root tone="muted" variant="label" role="status">
+            {countLabel}
+          </Text.Root>
+          {hasFilters && filtered.length > 0 ? (
+            <div ref={clearHandoff}>
               <Button.Root variant="ghost" onClick={clearFilters}>
                 {dict.clearFilters}
               </Button.Root>
             </div>
           ) : null}
         </div>
-      </Stack.Root>
 
-      <div className={styles.statusRow}>
-        <Text.Root tone="muted" variant="label" role="status">
-          {countLabel}
-        </Text.Root>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div ref={handoffToSearch}>
-          <EmptyState.Root>
-            <EmptyState.Title as="h2">{dict.emptyTitle}</EmptyState.Title>
-            <EmptyState.Description>{dict.emptyBody}</EmptyState.Description>
-            <EmptyState.Actions>
-              <Button.Root variant="secondary" onClick={clearFilters}>
-                {dict.clearFilters}
-              </Button.Root>
-            </EmptyState.Actions>
-          </EmptyState.Root>
-        </div>
-      ) : (
-        <Grid.Root minItemSize="20rem">
-          {filtered.map((item) => {
-            const shown = item.uses.slice(0, MAX_SHOWN_PRIMITIVES);
-            const overflow = item.uses.length - shown.length;
-            return (
-              <Card.Root key={item.slug} className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <h2 className={styles.cardTitle}>
-                    <SiteLink className={styles.cardLink} href={item.href}>
-                      {item.title}
-                    </SiteLink>
-                  </h2>
-                  <Badge.Root tone="info">{dict.categories[item.category]}</Badge.Root>
-                </div>
-                <p className={styles.cardDesc}>{item.description}</p>
-                {shown.length > 0 ? (
-                  <ul role="list" className={styles.uses} aria-label={dict.usesLabel}>
-                    {shown.map((name) => (
-                      <li key={name}>
-                        <Badge.Root tone="neutral">{name}</Badge.Root>
-                      </li>
-                    ))}
-                    {overflow > 0 ? (
-                      <li>
-                        <Badge.Root tone="neutral">{dict.morePrimitives.replace('{count}', String(overflow))}</Badge.Root>
-                      </li>
-                    ) : null}
-                  </ul>
-                ) : null}
-              </Card.Root>
-            );
-          })}
-        </Grid.Root>
-      )}
+        {CATEGORY_ORDER.map((value) => (
+          <Tabs.Panel key={value} value={value} tabIndex={-1}>
+            {results}
+          </Tabs.Panel>
+        ))}
+      </Tabs.Root>
     </div>
   );
 }
