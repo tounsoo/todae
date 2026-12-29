@@ -4,7 +4,7 @@ export const description = 'Multi-section workspace settings with Contents scrol
 
 # Workspace settings
 
-A recipe, not a package namespace. A multi-section settings form composing `Contents`, `Form`, `ColorPicker`, `themeOverrideStyle`, `Slider`, `Field.NumberInput`, `Field.ChipInput`, `Meter`, `Progress`, `Separator`, `useClipboard`, `Toast`, `Dialog`, and `useFocusHandoff`.
+A recipe, not a package namespace. A multi-section settings form composing `Contents`, `Form`, `ColorPicker`, `ThemeProvider`, `themeOverrideStyle`, `Slider`, `Field.NumberInput`, `Field.ChipInput`, `Meter`, `Progress`, `Separator`, `useClipboard`, `Toast`, `Dialog`, and `useFocusHandoff`.
 
 <Example of={WorkspaceSettingsExample} block />
 
@@ -14,6 +14,22 @@ Render one `Contents.Root` beside the scrolling `Form.Root` so links stay synchr
 
 ```tsx
 const generalId = useId();
+
+function BoxLink(props: LinkRenderProps) {
+  return (
+    <a
+      {...props}
+      onClick={(event) => {
+        props.onClick?.(event);
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        const heading = document.getElementById(decodeURIComponent(props.href!.slice(1)));
+        const box = heading?.closest<HTMLElement>('[data-axis]');
+        if (heading && box) box.scrollTop += heading.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      }}
+    />
+  );
+}
 
 <Contents.Root label="Workspace settings sections">
   <Contents.Item>
@@ -26,14 +42,14 @@ const generalId = useId();
 
 ## Synced Slider, NumberInput, and ColorPicker preview
 
-Pair `Slider.Root` with `Field.NumberInput` and `Field.Decrement` / `Field.Increment` so rough adjustments and exact numeric entry share one clamped value. For brand color settings, place `ColorPicker.Root` inside `Field.Picker`, validate typed text with `normalizeHex`, and pass both `color.accent.default` and a contrasting `color.on-accent` through `parseThemeColor` and `themeOverrideStyle` onto the preview card.
+Pair `Slider.Root` with a `required` `Field.NumberInput` and `Field.Decrement` / `Field.Increment` so rough adjustments and exact numeric entry share one value that `Field.NumberInput` clamps on commit. For brand color settings, place `ColorPicker.Root` inside `Field.Picker`, validate typed text with `normalizeHex`, and wrap the preview card in `ThemeProvider` with `color.accent.default`, `color.accent.hover`, `color.accent.active`, and a contrasting `color.on-accent` (built with `parseThemeColor`, with `themeOverrideStyle` to display the resolved CSS value) so component tokens like `Button.Root` re-resolve cleanly.
 
 ```tsx
 const accentInputId = useId();
 
 <Field.Group>
   <Label.Root htmlFor={accentInputId}>Brand accent</Label.Root>
-  <Field.Root id={accentInputId} name="accent">
+  <Field.Root id={accentInputId} name="accent" customValidity={accentCustomValidity}>
     <Field.Picker swatch={draft.accent}>
       <ColorPicker.Root aria-label="Brand accent color" value={draft.accent} onValueChange={setAccent}>
         <ColorPicker.Area />
@@ -42,13 +58,13 @@ const accentInputId = useId();
     </Field.Picker>
     <Field.TextInput value={typedAccent ?? draft.accent} onValueChange={handleAccentInput} />
   </Field.Root>
-  <ErrorMessage.Root />
+  <ErrorMessage.Root>{accentCustomValidity}</ErrorMessage.Root>
 </Field.Group>
 ```
 
 ## Quotas, exports, and reversible destructive actions
 
-Use `Meter.Root` for steady thresholds like storage usage, with text that states the warning level alongside color, and `Progress.Root` with `useAnnouncer` for user-triggered work such as archive exports. Confirm API key rotation in `Dialog.Root` with `role="alertdialog"`, then offer reversal both inside a persistent `Toast.Action` (`duration: Infinity`) and inline beside the key. Attach `useFocusHandoff` to the conditional dirty-state save bar so Reset or Save returns focus to the first field instead of dropping it to `document.body`.
+Use `Meter.Root` for steady thresholds like storage usage, with text that states the warning level alongside color, and `Progress.Root` with `aria-disabled` on the trigger button so focus stays put while an archive export runs. Confirm API key rotation in `Dialog.Root` with `role="alertdialog"`, pass stable toast IDs so repeated saves or rotations replace existing persistent toasts (`duration: Infinity`) instead of filling `Toast.Region`, and offer an inline restore button that dismisses the toast when used. Attach `useFocusHandoff` to the conditional dirty-state save bar so Reset or Save returns focus to the first field instead of dropping it to `document.body`.
 
 ```tsx
 const saveBarHandoffRef = useFocusHandoff({ to: nameInputRef });
@@ -65,11 +81,11 @@ const saveBarHandoffRef = useFocusHandoff({ to: nameInputRef });
 
 ## Accessible composition
 
-**Todae handles:** `Contents.Root` tracks `aria-current="location"` as headings pass the scroll padding line, `Form.Root` and `Form.Summary` link and focus validation errors, `ColorPicker.Root` names saturation, brightness, and hue sliders, `Dialog.Root` (`role="alertdialog"`) focuses Cancel first and restores focus on close, `Toast.Region` moves into the modal stack and announces toasts politely, `useClipboard` announces copy outcomes, and `useFocusHandoff` catches focus when the dirty save bar unmounts.
+**Todae handles:** `Contents.Root` tracks `aria-current="location"` as headings pass the scroll padding line, `Form.Root` and `Form.Summary` link and focus validation errors, `ColorPicker.Root` names saturation, brightness, and hue sliders, `Dialog.Root` (`role="alertdialog"`) focuses Cancel first and restores focus on close, `Toast.Region` moves into the modal stack and announces toasts politely, `useClipboard` handles clipboard writes, and `useFocusHandoff` catches focus when the dirty save bar unmounts.
 
-**You supply:** Unique section heading ids matching each `Contents.Link`, both `color.accent.default` and a readable `color.on-accent` when previewing custom accents, visible text describing `Meter.Root` and `Progress.Root` states, an inline undo path beside reversible `Toast.Action` controls, and server-side validation error keys matching each `Field.Root` `name`.
+**You supply:** Unique section heading ids matching each `Contents.Link`, a `ThemeProvider` carrying `color.accent.default`, `hover`, `active`, and a readable `color.on-accent` for live previews, visible text describing `Meter.Root` and `Progress.Root` states, an inline undo path paired with stable persistent toast IDs, and `copiedMessage: ''` on `useClipboard` when a toast announces copy status so screen readers do not speak twice.
 
-**Watch for:** Rendering a second visible `Contents.Root` with the same name for mobile layouts, pairing `Slider.Root` and `Field.NumberInput` without clamping out-of-range values before saving, or leaving an undo action only inside an auto-dismissing toast.
+**Watch for:** Applying `themeOverrideStyle` semantic overrides to a plain element without `ThemeProvider` (component tokens only re-resolve on provider boundaries), omitting `required` on a synced `Field.NumberInput` (letting an empty field commit `null`), rendering a second visible `Contents.Root` with the same name on narrow viewports, or leaving an undo action only inside a toast.
 
 ## When to use
 

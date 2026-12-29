@@ -23,6 +23,7 @@ import {
   Stack,
   Switch,
   Text,
+  ThemeProvider,
   Toast,
   createToaster,
   normalizeHex,
@@ -31,8 +32,8 @@ import {
   useAnnouncer,
   useClipboard,
   useFocusHandoff,
-  type FormErrors,
   type LinkRenderProps,
+  type ThemeColorValue,
 } from '@tounsoo/todae';
 import { Check, Copy, Download, KeyRound } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
@@ -73,10 +74,39 @@ const MIN_RATE = 10;
 const MAX_RATE = 500;
 const STEP_RATE = 10;
 const DOMAIN_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+const SAVE_TOAST_ID = 'workspace-save';
+const ROTATE_TOAST_ID = 'api-key-rotate';
 
-function clampRate(value: number): number {
-  const stepped = Math.round(value / STEP_RATE) * STEP_RATE;
-  return Math.min(MAX_RATE, Math.max(MIN_RATE, stepped));
+function linearizeChannel(byte: number): number {
+  const s = byte / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance(hex: string): number {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return 0.2126 * linearizeChannel(r) + 0.7152 * linearizeChannel(g) + 0.0722 * linearizeChannel(b);
+}
+
+function shiftLightness(color: ThemeColorValue, delta: number): ThemeColorValue {
+  const [l, c, h] = color.components;
+  const nextL = Math.min(0.98, Math.max(0.14, Number((l + delta).toFixed(4))));
+  return { colorSpace: 'oklch', components: [nextL, c, h] };
+}
+
+function buildAccentOverrides(hex: string): Record<string, ThemeColorValue> {
+  const accent = parseThemeColor(hex);
+  if (!accent) return {};
+  const useDarkInk = relativeLuminance(hex) > 0.36;
+  const ink = parseThemeColor(useDarkInk ? '#0a0a0a' : '#ffffff');
+  if (!ink) return {};
+  return {
+    'color.accent.default': accent,
+    'color.accent.hover': shiftLightness(accent, useDarkInk ? 0.05 : -0.06),
+    'color.accent.active': shiftLightness(accent, useDarkInk ? 0.09 : -0.1),
+    'color.on-accent': ink,
+  };
 }
 
 function configsEqual(a: WorkspaceConfig, b: WorkspaceConfig): boolean {
@@ -89,17 +119,6 @@ function configsEqual(a: WorkspaceConfig, b: WorkspaceConfig): boolean {
     a.domains.length === b.domains.length &&
     a.domains.every((domain, index) => domain === b.domains[index])
   );
-}
-
-function accentPreviewStyle(hex: string): Record<string, string> {
-  const accent = parseThemeColor(hex);
-  if (!accent) return {};
-  const ink = parseThemeColor(accent.components[0] > 0.62 ? '#0a0a0a' : '#ffffff');
-  if (!ink) return {};
-  return themeOverrideStyle({
-    'color.accent.default': accent,
-    'color.on-accent': ink,
-  });
 }
 
 function BoxLink(props: LinkRenderProps) {
@@ -115,10 +134,9 @@ function BoxLink(props: LinkRenderProps) {
         const heading = document.getElementById(decodeURIComponent(props.href!.slice(1)));
         const box = heading?.closest<HTMLElement>('[data-axis]');
         if (!heading || !box) return;
-        const line =
-          box.getBoundingClientRect().top +
-          box.clientTop +
-          (parseFloat(getComputedStyle(box).scrollPaddingBlockStart) || 0);
+        const padding = parseFloat(getComputedStyle(box).scrollPaddingBlockStart) || 0;
+        const margin = parseFloat(getComputedStyle(heading).scrollMarginBlockStart) || 0;
+        const line = box.getBoundingClientRect().top + box.clientTop + padding + margin;
         box.scrollTop += heading.getBoundingClientRect().top - line;
       }}
     />
@@ -134,23 +152,24 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
   const nameInputId = `${prefix}-name`;
   const nameDescId = `${prefix}-name-desc`;
   const domainsInputId = `${prefix}-domains`;
+  const domainsErrorId = `${prefix}-domains-error`;
   const accentInputId = `${prefix}-accent`;
+  const accentErrorId = `${prefix}-accent-error`;
   const digestLegendId = `${prefix}-digest`;
-  const rateSliderId = `${prefix}-rate-slider`;
   const rateNumberId = `${prefix}-rate-number`;
   const storageMeterId = `${prefix}-storage`;
   const exportProgressId = `${prefix}-export`;
 
   const [toaster] = useState(() => createToaster<SettingsToast>());
   const announce = useAnnouncer();
-  const clipboard = useClipboard({ copiedMessage: 'API key copied to clipboard.' });
+  const clipboard = useClipboard({ copiedMessage: '', failedMessage: '' });
 
   const [saved, setSaved] = useState<WorkspaceConfig>(INITIAL_CONFIG);
   const [draft, setDraft] = useState<WorkspaceConfig>(INITIAL_CONFIG);
   const [typedAccent, setTypedAccent] = useState<string | null>(null);
   const [domainInput, setDomainInput] = useState('');
+  const [domainError, setDomainError] = useState<string | undefined>(undefined);
   const [rateInput, setRateInput] = useState<number | null>(INITIAL_CONFIG.rateLimit);
-  const [errors, setErrors] = useState<FormErrors>({});
 
   const [exportState, setExportState] = useState<'idle' | 'running' | 'done'>('idle');
   const [exportProgress, setExportProgress] = useState(0);
@@ -160,12 +179,35 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
   const [previousKeyIndex, setPreviousKeyIndex] = useState<number | null>(null);
   const [rotateOpen, setRotateOpen] = useState(false);
 
+  const formRef = useRef<HTMLFormElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const rotateTriggerRef = useRef<HTMLButtonElement>(null);
   const saveBarHandoffRef = useFocusHandoff({ to: nameInputRef });
 
-  const isDirty = !configsEqual(draft, saved) || (typedAccent !== null && typedAccent !== saved.accent);
-  const previewStyle = useMemo(() => accentPreviewStyle(draft.accent), [draft.accent]);
+  const trimmedName = draft.workspaceName.trim();
+  const nameCustomValidity =
+    trimmedName.toLowerCase() === 'admin' ? 'The workspace name "admin" is reserved.' : undefined;
+  const accentCustomValidity =
+    typedAccent !== null && normalizeHex(typedAccent) === null
+      ? 'Enter a 3- or 6-digit hex color such as #1d4ed8.'
+      : undefined;
+  const domainCustomValidity =
+    domainError ??
+    (domainInput.trim().length > 0 && !DOMAIN_PATTERN.test(domainInput.trim())
+      ? `Enter a valid domain such as team.example (got "${domainInput.trim()}").`
+      : undefined);
+
+  const normalizedTypedAccent = typedAccent !== null ? normalizeHex(typedAccent) : null;
+  const accentDirty =
+    typedAccent !== null && (normalizedTypedAccent === null || normalizedTypedAccent !== saved.accent);
+  const isDirty =
+    !configsEqual(draft, saved) ||
+    accentDirty ||
+    rateInput !== saved.rateLimit ||
+    domainInput.trim().length > 0;
+
+  const previewOverrides = useMemo(() => buildAccentOverrides(draft.accent), [draft.accent]);
+  const previewCss = useMemo(() => themeOverrideStyle(previewOverrides), [previewOverrides]);
   const activeKey = API_KEYS[keyIndex]!;
 
   useEffect(() => {
@@ -186,83 +228,56 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
     const cleaned = raw.trim().toLowerCase();
     if (!cleaned) return;
     if (!DOMAIN_PATTERN.test(cleaned)) {
-      setErrors((prev) => ({ ...prev, domains: `Enter a valid domain such as team.example (got "${cleaned}").` }));
+      setDomainError(`Enter a valid domain such as team.example (got "${cleaned}").`);
       return;
     }
-    setErrors((prev) => {
-      const next = { ...prev };
-      delete next.domains;
-      return next;
-    });
-    setDraft((prev) => (prev.domains.includes(cleaned) ? prev : { ...prev, domains: [...prev.domains, cleaned] }));
-    setDomainInput('');
-  };
-
-  const applyRate = (next: number) => {
-    const clamped = clampRate(next);
-    setDraft((prev) => ({ ...prev, rateLimit: clamped }));
-    setRateInput(clamped);
-    if (errors.rateLimit) {
-      setErrors((prev) => {
-        const copy = { ...prev };
-        delete copy.rateLimit;
-        return copy;
-      });
+    if (draft.domains.includes(cleaned)) {
+      setDomainError(`"${cleaned}" is already in the allowed domains list.`);
+      return;
     }
+    setDomainError(undefined);
+    setDraft((prev) => ({ ...prev, domains: [...prev.domains, cleaned] }));
+    setDomainInput('');
   };
 
   const resetDraft = () => {
+    formRef.current?.reset();
     setDraft(saved);
     setTypedAccent(null);
     setDomainInput('');
+    setDomainError(undefined);
     setRateInput(saved.rateLimit);
-    setErrors({});
     announce('Unsaved workspace changes discarded.');
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors: Record<string, string> = {};
-    const trimmedName = draft.workspaceName.trim();
-    if (!trimmedName) {
-      nextErrors.workspaceName = 'Workspace name is required.';
-    } else if (trimmedName.toLowerCase() === 'admin') {
-      nextErrors.workspaceName = 'The workspace name "admin" is reserved.';
-    }
-
-    let resolvedAccent = draft.accent;
-    if (typedAccent !== null) {
-      const normalized = normalizeHex(typedAccent);
-      if (!normalized) {
-        nextErrors.accent = 'Enter a 3- or 6-digit hex color such as #1d4ed8.';
-      } else {
-        resolvedAccent = normalized;
-      }
-    }
-
-    if (rateInput === null || rateInput < MIN_RATE || rateInput > MAX_RATE) {
-      nextErrors.rateLimit = `Rate limit must be between ${MIN_RATE} and ${MAX_RATE} requests per minute.`;
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
+    const pendingDomain = domainInput.trim().toLowerCase();
+    const committedDomains =
+      pendingDomain && DOMAIN_PATTERN.test(pendingDomain) && !draft.domains.includes(pendingDomain)
+        ? [...draft.domains, pendingDomain]
+        : draft.domains;
+    const resolvedAccent = normalizedTypedAccent ?? draft.accent;
+    const resolvedRate = rateInput ?? draft.rateLimit;
 
     const previousSaved = saved;
     const committed: WorkspaceConfig = {
       ...draft,
       workspaceName: trimmedName,
+      domains: committedDomains,
       accent: resolvedAccent,
-      rateLimit: clampRate(rateInput!),
+      rateLimit: resolvedRate,
     };
-    setErrors({});
+
     setSaved(committed);
     setDraft(committed);
     setTypedAccent(null);
+    setDomainInput('');
+    setDomainError(undefined);
     setRateInput(committed.rateLimit);
 
     toaster.add({
+      id: SAVE_TOAST_ID,
       tone: 'success',
       title: 'Workspace settings saved',
       description: `${committed.workspaceName} (${committed.rateLimit} req/min).`,
@@ -272,14 +287,16 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
         setSaved(previousSaved);
         setDraft(previousSaved);
         setTypedAccent(null);
+        setDomainInput('');
+        setDomainError(undefined);
         setRateInput(previousSaved.rateLimit);
-        setErrors({});
         toaster.add({ tone: 'info', title: 'Previous settings restored' });
       },
     });
   };
 
   const startExport = () => {
+    if (exportState === 'running') return;
     for (const id of exportTimersRef.current) window.clearTimeout(id);
     exportTimersRef.current = [];
     setExportState('running');
@@ -295,7 +312,6 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
         setExportProgress(step.value);
         if (step.done) {
           setExportState('done');
-          announce('Workspace archive export finished.');
           toaster.add({
             tone: 'success',
             title: 'Archive ready',
@@ -311,7 +327,7 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
     if (previousKeyIndex === null) return;
     setKeyIndex(previousKeyIndex);
     setPreviousKeyIndex(null);
-    announce('Previous API key restored.');
+    toaster.dismiss(ROTATE_TOAST_ID);
     toaster.add({ tone: 'info', title: 'Previous API key restored' });
   };
 
@@ -322,6 +338,7 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
     setKeyIndex(next);
     setRotateOpen(false);
     toaster.add({
+      id: ROTATE_TOAST_ID,
       tone: 'warning',
       title: 'API key rotated',
       description: 'Update services still using the previous key.',
@@ -350,34 +367,25 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
           </Contents.Root>
         </div>
 
-        <Form.Root className={styles.main} errors={errors} onSubmit={handleSubmit} aria-label="Workspace settings">
+        <Form.Root ref={formRef} className={styles.main} onSubmit={handleSubmit} aria-label="Workspace settings">
           <ScrollArea.Root aria-label="Workspace settings form" className={styles.scroll}>
             <Stack.Root gap="spacious" className={styles.sections}>
               <Form.Summary />
 
-              <Stack.Root gap="normal" className={styles.section}>
-                <Text.Root as="h3" id={generalId}>
+              <Stack.Root gap="normal">
+                <Text.Root as="h2" id={generalId} className={styles.sectionHeading}>
                   General
                 </Text.Root>
 
                 <Field.Group>
                   <Label.Root htmlFor={nameInputId}>Workspace name</Label.Root>
-                  <Field.Root id={nameInputId} name="workspaceName">
+                  <Field.Root id={nameInputId} name="workspaceName" customValidity={nameCustomValidity}>
                     <Field.TextInput
                       ref={nameInputRef}
                       required
                       aria-describedby={nameDescId}
                       value={draft.workspaceName}
-                      onValueChange={(value) => {
-                        setDraft((prev) => ({ ...prev, workspaceName: value }));
-                        if (errors.workspaceName) {
-                          setErrors((prev) => {
-                            const next = { ...prev };
-                            delete next.workspaceName;
-                            return next;
-                          });
-                        }
-                      }}
+                      onValueChange={(value) => setDraft((prev) => ({ ...prev, workspaceName: value }))}
                     />
                   </Field.Root>
                   <Description.Root id={nameDescId}>Shown on invites and audit logs. "admin" is reserved.</Description.Root>
@@ -386,19 +394,14 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
 
                 <Field.Group>
                   <Label.Root htmlFor={domainsInputId}>Allowed email domains</Label.Root>
-                  <Field.Root id={domainsInputId} name="domains">
+                  <Field.Root id={domainsInputId} name="domains" invalid={Boolean(domainError)} customValidity={domainCustomValidity}>
                     <Field.ChipInput
                       chips={draft.domains}
                       inputValue={domainInput}
+                      aria-describedby={domainError ? domainsErrorId : undefined}
                       onInputValueChange={(value) => {
                         setDomainInput(value);
-                        if (errors.domains) {
-                          setErrors((prev) => {
-                            const next = { ...prev };
-                            delete next.domains;
-                            return next;
-                          });
-                        }
+                        if (domainError) setDomainError(undefined);
                       }}
                       onCommit={commitDomain}
                       onChipRemove={(index) =>
@@ -407,20 +410,24 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
                       placeholder="Add domain and press Enter"
                     />
                   </Field.Root>
-                  <ErrorMessage.Root />
+                  {domainError ? (
+                    <ErrorMessage.Root id={domainsErrorId}>{domainError}</ErrorMessage.Root>
+                  ) : (
+                    <ErrorMessage.Root />
+                  )}
                 </Field.Group>
               </Stack.Root>
 
               <Separator.Root />
 
-              <Stack.Root gap="normal" className={styles.section}>
-                <Text.Root as="h3" id={appearanceId}>
+              <Stack.Root gap="normal">
+                <Text.Root as="h2" id={appearanceId} className={styles.sectionHeading}>
                   Appearance
                 </Text.Root>
 
                 <Field.Group>
                   <Label.Root htmlFor={accentInputId}>Brand accent</Label.Root>
-                  <Field.Root id={accentInputId} name="accent">
+                  <Field.Root id={accentInputId} name="accent" invalid={Boolean(accentCustomValidity)} customValidity={accentCustomValidity}>
                     <Field.Picker swatch={draft.accent}>
                       <ColorPicker.Root
                         aria-label="Brand accent color"
@@ -428,13 +435,6 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
                         onValueChange={(next) => {
                           setDraft((prev) => ({ ...prev, accent: next }));
                           setTypedAccent(null);
-                          if (errors.accent) {
-                            setErrors((prev) => {
-                              const copy = { ...prev };
-                              delete copy.accent;
-                              return copy;
-                            });
-                          }
                         }}
                       >
                         <ColorPicker.Area />
@@ -442,53 +442,46 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
                       </ColorPicker.Root>
                     </Field.Picker>
                     <Field.TextInput
+                      aria-describedby={accentCustomValidity ? accentErrorId : undefined}
                       value={typedAccent ?? draft.accent}
                       onValueChange={(next) => {
                         setTypedAccent(next);
                         const hex = normalizeHex(next);
-                        if (hex) {
-                          setDraft((prev) => ({ ...prev, accent: hex }));
-                          if (errors.accent) {
-                            setErrors((prev) => {
-                              const copy = { ...prev };
-                              delete copy.accent;
-                              return copy;
-                            });
-                          }
-                        }
+                        if (hex) setDraft((prev) => ({ ...prev, accent: hex }));
                       }}
                       onBlur={() => {
-                        if (typedAccent !== null && normalizeHex(typedAccent) === null) {
-                          setErrors((prev) => ({
-                            ...prev,
-                            accent: 'Enter a 3- or 6-digit hex color such as #1d4ed8.',
-                          }));
-                        } else {
+                        if (typedAccent !== null && normalizeHex(typedAccent) !== null) {
                           setTypedAccent(null);
                         }
                       }}
                       spellCheck={false}
                     />
                   </Field.Root>
-                  <ErrorMessage.Root />
+                  {accentCustomValidity ? (
+                    <ErrorMessage.Root id={accentErrorId}>{accentCustomValidity}</ErrorMessage.Root>
+                  ) : (
+                    <ErrorMessage.Root />
+                  )}
                 </Field.Group>
 
-                <Card.Root className={styles.previewCard} style={previewStyle}>
-                  <Stack.Root direction="row" align="center" justify="between" wrap gap="condensed">
-                    <Stack.Root direction="row" align="center" gap="condensed">
-                      <span className={styles.previewSwatch} aria-hidden="true" />
-                      <Stack.Root gap="none">
-                        <Text.Root variant="label" tone="default">
-                          Live token preview
-                        </Text.Root>
-                        <Code.Root>{draft.accent}</Code.Root>
+                <ThemeProvider overrides={previewOverrides}>
+                  <Card.Root className={styles.previewCard}>
+                    <Stack.Root direction="row" align="center" justify="between" wrap gap="condensed">
+                      <Stack.Root direction="row" align="center" gap="condensed">
+                        <span className={styles.previewSwatch} aria-hidden="true" />
+                        <Stack.Root gap="none">
+                          <Text.Root variant="label" tone="default">
+                            Live token preview
+                          </Text.Root>
+                          <Code.Root>{previewCss['--todae-color-accent-default'] ?? draft.accent}</Code.Root>
+                        </Stack.Root>
                       </Stack.Root>
+                      <Button.Root type="button" onClick={() => announce(`Previewing ${draft.accent}`)}>
+                        Primary action
+                      </Button.Root>
                     </Stack.Root>
-                    <Button.Root type="button" onClick={() => announce(`Previewing ${draft.accent}`)}>
-                      Primary action
-                    </Button.Root>
-                  </Stack.Root>
-                </Card.Root>
+                  </Card.Root>
+                </ThemeProvider>
 
                 <Fieldset.Root>
                   <Fieldset.Legend id={digestLegendId}>Notification digest</Fieldset.Legend>
@@ -518,8 +511,8 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
 
               <Separator.Root />
 
-              <Stack.Root gap="normal" className={styles.section}>
-                <Text.Root as="h3" id={limitsId}>
+              <Stack.Root gap="normal">
+                <Text.Root as="h2" id={limitsId} className={styles.sectionHeading}>
                   Limits and usage
                 </Text.Root>
 
@@ -527,29 +520,26 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
                   <Label.Root htmlFor={rateNumberId}>API rate limit (requests per minute)</Label.Root>
                   <div className={styles.sliderRow}>
                     <Slider.Root
-                      id={rateSliderId}
                       aria-label="API rate limit slider"
                       aria-valuetext={`${draft.rateLimit} requests per minute`}
                       min={MIN_RATE}
                       max={MAX_RATE}
                       step={STEP_RATE}
                       value={draft.rateLimit}
-                      onChange={(event) => applyRate(Number(event.currentTarget.value))}
+                      onChange={(event) => {
+                        const next = Number(event.currentTarget.value);
+                        setDraft((prev) => ({ ...prev, rateLimit: next }));
+                        setRateInput(next);
+                      }}
                     />
                     <Field.Root id={rateNumberId} name="rateLimit">
                       <Field.Decrement />
                       <Field.NumberInput
+                        required
                         value={rateInput}
                         onValueChange={(value) => {
                           setRateInput(value);
-                          if (value !== null && value >= MIN_RATE && value <= MAX_RATE) {
-                            setDraft((prev) => ({ ...prev, rateLimit: clampRate(value) }));
-                          }
-                        }}
-                        onBlur={() => {
-                          if (rateInput !== null && rateInput >= MIN_RATE && rateInput <= MAX_RATE) {
-                            applyRate(rateInput);
-                          }
+                          if (value !== null) setDraft((prev) => ({ ...prev, rateLimit: value }));
                         }}
                         min={MIN_RATE}
                         max={MAX_RATE}
@@ -597,7 +587,7 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
                     <Button.Root
                       type="button"
                       variant="secondary"
-                      disabled={exportState === 'running'}
+                      aria-disabled={exportState === 'running' || undefined}
                       onClick={startExport}
                     >
                       <Button.Icon>
@@ -623,8 +613,8 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
 
               <Separator.Root />
 
-              <Stack.Root gap="normal" className={styles.section}>
-                <Text.Root as="h3" id={securityId}>
+              <Stack.Root gap="normal">
+                <Text.Root as="h2" id={securityId} className={styles.sectionHeading}>
                   API key
                 </Text.Root>
 
@@ -648,7 +638,9 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
                         });
                       }}
                     >
-                      <Button.Icon>{clipboard.status === 'copied' ? <Check /> : <Copy />}</Button.Icon>
+                      <Button.Icon>
+                        {clipboard.status === 'copied' ? <Check /> : <Copy />}
+                      </Button.Icon>
                       {clipboard.status === 'copied' ? 'Copied' : 'Copy key'}
                     </Button.Root>
 

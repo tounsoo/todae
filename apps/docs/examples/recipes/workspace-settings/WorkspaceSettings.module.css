@@ -30,7 +30,10 @@
 
 .scroll {
   block-size: 28rem;
-  scroll-padding-block-start: var(--todae-space-3);
+  scroll-padding-block-start: max(
+    var(--todae-space-3),
+    calc(var(--todae-focus-ring-width) + var(--todae-focus-ring-offset))
+  );
 }
 
 .sections {
@@ -38,7 +41,7 @@
   box-sizing: border-box;
 }
 
-.section {
+.sectionHeading {
   scroll-margin-block-start: var(--todae-space-3);
 }
 
@@ -63,10 +66,6 @@
 .quotaMetric {
   flex: 1 1 12rem;
   min-inline-size: 0;
-}
-
-.quotaDivider {
-  align-self: stretch;
 }
 
 .previewCard {
@@ -114,5 +113,15 @@
 
   .sliderRow {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quotaDivider {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .previewSwatch {
+    forced-color-adjust: none;
   }
 }
