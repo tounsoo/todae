@@ -1,5 +1,17 @@
 # @tounsoo/todae
 
+## 0.13.3
+
+### Patch Changes
+
+- - `usePopover`: fall back to `triggerRef` when restoring focus on close after opening while focus is on `document.body`, and guard closed `Popover.Root` elements against consumer `display` overrides. ([#602](https://github.com/tounsoo/todae/pull/602))
+  - `Drilldown.Root`: snap controlled stack resets without sliding when the enclosing overlay is closed, clear view memory on surface close, and support persistent `Drilldown.Trigger` buttons outside `Drilldown.Viewport`.
+  - `Menu.Root`: add an optional `restoreFocusRef` prop and restore focus when an open menu unmounts after removing its row.
+  - `useHotkey`: skip page-level shortcuts while a modal dialog is open unless `allowInModal` is `true`.
+
+- - `Field.NumberInput`: commit the typed draft before calling the consumer `onBlur` handler. ([#601](https://github.com/tounsoo/todae/pull/601))
+  - `Contents.Root`: add `scroll="container"` so `Contents.Link` clicks scroll an overflowing ancestor container directly to the heading's scroll-padding and scroll-margin line without jumping the outer page.
+
 ## 0.13.2
 
 ### Patch Changes
