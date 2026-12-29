@@ -164,6 +164,7 @@ export const SITE_GROUPS = [
       ['/recipes/master-detail', 'Master-detail'],
       ['/recipes/message-actions', 'Message actions'],
       ['/recipes/message-parts', 'Message parts'],
+      ['/recipes/notification-center', 'Notification center'],
       ['/recipes/product-tour', 'Product tour'],
       ['/recipes/reasoning', 'Reasoning'],
       ['/recipes/reorder', 'Reorder'],
