@@ -574,20 +574,25 @@ describe('props table', () => {
 
 describe('focus rings in the site scroll containers', () => {
   it('keeps every sidebar link ring whole', async () => {
-    await page.viewport(1280, 600);
-    render(
-      <Providers>
-        <div className="layout">
-          <Sidebar locale="en" />
-          <main />
-        </div>
-      </Providers>,
-    );
-    await frame();
-    // The sidebar scrolls, so the last links start out of view and are scrolled in on focus.
-    const sidebar = document.querySelector<HTMLElement>('.sidebar-scroll')!;
-    expect(sidebar.scrollHeight).toBeGreaterThan(sidebar.clientHeight);
-    expect(clippedRings(sidebar)).toEqual([]);
+    path.current = '/button';
+    try {
+      await page.viewport(1280, 600);
+      render(
+        <Providers>
+          <div className="layout">
+            <Sidebar locale="en" />
+            <main />
+          </div>
+        </Providers>,
+      );
+      await frame();
+      // The sidebar scrolls, so the last links start out of view and are scrolled in on focus.
+      const sidebar = document.querySelector<HTMLElement>('.sidebar-scroll')!;
+      expect(sidebar.scrollHeight).toBeGreaterThan(sidebar.clientHeight);
+      expect(clippedRings(sidebar)).toEqual([]);
+    } finally {
+      path.current = '/';
+    }
   });
 
   it('keeps every ring in the playground rail whole', async () => {

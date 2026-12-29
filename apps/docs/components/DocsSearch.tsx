@@ -97,11 +97,7 @@ export function DocsSearch({ locale, items }: { locale: Locale; items: readonly 
           <SearchIcon size={15} />
         </Button.Icon>
         <span className="topbar-search-label">{dict.button}</span>
-        {hotkeyEnabled ? (
-          <Kbd.Root className="topbar-search-kbd" aria-hidden="true">
-            ⌘K
-          </Kbd.Root>
-        ) : null}
+        {hotkeyEnabled ? <Kbd.Root className="topbar-search-kbd">⌘K</Kbd.Root> : null}
       </Button.Root>
       <Dialog.Root {...cb.getDialogProps()} className="docs-search-dialog" aria-label={dict.input}>
         <Field.Root id={cb.ids.input} aria-label={dict.input}>
