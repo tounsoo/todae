@@ -12,15 +12,17 @@ describe('SiteNav', () => {
     path.current = '/chip-list';
   });
 
-  it('groups the same links under Site', () => {
+  it('scopes the sidebar to Components and Utilities on component and utility pages', () => {
     render(<SiteNav locale="en" />);
     const nav = screen.getByRole('navigation', { name: 'Site' });
-    // Five sections, and Field's child pages.
-    expect(screen.getAllByRole('list')).toHaveLength(6);
-    for (const name of ['Foundations', 'Components', 'Utilities', 'Recipes', 'Tools']) {
+    expect(screen.getAllByRole('list')).toHaveLength(3);
+    for (const name of ['Components', 'Utilities']) {
       expect(screen.getByRole('list', { name })).toBeTruthy();
       expect(screen.getByText(name).tagName).toBe('SPAN');
     }
+    expect(screen.queryByRole('list', { name: 'Foundations' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Recipes' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Tools' })).toBeNull();
     const current = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page');
     expect(current).toHaveLength(1);
     expect(current[0]?.textContent).toBe('ChipList');
@@ -28,14 +30,54 @@ describe('SiteNav', () => {
     const hrefsIn = (name: string) =>
       [...screen.getByRole('list', { name }).querySelectorAll('a')].map((link) => link.getAttribute('href'));
     expect(hrefsIn('Components')).not.toContain('/composition');
-    expect(hrefsIn('Foundations')).toEqual(['/guides/get-started', '/guides/build-on-todae', '/composition', '/tokens', '/guides/css-layers', '/platform', '/guides/performance', '/guides/a2ui']);
+  });
+
+  it('scopes the sidebar to Foundations and Tools on guide pages', () => {
+    path.current = '/guides/get-started';
+    render(<SiteNav locale="en" />);
+    expect(screen.getAllByRole('list')).toHaveLength(2);
+    expect(screen.getByRole('list', { name: 'Foundations' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Tools' })).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Components' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Recipes' })).toBeNull();
+    const hrefs = [...screen.getByRole('list', { name: 'Foundations' }).querySelectorAll('a')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(hrefs).toEqual([
+      '/guides/get-started',
+      '/guides/build-on-todae',
+      '/composition',
+      '/tokens',
+      '/guides/css-layers',
+      '/platform',
+      '/guides/performance',
+      '/guides/a2ui',
+    ]);
+  });
+
+  it('scopes the sidebar to one flat Recipes list with All recipes first on recipe pages', () => {
+    path.current = '/recipes';
+    render(<SiteNav locale="en" />);
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    const list = screen.getByRole('list', { name: 'Recipes' });
+    const links = [...list.querySelectorAll('a')];
+    expect(links[0]?.getAttribute('href')).toBe('/recipes');
+    expect(links[0]?.textContent).toBe('All recipes');
+    expect(links[0]?.getAttribute('aria-current')).toBe('page');
+    expect(list.querySelectorAll('details')).toHaveLength(0);
+    cleanup();
+
+    path.current = '/recipes/data-table';
+    render(<SiteNav locale="en" />);
+    const current = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current.map((link) => link.getAttribute('href'))).toEqual(['/recipes/data-table']);
   });
 
   it('keeps group label ids unique for a second copy', () => {
     const { container } = render(
       <>
-        <SiteNav locale="en" />
-        <SiteNav locale="en" />
+        <SiteNav locale="en" scope="all" />
+        <SiteNav locale="en" scope="all" />
       </>,
     );
     const ids = [...container.querySelectorAll('ul[aria-labelledby]')].map((list) => list.getAttribute('aria-labelledby'));

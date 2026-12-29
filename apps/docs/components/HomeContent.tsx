@@ -31,13 +31,20 @@ export function HomeContent({ locale }: { locale: Locale }) {
       <div className="home-groups">
         {localizedGroups(locale).map((group) => (
           <section key={group.id} className="home-group" data-group={group.id} aria-labelledby={`home-${group.id}`}>
-            <Stack.Root direction="row" justify="between" align="baseline">
+            <Stack.Root direction="row" justify="between" align="baseline" wrap>
               <h2 id={`home-${group.id}`}>{group.label}</h2>
-              <span className="home-group-count">
-                {group.links.length === 1
-                  ? dict.groupCountOne
-                  : dict.groupCount.replace('{count}', String(group.links.length))}
-              </span>
+              <Stack.Root direction="row" align="baseline" gap="condensed">
+                <span className="home-group-count">
+                  {group.links.length === 1
+                    ? dict.groupCountOne
+                    : dict.groupCount.replace('{count}', String(group.links.length))}
+                </span>
+                {group.id === 'recipes' ? (
+                  <SiteLink className="home-group-browse" href={localizePath('/recipes', locale)}>
+                    {dict.search.recipesBrowse}
+                  </SiteLink>
+                ) : null}
+              </Stack.Root>
             </Stack.Root>
             <p>{dict.groupBlurbs[group.id]}</p>
             <Stack.Root as="ul" direction="row" wrap gap="condensed">

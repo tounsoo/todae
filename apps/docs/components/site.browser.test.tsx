@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 const path = vi.hoisted(() => ({ current: '/' }));
-vi.mock('next/navigation', () => ({ usePathname: () => path.current }));
+vi.mock('next/navigation', () => ({ usePathname: () => path.current, useRouter: () => ({ push: vi.fn() }) }));
 
 async function violations(): Promise<string[]> {
   return axeViolations();

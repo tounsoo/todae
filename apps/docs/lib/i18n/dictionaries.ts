@@ -13,7 +13,29 @@ export type Dictionary = {
   /** Accessible name of the top bar's links. */
   mainNav: string;
   /** The top bar's links. */
-  topLinks: Record<'start' | 'components' | 'playground', string>;
+  topLinks: Record<'start' | 'components' | 'recipes' | 'playground', string>;
+  /** Site-wide documentation search dialog copy. */
+  search: Record<'button' | 'input' | 'placeholder' | 'empty' | 'recipesBrowse', string>;
+  /** The /recipes catalog page and Recipes sidebar overview link copy. */
+  recipesCatalog: {
+    title: string;
+    allRecipes: string;
+    description: string;
+    lead: string;
+    filterLabel: string;
+    filterPlaceholder: string;
+    categoryLabel: string;
+    primitiveLabel: string;
+    allPrimitives: string;
+    clearFilters: string;
+    count: string;
+    countAll: string;
+    emptyTitle: string;
+    emptyBody: string;
+    usesLabel: string;
+    morePrimitives: string;
+    categories: Record<'all' | 'layouts' | 'forms' | 'data' | 'scheduling' | 'ai', string>;
+  };
   /** First link on every page, shown on focus. */
   skipToContent: string;
   /** Title and accessible name of a page's list of its own sections. */
@@ -212,7 +234,33 @@ const en: Dictionary = {
   siteNav: 'Site',
   subpages: '{name} pages',
   mainNav: 'Main',
-  topLinks: { start: 'Get started', components: 'Components', playground: 'Playground' },
+  topLinks: { start: 'Guides', components: 'Components', recipes: 'Recipes', playground: 'Playground' },
+  search: {
+    button: 'Search',
+    input: 'Search documentation',
+    placeholder: 'Search guides, components, utilities, recipes…',
+    empty: 'No matching pages.',
+    recipesBrowse: 'Browse all recipes',
+  },
+  recipesCatalog: {
+    title: 'Recipes',
+    allRecipes: 'All recipes',
+    description: 'Browse composable Todae recipes by category or by the components and hooks they use.',
+    lead: 'Complete interface patterns built from Todae components, headless hooks, and tokens. Filter by category or by the primitives each recipe exercises.',
+    filterLabel: 'Filter recipes',
+    filterPlaceholder: 'Search by title, description, or primitive…',
+    categoryLabel: 'Recipe category',
+    primitiveLabel: 'Uses primitive',
+    allPrimitives: 'All components and hooks',
+    clearFilters: 'Clear filters',
+    count: '{shown} of {total} recipes',
+    countAll: '{total} recipes',
+    emptyTitle: 'No matching recipes',
+    emptyBody: 'Try another keyword, category, or component filter.',
+    usesLabel: 'Uses',
+    morePrimitives: '+{count}',
+    categories: { all: 'All', layouts: 'Layouts', forms: 'Forms', data: 'Data', scheduling: 'Scheduling', ai: 'AI' },
+  },
   skipToContent: 'Skip to content',
   onThisPage: 'On this page',
   openMenu: 'Open navigation',
@@ -420,7 +468,33 @@ const ko: Dictionary = {
   siteNav: '사이트',
   subpages: '{name} 하위 페이지',
   mainNav: '주요 메뉴',
-  topLinks: { start: '시작하기', components: '컴포넌트', playground: '플레이그라운드' },
+  topLinks: { start: '가이드', components: '컴포넌트', recipes: '레시피', playground: '플레이그라운드' },
+  search: {
+    button: '검색',
+    input: '문서 검색',
+    placeholder: '가이드, 컴포넌트, 유틸리티, 레시피 검색…',
+    empty: '일치하는 페이지가 없습니다.',
+    recipesBrowse: '전체 레시피 보기',
+  },
+  recipesCatalog: {
+    title: '레시피',
+    allRecipes: '전체 레시피',
+    description: 'Todae 컴포넌트와 훅을 조합한 레시피를 카테고리나 사용된 요소별로 찾아봅니다.',
+    lead: 'Todae 컴포넌트, 헤드리스 훅, 토큰으로 조합한 화면 패턴입니다. 카테고리나 사용된 컴포넌트와 훅으로 걸러 볼 수 있습니다.',
+    filterLabel: '레시피 검색',
+    filterPlaceholder: '이름, 설명 또는 컴포넌트로 검색…',
+    categoryLabel: '레시피 카테고리',
+    primitiveLabel: '사용된 요소',
+    allPrimitives: '모든 컴포넌트 및 훅',
+    clearFilters: '필터 초기화',
+    count: '전체 {total}개 중 {shown}개 레시피',
+    countAll: '레시피 {total}개',
+    emptyTitle: '일치하는 레시피가 없습니다',
+    emptyBody: '다른 검색어나 카테고리, 컴포넌트 필터를 선택해 보세요.',
+    usesLabel: '사용 요소',
+    morePrimitives: '+{count}',
+    categories: { all: '전체', layouts: '레이아웃', forms: '폼', data: '데이터', scheduling: '일정', ai: 'AI' },
+  },
   skipToContent: '본문으로 건너뛰기',
   onThisPage: '이 페이지의 내용',
   openMenu: '탐색 메뉴 열기',

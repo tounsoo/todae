@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import '@tounsoo/todae/todae.css';
-import { Stack } from '@tounsoo/todae/stack';
 import { VisuallyHidden } from '@tounsoo/todae/visually-hidden';
 import { BrandMark } from '../lib/brand';
 import { localizePath, type Locale } from '../lib/i18n/config';
 import { DICTIONARIES } from '../lib/i18n/dictionaries';
 // Reads the file system, so SiteShell renders on the server only.
 import { untranslatedByLocale } from '../lib/i18n/pages';
+import { getSearchIndex } from '../lib/searchIndex';
+import { DocsSearch } from './DocsSearch';
 import { GitHubIcon } from './icons';
 import { HashHistoryGuard } from './HashHistoryGuard';
 import { LanguageAlternates } from './LanguageAlternates';
@@ -17,13 +18,11 @@ import { Providers } from './Providers';
 import { Sidebar } from './Sidebar';
 import { SiteFooter } from './SiteFooter';
 import { SiteLink } from './SiteLink';
-import { SITE_GROUPS } from './siteGroups';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { TopLinks } from './TopLinks';
 import '../app/globals.css';
 
 const REPO = 'https://github.com/tounsoo/todae';
-// The top bar's Components link opens the first page the sidebar lists under Components.
-const FIRST_COMPONENT = SITE_GROUPS.find((group) => group.id === 'components')?.links[0]?.[0] ?? '/';
 
 /** The document for one locale. Each locale's root layout renders it, so `<html lang>` is right from the server. */
 export function SiteShell({
@@ -37,11 +36,7 @@ export function SiteShell({
   children: ReactNode;
 }) {
   const dict = DICTIONARIES[locale];
-  const top = [
-    ['/guides/get-started', dict.topLinks.start],
-    [FIRST_COMPONENT, dict.topLinks.components],
-    ['/playground', dict.topLinks.playground],
-  ] as const;
+  const searchItems = getSearchIndex(locale);
   return (
     <html lang={locale} data-appearance="system" suppressHydrationWarning>
       <head>
@@ -65,16 +60,9 @@ export function SiteShell({
                 <BrandMark className="brand-mark" size={22} aria-hidden="true" />
                 Todae
               </SiteLink>
-              <nav className="top-links" aria-label={dict.mainNav}>
-                <Stack.Root as="ul" direction="row" gap="condensed">
-                  {top.map(([href, label]) => (
-                    <li key={href}>
-                      <SiteLink href={localizePath(href, locale)}>{label}</SiteLink>
-                    </li>
-                  ))}
-                </Stack.Root>
-              </nav>
+              <TopLinks locale={locale} />
               <div className="topbar-tools">
+                <DocsSearch locale={locale} items={searchItems} />
                 <ThemeSwitcher locale={locale} />
                 <LanguageSwitcher locale={locale} toHome={notFound} />
                 <SiteLink className="topbar-icon-link" href={REPO} aria-label={dict.github}>
