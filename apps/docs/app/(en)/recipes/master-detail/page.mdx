@@ -1,0 +1,60 @@
+import MasterDetailExample from '../../../../examples/recipes/master-detail/MasterDetailExample';
+
+export const description = 'A master-detail recipe: Splitter with Table, responsive Drawer and BottomSheet via useSheetPresentation, unsaved-changes guard, and focus handoff.';
+
+# Master-detail
+
+A recipe, not a package namespace. A master-detail view composes [Splitter](/splitter), [Table](/table), [Drawer](/drawer), [BottomSheet](/bottomsheet), [useSheetPresentation](/utilities/use-sheet-presentation), [DataList](/data-list), [Tabs](/tabs), [Form](/form), [Dialog](/dialog), [useFocusHandoff](/utilities/use-focus-handoff), and [useAnnouncer](/utilities/use-announcer) so wide viewports show a list and an editable inspector side by side while narrow and touch screens open the inspector in a modal overlay. How records load, save, and archive belongs to your product. There is no `MasterDetail.*` export.
+
+Choose an issue from the queue, edit its fields, try switching rows with unsaved changes, archive an item, or switch between `Split`, `Drawer`, and `Sheet` to test each layout.
+
+<Example of={MasterDetailExample} block />
+
+## One inspector across responsive presentations
+
+Lift the queue records, selected ID, form draft, and active tab above the layout switch so moving between desktop [Splitter](/splitter), narrow [Drawer](/drawer), and touch [BottomSheet](/bottomsheet) preserves unsaved edits. Keep `Splitter.Root` mounted and pass `show={presentation === 'split' ? 'both' : 'start'}` so switching to an overlay keeps the master list's scroll position instead of remounting it. Pair container width from `ResizeObserver` with [useSheetPresentation](/utilities/use-sheet-presentation) so coarse pointers or narrow viewports choose a sheet, narrow fine-pointer containers choose a drawer, and wide containers show both panes at once. Mount the inspector body in one active branch at a time so inputs and IDs stay unique in the DOM.
+
+```tsx
+const { isSheet } = useSheetPresentation();
+const presentation =
+  layoutMode !== 'auto'
+    ? layoutMode
+    : isSheet
+      ? 'sheet'
+      : containerWidth > 0 && containerWidth < COMPACT_BREAKPOINT
+        ? 'drawer'
+        : 'split';
+```
+
+## Guarding unsaved changes on row switch or close
+
+Derive `dirty` by comparing the form draft against the selected record. When `dirty` is true, intercept both row clicks and overlay close requests (`onOpenChange(false)`) to store the pending action and open a top-level `Dialog.Root` with `role="alertdialog"`. Because `Dialog.Root` renders outside the drawer, sheet, and form, its native `<dialog>` stacks cleanly in the top layer and focuses `Dialog.Close` ("Keep editing") by default. Keep `Save` and `Revert` focusable with `aria-disabled={!dirty || undefined}` instead of native `disabled` so saving or reverting leaves keyboard focus on the button.
+
+```ts
+const requestSelect = (id: string) => {
+  if (id === selectedId) return;
+  if (dirty) {
+    setPendingAction({ kind: 'select', id });
+    return;
+  }
+  commitSelection(id);
+};
+```
+
+## Focus handoff when archiving a record
+
+In split mode, key the inspector body by `selected.id` and attach [useFocusHandoff](/utilities/use-focus-handoff) pointing at the persistent inspector heading (`tabIndex={-1}`), or at the empty-state reset button when the queue becomes empty. When `Archive` removes the current item and switches `selected.id`, React unmounts the old branch while the archive button holds focus, and `useFocusHandoff` moves focus to that target instead of dropping it to `document.body`. In `Drawer` and `BottomSheet` modes, close the overlay and pass `restoreFocusRef` pointing at the next surviving row button, or at the empty-state reset button when the queue becomes empty.
+
+## Accessible composition
+
+**Todae handles:** `Splitter.Handle` keyboard resizing, panel sizing, and `Splitter.Root` focus rescue into the shown panel when `show` hides a focused panel or handle. `ScrollArea.Root` keyboard scrolling when overflowing content has no focusable controls. `Drawer.Root`, `BottomSheet.Root`, and `Dialog.Root` native top-layer modality, inert backgrounds, `aria-labelledby` / `aria-describedby`, Escape handling, and `restoreFocusRef` focus return. `Tabs` roving focus and `aria-controls` wiring. `Form.Root` native validation, `aria-invalid` and `aria-describedby` wiring, and first-invalid-field focus. `useFocusHandoff` focus recovery when an active control unmounts, `Button.Root` click blocking under `aria-disabled`, and `useAnnouncer` polite announcements.
+
+**You supply:** A real button inside each row's `<th scope="row">` carrying `aria-current="true"` for the active record rather than a clickable `<tr>`, lifted draft state above the responsive layout switch, a single mounted copy of the inspector at any time, `aria-label` on `Splitter.Handle`, `ScrollArea.Root`, `Tabs.List`, `DataList.Root`, and `Form.Root`, `role="alertdialog"` with `Dialog.Description` and `restoreFocusRef` for the discard prompt, and `restoreFocusRef` updates when archiving closes a drawer or sheet.
+
+**Watch for:** Putting `onClick` on `Table.Row` without a focusable row button, which locks out keyboard users. Using native `disabled` on `Save` or `Revert`, which drops keyboard focus to `document.body` the moment edits save or revert. Rendering `Dialog.Root` inside `<Form.Root>` or inside a closed `Drawer.Root`, which breaks submission or hides a modal layer. Relying on row background color alone without an active border cue under `@media (forced-colors: active)`.
+
+## When to use
+
+**When:** Triage queues, inboxes, order lists, or record managers where users scan a list and inspect or edit one item at a time across desktop and narrow viewports.
+
+**When not:** Bulk multi-row selection, column sorting, and pagination without an editable side inspector → [Data table](/recipes/data-table). Side-by-side chat and streaming AI artifacts → [AI workspace](/recipes/ai-workspace).

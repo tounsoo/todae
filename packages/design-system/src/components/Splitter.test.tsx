@@ -366,6 +366,102 @@ describe('Splitter drag hidden by show', () => {
     down();
     expect(root().hasAttribute('data-dragging')).toBe(true);
   });
+
+  it('moves focus from a hidden panel or handle into the shown panel, preferring aria-current', async () => {
+    const Harness = ({ show, mountEnd = true }: { show: 'both' | 'start' | 'end'; mountEnd?: boolean }) => (
+      <Splitter.Root show={show} defaultValue={200}>
+        <Splitter.Panel>
+          <button type="button">First row</button>
+          <button type="button" aria-current="true">
+            Active row
+          </button>
+        </Splitter.Panel>
+        <Splitter.Handle aria-label="Resize" />
+        <Splitter.Panel>{mountEnd ? <button type="button">Inspector action</button> : null}</Splitter.Panel>
+      </Splitter.Root>
+    );
+
+    const { rerender } = render(<Harness show="both" />);
+    const inspectorAction = screen.getByRole('button', { name: 'Inspector action' });
+    inspectorAction.focus();
+    rerender(<Harness show="start" />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Active row' }));
+
+    rerender(<Harness show="both" />);
+    screen.getByRole('separator', { name: 'Resize' }).focus();
+    rerender(<Harness show="start" />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Active row' }));
+
+    rerender(<Harness show="both" />);
+    screen.getByRole('button', { name: 'Inspector action' }).focus();
+    rerender(<Harness show="start" mountEnd={false} />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Active row' }));
+
+    rerender(<Harness show="both" mountEnd />);
+    screen.getByRole('button', { name: 'First row' }).focus();
+    rerender(<Harness show="end" mountEnd />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Inspector action' }));
+  });
+
+  it('does not steal focus when focus left Splitter via unmount and later moved outside before show changes', async () => {
+    const Harness = ({
+      show,
+      mountEnd,
+      mountOutside,
+    }: {
+      show: 'both' | 'start';
+      mountEnd: boolean;
+      mountOutside: boolean;
+    }) => (
+      <>
+        <Splitter.Root show={show} defaultValue={200}>
+          <Splitter.Panel>
+            <button type="button">Row</button>
+          </Splitter.Panel>
+          <Splitter.Handle aria-label="Resize" />
+          <Splitter.Panel>{mountEnd ? <button type="button">Inspector</button> : null}</Splitter.Panel>
+        </Splitter.Root>
+        {mountOutside ? <button type="button">Outside</button> : null}
+      </>
+    );
+
+    const { rerender } = render(<Harness show="both" mountEnd mountOutside />);
+    screen.getByRole('button', { name: 'Inspector' }).focus();
+    rerender(<Harness show="both" mountEnd={false} mountOutside />);
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    rerender(<Harness show="both" mountEnd={false} mountOutside={false} />);
+    expect(document.activeElement).toBe(document.body);
+    rerender(<Harness show="start" mountEnd={false} mountOutside={false} />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves focus alone when another element takes focus in the same commit as show', async () => {
+    const Harness = ({ show, openModal }: { show: 'both' | 'start'; openModal: boolean }) => (
+      <>
+        <Splitter.Root show={show} defaultValue={200}>
+          <Splitter.Panel>
+            <button type="button">Row</button>
+          </Splitter.Panel>
+          <Splitter.Handle aria-label="Resize" />
+          <Splitter.Panel>
+            <button type="button">Inspector action</button>
+          </Splitter.Panel>
+        </Splitter.Root>
+        {openModal ? <input aria-label="Modal input" autoFocus /> : null}
+      </>
+    );
+
+    const { rerender } = render(<Harness show="both" openModal={false} />);
+    screen.getByRole('button', { name: 'Inspector action' }).focus();
+    rerender(<Harness show="start" openModal />);
+    await act(() => Promise.resolve());
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Modal input' }));
+  });
 });
 
 describe('Splitter range', () => {

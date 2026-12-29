@@ -161,6 +161,7 @@ export const SITE_GROUPS = [
       ['/recipes/filter-bar', 'Filter bar'],
       ['/recipes/inline-edit', 'Inline edit'],
       ['/recipes/kanban', 'Kanban'],
+      ['/recipes/master-detail', 'Master-detail'],
       ['/recipes/message-actions', 'Message actions'],
       ['/recipes/message-parts', 'Message parts'],
       ['/recipes/product-tour', 'Product tour'],
