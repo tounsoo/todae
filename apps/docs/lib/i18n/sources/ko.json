@@ -872,11 +872,11 @@
   },
   "recipes/notification-center": {
     "(top)": "bd4224e40201",
-    "# Notification center": "7adddcb42dfb",
-    "## Drilldown views inside a Popover": "7e58fb591d88",
-    "## Roving focus, relative timestamps, and Skeleton loading": "8cb9b56aad2a",
-    "## Undoable actions with Toast and inline parity": "98ad7c4832f8",
-    "## Accessible composition": "895cc8898020",
+    "# Notification center": "d14abe83aeec",
+    "## Drilldown views inside a Popover": "32991e24c671",
+    "## Roving focus, relative timestamps, and Skeleton loading": "9212d0dbf61d",
+    "## Undoable actions with Toast and inline parity": "ae8999b875a7",
+    "## Accessible composition": "b21786889be6",
     "## When to use": "15e06e02d4a8",
     "(section order)": "b332ec990bc1"
   },

@@ -4,21 +4,23 @@ export const description = 'Header notification inbox pairing Popover, Drilldown
 
 # Notification center
 
-A recipe, not a package namespace. A header inbox composing `Popover` and `usePopover`, `Drilldown`, `Tabs`, `ScrollArea`, `Skeleton`, `formatRelativeTime`, `useRovingFocus`, `Menu`, `Toast` with `createToaster`, `Avatar`, `Badge`, `Switch`, `EmptyState`, `useHotkey`, `useFocusHandoff`, and `useAnnouncer`.
+A recipe, not a package namespace. A header inbox composing [Popover](/popover) and [usePopover](/use-popover), [Drilldown](/drilldown), [Tabs](/tabs), [ScrollArea](/scroll-area), [Skeleton](/skeleton), [formatRelativeTime](/format-relative-time), [useRovingFocus](/use-roving-focus), [Menu](/menu), [Toast](/toast) with `createToaster`, [Avatar](/avatar), [Badge](/badge), [Switch](/switch), [EmptyState](/empty-state), [useHotkey](/use-hotkey), [useFocusHandoff](/use-focus-handoff), and [useAnnouncer](/use-announcer).
 
 <Example of={NotificationCenterExample} block />
 
 ## Drilldown views inside a Popover
 
-Place `Drilldown.Root` inside `Popover.Root` so clicking a notification or the preferences gear slides in a detail view without leaving the popover. `Drilldown.Back` returns focus to the trigger that pushed the view, and pressing `Escape` pops back to the inbox before closing the popover.
+Place `Drilldown.Root` inside `Popover.Root` with `arrows={false}` so clicking a notification or the preferences trigger slides in a detail view while only the inner `ScrollArea.Root` scrolls. Keep every `Drilldown.Trigger` inside its parent `Drilldown.View` so `Drilldown.Back` and `Escape` return focus to that trigger, and pass `restoreFocusRef` to `usePopover` so closing via `Escape` or `Alt+Shift+N` returns focus to the header bell.
 
 ```tsx
 const titleId = useId();
+const bellButtonRef = useRef<HTMLButtonElement>(null);
+const popover = usePopover({ open, onOpenChange: handleOpenChange, restoreFocusRef: bellButtonRef });
 
-<Popover.Root {...popover.getPopoverProps()} role="dialog" aria-labelledby={titleId}>
-  <Drilldown.Root value={stack} onValueChange={setStack}>
+<Popover.Root {...popover.getPopoverProps()} arrows={false} role="dialog" aria-labelledby={titleId}>
+  <Drilldown.Root key={drilldownKey} value={stack} onValueChange={setStack}>
     <Drilldown.Back />
-    <Text.Root as="h3" id={titleId}>
+    <Text.Root as="h2" id={titleId}>
       <Drilldown.Label />
     </Text.Root>
     <Drilldown.Viewport>
@@ -32,10 +34,10 @@ const titleId = useId();
 
 ## Roving focus, relative timestamps, and Skeleton loading
 
-Wire `useRovingFocus` onto the feed list so `ArrowDown` and `ArrowUp` move across notification triggers while each row's `Menu.Trigger` remains a sibling control rather than nested inside the row button. Format each timestamp with `formatRelativeTime` inside a `<time>` element, and wrap the loading `Skeleton.Root` placeholders with `aria-hidden="true"`, a `VisuallyHidden.Root` loading label, and `aria-busy` on the feed container.
+Wire `useRovingFocus` onto `<Stack.Root as="ul">` so `ArrowDown` and `ArrowUp` move across notification triggers while Safari VoiceOver keeps list semantics and each row's `Menu.Trigger` stays a sibling control. Format each timestamp with `formatRelativeTime` inside a `<time dateTime={…}>` element, announce unread rows with `VisuallyHidden.Root`, and wrap loading `Skeleton.Root` rows with `aria-hidden="true"`, a `VisuallyHidden.Root` loading label, and `aria-busy` on the feed container.
 
 ```tsx
-<ul {...roving.getContainerProps({ ref: feedHandoffRef })}>
+<Stack.Root as="ul" gap="condensed" {...roving.getContainerProps({ ref: feedHandoffRef })}>
   {visibleItems.map((item) => (
     <li key={item.id}>
       <Drilldown.Trigger value="detail" {...roving.getItemProps(item.id, { textValue: item.title })}>
@@ -43,29 +45,32 @@ Wire `useRovingFocus` onto the feed list so `ArrowDown` and `ArrowUp` move acros
           <Avatar.Fallback>{item.initials}</Avatar.Fallback>
         </Avatar.Root>
         <Stack.Root as="span" gap="none">
-          <Text.Root as="span">{item.title}</Text.Root>
+          <Text.Root as="span">
+            {item.title}
+            {item.unread ? <VisuallyHidden.Root> unread</VisuallyHidden.Root> : null}
+          </Text.Root>
           <Text.Root as="span" tone="muted">
-            {item.author} · {formatRelativeTime(at, now, { locale })}
+            {item.author} · <time dateTime={time.iso}>{time.label}</time>
           </Text.Root>
         </Stack.Root>
       </Drilldown.Trigger>
       <Menu.Root>…</Menu.Root>
     </li>
   ))}
-</ul>
+</Stack.Root>
 ```
 
 ## Undoable actions with Toast and inline parity
 
-Archive, snooze, and mark-all-read update the inbox immediately and emit a persistent `Toast.Action` (`duration: Infinity`) to undo. Because clicking outside a `Popover.Root` closes it and toasts can be dismissed separately, render an inline Undo strip inside the inbox header alongside the toast, and attach `useFocusHandoff` to the list container so clearing the last row returns focus to the refresh control.
+Archive, snooze, and mark-all-read update the inbox immediately and replace a single persistent `Toast.Action` (`id`, `duration: Infinity`) that performs a surgical undo without clobbering intermediate edits. Because clicking outside a `Popover.Root` closes it, pair the toast with an inline Undo strip that calls `toaster.dismiss(id)` when used, omit a duplicate `useAnnouncer` call on toasted actions, and keep focus inside the popover with `aria-disabled` on toolbar buttons plus `useFocusHandoff` and neighboring-row focus moves on removals.
 
 ## Accessible composition
 
-**Todae handles:** `usePopover` anchors the dialog popover and restores focus to the header bell on close, `Drilldown` names each view and handles Escape-to-back before closing the popover, `useRovingFocus` manages vertical arrow keys and typeahead on notification triggers, `Menu.Root` handles per-row command focus, `Skeleton.Root` stops animation under reduced motion, and `Toast.Region` announces actions politely in the top layer.
+**Todae handles:** `usePopover` anchors the dialog popover and restores focus to `restoreFocusRef` on close, `Drilldown` names each view and handles Escape-to-back before closing the popover, `useRovingFocus` manages vertical arrow keys and typeahead on notification triggers, `Menu.Root` handles per-row menu focus, `Skeleton.Root` stops animation under reduced motion, and `Toast.Region` announces toasted actions politely in the top layer.
 
-**You supply:** An unread count in the trigger's accessible name, `aria-hidden="true"` on each `Skeleton.Root` paired with `VisuallyHidden.Root` loading text and `aria-busy`, sibling row action menus outside the row trigger button, phrasing `as="span"` wrappers inside triggers, and an inline Undo button beside reversible `Toast.Action` items.
+**You supply:** `restoreFocusRef` pointing at the header bell, an unread count in the bell trigger and unread status in each row via `VisuallyHidden.Root`, `aria-hidden="true"` around loading `Skeleton.Root` rows paired with `VisuallyHidden.Root` loading text and `aria-busy`, sibling row action menus outside the row trigger button, phrasing `as="span"` wrappers inside triggers, `aria-disabled` on self-disabling toolbar buttons, and focus handoff when a row, Undo strip, or empty state unmounts.
 
-**Watch for:** Nesting a `Menu.Trigger` inside a `Drilldown.Trigger` button, animating `Skeleton.Root` without hiding it from assistive technology, or relying only on a toast outside the popover for Undo when clicking the toast dismisses the popover.
+**Watch for:** Leaving `Popover.Root` scroll arrows enabled around an inner `ScrollArea.Root`, pairing `useAnnouncer` or `role="status"` with a `Toast.Region` on the same action, nesting a `Menu.Trigger` inside a `Drilldown.Trigger` button, or using a single-character hotkey that collides with `useRovingFocus` typeahead.
 
 ## When to use
 

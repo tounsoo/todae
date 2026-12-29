@@ -14,7 +14,11 @@
 
 .popover {
   inline-size: min(24rem, calc(100vw - (2 * var(--todae-space-4))));
+  max-block-size: min(30rem, calc(100dvb - (2 * var(--todae-space-6))));
   padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .header {
@@ -33,21 +37,22 @@
   min-inline-size: 0;
 }
 
-.tabsWrap {
+.inboxBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--todae-space-2);
   padding: var(--todae-space-2) var(--todae-space-3) 0;
 }
 
 .feedScroll {
-  block-size: 20rem;
+  block-size: 16rem;
+  max-block-size: calc(100dvb - 14rem);
 }
 
 .feedList {
-  list-style: none;
-  margin: 0;
   padding: var(--todae-space-2);
-  display: flex;
-  flex-direction: column;
-  gap: var(--todae-space-1);
 }
 
 .row {
@@ -72,11 +77,6 @@
   text-align: start;
   padding: var(--todae-space-2);
   font-weight: var(--todae-font-weight-regular);
-}
-
-.rowTrigger:focus-visible {
-  outline: var(--todae-focus-ring-width) solid var(--todae-focus-ring);
-  outline-offset: calc(-1 * var(--todae-focus-ring-width));
 }
 
 .rowBody {
@@ -135,10 +135,6 @@
 }
 
 @media (forced-colors: active) {
-  .rowTrigger:focus-visible {
-    outline-color: Highlight;
-  }
-
   .unreadDot {
     background: Highlight;
     forced-color-adjust: none;
