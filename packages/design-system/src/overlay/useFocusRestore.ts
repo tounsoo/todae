@@ -1,5 +1,11 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
+type FocusableElement = HTMLElement | SVGElement;
+
+function isFocusableElement(el: Element | null): el is FocusableElement {
+  return el instanceof HTMLElement || el instanceof SVGElement;
+}
+
 export function useFocusRestore(
   active: boolean,
   {
@@ -19,26 +25,29 @@ export function useFocusRestore(
     nativeReturn?: boolean;
   } = {},
 ): void {
-  const prior = useRef<HTMLElement | null>(null);
+  const prior = useRef<FocusableElement | null>(null);
   const latest = useRef({ restoreTo, fallbackTo, containerRef, nativeReturn });
   latest.current = { restoreTo, fallbackTo, containerRef, nativeReturn };
 
   useLayoutEffect(() => {
     if (!active) return;
     const current = document.activeElement;
-    prior.current = current instanceof HTMLElement ? current : null;
+    prior.current = isFocusableElement(current) ? current : null;
     return () => {
       const { restoreTo: to, fallbackTo: backup, containerRef: container, nativeReturn: native } = latest.current;
       const box = container?.current ?? null;
       const saved = prior.current;
+      const explicitNow = to?.current ?? null;
+      const backupNow = backup?.current ?? null;
       queueMicrotask(() => {
-        const explicit = to?.current?.isConnected ? to.current : null;
+        const explicit = explicitNow?.isConnected ? explicitNow : to?.current?.isConnected ? to.current : null;
         const opener = saved && saved !== document.body && saved.isConnected ? saved : null;
-        const fallback = explicit ?? opener ?? (backup?.current?.isConnected ? backup.current : null);
+        const fallbackEl = backupNow?.isConnected ? backupNow : backup?.current?.isConnected ? backup.current : null;
+        const fallback = explicit ?? opener ?? fallbackEl;
         if (!fallback) return;
         const moved = document.activeElement;
         if (
-          moved instanceof HTMLElement &&
+          isFocusableElement(moved) &&
           moved !== document.body &&
           moved !== fallback &&
           !(native && moved === saved) &&
