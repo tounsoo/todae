@@ -156,6 +156,7 @@ export const SITE_GROUPS = [
       ['/recipes/date-range-presets', 'Date range with presets'],
       ['/recipes/diff-review', 'Diff review'],
       ['/recipes/event-calendar', 'Event calendar'],
+      ['/recipes/file-explorer', 'File explorer'],
       ['/recipes/file-upload', 'File upload'],
       ['/recipes/filter-bar', 'Filter bar'],
       ['/recipes/inline-edit', 'Inline edit'],

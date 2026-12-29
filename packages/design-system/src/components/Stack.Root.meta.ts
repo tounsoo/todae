@@ -40,7 +40,7 @@ export const meta = {
     },
     {
       name: 'as',
-      type: '"div" | "ul" | "ol" | "nav" | "section" | "header" | "footer"',
+      type: '"div" | "span" | "ul" | "ol" | "nav" | "section" | "header" | "footer"',
       required: false,
       default: '"div"',
       description:

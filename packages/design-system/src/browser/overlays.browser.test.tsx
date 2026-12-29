@@ -85,6 +85,31 @@ describe('Dialog in a browser', () => {
     await userEvent.click(dialog(), { position: { x: 2, y: 2 } });
     await waitFor(() => expect(onClose).toHaveBeenCalledWith('backdrop'));
   });
+
+  it('spaces direct form children with the dialog gap so body and footer do not touch', async () => {
+    render(
+      <Themed>
+        <Dialog.Root open onOpenChange={() => undefined}>
+          <Dialog.Title>New file</Dialog.Title>
+          <form onSubmit={(event) => event.preventDefault()}>
+            <Dialog.Body data-testid="form-body">
+              <input aria-label="File name" />
+            </Dialog.Body>
+            <Dialog.Footer data-testid="form-footer">
+              <Dialog.Close>Cancel</Dialog.Close>
+              <Button.Root type="submit">Create file</Button.Root>
+            </Dialog.Footer>
+          </form>
+        </Dialog.Root>
+      </Themed>,
+    );
+    await waitFor(() => expect(dialog().matches(':modal')).toBe(true));
+    const body = screen.getByTestId('form-body').getBoundingClientRect();
+    const footer = screen.getByTestId('form-footer').getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(screen.getByTestId('form-body').parentElement!).rowGap);
+    expect(gap).toBeGreaterThan(0);
+    expect(footer.top - body.bottom).toBeGreaterThanOrEqual(gap - 1);
+  });
 });
 
 function PopoverHarness({ dir }: { dir?: 'rtl' }) {

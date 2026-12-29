@@ -68,6 +68,8 @@ export type MenuContextTriggerRenderProps = HTMLAttributes<HTMLElement> & {
 
 export type MenuContextTriggerProps = {
   children?: ReactNode;
+  /** Called with the claimed target element right before a context request asks to open the menu. */
+  onContextOpen?: (target: Element) => void;
   /** Renders the region as another element, such as a table row or a list item. */
   render?: (props: MenuContextTriggerRenderProps) => ReactElement;
 } & ComponentPropsWithRef<'div'>;
@@ -450,8 +452,9 @@ function Trigger({ tooltip = false, ref, onClick, onKeyDown, onBlur, ...props }:
 const MODIFIER_KEYS = /* @__PURE__ */ new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph']);
 
 function isContextKey(event: KeyboardEvent<HTMLElement>): boolean {
-  if (event.key === 'ContextMenu') return true;
-  return event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
+  if (event.altKey || event.ctrlKey || event.metaKey) return false;
+  if (event.key === 'ContextMenu') return !event.shiftKey;
+  return event.key === 'F10' && event.shiftKey;
 }
 
 /**
@@ -465,7 +468,7 @@ function keyBox(target: Element): ContextOpen['box'] {
   return { top, left, width, height };
 }
 
-function ContextTrigger({ render, ref, onContextMenu, onKeyDown, ...props }: MenuContextTriggerProps) {
+function ContextTrigger({ render, ref, onContextMenu, onKeyDown, onContextOpen, ...props }: MenuContextTriggerProps) {
   const ctx = useMenu('ContextTrigger');
   // A callback, so it fits the ref of whatever element `render` returns.
   const refs = useComposedRefs<HTMLElement>(ref as Ref<HTMLElement> | undefined);
@@ -475,7 +478,8 @@ function ContextTrigger({ render, ref, onContextMenu, onKeyDown, ...props }: Men
   // the browser's menu, which holds its editing commands.
   const claims = (target: EventTarget): target is Element =>
     target instanceof Element && !ctx.popover.popoverRef.current?.contains(target) && !isTextEntry(target);
-  const request = (box: ContextOpen['box']) => {
+  const request = (target: Element, box: ContextOpen['box']) => {
+    onContextOpen?.(target);
     const active = document.activeElement;
     let opener: ContextOpen['opener'] = null;
     if ((active instanceof HTMLElement || active instanceof SVGElement) && active !== document.body) opener = active;
@@ -502,7 +506,7 @@ function ContextTrigger({ render, ref, onContextMenu, onKeyDown, ...props }: Men
         event.button === -1 ||
         native.pointerType === '' ||
         (native.pointerType === undefined && event.clientX === 0 && event.clientY === 0);
-      request(fromKey ? keyBox(target) : { top: event.clientY, left: event.clientX, width: 0, height: 0 });
+      request(target, fromKey ? keyBox(target) : { top: event.clientY, left: event.clientX, width: 0, height: 0 });
     }),
     // Shift+F10 and the ContextMenu key open the menu from the keyboard where
     // the browser fires no contextmenu for them, as on macOS. Handling the
@@ -512,7 +516,7 @@ function ContextTrigger({ render, ref, onContextMenu, onKeyDown, ...props }: Men
       if (!isContextKey(event) || event.defaultPrevented || !claims(target)) return;
       event.preventDefault();
       if (event.repeat) return;
-      request(keyBox(target));
+      request(target, keyBox(target));
     }),
   };
   return render ? render(wire) : <div {...(wire as ComponentPropsWithRef<'div'>)} />;

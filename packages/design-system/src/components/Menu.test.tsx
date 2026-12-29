@@ -1149,6 +1149,133 @@ describe('Menu.ContextTrigger', () => {
     screen.getByRole('menuitem', { hidden: true }).dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
   });
+
+  it('calls onContextOpen with the target element before onOpenChange on right click, Shift+F10, and unmodified ContextMenu', () => {
+    const order: string[] = [];
+    const opened: Element[] = [];
+    render(
+      <Menu.Root
+        onOpenChange={(open, reason) => {
+          order.push(`open:${String(open)}:${reason}`);
+        }}
+      >
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.ContextTrigger
+          data-testid="region"
+          onContextOpen={(target) => {
+            order.push(`context:${target.textContent}`);
+            opened.push(target);
+          }}
+        >
+          <button type="button">Alpha</button>
+          <button type="button">Beta</button>
+          <input aria-label="Filter" />
+        </Menu.ContextTrigger>
+        <Menu.Content>
+          <Menu.Item>Rename</Menu.Item>
+        </Menu.Content>
+      </Menu.Root>,
+    );
+
+    const alpha = screen.getByRole('button', { name: 'Alpha' });
+    const beta = screen.getByRole('button', { name: 'Beta' });
+    const input = screen.getByRole('textbox', { name: 'Filter' });
+    const menu = screen.getByRole('menu', { hidden: true });
+
+    act(() => {
+      fireEvent.keyDown(alpha, { key: 'ContextMenu', ctrlKey: true });
+      fireEvent.keyDown(alpha, { key: 'ContextMenu', shiftKey: true });
+      fireEvent.keyDown(alpha, { key: 'ContextMenu', altKey: true });
+      fireEvent.keyDown(alpha, { key: 'ContextMenu', metaKey: true });
+      fireEvent.keyDown(alpha, { key: 'ContextMenu', repeat: true });
+      fireEvent.keyDown(alpha, { key: 'F10', shiftKey: true, repeat: true });
+      fireEvent.contextMenu(input, { button: 2, clientX: 10, clientY: 10 });
+    });
+    expect(opened).toEqual([]);
+    expect(screen.queryByRole('menuitem')).toBeNull();
+
+    act(() => {
+      fireEvent.contextMenu(alpha, { button: 2, clientX: 20, clientY: 20 });
+    });
+    expect(opened).toEqual([alpha]);
+    expect(order).toEqual(['context:Alpha', 'open:true:context']);
+    expect(screen.getByRole('menuitem', { name: 'Rename' })).toBeTruthy();
+
+    act(() => {
+      fireEvent.contextMenu(screen.getByRole('menuitem', { name: 'Rename' }), { button: 2, clientX: 25, clientY: 25 });
+    });
+    expect(opened).toEqual([alpha]);
+
+    act(() => {
+      fireEvent.keyDown(menu, { key: 'Escape' });
+    });
+    act(() => {
+      fireEvent.keyDown(beta, { key: 'F10', shiftKey: true });
+    });
+    expect(opened).toEqual([alpha, beta]);
+
+    act(() => {
+      fireEvent.keyDown(menu, { key: 'Escape' });
+    });
+    act(() => {
+      fireEvent.keyDown(alpha, { key: 'ContextMenu' });
+    });
+    expect(opened).toEqual([alpha, beta, alpha]);
+  });
+
+  it('skips onContextOpen when prevented by a consumer handler or claimed by an inner ContextTrigger', () => {
+    const outerOpened = vi.fn();
+    const innerOpened = vi.fn();
+    const preventedOpened = vi.fn();
+    render(
+      <>
+        <Menu.Root>
+          <Menu.Trigger>Outer</Menu.Trigger>
+          <Menu.ContextTrigger onContextOpen={outerOpened}>
+            <Menu.Root>
+              <Menu.Trigger>Inner</Menu.Trigger>
+              <Menu.ContextTrigger onContextOpen={innerOpened}>
+                <button type="button">Nested</button>
+              </Menu.ContextTrigger>
+              <Menu.Content>
+                <Menu.Item>Inner item</Menu.Item>
+              </Menu.Content>
+            </Menu.Root>
+          </Menu.ContextTrigger>
+          <Menu.Content>
+            <Menu.Item>Outer item</Menu.Item>
+          </Menu.Content>
+        </Menu.Root>
+        <Menu.Root>
+          <Menu.Trigger>Guarded</Menu.Trigger>
+          <Menu.ContextTrigger
+            onContextMenu={(event) => event.preventDefault()}
+            onKeyDown={(event) => event.preventDefault()}
+            onContextOpen={preventedOpened}
+          >
+            <button type="button">Blocked</button>
+          </Menu.ContextTrigger>
+          <Menu.Content>
+            <Menu.Item>Blocked item</Menu.Item>
+          </Menu.Content>
+        </Menu.Root>
+      </>,
+    );
+
+    const nested = screen.getByRole('button', { name: 'Nested' });
+    const blocked = screen.getByRole('button', { name: 'Blocked' });
+
+    act(() => {
+      fireEvent.contextMenu(nested, { button: 2, clientX: 10, clientY: 10 });
+      fireEvent.contextMenu(blocked, { button: 2, clientX: 10, clientY: 10 });
+      fireEvent.keyDown(blocked, { key: 'F10', shiftKey: true });
+    });
+
+    expect(innerOpened).toHaveBeenCalledTimes(1);
+    expect(innerOpened).toHaveBeenCalledWith(nested);
+    expect(outerOpened).not.toHaveBeenCalled();
+    expect(preventedOpened).not.toHaveBeenCalled();
+  });
 });
 
 describe('A context menu closing with an exit fade', () => {

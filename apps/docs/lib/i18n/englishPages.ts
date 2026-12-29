@@ -80,6 +80,7 @@ export const ENGLISH_PAGES: Record<string, () => Promise<{ default: ComponentTyp
   'recipes/date-range-presets': () => import('../../app/(en)/recipes/date-range-presets/page.mdx'),
   'recipes/diff-review': () => import('../../app/(en)/recipes/diff-review/page.mdx'),
   'recipes/event-calendar': () => import('../../app/(en)/recipes/event-calendar/page.mdx'),
+  'recipes/file-explorer': () => import('../../app/(en)/recipes/file-explorer/page.mdx'),
   'recipes/file-upload': () => import('../../app/(en)/recipes/file-upload/page.mdx'),
   'recipes/filter-bar': () => import('../../app/(en)/recipes/filter-bar/page.mdx'),
   'recipes/inline-edit': () => import('../../app/(en)/recipes/inline-edit/page.mdx'),
