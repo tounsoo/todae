@@ -85,6 +85,23 @@ describe('Field.NumberInput', () => {
     expect(valueInput().value).toBe('1234.56');
   });
 
+  it('commits the draft before invoking consumer onBlur', () => {
+    const events: string[] = [];
+    render(
+      <Field.Root id="qty">
+        <Field.NumberInput
+          aria-label="Quantity"
+          value={10}
+          onValueChange={(value) => events.push(`change:${value}`)}
+          onBlur={() => events.push('blur')}
+        />
+      </Field.Root>,
+    );
+    type('25');
+    fireEvent.blur(input());
+    expect(events).toEqual(['change:25', 'blur']);
+  });
+
   it('rewrites the text as the locale writes it, and clamps and snaps the commit', () => {
     const onCommit = vi.fn();
     render(<Quantity locale="en" min={0} max={100} step={5} onCommit={onCommit} />);

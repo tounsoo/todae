@@ -336,8 +336,8 @@ export function NumberInput({
         onChange={onChange}
         onKeyDown={composeHandlers(onKeyDownProp, onKeyDown)}
         onBlur={(event: FocusEvent<HTMLInputElement>) => {
-          onBlurProp?.(event);
           commitDraft();
+          onBlurProp?.(event);
         }}
       />
       <FieldValueInput input={{ ...valueInput, ref: valueRef }} />

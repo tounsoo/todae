@@ -98,6 +98,7 @@ export const ENGLISH_PAGES: Record<string, () => Promise<{ default: ComponentTyp
   'recipes/tool-call': () => import('../../app/(en)/recipes/tool-call/page.mdx'),
   'recipes/virtualization': () => import('../../app/(en)/recipes/virtualization/page.mdx'),
   'recipes/wizard': () => import('../../app/(en)/recipes/wizard/page.mdx'),
+  'recipes/workspace-settings': () => import('../../app/(en)/recipes/workspace-settings/page.mdx'),
   'scroll-area': () => import('../../app/(en)/scroll-area/page.mdx'),
   'separator': () => import('../../app/(en)/separator/page.mdx'),
   'slider': () => import('../../app/(en)/slider/page.mdx'),

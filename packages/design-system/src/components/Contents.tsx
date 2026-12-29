@@ -26,6 +26,8 @@ import styles from './Contents.module.css';
 export type ContentsRootProps = {
   /** Text shown above the list, which also names the landmark. Without it, `aria-labelledby`, `aria-label` or the `contents` string names it. */
   label?: ReactNode;
+  /** How a link scrolls its section into view. `'document'` uses normal fragment navigation; `'container'` scrolls an overflowing ancestor container directly without changing the page hash or scrolling the outer window. */
+  scroll?: 'document' | 'container';
   children?: ReactNode;
   className?: string;
 } & Omit<ComponentPropsWithRef<'nav'>, 'children'>;
@@ -46,6 +48,7 @@ export type ContentsLinkProps = {
 
 type ContentsContextValue = {
   current: string | null;
+  scroll: 'document' | 'container';
   register: (id: string) => () => void;
   pick: (id: string) => void;
 };
@@ -345,7 +348,7 @@ function scrollspyReset(root: string, link: string) {
   return `@supports (scroll-target-group:auto){@layer todae.components{${marked}{color:var(--todae-contents-link-fg-default);font-weight:var(--todae-contents-link-font-weight)}${marked}::before{background:transparent}}}`;
 }
 
-function Root({ label, children, className, ref, 'aria-label': ariaLabel, 'aria-labelledby': labelledby, ...props }: ContentsRootProps) {
+function Root({ label, scroll = 'document', children, className, ref, 'aria-label': ariaLabel, 'aria-labelledby': labelledby, ...props }: ContentsRootProps) {
   const strings = useStrings();
   const labelId = useId();
   const labelled = hasGlyph(label);
@@ -399,7 +402,7 @@ function Root({ label, children, className, ref, 'aria-label': ariaLabel, 'aria-
     };
   }, [ids, generation]);
 
-  const context = useMemo(() => ({ current, register, pick }), [current, register, pick]);
+  const context = useMemo(() => ({ current, scroll, register, pick }), [current, scroll, register, pick]);
 
   return (
     <nav
@@ -438,7 +441,7 @@ function Item({ className, ...props }: ContentsItemProps) {
 function Link({ render, className, href, onClick, ref, 'aria-current': ariaCurrent, ...props }: ContentsLinkProps) {
   const ctx = useContext(ContentsContext);
   if (!ctx) throw new Error('Contents.Link must be rendered inside Contents.Root');
-  const { current, register, pick } = ctx;
+  const { current, scroll, register, pick } = ctx;
   const id = fragmentOf(href);
   const anchor = useRef<HTMLAnchorElement>(null);
   const composedRef = useComposedRefs(anchor, ref);
@@ -459,7 +462,29 @@ function Link({ render, className, href, onClick, ref, 'aria-current': ariaCurre
     'aria-current': ariaCurrent ?? (local && current === id ? ('location' as const) : undefined),
     className: cx(styles.link, className),
     onClick: composeHandlers(onClick, (event: MouseEvent<HTMLAnchorElement>) => {
-      if (!local || id === null || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.defaultPrevented || !local || id === null || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (scroll === 'container') {
+        const root = (anchor.current?.getRootNode() ?? document) as Document | ShadowRoot;
+        const target = root.getElementById(id);
+        const scroller = target ? scrollerOf(target) : null;
+        if (target && scroller) {
+          event.preventDefault();
+          const style = getComputedStyle(scroller);
+          const height = scroller.clientHeight;
+          const pad = pixels(style.scrollPaddingBlockStart, height);
+          const margin = pixels(getComputedStyle(target).scrollMarginBlockStart, height);
+          const top =
+            scroller.scrollTop +
+            (target.getBoundingClientRect().top - (scroller.getBoundingClientRect().top + scroller.clientTop)) -
+            pad -
+            margin;
+          const win = scroller.ownerDocument.defaultView;
+          const smooth = style.scrollBehavior === 'smooth' && !win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          const targetTop = Math.max(0, top);
+          if (typeof scroller.scrollTo === 'function') scroller.scrollTo({ top: targetTop, behavior: smooth ? 'smooth' : 'instant' });
+          else scroller.scrollTop = targetTop;
+        }
+      }
       pick(id);
     }),
   };

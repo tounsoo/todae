@@ -17,6 +17,13 @@ export const meta = {
       description: 'Landmark name when there is no label or aria-labelledby. Default is the contents string from StringsProvider.',
     },
     {
+      name: 'scroll',
+      type: "'document' | 'container'",
+      required: false,
+      default: "'document'",
+      description: 'How a link scrolls its section into view. document uses normal fragment navigation; container scrolls an overflowing ancestor container directly without changing the page hash or scrolling the outer window.',
+    },
+    {
       name: 'children',
       type: 'React.ReactNode',
       required: false,
