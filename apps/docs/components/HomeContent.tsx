@@ -40,7 +40,7 @@ export function HomeContent({ locale }: { locale: Locale }) {
                     : dict.groupCount.replace('{count}', String(group.links.length))}
                 </span>
                 {group.id === 'recipes' ? (
-                  <SiteLink className="home-group-browse" href={localizePath('/recipes', locale)}>
+                  <SiteLink href={localizePath('/recipes', locale)}>
                     {dict.search.recipesBrowse}
                   </SiteLink>
                 ) : null}

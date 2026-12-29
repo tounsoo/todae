@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MobileNav } from './MobileNav';
 import { SiteNav } from './SiteNav';
+import { TopLinks } from './TopLinks';
 
 const path = vi.hoisted(() => ({ current: '/chip-list' }));
 vi.mock('next/navigation', () => ({ usePathname: () => path.current }));
@@ -125,5 +127,45 @@ describe('SiteNav', () => {
     expect(open.field.getAttribute('aria-current')).toBeNull();
     const current = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page');
     expect(current.map((link) => link.getAttribute('href'))).toEqual(['/field/select']);
+  });
+
+  it('marks the active top-bar section and leaves home and 404 routes unmarked', () => {
+    const cases: Array<[string, 'en' | 'ko', string | null]> = [
+      ['/', 'en', null],
+      ['/missing-page', 'en', null],
+      ['/guides/get-started', 'en', 'Guides'],
+      ['/mcp', 'en', 'Guides'],
+      ['/button', 'en', 'Components'],
+      ['/field/select', 'en', 'Components'],
+      ['/utilities/use-popover', 'en', 'Components'],
+      ['/recipes', 'en', 'Recipes'],
+      ['/recipes/data-table', 'en', 'Recipes'],
+      ['/playground', 'en', 'Playground'],
+      ['/ko/recipes/master-detail', 'ko', '레시피'],
+    ];
+    for (const [route, locale, expected] of cases) {
+      path.current = route;
+      render(<TopLinks locale={locale} />);
+      const active = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'true');
+      expect(active.map((link) => link.textContent), route).toEqual(expected ? [expected] : []);
+      cleanup();
+    }
+  });
+
+  it('switches sidebar scopes inside the mobile navigation drawer', () => {
+    path.current = '/button';
+    render(<MobileNav locale="en" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+    const dialog = screen.getByRole('dialog', { name: 'Todae' });
+    expect(within(dialog).getByRole('list', { name: 'Components' })).toBeTruthy();
+    expect(within(dialog).getByRole('list', { name: 'Utilities' })).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Recipes' }));
+    expect(within(dialog).getByRole('list', { name: 'Recipes' })).toBeTruthy();
+    expect(within(dialog).queryByRole('list', { name: 'Components' })).toBeNull();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guides' }));
+    expect(within(dialog).getByRole('list', { name: 'Foundations' })).toBeTruthy();
+    expect(within(dialog).getByRole('list', { name: 'Tools' })).toBeTruthy();
   });
 });

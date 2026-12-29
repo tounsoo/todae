@@ -10,10 +10,6 @@ import { renderSiteLink } from './SiteLink';
 
 const GLYPHS = { chevron: <ChevronIcon /> };
 
-/**
- * The sidebar, built from Nav. Scoped to the active top-level section by default so Guides,
- * Components + Utilities, and Recipes each stay focused.
- */
 export function SiteNav({ locale, scope }: { locale: Locale; scope?: NavScope | 'all' }) {
   const path = usePathname();
   const dict = DICTIONARIES[locale];

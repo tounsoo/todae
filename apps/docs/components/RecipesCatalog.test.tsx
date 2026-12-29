@@ -27,9 +27,12 @@ describe('RecipesCatalog', () => {
       expect(item.description.length).toBeGreaterThan(10);
       expect(item.uses.length).toBeGreaterThan(0);
     }
+    const boilerplate = /^패키지 네임스페이스가 아니[라인]+ 레시피입니다\.?$/;
     for (const item of ko) {
       expect(item.href).toBe(`/ko/recipes/${item.slug}`);
-      expect(item.description.length).toBeGreaterThan(10);
+      expect(item.description.length).toBeGreaterThan(15);
+      expect(item.description, item.slug).toMatch(/[가-힣]/);
+      expect(boilerplate.test(item.description.trim()), `${item.slug}: ${item.description}`).toBe(false);
     }
   });
 

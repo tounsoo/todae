@@ -55,6 +55,7 @@ export function MobileNav({ locale }: { locale: Locale }) {
           }}
         >
           <ToggleGroup.Root
+            required
             className="mobile-nav-scopes"
             aria-label={dict.mainNav}
             value={drawerScope}

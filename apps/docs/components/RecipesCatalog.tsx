@@ -61,7 +61,7 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
     : dict.countAll.replace('{total}', String(items.length));
 
   return (
-    <div className={styles.page}>
+    <div className={`recipes-catalog ${styles.page}`}>
       <header className={styles.header}>
         <h1 className={styles.title}>{dict.title}</h1>
         <p className={styles.lead}>{dict.lead}</p>
@@ -94,6 +94,7 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
 
         <div className={styles.categoryRow}>
           <ToggleGroup.Root
+            required
             aria-label={dict.categoryLabel}
             value={category}
             onValueChange={(next) => {
@@ -151,16 +152,18 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
                 </div>
                 <p className={styles.cardDesc}>{item.description}</p>
                 {shown.length > 0 ? (
-                  <div className={styles.uses} aria-label={dict.usesLabel}>
+                  <ul role="list" className={styles.uses} aria-label={dict.usesLabel}>
                     {shown.map((name) => (
-                      <Badge.Root key={name} tone="neutral">
-                        {name}
-                      </Badge.Root>
+                      <li key={name}>
+                        <Badge.Root tone="neutral">{name}</Badge.Root>
+                      </li>
                     ))}
                     {overflow > 0 ? (
-                      <Badge.Root tone="neutral">{dict.morePrimitives.replace('{count}', String(overflow))}</Badge.Root>
+                      <li>
+                        <Badge.Root tone="neutral">{dict.morePrimitives.replace('{count}', String(overflow))}</Badge.Root>
+                      </li>
                     ) : null}
-                  </div>
+                  </ul>
                 ) : null}
               </Card.Root>
             );

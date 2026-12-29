@@ -221,7 +221,17 @@ const COMPONENT_UTILITY_HREFS = new Set<string>(
   ),
 );
 
-/** The sidebar scope that owns `pathname`, ignoring any `/ko` locale prefix. */
+const GUIDES_HREFS = new Set<string>(
+  SITE_GROUPS.filter((group) => group.id === 'foundations' || group.id === 'tools')
+    .flatMap((group) => flatLinks(group.links).map(([href]) => href))
+    .filter((href) => href !== '/playground'),
+);
+
+export function isGuidesPath(pathname: string | null | undefined): boolean {
+  const bare = (pathname ?? '/').replace(/^\/ko(?=\/|$)/, '') || '/';
+  return GUIDES_HREFS.has(bare);
+}
+
 export function scopeOfPath(pathname: string | null | undefined): NavScope {
   const bare = (pathname ?? '/').replace(/^\/ko(?=\/|$)/, '') || '/';
   if (bare === RECIPES_INDEX || bare.startsWith(`${RECIPES_INDEX}/`)) return 'recipes';

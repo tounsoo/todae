@@ -5,18 +5,63 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@tounsoo/todae/todae.css';
 import '../app/globals.css';
 import { APPEARANCE_KEY, HTML_APPEARANCE_SCRIPT, SHELL_APPEARANCE_SCRIPT } from './appearanceScript';
+import { DocsSearch } from './DocsSearch';
 import { HomeContent } from './HomeContent';
+import { GitHubIcon } from './icons';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileNav } from './MobileNav';
 import { Playground } from './Playground';
 import { Providers } from './Providers';
 import { PropsTable } from './PropsTable';
 import { PropsTableView, type PropsTableRow } from './PropsTableView';
+import { RecipesCatalog } from './RecipesCatalog';
 import schema from '@tounsoo/todae/schema/components.json';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { Sidebar } from './Sidebar';
 import { SiteFooter } from './SiteFooter';
+import { SiteLink } from './SiteLink';
+import { TopLinks } from './TopLinks';
+import { BrandMark } from '../lib/brand';
+import type { RecipeCatalogItem } from '../lib/recipesCatalog';
+import type { DocsSearchEntry } from '../lib/searchIndex';
 import { axeViolations } from '../test/axeRun';
 import { clippedRings } from '../test/clippedRings';
+
+const SAMPLE_RECIPES: readonly RecipeCatalogItem[] = [
+  {
+    slug: 'notification-center',
+    href: '/recipes/notification-center',
+    title: 'Notification center',
+    description: 'Header inbox with drilldown thread details, preferences, and undo.',
+    category: 'layouts',
+    uses: ['Dialog', 'Drilldown', 'Menu', 'Popover', 'useFocusHandoff'],
+  },
+  {
+    slug: 'workspace-settings',
+    href: '/recipes/workspace-settings',
+    title: 'Workspace settings',
+    description: 'Multi-section settings form with live accent preview and quotas.',
+    category: 'forms',
+    uses: ['ColorPicker', 'Contents', 'Field', 'Form', 'Slider'],
+  },
+];
+
+const SAMPLE_SEARCH: readonly DocsSearchEntry[] = [
+  {
+    href: '/recipes',
+    title: 'All recipes',
+    section: 'Recipes',
+    description: 'Browse composable Todae recipes by category or primitive.',
+    keywords: 'recipes catalog',
+  },
+  {
+    href: '/button',
+    title: 'Button',
+    section: 'Components',
+    description: 'Triggers an action or toggles pressed state.',
+    keywords: 'Button button',
+  },
+];
 
 afterEach(cleanup);
 
@@ -152,11 +197,140 @@ describe('docs site chrome under axe', () => {
     expect(Math.abs(primaryPreview.getBoundingClientRect().top - comparePreview.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
     expect(comparePreview.getBoundingClientRect().left).toBeGreaterThan(primaryPreview.getBoundingClientRect().left);
   });
+
+  it('recipes catalog in light and dark', async () => {
+    const root = document.documentElement;
+    const previous = root.dataset.appearance;
+    try {
+      await page.viewport(1280, 800);
+      root.dataset.appearance = 'light';
+      render(
+        <Providers>
+          <div className="layout">
+            <main>
+              <RecipesCatalog locale="en" items={SAMPLE_RECIPES} />
+            </main>
+          </div>
+        </Providers>,
+      );
+      await frame();
+      expect(await violations()).toEqual([]);
+      root.dataset.appearance = 'dark';
+      await frame();
+      expect(await violations()).toEqual([]);
+    } finally {
+      if (previous === undefined) delete root.dataset.appearance;
+      else root.dataset.appearance = previous;
+    }
+  });
+
+  it('top bar, search dialog, and mobile drawer scope switcher', async () => {
+    path.current = '/recipes';
+    try {
+      await page.viewport(1280, 800);
+      render(
+        <Providers>
+          <header className="topbar">
+            <div className="topbar-inner">
+              <MobileNav locale="en" />
+              <SiteLink className="brand" href="/">
+                <BrandMark className="brand-mark" size={22} aria-hidden="true" />
+                Todae
+              </SiteLink>
+              <TopLinks locale="en" />
+              <div className="topbar-tools">
+                <DocsSearch locale="en" items={SAMPLE_SEARCH} />
+                <ThemeSwitcher locale="en" />
+                <LanguageSwitcher locale="en" />
+                <SiteLink className="topbar-icon-link" href="https://github.com/tounsoo/todae" aria-label="GitHub repository">
+                  <GitHubIcon size={18} />
+                </SiteLink>
+              </div>
+            </div>
+          </header>
+        </Providers>,
+      );
+      await frame();
+      expect(await violations()).toEqual([]);
+
+      await userEvent.click(screen.getByRole('button', { name: /Search/ }));
+      await frame();
+      expect(screen.getByRole('dialog', { name: 'Search documentation' })).toBeTruthy();
+      expect(await violations()).toEqual([]);
+      await userEvent.keyboard('{Escape}');
+      await frame();
+
+      await page.viewport(390, 800);
+      await frame();
+      await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+      await frame();
+      const drawer = screen.getByRole('dialog', { name: 'Todae' });
+      await userEvent.click(within(drawer).getByRole('button', { name: 'Components' }));
+      await frame();
+      expect(within(drawer).getByRole('link', { name: 'Button' })).toBeTruthy();
+      expect(await violations()).toEqual([]);
+    } finally {
+      path.current = '/';
+      await page.viewport(1280, 800);
+    }
+  });
 });
 
 describe('narrow screens', () => {
   afterEach(async () => {
     await page.viewport(1280, 800);
+  });
+
+  it('keeps the full top bar inside the viewport across phone, tablet, and desktop widths', async () => {
+    path.current = '/recipes';
+    try {
+      render(
+        <Providers>
+          <header className="topbar">
+            <div className="topbar-inner">
+              <MobileNav locale="en" />
+              <SiteLink className="brand" href="/">
+                <BrandMark className="brand-mark" size={22} aria-hidden="true" />
+                Todae
+              </SiteLink>
+              <TopLinks locale="en" />
+              <div className="topbar-tools">
+                <DocsSearch locale="en" items={SAMPLE_SEARCH} />
+                <ThemeSwitcher locale="en" />
+                <LanguageSwitcher locale="en" />
+                <SiteLink className="topbar-icon-link" href="https://github.com/tounsoo/todae" aria-label="GitHub repository">
+                  <GitHubIcon size={18} />
+                </SiteLink>
+              </div>
+            </div>
+          </header>
+        </Providers>,
+      );
+      for (const width of [320, 390, 768, 1280]) {
+        await page.viewport(width, 700);
+        await frame();
+        expect(pastEdge(), `overflow at ${width}px`).toEqual([]);
+        expect(document.documentElement.scrollWidth, `scrollWidth at ${width}px`).toBeLessThanOrEqual(innerWidth);
+      }
+    } finally {
+      path.current = '/';
+    }
+  });
+
+  it('keeps the recipes catalog inside the viewport on a phone', async () => {
+    await page.viewport(390, 800);
+    render(
+      <Providers>
+        <div className="layout">
+          <main>
+            <RecipesCatalog locale="en" items={SAMPLE_RECIPES} />
+          </main>
+        </div>
+      </Providers>,
+    );
+    await frame();
+    expect(pastEdge()).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
   it('keeps a theme switch in the drawer when the top bar drops its own', async () => {

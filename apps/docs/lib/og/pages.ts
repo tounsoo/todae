@@ -35,7 +35,7 @@ export function ogPages(appDir = join(process.cwd(), 'app')): OgPage[] {
       locale,
       slug: 'recipes',
       eyebrow: dict.groups.recipes ?? 'Recipes',
-      title: dict.recipesCatalog.title,
+      title: dict.recipesCatalog.allRecipes,
     };
     const mdx = loadPages(join(appDir, LOCALE_DIRS[locale])).map((page) => ({
       locale,

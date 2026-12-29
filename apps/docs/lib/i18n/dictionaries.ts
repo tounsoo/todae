@@ -14,9 +14,7 @@ export type Dictionary = {
   mainNav: string;
   /** The top bar's links. */
   topLinks: Record<'start' | 'components' | 'recipes' | 'playground', string>;
-  /** Site-wide documentation search dialog copy. */
   search: Record<'button' | 'input' | 'placeholder' | 'empty' | 'recipesBrowse', string>;
-  /** The /recipes catalog page and Recipes sidebar overview link copy. */
   recipesCatalog: {
     title: string;
     allRecipes: string;

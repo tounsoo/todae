@@ -43,17 +43,46 @@ describe('DocsSearch', () => {
     expect(nav.push).toHaveBeenCalledWith('/recipes/notification-center');
   });
 
-  it('yields Ctrl+K to pages whose live demo binds Ctrl+K while keeping the button clickable', () => {
-    nav.path = '/playground';
-    const items = getSearchIndex('en');
-    render(<DocsSearch locale="en" items={items} />);
-    const event = new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true });
-    act(() => {
-      document.dispatchEvent(event);
-    });
-    expect(event.defaultPrevented).toBe(false);
+  it('supports Field child pages, Korean category search, empty state, and keyboard Enter selection', () => {
+    const koItems = getSearchIndex('ko');
+    render(<DocsSearch locale="ko" items={koItems} />);
+    fireEvent.click(screen.getByRole('button', { name: /검색/ }));
+    const input = screen.getByRole('combobox', { name: '문서 검색' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    expect(screen.getByRole('combobox', { name: 'Search documentation' })).toBeTruthy();
+    fireEvent.change(input, { target: { value: '일정' } });
+    expect(screen.getByRole('option', { name: /Event calendar/ })).toBeTruthy();
+    expect(screen.getByRole('option', { name: /Scheduler/ })).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: 'Field.Select' } });
+    expect(screen.getByRole('option', { name: /Field\.Select/ })).toBeTruthy();
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(nav.push).toHaveBeenCalledWith('/ko/field/select');
+
+    fireEvent.click(screen.getByRole('button', { name: /검색/ }));
+    const reopened = screen.getByRole('combobox', { name: '문서 검색' });
+    fireEvent.change(reopened, { target: { value: 'zzzz-no-such-page' } });
+    expect(screen.getByRole('status').textContent).toBe('일치하는 페이지가 없습니다.');
   });
+
+  it.each(['/playground', '/ko/playground', '/recipes/command-palette', '/utilities/use-hotkey'])(
+    'yields Ctrl+K and Meta+K on %s while keeping the button clickable',
+    (route) => {
+      nav.path = route;
+      const items = getSearchIndex('en');
+      render(<DocsSearch locale="en" items={items} />);
+      for (const init of [
+        { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true },
+        { key: 'k', code: 'KeyK', metaKey: true, bubbles: true, cancelable: true },
+      ]) {
+        const event = new KeyboardEvent('keydown', init);
+        act(() => {
+          document.dispatchEvent(event);
+        });
+        expect(event.defaultPrevented).toBe(false);
+      }
+
+      fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+      expect(screen.getByRole('combobox', { name: 'Search documentation' })).toBeTruthy();
+    },
+  );
 });

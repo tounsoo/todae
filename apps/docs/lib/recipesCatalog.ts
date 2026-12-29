@@ -1,11 +1,8 @@
-import { join } from 'node:path';
 import { allPages } from './docs-mcp/catalog';
-import { loadPages } from './docs-mcp/mdx';
 import { exportsIn } from './docs-mcp/recipes';
 import { localizePath, type Locale } from './i18n/config';
 import { DICTIONARIES } from './i18n/dictionaries';
-import { parseMdx } from './mdxAst';
-import { pageSummary } from './pageSummary.mjs';
+import { getPageDescriptions } from './pageDescriptions';
 
 export type RecipeCategory = 'layouts' | 'forms' | 'data' | 'scheduling' | 'ai';
 
@@ -60,23 +57,13 @@ function normalizeExportName(symbol: string): string {
   return dot > 0 ? symbol.slice(0, dot) : symbol;
 }
 
-function koreanDescriptions(): Map<string, string> {
-  const map = new Map<string, string>();
-  const pages = loadPages(join(process.cwd(), 'app', 'ko'));
-  for (const page of pages) {
-    if (!page.slug.startsWith(PREFIX)) continue;
-    const summary = pageSummary(parseMdx(page.markdown));
-    if (summary?.description) map.set(page.slug.slice(PREFIX.length), summary.description);
-  }
-  return map;
-}
-
 export function getRecipeCatalog(locale: Locale): RecipeCatalogItem[] {
   const hit = cache.get(locale);
   if (hit) return hit;
 
   const dict = DICTIONARIES[locale];
-  const koDesc = locale === 'ko' ? koreanDescriptions() : null;
+  const descriptions = getPageDescriptions(locale);
+  const englishDescriptions = locale === 'en' ? descriptions : getPageDescriptions('en');
   const rows = allPages()
     .filter((page) => page.slug.startsWith(PREFIX) && !page.slug.slice(PREFIX.length).includes('/'))
     .map((page) => {
@@ -89,7 +76,7 @@ export function getRecipeCatalog(locale: Locale): RecipeCatalogItem[] {
         slug,
         href: localizePath(`/recipes/${slug}`, locale),
         title: dict.links[englishHref] ?? page.title,
-        description: koDesc?.get(slug) ?? page.description ?? '',
+        description: descriptions.get(`/${page.slug}`) ?? englishDescriptions.get(`/${page.slug}`) ?? page.description ?? '',
         category: RECIPE_CATEGORIES[slug] ?? 'layouts',
         uses,
       };
