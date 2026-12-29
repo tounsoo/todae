@@ -321,48 +321,61 @@ describe('Drilldown', () => {
     expect(document.activeElement).toBe(prefs);
   });
 
-  it('snaps a controlled stack reset without sliding and clears trigger memory when its enclosing dialog closes', () => {
+  it('snaps a controlled stack reset without sliding when its enclosing dialog closes', () => {
     const animate = vi.spyOn(Element.prototype, 'animate');
-    function ControlledInDialog({
-      open,
-      stack,
-      onChange,
-    }: {
-      open: boolean;
-      stack: readonly string[];
-      onChange: (next: readonly string[]) => void;
-    }) {
+    function ControlledInDialog({ open, stack }: { open: boolean; stack: readonly string[] }) {
       return (
         <Dialog.Root open={open} onOpenChange={() => undefined} aria-label="Controlled drilldown">
-          <Settings value={stack} onValueChange={onChange} />
+          <Settings value={stack} onValueChange={() => undefined} />
         </Dialog.Root>
       );
     }
-    let current: readonly string[] = ['settings'];
-    const { rerender } = render(
-      <ControlledInDialog
-        open
-        stack={current}
-        onChange={(next) => {
-          current = next;
-        }}
-      />,
-    );
-    const notificationsTrigger = screen.getByRole('button', { name: 'Notifications' });
-    notificationsTrigger.focus();
-    fireEvent.click(notificationsTrigger);
-    rerender(<ControlledInDialog open stack={current} onChange={(next) => { current = next; }} />);
+    const { rerender } = render(<ControlledInDialog open stack={['settings', 'account']} />);
     animate.mockClear();
-    current = ['settings'];
-    rerender(<ControlledInDialog open={false} stack={current} onChange={(next) => { current = next; }} />);
+    rerender(<ControlledInDialog open={false} stack={['settings']} />);
     expect(animate).not.toHaveBeenCalled();
     expect(screen.getByTestId('title').textContent).toBe('Settings');
-    current = ['settings', 'notifications'];
-    rerender(<ControlledInDialog open stack={current} onChange={(next) => { current = next; }} />);
-    screen.getByRole('textbox', { name: 'Digest' }).focus();
-    current = ['settings'];
-    rerender(<ControlledInDialog open stack={current} onChange={(next) => { current = next; }} />);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Account' }));
     animate.mockRestore();
+  });
+
+  it('clears trigger memory on a controlled Drilldown when its enclosing dialog finishes closing', () => {
+    vi.useFakeTimers();
+    try {
+      function ControlledInDialog({
+        open,
+        stack,
+        onChange,
+      }: {
+        open: boolean;
+        stack: readonly string[];
+        onChange: (next: readonly string[]) => void;
+      }) {
+        return (
+          <Dialog.Root open={open} onOpenChange={() => undefined} aria-label="Controlled memory">
+            <Settings value={stack} onValueChange={onChange} />
+          </Dialog.Root>
+        );
+      }
+      let current: readonly string[] = ['settings'];
+      const handleChange = (next: readonly string[]) => {
+        current = next;
+      };
+      const { rerender } = render(<ControlledInDialog open stack={current} onChange={handleChange} />);
+      const notificationsTrigger = screen.getByRole('button', { name: 'Notifications' });
+      notificationsTrigger.focus();
+      fireEvent.click(notificationsTrigger);
+      rerender(<ControlledInDialog open stack={current} onChange={handleChange} />);
+      rerender(<ControlledInDialog open={false} stack={current} onChange={handleChange} />);
+      act(() => {
+        vi.runAllTimers();
+      });
+      rerender(<ControlledInDialog open stack={current} onChange={handleChange} />);
+      screen.getByRole('textbox', { name: 'Digest' }).focus();
+      current = ['settings'];
+      rerender(<ControlledInDialog open stack={current} onChange={handleChange} />);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Account' }));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
