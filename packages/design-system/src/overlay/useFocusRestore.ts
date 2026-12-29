@@ -26,20 +26,31 @@ export function useFocusRestore(
   } = {},
 ): void {
   const prior = useRef<FocusableElement | null>(null);
+  const pendingClose = useRef(false);
+  const generation = useRef(0);
   const latest = useRef({ restoreTo, fallbackTo, containerRef, nativeReturn });
   latest.current = { restoreTo, fallbackTo, containerRef, nativeReturn };
 
   useLayoutEffect(() => {
     if (!active) return;
-    const current = document.activeElement;
-    prior.current = isFocusableElement(current) ? current : null;
+    generation.current += 1;
+    if (!pendingClose.current) {
+      const current = document.activeElement;
+      prior.current = isFocusableElement(current) ? current : null;
+    }
+    pendingClose.current = false;
     return () => {
+      const token = ++generation.current;
+      pendingClose.current = true;
       const { restoreTo: to, fallbackTo: backup, containerRef: container, nativeReturn: native } = latest.current;
       const box = container?.current ?? null;
       const saved = prior.current;
       const explicitNow = to?.current ?? null;
       const backupNow = backup?.current ?? null;
       queueMicrotask(() => {
+        if (generation.current !== token) return;
+        pendingClose.current = false;
+        prior.current = null;
         const explicit = explicitNow?.isConnected ? explicitNow : to?.current?.isConnected ? to.current : null;
         const opener = saved && saved !== document.body && saved.isConnected ? saved : null;
         const fallbackEl = backupNow?.isConnected ? backupNow : backup?.current?.isConnected ? backup.current : null;

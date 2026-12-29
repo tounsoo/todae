@@ -148,5 +148,9 @@ describe('useHotkey', () => {
     expect(blocked).not.toHaveBeenCalled();
     expect(press({ key: 'M', code: 'KeyM', altKey: true, shiftKey: true }, inside)).toBe(false);
     expect(allowed).toHaveBeenCalledTimes(1);
+    const dialog = screen.getByRole('dialog', { name: 'Confirm' });
+    dialog.setAttribute('data-todae-exiting', '');
+    expect(press({ key: 'N', code: 'KeyN', altKey: true, shiftKey: true }, inside)).toBe(false);
+    expect(blocked).toHaveBeenCalledTimes(1);
   });
 });

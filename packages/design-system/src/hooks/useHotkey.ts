@@ -40,7 +40,7 @@ export function useHotkey(
     const onKey = (event: KeyboardEvent) => {
       // Not a key something else handled, an IME composing, a held key, or behind an open modal dialog.
       if (event.defaultPrevented || event.isComposing || event.repeat) return;
-      if (!allowInModal && frontModal() !== null) return;
+      if (!allowInModal && frontModal((el) => el.hasAttribute('data-todae-exiting')) !== null) return;
       const match = hotkeys.some((parsed) => matchesParsed(event, parsed) && !typesIn(event.target, parsed));
       if (!match) return;
       event.preventDefault();

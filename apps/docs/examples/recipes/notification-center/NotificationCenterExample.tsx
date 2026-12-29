@@ -249,8 +249,15 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
     });
   };
 
+  const nextVisibleRowTarget = (id: string) => {
+    const visibleIndex = visibleItems.findIndex((item) => item.id === id);
+    const remaining = visibleItems.filter((item) => item.id !== id);
+    const nextRow = remaining.length > 0 && visibleIndex !== -1 ? remaining[Math.min(visibleIndex, remaining.length - 1)] : null;
+    return (nextRow ? rowButtonRefs.current.get(nextRow.id) : null) ?? refreshButtonRef.current;
+  };
+
   const toggleRead = (id: string, unread: boolean) => {
-    menuRestoreRef.current = null;
+    menuRestoreRef.current = filter === 'unread' && !unread ? nextVisibleRowTarget(id) : null;
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, unread } : item)));
     setDetailSnapshot((prev) => (prev && prev.id === id ? { ...prev, unread } : prev));
     announce(unread ? 'Marked notification unread.' : 'Marked notification read.');
@@ -280,10 +287,7 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
     const target = items[index]!;
 
     if (fromRowMenu) {
-      const visibleIndex = visibleItems.findIndex((item) => item.id === id);
-      const remaining = visibleItems.filter((item) => item.id !== id);
-      const nextRow = remaining.length > 0 && visibleIndex !== -1 ? remaining[Math.min(visibleIndex, remaining.length - 1)] : null;
-      menuRestoreRef.current = (nextRow ? rowButtonRefs.current.get(nextRow.id) : null) ?? refreshButtonRef.current;
+      menuRestoreRef.current = nextVisibleRowTarget(id);
     }
 
     setItems((prev) => prev.filter((item) => item.id !== id));
