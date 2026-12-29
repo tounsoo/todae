@@ -965,6 +965,16 @@
     "## When to use": "e4c37a96dbb3",
     "(section order)": "58e398659b7f"
   },
+  "recipes/workspace-settings": {
+    "(top)": "62856fe749af",
+    "# Workspace settings": "56183cc15b0c",
+    "## Section navigation with Contents": "97a118a51927",
+    "## Synced Slider, NumberInput, and ColorPicker preview": "123589c2c067",
+    "## Quotas, exports, and reversible destructive actions": "1c6df0c7ded1",
+    "## Accessible composition": "7f3cefff846e",
+    "## When to use": "ace0faba68d8",
+    "(section order)": "5f84ca992726"
+  },
   "scroll-area": {
     "(top)": "18323585376f",
     "# ScrollArea": "b476bea92e53",

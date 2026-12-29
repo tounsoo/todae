@@ -173,6 +173,7 @@ export const SITE_GROUPS = [
       ['/recipes/tool-call', 'Tool call'],
       ['/recipes/virtualization', 'Virtualization'],
       ['/recipes/wizard', 'Wizard'],
+      ['/recipes/workspace-settings', 'Workspace settings'],
     ],
   },
   {

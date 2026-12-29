@@ -1,0 +1,76 @@
+import WorkspaceSettingsExample from '../../../../examples/recipes/workspace-settings/WorkspaceSettingsExample';
+
+export const description = 'Contents 스크롤 스파이, ColorPicker 미리보기, Slider·NumberInput 연동, Meter, Progress, Toast 되돌리기를 조합한 설정 레시피입니다.';
+
+# Workspace settings
+
+패키지 네임스페이스가 아닌 레시피입니다. `Contents`, `Form`, `ColorPicker`, `ThemeProvider`, `themeOverrideStyle`, `Slider`, `Field.NumberInput`, `Field.ChipInput`, `Meter`, `Progress`, `Separator`, `useClipboard`, `Toast`, `Dialog`, `useFocusHandoff`를 조합한 다중 섹션 설정 폼입니다.
+
+<Example of={WorkspaceSettingsExample} block />
+
+## Contents로 섹션 탐색하기
+
+스크롤되는 `Form.Root` 옆에 하나의 `Contents.Root`를 두면 사용자가 스크롤하거나 `Form.Summary`가 섹션 위 레이아웃을 밀어낼 때도 링크가 제목과 맞춰집니다. 제목이 `ScrollArea.Root` 안에 있을 때 `Contents.Root`에 `scroll="container"`를 넘기면 `Contents.Link`를 클릭할 때 바깥 페이지를 움직이지 않고 해당 스크롤 컨테이너를 제목의 `scroll-padding`·`scroll-margin` 선으로 바로 스크롤합니다.
+
+```tsx
+const generalId = useId();
+
+<Contents.Root label="Workspace settings sections" scroll="container">
+  <Contents.Item>
+    <Contents.Link href={`#${generalId}`}>General</Contents.Link>
+  </Contents.Item>
+</Contents.Root>
+```
+
+## Slider, NumberInput, ColorPicker 미리보기 연동
+
+`Slider.Root`를 `required`를 지정한 `Field.NumberInput` 및 `Field.Decrement` / `Field.Increment`와 함께 두면 대략적인 조절과 정확한 숫자 입력이 커밋 시 `Field.NumberInput`이 범위를 보정하는 하나의 값을 공유합니다. 브랜드 강조색 설정은 `Field.Picker` 안에 `ColorPicker.Root`를 넣고, 직접 입력한 값은 `normalizeHex`로 검증한 뒤 `parseThemeColor`로 만든 `color.accent.default`, `color.accent.hover`, `color.accent.active`, 그리고 대비를 맞춘 `color.on-accent`를 `ThemeProvider`로 미리보기 카드에 감싸 `Button.Root` 같은 컴포넌트 토큰까지 함께 다시 계산되게 합니다(`themeOverrideStyle`로 계산된 CSS 값도 표시합니다).
+
+```tsx
+const accentInputId = useId();
+
+<Field.Group>
+  <Label.Root htmlFor={accentInputId}>Brand accent</Label.Root>
+  <Field.Root id={accentInputId} name="accent" customValidity={accentCustomValidity}>
+    <Field.Picker swatch={draft.accent}>
+      <ColorPicker.Root aria-label="Brand accent color" value={draft.accent} onValueChange={setAccent}>
+        <ColorPicker.Area />
+        <ColorPicker.Hue />
+      </ColorPicker.Root>
+    </Field.Picker>
+    <Field.TextInput value={typedAccent ?? draft.accent} onValueChange={handleAccentInput} />
+  </Field.Root>
+  <ErrorMessage.Root>{accentCustomValidity}</ErrorMessage.Root>
+</Field.Group>
+```
+
+## 사용량, 내보내기, 되돌릴 수 있는 위험 작업
+
+저장 공간처럼 범위 안의 상태를 보여 줄 때는 색상과 함께 경고 문구를 적고 `Meter.Root`를 사용합니다. 아카이브 내보내기에는 `Progress.Root`와 트리거 버튼의 `aria-disabled`를 함께 써서 진행 중에도 포커스가 유지되게 합니다. API 키 교체는 `role="alertdialog"`를 지정한 `Dialog.Root`에서 확인하고, 저장이나 키 교체가 반복될 때 `Toast.Region`이 가득 차지 않도록 고정 토스트 ID로 기존 `duration: Infinity` 토스트를 교체하며, 인라인 복원 버튼을 누르면 토스트도 함께 닫습니다. 조건부 저장 바에 `useFocusHandoff`를 연결하면 Reset이나 Save로 바가 사라질 때 포커스가 `document.body`로 떨어지지 않고 첫 입력 필드로 돌아갑니다.
+
+```tsx
+const saveBarHandoffRef = useFocusHandoff({ to: nameInputRef });
+
+{isDirty ? (
+  <div ref={saveBarHandoffRef} role="region" aria-label="Unsaved changes">
+    <Button.Root type="button" variant="secondary" onClick={resetDraft}>
+      Reset
+    </Button.Root>
+    <Button.Root type="submit">Save changes</Button.Root>
+  </div>
+) : null}
+```
+
+## 접근성을 지키는 조합
+
+**Todae가 맡는 것:** `Contents.Root`가 제목이 스크롤 패딩 선을 지날 때 `aria-current="location"`을 갱신하고, `Form.Root`와 `Form.Summary`가 검증 오류를 연결하고 포커스합니다. `ColorPicker.Root`는 채도, 명도, 색상 슬라이더의 이름을 채우고, `Dialog.Root`(`role="alertdialog"`)는 취소 버튼에 먼저 포커스를 두고 닫힐 때 포커스를 복원합니다. `Toast.Region`은 모달 스택 위로 이동해 알림을 정중하게 읽어 주며, `useClipboard`는 클립보드 쓰기를 처리하고, `useFocusHandoff`는 저장 바가 언마운트될 때 포커스를 넘깁니다.
+
+**직접 제공할 것:** 각 `Contents.Link`와 일치하는 고유 섹션 제목 id, 실시간 미리보기를 위해 `color.accent.default`, `hover`, `active`와 읽기 쉬운 `color.on-accent`를 담은 `ThemeProvider`, `Meter.Root`와 `Progress.Root` 상태를 설명하는 보이는 텍스트, 고정 ID를 쓰는 지속 토스트와 짝을 이루는 인라인 되돌리기 경로, 그리고 토스트가 복사 결과를 알릴 때 중복 낭독을 막기 위한 `useClipboard`의 `copiedMessage: ''` 옵션을 제공합니다.
+
+**주의할 점:** `ThemeProvider` 없이 일반 요소에 `themeOverrideStyle` 시맨틱 오버라이드만 적용하면 컴포넌트 토큰이 다시 계산되지 않습니다. 연동된 `Field.NumberInput`에 `required`를 빠뜨려 빈 값이 `null`로 커밋되거나, 좁은 화면에서 같은 이름의 `Contents.Root`를 두 개 동시에 보이게 두거나, 되돌리기 동작을 토스트 안에만 두지 않는 것이 좋습니다.
+
+## 언제 쓰나요
+
+**언제:** 폼 검증, 실시간 테마 미리보기, 사용량 미터, 아카이브 내보내기, 되돌릴 수 있는 위험 작업이 함께 있는 계정, 결제 또는 워크스페이스 설정 화면.
+
+**쓰지 않을 때:** 순서대로 완료해야 하는 단계별 온보딩 → [Wizard](/recipes/wizard). 표 옆에서 한 항목을 골라 편집하는 화면 → [Master-detail](/recipes/master-detail).

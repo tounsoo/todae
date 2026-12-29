@@ -2856,6 +2856,10 @@
       "en": "Landmark name when there is no label or aria-labelledby. Default is the contents string from StringsProvider.",
       "ko": "label이나 aria-labelledby가 없을 때의 랜드마크 이름. 기본값은 StringsProvider의 contents 문자열입니다."
     },
+    "scroll": {
+      "en": "How a link scrolls its section into view. document uses normal fragment navigation; container scrolls an overflowing ancestor container directly without changing the page hash or scrolling the outer window.",
+      "ko": "링크가 해당 섹션으로 스크롤하는 방식입니다. document는 기본 해시 이동을 사용하고, container는 페이지 해시나 바깥 창을 움직이지 않고 넘치는 상위 스크롤 컨테이너를 직접 스크롤합니다."
+    },
     "children": {
       "en": "Contents.Item elements.",
       "ko": "Contents.Item 요소."
