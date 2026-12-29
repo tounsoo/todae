@@ -201,12 +201,14 @@ describe('docs site chrome under axe', () => {
   it('recipes catalog in light and dark', async () => {
     const root = document.documentElement;
     const previous = root.dataset.appearance;
+    path.current = '/recipes';
     try {
       await page.viewport(1280, 800);
       root.dataset.appearance = 'light';
       render(
         <Providers>
           <div className="layout">
+            <Sidebar locale="en" />
             <main>
               <RecipesCatalog locale="en" items={SAMPLE_RECIPES} />
             </main>
@@ -228,6 +230,7 @@ describe('docs site chrome under axe', () => {
       await frame();
       expect(await violations()).toEqual([]);
     } finally {
+      path.current = '/';
       if (previous === undefined) delete root.dataset.appearance;
       else root.dataset.appearance = previous;
     }
