@@ -10,12 +10,12 @@ A recipe, not a package namespace. A multi-section settings form composing `Cont
 
 ## Section navigation with Contents
 
-Render one `Contents.Root` beside the scrolling `Form.Root` so links stay synchronized with headings as the reader scrolls or when `Form.Summary` shifts layout above the sections. When headings sit inside a `ScrollArea.Root`, `Contents.Link` scrolls that container directly to the heading's scroll-padding and scroll-margin line without jumping the outer page.
+Render one `Contents.Root` beside the scrolling `Form.Root` so links stay synchronized with headings as the reader scrolls or when `Form.Summary` shifts layout above the sections. When headings sit inside a `ScrollArea.Root`, pass `scroll="container"` on `Contents.Root` so clicking a `Contents.Link` scrolls that container directly to the heading's scroll-padding and scroll-margin line without jumping the outer page.
 
 ```tsx
 const generalId = useId();
 
-<Contents.Root label="Workspace settings sections">
+<Contents.Root label="Workspace settings sections" scroll="container">
   <Contents.Item>
     <Contents.Link href={`#${generalId}`}>General</Contents.Link>
   </Contents.Item>

@@ -333,7 +333,7 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
     <div className={styles.shell}>
       <div className={styles.layout}>
         <div className={styles.rail}>
-          <Contents.Root label="Workspace settings sections">
+          <Contents.Root label="Workspace settings sections" scroll="container">
             {sections.map((section) => (
               <Contents.Item key={section.id}>
                 <Contents.Link href={`#${section.id}`}>{section.label}</Contents.Link>
