@@ -297,4 +297,44 @@ describe('Drilldown', () => {
     expect(() => render(<Drilldown.Label />)).toThrow('Drilldown.Label must render inside Drilldown.Root');
     vi.restoreAllMocks();
   });
+
+  it('moves focus from a persistent trigger outside Drilldown.Viewport and returns focus to it on Back', () => {
+    render(
+      <Drilldown.Root defaultValue={['inbox']}>
+        <Drilldown.Back />
+        <Drilldown.Trigger value="prefs">Preferences</Drilldown.Trigger>
+        <Drilldown.Viewport>
+          <Drilldown.View value="inbox" label="Inbox">
+            <button type="button">Row</button>
+          </Drilldown.View>
+          <Drilldown.View value="prefs" label="Preferences">
+            <input aria-label="Digest" />
+          </Drilldown.View>
+        </Drilldown.Viewport>
+      </Drilldown.Root>,
+    );
+    const prefs = screen.getByRole('button', { name: 'Preferences' });
+    prefs.focus();
+    fireEvent.click(prefs);
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Digest' }));
+    click('Back to Inbox');
+    expect(document.activeElement).toBe(prefs);
+  });
+
+  it('snaps a controlled stack reset without sliding when its enclosing dialog is closed', () => {
+    const animate = vi.spyOn(Element.prototype, 'animate');
+    function ControlledInDialog({ open, stack }: { open: boolean; stack: readonly string[] }) {
+      return (
+        <Dialog.Root open={open} onOpenChange={() => undefined} aria-label="Controlled drilldown">
+          <Settings value={stack} onValueChange={() => undefined} />
+        </Dialog.Root>
+      );
+    }
+    const { rerender } = render(<ControlledInDialog open stack={['settings', 'account']} />);
+    animate.mockClear();
+    rerender(<ControlledInDialog open={false} stack={['settings']} />);
+    expect(animate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('title').textContent).toBe('Settings');
+    animate.mockRestore();
+  });
 });

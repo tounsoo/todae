@@ -25,5 +25,12 @@ export const meta = {
       default: 'true',
       description: 'Listen only while true.',
     },
+    {
+      name: 'options.allowInModal',
+      type: 'boolean',
+      required: false,
+      default: 'false',
+      description: 'Run even while a modal dialog is open.',
+    },
   ],
 } as const satisfies ComponentMeta;

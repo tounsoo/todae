@@ -4,10 +4,12 @@ export function useFocusRestore(
   active: boolean,
   {
     restoreTo,
+    fallbackTo,
     containerRef,
     nativeReturn = false,
   }: {
     restoreTo?: RefObject<HTMLElement | null>;
+    fallbackTo?: RefObject<HTMLElement | null>;
     containerRef?: RefObject<HTMLElement | null>;
     /**
      * The overlay closes a modal <dialog>, which returns focus to the opener by
@@ -18,34 +20,34 @@ export function useFocusRestore(
   } = {},
 ): void {
   const prior = useRef<HTMLElement | null>(null);
-  const wasActive = useRef(false);
+  const latest = useRef({ restoreTo, fallbackTo, containerRef, nativeReturn });
+  latest.current = { restoreTo, fallbackTo, containerRef, nativeReturn };
 
   useLayoutEffect(() => {
-    if (active) {
-      // Only when it opens: a new restoreTo while it is open runs this again, with focus already inside.
-      if (wasActive.current) return;
-      wasActive.current = true;
-      const current = document.activeElement;
-      prior.current = current instanceof HTMLElement ? current : null;
-      return;
-    }
-    // Restore only when an open overlay closes, never on a closed first render.
-    if (!wasActive.current) return;
-    wasActive.current = false;
-    const fallback = restoreTo?.current ?? prior.current;
-    const container = containerRef?.current;
-    queueMicrotask(() => {
-      const moved = document.activeElement;
-      if (
-        moved instanceof HTMLElement &&
-        moved !== document.body &&
-        moved !== fallback &&
-        !(nativeReturn && moved === prior.current) &&
-        (!container || !container.contains(moved))
-      ) {
-        return;
-      }
-      fallback?.focus();
-    });
-  }, [active, containerRef, restoreTo, nativeReturn]);
+    if (!active) return;
+    const current = document.activeElement;
+    prior.current = current instanceof HTMLElement ? current : null;
+    return () => {
+      const { restoreTo: to, fallbackTo: backup, containerRef: container, nativeReturn: native } = latest.current;
+      const box = container?.current ?? null;
+      const saved = prior.current;
+      queueMicrotask(() => {
+        const explicit = to?.current?.isConnected ? to.current : null;
+        const opener = saved && saved !== document.body && saved.isConnected ? saved : null;
+        const fallback = explicit ?? opener ?? (backup?.current?.isConnected ? backup.current : null);
+        if (!fallback) return;
+        const moved = document.activeElement;
+        if (
+          moved instanceof HTMLElement &&
+          moved !== document.body &&
+          moved !== fallback &&
+          !(native && moved === saved) &&
+          (!box || !box.contains(moved))
+        ) {
+          return;
+        }
+        fallback.focus();
+      });
+    };
+  }, [active]);
 }

@@ -24,6 +24,12 @@ export const meta = {
       description: 'Fires on open and close. reason is trigger, context, escape, outside, select or tab. Leaving open unchanged is a veto.',
     },
     {
+      name: 'restoreFocusRef',
+      type: 'React.RefObject<HTMLElement | null>',
+      required: false,
+      description: 'Where focus moves on close or unmount when the trigger is gone or another target should take focus.',
+    },
+    {
       name: 'children',
       type: 'React.ReactNode',
       required: false,

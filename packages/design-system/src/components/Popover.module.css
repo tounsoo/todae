@@ -67,6 +67,13 @@
       margin-block-end var(--_motion-duration-enter) var(--_motion-easing-enter);
   }
 
+  /* A layered rule loses to any unlayered consumer display rule (such as
+     display: flex on a dialog popover), which would override the browser's
+     [popover]:not(:popover-open) hide rule; only !important holds here. */
+  .content:not(:popover-open):not([data-popover-open]) {
+    display: none !important;
+  }
+
   /* Its first frames as it shows, and its fade as it closes. */
   .content:not([data-entered]) {
     opacity: 0;

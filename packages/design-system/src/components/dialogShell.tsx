@@ -247,7 +247,11 @@ export function DialogShellRoot({
 
   if (!present && shell.keepMounted === false) return null;
 
-  const content = <SurfaceChildren listeners={closedListeners}>{children}</SurfaceChildren>;
+  const content = (
+    <SurfaceChildren listeners={closedListeners} open={open}>
+      {children}
+    </SurfaceChildren>
+  );
   return (
     <ShellContext.Provider value={ctx}>
       <dialog

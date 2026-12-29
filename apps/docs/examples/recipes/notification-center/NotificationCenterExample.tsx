@@ -37,7 +37,7 @@ import {
   RotateCcw,
   Settings,
 } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import styles from './NotificationCenter.module.css';
 
 type NotificationFilter = 'all' | 'unread' | 'mentions';
@@ -79,7 +79,6 @@ type Preferences = {
 };
 
 const UNDO_TOAST_ID = 'notification-center-undo';
-const REFRESH_FOCUS_TARGET = '__refresh__';
 
 const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
@@ -146,7 +145,6 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
   );
 
   const [open, setOpen] = useState(false);
-  const [drilldownKey, setDrilldownKey] = useState(0);
   const [stack, setStack] = useState<readonly string[]>(['inbox']);
   const [filter, setFilter] = useState<NotificationFilter>('all');
   const [items, setItems] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
@@ -154,7 +152,6 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
   const [detailSnapshot, setDetailSnapshot] = useState<NotificationItem | null>(null);
   const [loading, setLoading] = useState(false);
   const [lastUndo, setLastUndo] = useState<UndoAction | null>(null);
-  const [pendingFocusTarget, setPendingFocusTarget] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<Preferences>({
     mentions: true,
     replies: true,
@@ -162,8 +159,8 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
   });
 
   const refreshTimerRef = useRef<number | null>(null);
-  const bellButtonRef = useRef<HTMLButtonElement>(null);
   const refreshButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRestoreRef = useRef<HTMLElement | null>(null);
   const rowButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const feedHandoffRef = useFocusHandoff({ to: refreshButtonRef });
@@ -182,7 +179,6 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
         setStack(['inbox']);
         setSelectedId(null);
         setDetailSnapshot(null);
-        setDrilldownKey((current) => current + 1);
       }
     }
   };
@@ -190,7 +186,6 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
   const popover = usePopover({
     open,
     onOpenChange: handleOpenChange,
-    restoreFocusRef: bellButtonRef,
   });
 
   const roving = useRovingFocus({
@@ -208,16 +203,6 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
       if (refreshTimerRef.current !== null) window.clearTimeout(refreshTimerRef.current);
     };
   }, []);
-
-  useLayoutEffect(() => {
-    if (!pendingFocusTarget) return;
-    const target =
-      pendingFocusTarget === REFRESH_FOCUS_TARGET
-        ? refreshButtonRef.current
-        : (rowButtonRefs.current.get(pendingFocusTarget) ?? refreshButtonRef.current);
-    target?.focus();
-    setPendingFocusTarget(null);
-  }, [pendingFocusTarget]);
 
   const unreadCount = useMemo(() => items.filter((item) => item.unread).length, [items]);
   const visibleItems = useMemo(() => {
@@ -265,6 +250,7 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
   };
 
   const toggleRead = (id: string, unread: boolean) => {
+    menuRestoreRef.current = null;
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, unread } : item)));
     setDetailSnapshot((prev) => (prev && prev.id === id ? { ...prev, unread } : prev));
     announce(unread ? 'Marked notification unread.' : 'Marked notification read.');
@@ -296,12 +282,8 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
     if (fromRowMenu) {
       const visibleIndex = visibleItems.findIndex((item) => item.id === id);
       const remaining = visibleItems.filter((item) => item.id !== id);
-      if (remaining.length > 0 && visibleIndex !== -1) {
-        const nextRow = remaining[Math.min(visibleIndex, remaining.length - 1)]!;
-        setPendingFocusTarget(nextRow.id);
-      } else {
-        setPendingFocusTarget(REFRESH_FOCUS_TARGET);
-      }
+      const nextRow = remaining.length > 0 && visibleIndex !== -1 ? remaining[Math.min(visibleIndex, remaining.length - 1)] : null;
+      menuRestoreRef.current = (nextRow ? rowButtonRefs.current.get(nextRow.id) : null) ?? refreshButtonRef.current;
     }
 
     setItems((prev) => prev.filter((item) => item.id !== id));
@@ -351,7 +333,7 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
         <Button.Root
           variant="secondary"
           aria-keyshortcuts="Alt+Shift+N"
-          {...popover.getTriggerProps({ ref: bellButtonRef })}
+          {...popover.getTriggerProps()}
         >
           <Button.Icon>
             <Bell />
@@ -373,7 +355,7 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
         aria-labelledby={titleId}
         className={styles.popover}
       >
-        <Drilldown.Root key={drilldownKey} value={stack} onValueChange={(next) => setStack(next)}>
+        <Drilldown.Root value={stack} onValueChange={(next) => setStack(next)}>
           <div className={styles.header}>
             <div className={styles.headerTitle}>
               <Drilldown.Back />
@@ -524,7 +506,12 @@ export default function NotificationCenterExample({ locale = 'en-US' }: { locale
                                     {item.unread ? <span className={styles.unreadDot} aria-hidden="true" /> : null}
                                   </Drilldown.Trigger>
 
-                                  <Menu.Root>
+                                  <Menu.Root
+                                    restoreFocusRef={menuRestoreRef}
+                                    onOpenChange={(next) => {
+                                      if (next) menuRestoreRef.current = null;
+                                    }}
+                                  >
                                     <Menu.Trigger variant="ghost" aria-label={`Actions for ${item.title}`}>
                                       <Button.Icon>
                                         <Ellipsis />

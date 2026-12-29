@@ -80,6 +80,21 @@ describe('useFocusRestore', () => {
     expect(document.activeElement).toBe(document.body);
     restore.current.remove();
   });
+
+  it('uses fallbackTo when opened with focus on body and restores when unmounted while active', async () => {
+    const fallback = { current: document.createElement('button') };
+    document.body.appendChild(fallback.current);
+    function WithFallback({ active }: { active: boolean }) {
+      useFocusRestore(active, { fallbackTo: fallback });
+      return active ? <button type="button">inside</button> : null;
+    }
+    const { unmount } = render(<WithFallback active />);
+    screen.getByText('inside').focus();
+    unmount();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(fallback.current);
+    fallback.current.remove();
+  });
 });
 
 describe('getTabbables', () => {

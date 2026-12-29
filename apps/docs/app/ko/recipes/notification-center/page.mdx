@@ -4,21 +4,20 @@ export const description = 'Popover, Drilldown, Skeleton, formatRelativeTime, us
 
 # Notification center
 
-패키지 네임스페이스가 아닌 레시피입니다. [Popover](/popover)와 [usePopover](/use-popover), [Drilldown](/drilldown), [Tabs](/tabs), [ScrollArea](/scroll-area), [Skeleton](/skeleton), [formatRelativeTime](/format-relative-time), [useRovingFocus](/use-roving-focus), [Menu](/menu), [Toast](/toast)와 `createToaster`, [Avatar](/avatar), [Badge](/badge), [Switch](/switch), [EmptyState](/empty-state), [useHotkey](/use-hotkey), [useFocusHandoff](/use-focus-handoff), [useAnnouncer](/use-announcer)를 조합한 헤더 알림함입니다.
+패키지 네임스페이스가 아닌 레시피입니다. [Popover](/popover)와 [usePopover](/utilities/use-popover), [Drilldown](/drilldown), [Tabs](/tabs), [ScrollArea](/scroll-area), [Skeleton](/skeleton), [formatRelativeTime](/utilities/format-relative-time), [useRovingFocus](/utilities/use-roving-focus), [Menu](/menu), [Toast](/toast)와 `createToaster`, [Avatar](/avatar), [Badge](/badge), [Switch](/switch), [EmptyState](/empty-state), [useHotkey](/utilities/use-hotkey), [useFocusHandoff](/utilities/use-focus-handoff), [useAnnouncer](/utilities/use-announcer)를 조합한 헤더 알림함입니다.
 
 <Example of={NotificationCenterExample} block />
 
 ## Popover 안의 Drilldown 뷰
 
-`arrows={false}`를 지정한 `Popover.Root` 안에 `Drilldown.Root`를 두면 안쪽 `ScrollArea.Root`만 스크롤되면서 알림 항목이나 환경설정 트리거로 상세 뷰를 열 수 있습니다. 모든 `Drilldown.Trigger`를 소속 `Drilldown.View` 안에 두어 `Drilldown.Back`과 `Escape`가 해당 트리거로 포커스를 되돌리게 하고, `usePopover`에 `restoreFocusRef`를 넘겨 `Escape`나 `Alt+Shift+N`으로 닫을 때 헤더 벨 버튼으로 포커스가 돌아가게 합니다.
+`arrows={false}`를 지정한 `Popover.Root` 안에 `Drilldown.Root`를 두면 안쪽 `ScrollArea.Root`만 스크롤되면서 알림 항목이나 환경설정 트리거로 상세 뷰를 열 수 있습니다. `Drilldown.Back`과 `Escape`는 뷰를 연 트리거로 포커스를 되돌리고, 팝오버가 닫힐 때 제어 스택을 초기화하면 슬라이드 없이 바로 맞춰지며, `usePopover`는 단축키로 열었다가 닫을 때도 벨 트리거로 포커스를 복원합니다.
 
 ```tsx
 const titleId = useId();
-const bellButtonRef = useRef<HTMLButtonElement>(null);
-const popover = usePopover({ open, onOpenChange: handleOpenChange, restoreFocusRef: bellButtonRef });
+const popover = usePopover({ open, onOpenChange: handleOpenChange });
 
 <Popover.Root {...popover.getPopoverProps()} arrows={false} role="dialog" aria-labelledby={titleId}>
-  <Drilldown.Root key={drilldownKey} value={stack} onValueChange={setStack}>
+  <Drilldown.Root value={stack} onValueChange={setStack}>
     <Drilldown.Back />
     <Text.Root as="h2" id={titleId}>
       <Drilldown.Label />
@@ -34,7 +33,7 @@ const popover = usePopover({ open, onOpenChange: handleOpenChange, restoreFocusR
 
 ## 로빙 포커스, 상대 시간, Skeleton 로딩
 
-`<Stack.Root as="ul">`에 `useRovingFocus`를 연결해 Safari VoiceOver의 목록 의미를 유지하면서 `ArrowDown`과 `ArrowUp`으로 알림 트리거 사이를 이동하게 하고, 각 행의 `Menu.Trigger`는 형제 컨트롤로 둡니다. 시각은 `<time dateTime={…}>` 요소 안에서 `formatRelativeTime`으로 표시하고, 읽지 않은 행은 `VisuallyHidden.Root`로 알리며, 로딩 중 `Skeleton.Root` 행은 `aria-hidden="true"`, `VisuallyHidden.Root` 로딩 문구, 피드 컨테이너의 `aria-busy`와 함께 둡니다.
+`<Stack.Root as="ul">`에 `useRovingFocus`를 연결해 Safari VoiceOver의 목록 의미를 유지하면서 `ArrowDown`과 `ArrowUp`으로 알림 트리거 사이를 이동하게 하고, 각 행의 `Menu.Trigger`는 형제 컨트롤로 둡니다. `Menu.Root`에 `restoreFocusRef`를 넘겨 행 보관이나 미루기 뒤 행이 언마운트될 때 인접 행이나 새로고침 버튼으로 포커스를 넘깁니다. 시각은 `<time dateTime={…}>` 요소 안에서 `formatRelativeTime`으로 표시하고, 읽지 않은 행은 `VisuallyHidden.Root`로 알리며, 로딩 중 `Skeleton.Root` 행은 `aria-hidden="true"`, `VisuallyHidden.Root` 로딩 문구, 피드 컨테이너의 `aria-busy`와 함께 둡니다.
 
 ```tsx
 <Stack.Root as="ul" gap="condensed" {...roving.getContainerProps({ ref: feedHandoffRef })}>
@@ -54,7 +53,7 @@ const popover = usePopover({ open, onOpenChange: handleOpenChange, restoreFocusR
           </Text.Root>
         </Stack.Root>
       </Drilldown.Trigger>
-      <Menu.Root>…</Menu.Root>
+      <Menu.Root restoreFocusRef={menuRestoreRef}>…</Menu.Root>
     </li>
   ))}
 </Stack.Root>
@@ -62,13 +61,13 @@ const popover = usePopover({ open, onOpenChange: handleOpenChange, restoreFocusR
 
 ## Toast와 인라인 되돌리기 짝맞추기
 
-보관, 1시간 미루기, 모두 읽음 처리는 알림함을 즉시 갱신하고 고정 `id`를 가진 `duration: Infinity` `Toast.Action` 하나를 교체해 중간 편집을 덮어쓰지 않고 해당 변경만 되돌립니다. `Popover.Root` 바깥을 클릭하면 팝오버가 닫히므로 토스트와 함께 인라인 되돌리기 바를 두고 사용 시 `toaster.dismiss(id)`를 호출하며, 토스트가 뜨는 작업에서는 `useAnnouncer` 중복 호출을 생략하고 툴바 버튼의 `aria-disabled`와 `useFocusHandoff`, 인접 행 포커스 이동으로 포커스를 팝오버 안에 유지합니다.
+보관, 1시간 미루기, 모두 읽음 처리는 알림함을 즉시 갱신하고 고정 `id`를 가진 `duration: Infinity` `Toast.Action` 하나를 교체해 중간 편집을 덮어쓰지 않고 해당 변경만 되돌립니다. `Popover.Root` 바깥을 클릭하면 팝오버가 닫히므로 토스트와 함께 인라인 되돌리기 바를 두고 사용 시 `toaster.dismiss(id)`를 호출하며, 토스트가 뜨는 작업에서는 `useAnnouncer` 중복 호출을 생략하고 툴바 버튼의 `aria-disabled`, `Menu.Root restoreFocusRef`, 목록·되돌리기 바·빈 상태의 `useFocusHandoff`로 포커스를 팝오버 안에 유지합니다.
 
 ## 접근성을 지키는 조합
 
-**Todae가 맡는 것:** `usePopover`가 다이얼로그 팝오버의 위치를 잡고 닫힐 때 `restoreFocusRef`로 포커스를 복원합니다. `Drilldown`은 각 뷰에 이름을 붙이고 팝오버를 닫기 전에 Escape 뒤로 가기를 처리하며, `useRovingFocus`는 알림 트리거의 세로 방향 키와 타입어헤드를 맡습니다. `Menu.Root`는 행별 메뉴 포커스를 관리하고, `Skeleton.Root`는 동작 줄이기에서 애니메이션을 멈추며, `Toast.Region`은 최상위 레이어에서 토스트 작업을 정중하게 읽어 줍니다.
+**Todae가 맡는 것:** `usePopover`가 다이얼로그 팝오버의 위치를 잡고 `Alt+Shift+N`으로 연 뒤 닫을 때도 헤더 벨 버튼으로 포커스를 복원합니다. `Drilldown`은 각 뷰에 이름을 붙이고 닫힌 상태의 제어 스택 초기화를 슬라이드 없이 처리하며 팝오버를 닫기 전에 Escape 뒤로 가기를 처리합니다. `useRovingFocus`는 알림 트리거의 세로 방향 키와 타입어헤드를 맡고, `Menu.Root`는 행이 사라질 때 `restoreFocusRef`로 포커스를 넘기며, `useHotkey`는 모달 다이얼로그가 열린 동안 조용히 기다립니다. `Skeleton.Root`는 동작 줄이기에서 애니메이션을 멈추며, `Toast.Region`은 최상위 레이어에서 토스트 작업을 정중하게 읽어 줍니다.
 
-**직접 제공할 것:** 헤더 벨 버튼을 가리키는 `restoreFocusRef`, 벨 트리거의 읽지 않은 개수와 각 행의 읽지 않음 상태를 알리는 `VisuallyHidden.Root`, `aria-hidden="true"`로 감싼 로딩 `Skeleton.Root` 행과 `VisuallyHidden.Root` 로딩 문구 및 `aria-busy`, 행 트리거 버튼 바깥의 형제 액션 메뉴, 트리거 내부의 `as="span"` 구문 래퍼, 자기 비활성화 툴바 버튼의 `aria-disabled`, 그리고 행·되돌리기 바·빈 상태가 사라질 때의 포커스 전달을 제공합니다.
+**직접 제공할 것:** 벨 트리거의 읽지 않은 개수와 각 행의 읽지 않음 상태를 알리는 `VisuallyHidden.Root`, `aria-hidden="true"`로 감싼 로딩 `Skeleton.Root` 행과 `VisuallyHidden.Root` 로딩 문구 및 `aria-busy`, 행 트리거 버튼 바깥의 형제 액션 메뉴, 트리거 내부의 `as="span"` 구문 래퍼, 자기 비활성화 툴바 버튼의 `aria-disabled`, 그리고 항목 제거용 `restoreFocusRef`와 `useFocusHandoff` 대상을 제공합니다.
 
 **주의할 점:** 안쪽 `ScrollArea.Root` 바깥의 `Popover.Root`에 스크롤 화살표를 켜 두거나, 같은 작업에 `Toast.Region`과 `useAnnouncer`·`role="status"`를 겹쳐 쓰거나, `Drilldown.Trigger` 버튼 안에 `Menu.Trigger`를 중첩하거나, `useRovingFocus` 타입어헤드와 겹치는 단일 문자 단축키를 쓰지 않습니다.
 

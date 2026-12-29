@@ -1430,6 +1430,10 @@
       "en": "Fires on open and close. reason is trigger, context, escape, outside, select or tab. Leaving open unchanged is a veto.",
       "ko": "열고 닫을 때 호출됩니다. reason은 trigger, context, escape, outside, select, tab 중 하나입니다. open을 바꾸지 않으면 거부로 처리됩니다."
     },
+    "restoreFocusRef": {
+      "en": "Where focus moves on close or unmount when the trigger is gone or another target should take focus.",
+      "ko": "닫히거나 언마운트될 때 트리거가 사라졌거나 다른 대상이 포커스를 받아야 할 경우 포커스가 이동할 대상입니다."
+    },
     "children": {
       "en": "Menu.Trigger, Menu.ContextTrigger and Menu.Content.",
       "ko": "Menu.Trigger, Menu.ContextTrigger, Menu.Content."
@@ -2467,6 +2471,10 @@
     "options.enabled": {
       "en": "Listen only while true.",
       "ko": "true인 동안만 듣습니다."
+    },
+    "options.allowInModal": {
+      "en": "Run even while a modal dialog is open.",
+      "ko": "모달 다이얼로그가 열려 있을 때도 실행합니다."
     }
   },
   "useDropzone": {
