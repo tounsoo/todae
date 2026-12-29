@@ -41,7 +41,7 @@ describe('RecipesCatalog', () => {
     render(<RecipesCatalog locale="en" items={items} />);
     expect(screen.getByRole('status').textContent).toBe(`${items.length} recipes`);
 
-    const search = screen.getByRole('searchbox', { name: 'Filter recipes' });
+    const search = screen.getByRole('searchbox', { name: 'Search' });
     fireEvent.change(search, { target: { value: 'notification' } });
     expect(screen.getByRole('link', { name: 'Notification center' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Data table' })).toBeNull();
@@ -58,7 +58,7 @@ describe('RecipesCatalog', () => {
     expect(screen.getByRole('link', { name: 'Scheduler' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Kanban' })).toBeNull();
 
-    const select = screen.getByRole('combobox', { name: 'Uses primitive' });
+    const select = screen.getByRole('combobox', { name: 'Component or hook' });
     fireEvent.change(select, { target: { value: 'Calendar' } });
     expect(screen.getByRole('link', { name: 'Event calendar' })).toBeTruthy();
 

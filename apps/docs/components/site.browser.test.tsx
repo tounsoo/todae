@@ -214,6 +214,14 @@ describe('docs site chrome under axe', () => {
         </Providers>,
       );
       await frame();
+      const searchInput = screen.getByRole('searchbox', { name: 'Search' });
+      const componentSelect = screen.getByRole('combobox', { name: 'Component or hook' });
+      const searchLabel = screen.getByText('Search', { selector: 'label' });
+      const selectLabel = screen.getByText('Component or hook', { selector: 'label' });
+      expect(searchLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(searchInput.getBoundingClientRect().top);
+      expect(selectLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(componentSelect.getBoundingClientRect().top);
+      expect(Math.abs(searchInput.getBoundingClientRect().top - componentSelect.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
+      expect(Math.abs(searchLabel.getBoundingClientRect().top - selectLabel.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
       expect(await violations()).toEqual([]);
       root.dataset.appearance = 'dark';
       await frame();

@@ -69,27 +69,31 @@ export function RecipesCatalog({ locale, items }: { locale: Locale; items: reado
 
       <Stack.Root className={styles.controls} gap="normal">
         <div className={styles.inputs}>
-          <Field.Root id={searchId}>
+          <Field.Group>
             <Label.Root htmlFor={searchId}>{dict.filterLabel}</Label.Root>
-            <Field.TextInput
-              ref={searchInputRef}
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              placeholder={dict.filterPlaceholder}
-            />
-          </Field.Root>
-          <Field.Root id={primitiveId}>
+            <Field.Root id={searchId}>
+              <Field.TextInput
+                ref={searchInputRef}
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.currentTarget.value)}
+                placeholder={dict.filterPlaceholder}
+              />
+            </Field.Root>
+          </Field.Group>
+          <Field.Group>
             <Label.Root htmlFor={primitiveId}>{dict.primitiveLabel}</Label.Root>
-            <Field.Select value={primitive} onChange={(event) => setPrimitive(event.currentTarget.value)}>
-              <option value="">{dict.allPrimitives}</option>
-              {primitiveCounts.map(([name, count]) => (
-                <option key={name} value={name}>
-                  {`${name} (${count})`}
-                </option>
-              ))}
-            </Field.Select>
-          </Field.Root>
+            <Field.Root id={primitiveId}>
+              <Field.Select value={primitive} onChange={(event) => setPrimitive(event.currentTarget.value)}>
+                <option value="">{dict.allPrimitives}</option>
+                {primitiveCounts.map(([name, count]) => (
+                  <option key={name} value={name}>
+                    {`${name} (${count})`}
+                  </option>
+                ))}
+              </Field.Select>
+            </Field.Root>
+          </Field.Group>
         </div>
 
         <div className={styles.categoryRow}>
