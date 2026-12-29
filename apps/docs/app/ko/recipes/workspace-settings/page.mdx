@@ -10,32 +10,14 @@ export const description = 'Contents 스크롤 스파이, ColorPicker 미리보�
 
 ## Contents로 섹션 탐색하기
 
-스크롤되는 `Form.Root` 옆에 하나의 `Contents.Root`를 두면 사용자가 스크롤하거나 `Form.Summary`가 섹션 위 레이아웃을 밀어낼 때도 링크가 제목과 맞춰집니다. 문서 전체가 아니라 `ScrollArea.Root` 안에서 스크롤할 때는 `Contents.Link`의 `render`를 넘겨 페이지 해시를 바꾸지 않고 해당 영역만 스크롤합니다.
+스크롤되는 `Form.Root` 옆에 하나의 `Contents.Root`를 두면 사용자가 스크롤하거나 `Form.Summary`가 섹션 위 레이아웃을 밀어낼 때도 링크가 제목과 맞춰집니다. 제목이 `ScrollArea.Root` 안에 있을 때 `Contents.Link`는 바깥 페이지를 움직이지 않고 해당 스크롤 컨테이너를 제목의 `scroll-padding`·`scroll-margin` 선으로 바로 스크롤합니다.
 
 ```tsx
 const generalId = useId();
 
-function BoxLink(props: LinkRenderProps) {
-  return (
-    <a
-      {...props}
-      onClick={(event) => {
-        props.onClick?.(event);
-        if (event.defaultPrevented) return;
-        event.preventDefault();
-        const heading = document.getElementById(decodeURIComponent(props.href!.slice(1)));
-        const box = heading?.closest<HTMLElement>('[data-axis]');
-        if (heading && box) box.scrollTop += heading.getBoundingClientRect().top - box.getBoundingClientRect().top;
-      }}
-    />
-  );
-}
-
 <Contents.Root label="Workspace settings sections">
   <Contents.Item>
-    <Contents.Link href={`#${generalId}`} render={BoxLink}>
-      General
-    </Contents.Link>
+    <Contents.Link href={`#${generalId}`}>General</Contents.Link>
   </Contents.Item>
 </Contents.Root>
 ```

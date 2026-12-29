@@ -71,4 +71,35 @@ describe('Contents', () => {
     expect(() => render(<Contents.Link href="#a">A</Contents.Link>)).toThrow('Contents.Link must be rendered inside Contents.Root');
     vi.restoreAllMocks();
   });
+
+  it('scrolls an overflowing ancestor scroller directly on click instead of jumping the page', () => {
+    const scrollTo = vi.fn();
+    render(
+      <div>
+        <Contents.Root>
+          <Contents.Item>
+            <Contents.Link href="#sec-2">Section 2</Contents.Link>
+          </Contents.Item>
+        </Contents.Root>
+        <div data-testid="box" style={{ overflowY: 'auto', scrollPaddingBlockStart: '12px' }}>
+          <h2 id="sec-2" style={{ scrollMarginBlockStart: '8px' }}>
+            Section 2
+          </h2>
+        </div>
+      </div>,
+    );
+    const box = screen.getByTestId('box');
+    const heading = document.getElementById('sec-2')!;
+    Object.defineProperty(box, 'scrollHeight', { value: 600, configurable: true });
+    Object.defineProperty(box, 'clientHeight', { value: 200, configurable: true });
+    Object.defineProperty(box, 'scrollTop', { value: 40, writable: true, configurable: true });
+    box.scrollTo = scrollTo;
+    box.getBoundingClientRect = () => ({ top: 100, bottom: 300, left: 0, right: 300, width: 300, height: 200, x: 0, y: 100, toJSON: () => {} });
+    heading.getBoundingClientRect = () => ({ top: 280, bottom: 310, left: 0, right: 300, width: 300, height: 30, x: 0, y: 280, toJSON: () => {} });
+
+    const link = screen.getByRole('link', { name: 'Section 2' });
+    const notPrevented = link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+    expect(notPrevented).toBe(false);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'auto' });
+  });
 });

@@ -459,7 +459,27 @@ function Link({ render, className, href, onClick, ref, 'aria-current': ariaCurre
     'aria-current': ariaCurrent ?? (local && current === id ? ('location' as const) : undefined),
     className: cx(styles.link, className),
     onClick: composeHandlers(onClick, (event: MouseEvent<HTMLAnchorElement>) => {
-      if (!local || id === null || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.defaultPrevented || !local || id === null || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const root = (anchor.current?.getRootNode() ?? document) as Document | ShadowRoot;
+      const target = root.getElementById(id);
+      const scroller = target ? scrollerOf(target) : null;
+      if (target && scroller) {
+        event.preventDefault();
+        const style = getComputedStyle(scroller);
+        const height = scroller.clientHeight;
+        const pad = pixels(style.scrollPaddingBlockStart, height);
+        const margin = pixels(getComputedStyle(target).scrollMarginBlockStart, height);
+        const top =
+          scroller.scrollTop +
+          (target.getBoundingClientRect().top - (scroller.getBoundingClientRect().top + scroller.clientTop)) -
+          pad -
+          margin;
+        const win = scroller.ownerDocument.defaultView;
+        const smooth = style.scrollBehavior === 'smooth' && !win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const targetTop = Math.max(0, top);
+        if (typeof scroller.scrollTo === 'function') scroller.scrollTo({ top: targetTop, behavior: smooth ? 'smooth' : 'auto' });
+        else scroller.scrollTop = targetTop;
+      }
       pick(id);
     }),
   };

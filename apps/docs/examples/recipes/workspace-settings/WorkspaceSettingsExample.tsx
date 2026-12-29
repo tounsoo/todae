@@ -32,11 +32,10 @@ import {
   useAnnouncer,
   useClipboard,
   useFocusHandoff,
-  type LinkRenderProps,
   type ThemeColorValue,
 } from '@tounsoo/todae';
 import { Check, Copy, Download, KeyRound } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import styles from './WorkspaceSettings.module.css';
 
 type DigestFrequency = 'immediate' | 'daily' | 'weekly';
@@ -118,28 +117,6 @@ function configsEqual(a: WorkspaceConfig, b: WorkspaceConfig): boolean {
     a.rateLimit === b.rateLimit &&
     a.domains.length === b.domains.length &&
     a.domains.every((domain, index) => domain === b.domains[index])
-  );
-}
-
-function BoxLink(props: LinkRenderProps) {
-  return (
-    <a
-      {...props}
-      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-        props.onClick?.(event);
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-          return;
-        }
-        event.preventDefault();
-        const heading = document.getElementById(decodeURIComponent(props.href!.slice(1)));
-        const box = heading?.closest<HTMLElement>('[data-axis]');
-        if (!heading || !box) return;
-        const padding = parseFloat(getComputedStyle(box).scrollPaddingBlockStart) || 0;
-        const margin = parseFloat(getComputedStyle(heading).scrollMarginBlockStart) || 0;
-        const line = box.getBoundingClientRect().top + box.clientTop + padding + margin;
-        box.scrollTop += heading.getBoundingClientRect().top - line;
-      }}
-    />
   );
 }
 
@@ -359,9 +336,7 @@ export default function WorkspaceSettingsExample({ locale = 'en-US' }: { locale?
           <Contents.Root label="Workspace settings sections">
             {sections.map((section) => (
               <Contents.Item key={section.id}>
-                <Contents.Link href={`#${section.id}`} render={BoxLink}>
-                  {section.label}
-                </Contents.Link>
+                <Contents.Link href={`#${section.id}`}>{section.label}</Contents.Link>
               </Contents.Item>
             ))}
           </Contents.Root>

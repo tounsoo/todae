@@ -10,32 +10,14 @@ A recipe, not a package namespace. A multi-section settings form composing `Cont
 
 ## Section navigation with Contents
 
-Render one `Contents.Root` beside the scrolling `Form.Root` so links stay synchronized with headings as the reader scrolls or when `Form.Summary` shifts layout above the sections. When the form scrolls inside a `ScrollArea.Root` instead of the document, pass `render` on `Contents.Link` to scroll only that box without changing the page hash.
+Render one `Contents.Root` beside the scrolling `Form.Root` so links stay synchronized with headings as the reader scrolls or when `Form.Summary` shifts layout above the sections. When headings sit inside a `ScrollArea.Root`, `Contents.Link` scrolls that container directly to the heading's scroll-padding and scroll-margin line without jumping the outer page.
 
 ```tsx
 const generalId = useId();
 
-function BoxLink(props: LinkRenderProps) {
-  return (
-    <a
-      {...props}
-      onClick={(event) => {
-        props.onClick?.(event);
-        if (event.defaultPrevented) return;
-        event.preventDefault();
-        const heading = document.getElementById(decodeURIComponent(props.href!.slice(1)));
-        const box = heading?.closest<HTMLElement>('[data-axis]');
-        if (heading && box) box.scrollTop += heading.getBoundingClientRect().top - box.getBoundingClientRect().top;
-      }}
-    />
-  );
-}
-
 <Contents.Root label="Workspace settings sections">
   <Contents.Item>
-    <Contents.Link href={`#${generalId}`} render={BoxLink}>
-      General
-    </Contents.Link>
+    <Contents.Link href={`#${generalId}`}>General</Contents.Link>
   </Contents.Item>
 </Contents.Root>
 ```
