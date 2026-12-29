@@ -214,13 +214,14 @@ describe('docs site chrome under axe', () => {
         </Providers>,
       );
       await frame();
-      const searchInput = screen.getByRole('searchbox', { name: 'Search' });
-      const componentSelect = screen.getByRole('combobox', { name: 'Component or hook' });
+      const searchShell = screen.getByRole('searchbox', { name: 'Search' }).parentElement!;
+      const selectShell = screen.getByRole('combobox', { name: 'Component or hook' }).parentElement!;
       const searchLabel = screen.getByText('Search', { selector: 'label' });
       const selectLabel = screen.getByText('Component or hook', { selector: 'label' });
-      expect(searchLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(searchInput.getBoundingClientRect().top);
-      expect(selectLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(componentSelect.getBoundingClientRect().top);
-      expect(Math.abs(searchInput.getBoundingClientRect().top - componentSelect.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
+      expect(searchLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(searchShell.getBoundingClientRect().top);
+      expect(selectLabel.getBoundingClientRect().bottom).toBeLessThanOrEqual(selectShell.getBoundingClientRect().top);
+      expect(Math.abs(searchShell.getBoundingClientRect().top - selectShell.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(searchShell.getBoundingClientRect().height - selectShell.getBoundingClientRect().height)).toBeLessThanOrEqual(2);
       expect(Math.abs(searchLabel.getBoundingClientRect().top - selectLabel.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
       expect(await violations()).toEqual([]);
       root.dataset.appearance = 'dark';
