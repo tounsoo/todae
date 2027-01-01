@@ -208,7 +208,7 @@
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.13.10",
-    "@types/react": "^19.0.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.4",
     "@vitest/browser-playwright": "4.1.12",
     "axe-core": "4.14.1",
@@ -217,7 +217,7 @@
     "playwright": "1.64.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "temporal-polyfill": "^1.0.8",
+    "temporal-polyfill": "^1.0.9",
     "typescript": "^6.0.2",
     "vite": "^6.4.5",
     "vitest": "^4.1.12"
